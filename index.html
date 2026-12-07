@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organiza Cores</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16193b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Organiza Cores">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Plano: um só mundo visual, uma bancada azul-tinta à noite. As bolinhas são a única cor forte;
+     a interface fica em papel sobre tinta, com números grandes e redondos. */
+  --ink: #16193b;
+  --ink-raised: #21265a;
+  --glass: #c9d2f0;
+  --paper: #f7f3e8;
+  --muted: #a9b0d6;
+  --focus: #ffffff;
+  --c0: #f0544f;
+  --c1: #ff9f1c;
+  --c2: #ffe066;
+  --c3: #3ddc97;
+  --c4: #4cc9f0;
+  --c5: #b388ff;
+  --c6: #ff7eb6;
+  --c7: #f7f3e8;
+  --c8: #2a9d8f;
+  --c9: #a47148;
+  --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.app {
+  height: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Cabeçalho */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.level {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.level-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.level-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.9rem;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  align-self: center;
+  border: 1.5px solid var(--paper);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.moves {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1;
+}
+
+.moves-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.moves-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.btn {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid var(--glass);
+  border-radius: 14px;
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn:active { background: var(--ink-raised); }
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.btn.primary {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+.btn.primary:active { background: var(--glass); }
+
+.hint {
+  margin: 0;
+  min-height: 2.7em;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-wrap: balance;
+}
+
+/* Tabuleiro */
+.board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  --ball: 44px;
+  --gap-x: 12px;
+  gap: calc(var(--ball) * 0.8 + 22px);
+  padding-top: calc(var(--ball) * 0.8 + 12px);
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  gap: var(--gap-x);
+}
+
+.tube {
+  position: relative;
+  width: calc(var(--ball) + 16px);
+  height: calc(var(--ball) * 4 + 9px + 16px);
+  padding: 6px 6px 8px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 3px;
+  background: rgba(201, 210, 240, 0.07);
+  border: 2px solid var(--glass);
+  border-top-color: transparent;
+  border-radius: 6px 6px calc(var(--ball) * 0.5 + 8px) calc(var(--ball) * 0.5 + 8px);
+  cursor: pointer;
+}
+
+/* Borda do vidro: duas pequenas abas no alto do tubo */
+.tube::before,
+.tube::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  width: 7px;
+  height: 2px;
+  background: var(--glass);
+  border-radius: 2px;
+}
+.tube::before { left: -7px; }
+.tube::after { right: -7px; }
+
+.tube.selected { background: rgba(201, 210, 240, 0.14); }
+
+.tube.done {
+  border-color: var(--paper);
+  border-top-color: var(--paper);
+  background: rgba(247, 243, 232, 0.12);
+  cursor: default;
+}
+
+.ball {
+  flex: none;
+  width: var(--ball);
+  height: var(--ball);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 2px rgba(22, 25, 59, 0.22);
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+
+.ball svg {
+  display: none;
+  width: 54%;
+  height: 54%;
+  fill: rgba(22, 25, 59, 0.72);
+}
+
+body.symbols .ball svg { display: block; }
+
+/* Rodapé */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.actions .btn {
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.count {
+  min-width: 1.5em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-note {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+@keyframes nudge {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(247, 243, 232, 0); }
+  50% { box-shadow: 0 0 0 5px rgba(247, 243, 232, 0.35); }
+}
+
+.btn.nudge:not(:disabled) { animation: nudge 1.3s ease-in-out infinite; }
+
+/* Painéis por cima do jogo */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 12, 32, 0.78);
+}
+
+.overlay[hidden] { display: none; }
+
+.panel {
+  width: 100%;
+  max-width: 400px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 22px 20px 20px;
+  background: var(--ink-raised);
+  border: 1.5px solid var(--glass);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+
+.panel h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.panel p { margin: 0; }
+
+.panel .small {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.stars {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.stars svg {
+  width: 52px;
+  height: 52px;
+  fill: transparent;
+  stroke: var(--glass);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.stars svg.on {
+  fill: var(--c2);
+  stroke: var(--c2);
+}
+
+.panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.level-grid {
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 2px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.level-btn {
+  position: relative;
+  aspect-ratio: 1 / 1.08;
+  padding: 0;
+  border: 1.5px solid var(--glass);
+  border-radius: 14px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.level-btn .n {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.level-btn .s {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--c2);
+}
+
+.level-btn.current {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+.level-btn.current .s { color: var(--ink); }
+
+.level-btn.challenge { border-style: dashed; }
+
+.level-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  min-height: 48px;
+}
+
+.switch input {
+  width: 26px;
+  height: 26px;
+  accent-color: var(--paper);
+}
+
+.legend {
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+@media (max-height: 560px) {
+  .hint { min-height: 1.35em; font-size: 0.85rem; }
+  .level-num { font-size: 2.2rem; }
+  .demo-note { display: none; }
+}
+
+/* Tela muito estreita: o selo sai do cabeçalho (a dica logo abaixo já avisa que é fase desafio). */
+@media (max-width: 399px) {
+  .badge { display: none; }
+  .top-right { gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.nudge:not(:disabled) { animation: none; outline: 2px solid var(--paper); }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="level">
+      <span class="level-label">Fase</span>
+      <span class="level-num" id="levelNum">01</span>
+      <span class="badge" id="challengeBadge" hidden>Desafio</span>
+    </div>
+    <div class="top-right">
+      <div class="moves" aria-live="polite">
+        <span class="moves-num" id="movesNum">0</span>
+        <span class="moves-label">jogadas</span>
+      </div>
+      <button class="btn" id="btnLevels" type="button">Fases</button>
+    </div>
+  </header>
+
+  <p class="hint" id="hint"></p>
+
+  <section class="board" id="board" aria-label="Tubos do jogo"></section>
+
+  <footer class="actions">
+    <button class="btn" id="btnUndo" type="button">Desfazer <span class="count" id="undoCount">5</span></button>
+    <button class="btn" id="btnRestart" type="button">Reiniciar</button>
+    <button class="btn" id="btnExtra" type="button">Tubo extra</button>
+  </footer>
+  <p class="demo-note">Versão de teste: no jogo final, o tubo extra vem depois de um anúncio.</p>
+</main>
+
+<div class="overlay" id="winOverlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <h2 id="winTitle">Fase concluída</h2>
+    <div class="stars" id="winStars" role="img" aria-label="">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"/></svg>
+    </div>
+    <p id="winText"></p>
+    <p class="small" id="winNote" hidden></p>
+    <div class="panel-actions">
+      <button class="btn primary" id="btnNext" type="button">Próxima fase</button>
+      <button class="btn" id="btnAgain" type="button">Jogar de novo</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="stuckOverlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="stuckTitle">
+    <h2 id="stuckTitle">Sem jogadas</h2>
+    <p>Não sobrou nenhuma jogada permitida. Escolha como continuar.</p>
+    <div class="panel-actions">
+      <button class="btn primary" id="btnStuckUndo" type="button">Desfazer a última jogada</button>
+      <button class="btn" id="btnStuckExtra" type="button">Usar o tubo extra</button>
+      <button class="btn" id="btnStuckAgain" type="button">Jogar de novo</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="levelsOverlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
+    <h2 id="levelsTitle">Fases</h2>
+    <div class="level-grid" id="levelGrid"></div>
+    <p class="legend">Borda tracejada marca as fases desafio. Concluir uma fase libera a seguinte.</p>
+    <label class="switch" for="optSymbols">
+      <span>Mostrar um símbolo em cada cor</span>
+      <input type="checkbox" id="optSymbols">
+    </label>
+    <div class="panel-actions">
+      <button class="btn primary" id="btnCloseLevels" type="button">Voltar ao jogo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Fases do demo: t = tubos (cores de baixo para cima), r = menor número de jogadas, c = fase desafio.
+  const LEVELS = [{"t":[[0,0,0,1],[1,1,1,0],[],[]],"r":3,"c":0},{"t":[[0,1,1,1],[0,1,0,0],[],[]],"r":7,"c":0},{"t":[[0,0,2,2],[1,2,1,0],[1,0,2,1],[],[]],"r":10,"c":0},{"t":[[1,3,1,3],[0,2,0,2],[3,3,1,2],[1,2,0,0],[],[]],"r":13,"c":0},{"t":[[2,0,0,3],[1,3,0,1],[2,1,2,2],[3,1,3,0],[],[]],"r":15,"c":1},{"t":[[1,1,0,3],[0,2,0,2],[1,3,1,2],[0,3,3,2],[],[]],"r":13,"c":0},{"t":[[1,0,1,0],[3,1,2,3],[0,3,2,2],[1,0,3,2],[],[]],"r":14,"c":0},{"t":[[2,1,1,0],[3,0,0,2],[1,3,3,3],[0,2,1,2],[],[]],"r":14,"c":0},{"t":[[2,3,2,3],[0,2,1,1],[0,3,0,1],[0,2,3,1],[],[]],"r":15,"c":0},{"t":[[2,0,1,3],[0,2,3,0],[2,0,1,3],[1,2,1,3],[],[]],"r":16,"c":1},{"t":[[2,4,0,1],[1,3,3,3],[3,1,4,2],[2,2,0,0],[0,4,4,1],[],[]],"r":16,"c":0},{"t":[[3,4,1,2],[1,1,3,0],[4,3,0,0],[2,1,2,4],[0,3,2,4],[],[]],"r":17,"c":0},{"t":[[3,3,0,1],[1,3,2,3],[1,4,0,4],[0,4,2,1],[2,4,2,0],[],[]],"r":17,"c":0},{"t":[[3,4,4,2],[4,3,2,0],[2,3,1,4],[0,1,0,1],[2,0,1,3],[],[]],"r":18,"c":0},{"t":[[1,2,0,3],[3,1,2,3],[4,0,2,1],[2,3,4,1],[4,0,0,4],[],[]],"r":19,"c":1},{"t":[[3,2,4,0],[1,2,3,1],[4,0,3,3],[4,0,2,1],[2,1,4,0],[],[]],"r":18,"c":0},{"t":[[2,2,1,4],[2,4,4,3],[3,1,3,0],[2,0,1,0],[0,4,1,3],[],[]],"r":18,"c":0},{"t":[[4,4,0,2],[3,0,5,3],[3,5,4,2],[1,0,5,0],[1,1,2,2],[1,5,3,4],[],[]],"r":20,"c":0},{"t":[[0,1,2,1],[4,2,5,0],[4,4,3,0],[4,2,3,5],[5,5,1,1],[0,3,2,3],[],[]],"r":20,"c":0},{"t":[[0,5,1,2],[0,4,5,1],[3,2,2,5],[1,0,3,0],[3,4,4,2],[3,4,5,1],[],[]],"r":23,"c":1},{"t":[[0,2,4,0],[1,3,3,5],[4,5,1,3],[4,5,1,2],[2,0,3,0],[2,4,1,5],[],[]],"r":21,"c":0},{"t":[[0,4,1,3],[4,2,5,2],[2,4,3,3],[5,3,5,0],[2,1,5,1],[0,0,4,1],[],[]],"r":21,"c":0},{"t":[[2,0,5,3],[3,5,5,1],[0,2,4,4],[5,1,2,0],[3,1,2,3],[4,0,4,1],[],[]],"r":22,"c":0},{"t":[[1,5,4,2],[2,0,5,1],[3,0,2,3],[5,4,3,4],[4,1,3,0],[2,1,0,5],[],[]],"r":22,"c":0},{"t":[[2,3,5,2],[4,0,5,5],[4,1,3,1],[0,1,1,0],[4,3,3,5],[4,2,2,0],[],[]],"r":24,"c":1},{"t":[[6,2,4,1],[2,1,1,2],[0,6,4,4],[0,3,0,2],[5,6,5,4],[3,0,3,6],[5,5,1,3],[],[]],"r":24,"c":0},{"t":[[4,6,1,6],[0,0,6,4],[2,4,3,1],[5,1,5,1],[6,2,2,2],[0,5,5,3],[3,0,3,4],[],[]],"r":24,"c":0},{"t":[[2,3,4,3],[0,6,6,1],[1,0,3,4],[5,3,4,1],[6,0,5,6],[2,5,0,2],[2,4,5,1],[],[]],"r":25,"c":0},{"t":[[2,4,6,6],[1,2,4,2],[0,1,3,0],[5,3,3,4],[2,5,5,0],[1,6,4,5],[3,6,0,1],[],[]],"r":25,"c":0},{"t":[[0,2,1,1],[5,3,0,1],[6,3,5,4],[3,6,4,5],[6,3,2,0],[0,2,4,4],[1,2,6,5],[],[]],"r":27,"c":1},{"t":[[6,5,6,5],[4,1,6,0],[1,0,2,5],[2,4,3,4],[4,2,0,3],[5,3,3,2],[6,1,1,0],[],[]],"r":25,"c":0},{"t":[[5,4,6,5],[6,0,1,0],[4,3,2,1],[3,3,1,4],[0,2,5,4],[3,1,6,2],[2,0,6,5],[],[]],"r":25,"c":0},{"t":[[3,0,1,3],[6,4,6,6],[5,2,5,3],[0,5,1,2],[3,4,1,6],[4,2,5,0],[1,0,2,4],[],[]],"r":26,"c":0},{"t":[[2,6,5,3],[5,6,2,2],[1,3,3,0],[4,0,5,6],[4,3,6,2],[1,0,5,1],[1,0,4,4],[],[]],"r":26,"c":0},{"t":[[2,0,5,0],[5,3,3,4],[2,0,3,6],[2,3,0,6],[4,6,5,1],[5,6,4,1],[4,1,1,2],[],[]],"r":28,"c":1},{"t":[[5,2,3,3],[4,3,0,4],[0,6,5,2],[2,1,6,1],[5,0,2,3],[4,0,4,1],[6,1,5,6],[],[]],"r":26,"c":0},{"t":[[4,3,6,1],[0,1,4,5],[2,1,4,6],[3,1,2,5],[2,0,6,5],[3,6,3,0],[2,4,0,5],[],[]],"r":27,"c":0},{"t":[[6,1,6,2],[0,1,3,4],[6,3,1,7],[4,6,5,5],[5,1,5,3],[2,2,0,0],[4,7,3,7],[7,0,2,4],[],[]],"r":28,"c":0},{"t":[[7,1,0,6],[3,3,6,4],[7,7,2,4],[6,4,0,1],[3,6,4,0],[5,0,2,5],[2,5,7,5],[2,1,1,3],[],[]],"r":28,"c":0},{"t":[[7,1,5,0],[7,2,0,6],[5,6,2,6],[4,5,1,3],[7,1,3,0],[0,7,3,5],[4,2,1,4],[6,3,2,4],[],[]],"r":32,"c":1},{"t":[[5,6,3,5],[3,3,0,4],[5,2,5,2],[7,2,3,6],[1,4,1,7],[0,4,1,0],[7,7,0,6],[6,1,4,2],[],[]],"r":29,"c":0},{"t":[[3,4,6,0],[2,6,2,5],[1,7,6,4],[1,2,1,7],[4,2,6,1],[3,3,5,5],[7,3,7,4],[0,0,5,0],[],[]],"r":29,"c":0},{"t":[[1,4,0,6],[3,7,6,5],[2,4,7,5],[7,3,0,0],[4,1,2,7],[3,5,6,0],[4,6,5,2],[1,1,2,3],[],[]],"r":29,"c":0},{"t":[[0,3,2,4],[7,3,4,5],[1,7,7,5],[4,0,0,2],[6,4,6,0],[2,6,1,3],[3,6,7,5],[2,1,5,1],[],[]],"r":29,"c":0},{"t":[[6,4,5,0],[6,3,2,5],[6,2,4,3],[0,1,7,7],[2,5,4,2],[5,4,1,0],[0,3,7,7],[1,6,1,3],[],[]],"r":32,"c":1},{"t":[[5,3,6,3],[0,4,7,0],[1,2,1,2],[4,5,0,1],[7,3,7,2],[1,2,5,6],[5,3,6,0],[4,4,6,7],[],[]],"r":30,"c":0},{"t":[[6,7,7,0],[5,6,0,5],[5,4,2,1],[7,1,0,3],[6,4,4,3],[0,4,2,1],[3,3,2,6],[1,2,5,7],[],[]],"r":30,"c":0},{"t":[[5,5,7,0],[1,3,4,1],[7,0,7,2],[1,6,0,3],[1,7,2,0],[4,3,6,6],[3,2,6,4],[5,4,2,5],[],[]],"r":30,"c":0},{"t":[[3,0,0,1],[5,4,7,2],[3,1,3,6],[7,0,7,1],[4,5,4,6],[4,2,1,6],[6,2,0,3],[2,5,5,7],[],[]],"r":31,"c":0},{"t":[[2,7,5,6],[7,6,4,6],[3,4,7,0],[5,2,0,2],[1,6,5,3],[3,1,4,3],[7,1,2,0],[1,4,0,5],[],[]],"r":33,"c":1},{"t":[[7,5,7,5],[7,6,0,4],[2,3,3,2],[1,0,6,5],[3,1,7,6],[2,8,1,8],[5,6,0,3],[1,2,4,0],[8,8,4,4],[],[]],"r":32,"c":0},{"t":[[1,5,8,5],[2,2,0,4],[7,6,3,2],[3,0,4,4],[0,5,8,7],[5,2,1,3],[6,7,4,6],[1,6,8,8],[3,1,7,0],[],[]],"r":32,"c":0},{"t":[[6,4,7,7],[2,4,8,2],[1,0,0,3],[3,1,5,5],[0,6,3,7],[6,0,8,2],[5,4,6,2],[3,4,1,5],[8,7,8,1],[],[]],"r":33,"c":0},{"t":[[5,7,3,0],[3,5,5,3],[7,8,4,3],[6,4,2,1],[2,0,7,8],[2,2,6,8],[8,0,1,5],[4,7,6,6],[0,1,4,1],[],[]],"r":33,"c":0},{"t":[[6,5,4,8],[4,6,1,0],[3,5,1,3],[8,7,4,0],[2,7,0,2],[6,7,8,6],[2,4,0,2],[1,8,3,7],[5,1,3,5],[],[]],"r":36,"c":1},{"t":[[0,3,7,0],[5,0,6,6],[4,1,2,2],[3,5,3,0],[7,4,8,5],[4,8,4,6],[2,8,3,5],[6,1,1,8],[1,7,7,2],[],[]],"r":33,"c":0},{"t":[[5,0,2,5],[1,7,0,6],[7,0,8,3],[1,4,1,4],[0,5,7,7],[8,6,2,6],[1,5,2,4],[3,3,8,6],[3,8,2,4],[],[]],"r":33,"c":0},{"t":[[7,4,4,5],[1,5,8,0],[4,3,2,3],[2,5,3,4],[0,1,7,6],[7,3,6,0],[8,0,2,7],[8,8,6,2],[1,5,6,1],[],[]],"r":33,"c":0},{"t":[[8,5,8,2],[2,4,2,5],[6,8,5,4],[4,3,8,6],[0,1,6,7],[3,7,1,4],[1,6,0,0],[1,0,7,7],[2,5,3,3],[],[]],"r":33,"c":0},{"t":[[2,4,6,7],[0,1,7,2],[7,2,8,7],[5,1,0,3],[3,4,1,5],[4,8,3,5],[0,3,4,6],[8,2,6,5],[0,8,1,6],[],[]],"r":37,"c":1},{"t":[[1,3,2,4],[6,7,8,2],[2,4,2,3],[5,1,6,8],[5,8,3,7],[7,4,3,0],[6,0,5,1],[0,0,7,5],[8,4,1,6],[],[]],"r":33,"c":0},{"t":[[5,7,4,0],[4,1,3,8],[2,6,6,0],[0,1,5,4],[7,1,0,3],[6,7,2,8],[7,3,8,3],[2,5,5,2],[6,4,8,1],[],[]],"r":34,"c":0},{"t":[[2,6,4,4],[2,3,8,3],[6,5,8,4],[6,0,0,1],[5,7,2,7],[1,6,2,8],[1,4,3,0],[0,3,7,1],[7,5,8,5],[],[]],"r":34,"c":0},{"t":[[1,2,7,5],[1,0,7,5],[6,1,8,3],[4,1,2,2],[6,3,8,3],[7,6,8,8],[4,3,6,0],[5,4,4,0],[0,2,5,7],[],[]],"r":34,"c":0},{"t":[[5,6,3,5],[3,4,1,2],[8,2,8,8],[4,5,0,0],[7,2,7,6],[7,4,1,0],[2,6,1,3],[1,5,8,6],[4,3,7,0],[],[]],"r":37,"c":1},{"t":[[3,6,8,4],[4,7,3,4],[8,1,0,5],[0,1,0,2],[5,7,6,4],[2,5,7,3],[8,6,8,1],[6,3,1,7],[5,0,2,2],[],[]],"r":34,"c":0},{"t":[[4,8,6,4],[1,6,0,5],[0,7,2,0],[7,1,1,6],[6,3,7,2],[8,3,7,5],[0,8,2,4],[8,4,3,1],[2,5,5,3],[],[]],"r":34,"c":0},{"t":[[7,6,5,4],[7,4,0,7],[8,3,5,0],[3,6,0,2],[6,5,1,4],[6,7,1,2],[8,8,1,2],[4,2,3,0],[1,3,8,5],[],[]],"r":34,"c":0},{"t":[[1,3,4,1],[4,3,6,4],[1,7,5,6],[0,8,2,2],[8,6,8,0],[3,5,2,3],[7,1,7,0],[4,2,0,7],[6,5,5,8],[],[]],"r":34,"c":0},{"t":[[0,6,4,8],[5,2,6,7],[3,1,4,1],[6,1,2,7],[5,2,1,3],[0,8,7,5],[0,8,3,7],[8,4,0,6],[4,3,2,5],[],[]],"r":37,"c":1},{"t":[[5,1,6,4],[0,3,6,4],[8,3,6,4],[1,0,2,0],[7,2,8,2],[4,1,5,5],[7,8,1,6],[3,5,8,0],[7,2,7,3],[],[]],"r":35,"c":0},{"t":[[3,3,5,4],[2,6,4,2],[0,3,4,0],[0,8,1,4],[7,5,0,7],[5,7,6,8],[1,6,7,5],[8,2,1,8],[1,6,3,2],[],[]],"r":35,"c":0},{"t":[[1,3,1,6],[6,7,1,3],[7,0,7,8],[0,8,3,5],[6,3,4,2],[2,7,5,8],[2,4,2,5],[0,4,0,4],[1,6,5,8],[],[]],"r":35,"c":0},{"t":[[5,4,8,0],[7,0,2,5],[4,8,3,4],[6,5,4,8],[3,0,7,1],[1,3,2,8],[1,6,7,2],[1,6,3,5],[6,7,2,0],[],[]],"r":35,"c":0},{"t":[[7,1,1,0],[6,1,0,3],[5,0,4,6],[6,2,8,7],[5,8,4,8],[2,6,7,5],[2,8,3,4],[7,3,1,4],[5,3,2,0],[],[]],"r":38,"c":1},{"t":[[0,3,9,3],[1,7,1,5],[9,2,5,2],[4,0,0,2],[0,9,7,6],[9,2,6,4],[7,7,8,1],[8,3,6,4],[5,5,1,8],[6,3,8,4],[],[]],"r":36,"c":0},{"t":[[7,8,4,2],[1,8,8,0],[4,1,2,7],[7,7,5,4],[5,1,9,2],[0,6,9,0],[8,6,5,0],[3,3,1,3],[3,9,4,2],[6,5,9,6],[],[]],"r":37,"c":0},{"t":[[7,2,8,7],[3,7,3,6],[0,7,1,9],[1,6,6,3],[0,0,4,4],[9,8,3,5],[4,2,9,0],[4,5,8,1],[8,2,2,5],[9,6,1,5],[],[]],"r":37,"c":0},{"t":[[4,6,7,9],[0,2,1,7],[1,8,5,8],[9,9,6,2],[0,8,5,4],[5,3,1,3],[6,9,5,0],[1,2,2,6],[3,8,7,7],[0,4,4,3],[],[]],"r":37,"c":0},{"t":[[7,1,7,8],[1,5,5,4],[9,8,9,1],[9,3,2,4],[8,2,7,0],[6,2,9,3],[6,8,0,2],[3,7,5,3],[0,5,4,6],[4,6,0,1],[],[]],"r":42,"c":1},{"t":[[0,9,3,4],[0,7,1,8],[8,5,0,3],[4,3,2,2],[5,4,4,2],[9,1,7,9],[6,6,8,6],[1,7,8,5],[6,1,2,5],[9,0,7,3],[],[]],"r":37,"c":0},{"t":[[9,8,7,2],[3,2,8,8],[3,7,1,9],[0,5,1,3],[5,7,7,6],[4,0,4,4],[1,6,9,8],[5,6,0,1],[3,6,0,9],[2,2,5,4],[],[]],"r":38,"c":0},{"t":[[3,7,5,9],[9,6,0,9],[2,6,1,2],[5,3,0,2],[4,4,8,7],[7,5,4,8],[1,1,8,3],[1,0,2,0],[4,7,9,8],[3,5,6,6],[],[]],"r":38,"c":0},{"t":[[2,9,3,5],[5,6,6,7],[9,5,1,3],[5,6,1,2],[6,1,9,4],[4,1,4,0],[0,8,7,8],[9,0,2,4],[0,3,7,7],[8,8,2,3],[],[]],"r":38,"c":0},{"t":[[9,4,4,8],[2,5,4,5],[5,7,7,0],[8,2,0,9],[8,1,6,2],[2,3,6,4],[0,9,3,7],[1,9,3,0],[7,6,5,1],[3,8,6,1],[],[]],"r":42,"c":1},{"t":[[4,8,8,5],[1,5,0,9],[6,6,2,7],[5,1,2,6],[0,9,3,7],[7,0,0,3],[2,1,8,9],[4,6,1,3],[7,4,4,3],[9,8,5,2],[],[]],"r":38,"c":0},{"t":[[9,3,4,9],[9,8,9,6],[7,1,1,4],[7,2,0,7],[3,6,3,3],[0,2,1,6],[5,1,5,8],[5,2,0,4],[2,5,7,0],[6,4,8,8],[],[]],"r":38,"c":0},{"t":[[9,5,0,1],[9,5,7,2],[6,0,4,7],[4,4,2,8],[8,5,7,7],[1,0,9,1],[2,1,3,6],[9,8,6,3],[5,8,3,3],[0,2,6,4],[],[]],"r":38,"c":0},{"t":[[1,2,3,2],[9,7,4,5],[6,8,4,6],[8,5,0,1],[2,5,0,1],[7,3,2,9],[8,9,0,0],[3,7,7,5],[6,9,1,3],[6,4,4,8],[],[]],"r":39,"c":0},{"t":[[8,0,9,7],[8,3,2,6],[8,1,2,4],[5,2,3,7],[6,3,7,6],[5,7,9,8],[0,4,1,0],[5,4,6,1],[5,3,2,1],[4,9,9,0],[],[]],"r":42,"c":1},{"t":[[3,4,8,8],[7,1,4,1],[6,0,6,7],[0,2,1,7],[5,6,0,9],[4,5,1,2],[9,0,8,3],[6,9,4,5],[5,7,8,3],[3,2,9,2],[],[]],"r":39,"c":0},{"t":[[6,6,2,7],[6,7,8,8],[2,7,3,0],[9,5,9,8],[7,9,5,3],[1,4,1,0],[4,5,2,0],[6,4,0,1],[4,3,9,2],[5,1,3,8],[],[]],"r":39,"c":0},{"t":[[4,8,6,0],[6,5,3,8],[3,1,4,4],[7,9,0,4],[1,8,0,2],[2,6,7,5],[3,3,9,6],[7,2,5,7],[0,1,9,2],[8,5,1,9],[],[]],"r":39,"c":0},{"t":[[4,2,8,1],[7,0,3,4],[4,1,5,1],[8,2,6,4],[6,0,0,3],[9,1,6,7],[8,6,0,2],[8,5,5,9],[3,7,9,5],[7,2,3,9],[],[]],"r":39,"c":0},{"t":[[4,2,3,0],[0,6,1,8],[6,7,8,1],[3,0,8,2],[5,7,9,4],[5,6,7,2],[2,9,4,0],[9,5,7,3],[6,1,5,8],[9,3,1,4],[],[]],"r":42,"c":1},{"t":[[5,0,8,0],[9,6,2,7],[8,8,9,6],[3,0,2,5],[8,1,2,4],[6,7,5,5],[4,1,4,3],[1,9,2,9],[7,3,4,7],[6,1,0,3],[],[]],"r":39,"c":0},{"t":[[4,7,5,8],[2,4,1,5],[7,9,5,6],[1,0,4,2],[3,0,6,6],[9,3,8,4],[2,6,8,3],[7,3,9,0],[7,2,0,8],[5,9,1,1],[],[]],"r":39,"c":0},{"t":[[3,1,4,9],[6,8,3,6],[6,8,5,8],[1,9,5,6],[2,7,9,0],[4,5,2,0],[2,9,1,7],[8,4,7,4],[1,0,2,7],[3,5,3,0],[],[]],"r":40,"c":0},{"t":[[2,8,4,5],[6,4,0,0],[2,5,9,2],[9,7,7,1],[5,3,2,0],[3,7,5,6],[3,4,1,9],[3,6,8,4],[8,9,7,8],[6,0,1,1],[],[]],"r":40,"c":0},{"t":[[1,9,5,7],[3,2,5,7],[4,3,9,0],[2,0,9,8],[8,6,9,2],[2,6,6,4],[4,5,3,3],[1,8,0,1],[1,6,7,5],[0,8,7,4],[],[]],"r":43,"c":1}];
+  const CAP = 4;
+  const UNDOS = 5;
+  const SAVE_KEY = 'organiza-cores-web-v1';
+  const COLOR_NAMES = ['vermelha', 'laranja', 'amarela', 'verde', 'azul', 'roxa', 'rosa', 'branca', 'verde-água', 'marrom'];
+  const SYMBOLS = [
+    'M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z',
+    'M12 4l9 16H3z',
+    'M5 5h14v14H5z',
+    'M12 3l9 9-9 9-9-9z',
+    'M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z',
+    'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z',
+    'M4 6h16v4H4zm0 8h16v4H4z',
+    'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
+    'M12 3l8 4.5v9L12 21l-8-4.5v-9z',
+    'M4 4h7v7H4zm9 9h7v7h-7z',
+  ];
+  const HINTS = {
+    0: 'Toque num tubo para levantar a bolinha de cima. Depois toque em outro tubo para soltar.',
+    1: 'A bolinha só entra em tubo vazio ou em cima de outra da mesma cor.',
+    2: 'Errou? Toque em Desfazer. Travou? Use o Tubo extra.',
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  let S = null;
+  let ballSize = 44;
+  let idleTimer = 0;
+  let endTimer = 0;
+
+  // ---------- Progresso guardado no aparelho ----------
+  function freshProgress() {
+    return { stars: LEVELS.map(() => 0), best: LEVELS.map(() => 0), unlocked: 1, symbols: false };
+  }
+
+  function loadProgress() {
+    const p = freshProgress();
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (raw && Array.isArray(raw.stars) && Array.isArray(raw.best)) {
+        LEVELS.forEach((_, i) => {
+          p.stars[i] = Math.max(0, Math.min(3, raw.stars[i] | 0));
+          p.best[i] = Math.max(0, raw.best[i] | 0);
+        });
+        p.unlocked = Math.max(1, Math.min(LEVELS.length, raw.unlocked | 0));
+        p.symbols = !!raw.symbols;
+      }
+    } catch (e) { /* sem armazenamento: o jogo funciona sem guardar */ }
+    return p;
+  }
+
+  function saveProgress() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S.progress)); } catch (e) { /* ignora */ }
+  }
+
+  // ---------- Regras ----------
+  const top = (tube) => tube[tube.length - 1];
+  const isDone = (tube) => tube.length === CAP && tube.every((b) => b.c === tube[0].c);
+  const isSolved = () => S.tubes.every((t) => t.length === 0 || isDone(t));
+
+  function canMove(from, to) {
+    const a = S.tubes[from];
+    const b = S.tubes[to];
+    if (from === to || !a.length || isDone(a) || b.length >= CAP) return false;
+    return b.length === 0 || top(b).c === top(a).c;
+  }
+
+  function hasAnyMove() {
+    for (let a = 0; a < S.tubes.length; a++) {
+      for (let b = 0; b < S.tubes.length; b++) {
+        if (canMove(a, b)) return true;
+      }
+    }
+    return false;
+  }
+
+  function starsFor(moves, ref, extraUsed) {
+    let stars = 1;
+    if (moves <= Math.ceil(ref * 1.6)) stars = 2;
+    if (moves <= Math.ceil(ref * 1.25)) stars = 3;
+    return extraUsed ? Math.min(stars, 2) : stars;
+  }
+
+  // ---------- Fase ----------
+  function startLevel(i) {
+    clearTimeout(endTimer);
+    let id = 0;
+    // Fase nova começa limpa, sem animar as bolinhas da fase anterior até os novos lugares.
+    // Ao reiniciar a mesma fase, as bolinhas voltam voando para o lugar de origem.
+    if (S.level !== i) $('board').textContent = '';
+    S.level = i;
+    S.tubes = LEVELS[i].t.map((t) => t.map((c) => ({ id: id++, c })));
+    S.sel = -1;
+    S.moves = 0;
+    S.undos = UNDOS;
+    S.extraUsed = false;
+    S.history = [];
+    S.ended = false;
+    closeOverlays();
+    layout();
+    render();
+    updateHud();
+    resetIdle();
+  }
+
+  function tapTube(i) {
+    if (S.ended) return;
+    resetIdle();
+    const tube = S.tubes[i];
+    if (S.sel === -1) {
+      if (!tube.length || isDone(tube)) return;
+      S.sel = i;
+      render();
+      return;
+    }
+    if (S.sel === i) {
+      S.sel = -1;
+      render();
+      return;
+    }
+    const from = S.sel;
+    if (!canMove(from, i)) {
+      invalidMove(from);
+      return;
+    }
+    const ball = S.tubes[from].pop();
+    tube.push(ball);
+    S.history.push([from, i]);
+    S.moves++;
+    S.sel = -1;
+    buzz(8);
+    render(ball.id);
+    updateHud();
+    afterMove();
+  }
+
+  function invalidMove(from) {
+    buzz(30);
+    const drop = () => {
+      if (S.sel === from) {
+        S.sel = -1;
+        render();
+      }
+    };
+    const el = document.querySelector('.ball.lifted');
+    if (!el || reduceMotion || !el.animate) {
+      drop();
+      return;
+    }
+    const base = el.style.transform;
+    const shake = el.animate([
+      { transform: base },
+      { transform: 'translateX(-7px) ' + base },
+      { transform: 'translateX(7px) ' + base },
+      { transform: 'translateX(-5px) ' + base },
+      { transform: base },
+    ], { duration: 240 });
+    shake.onfinish = drop;
+    shake.oncancel = drop;
+  }
+
+  function afterMove() {
+    if (isSolved()) {
+      win();
+    } else if (!hasAnyMove()) {
+      S.sel = -1;
+      endTimer = setTimeout(() => openOverlay('stuckOverlay'), reduceMotion ? 0 : 350);
+      updateStuckButtons();
+    }
+  }
+
+  function win() {
+    const lvl = LEVELS[S.level];
+    const stars = starsFor(S.moves, lvl.r, S.extraUsed);
+    const p = S.progress;
+    S.ended = true;
+    p.stars[S.level] = Math.max(p.stars[S.level], stars);
+    p.best[S.level] = p.best[S.level] ? Math.min(p.best[S.level], S.moves) : S.moves;
+    p.unlocked = Math.max(p.unlocked, Math.min(LEVELS.length, S.level + 2));
+    saveProgress();
+
+    const last = S.level === LEVELS.length - 1;
+    $('winTitle').textContent = last ? 'Você terminou o jogo' : 'Fase concluída';
+    document.querySelectorAll('#winStars svg').forEach((svg, k) => svg.classList.toggle('on', k < stars));
+    $('winStars').setAttribute('aria-label', stars + ' de 3 estrelas');
+    $('winText').textContent = 'Você usou ' + S.moves + (S.moves === 1 ? ' jogada' : ' jogadas') +
+      '. O menor número possível é ' + lvl.r + '.';
+    const note = $('winNote');
+    if (S.extraUsed) {
+      note.textContent = 'Com o tubo extra, o máximo são 2 estrelas.';
+      note.hidden = false;
+    } else if (last) {
+      note.textContent = 'Você terminou as 100 fases. Pode repetir qualquer uma para buscar 3 estrelas.';
+      note.hidden = false;
+    } else {
+      note.hidden = true;
+    }
+    $('btnNext').textContent = last ? 'Ver as fases' : 'Próxima fase';
+    endTimer = setTimeout(() => openOverlay('winOverlay'), reduceMotion ? 0 : 450);
+  }
+
+  function undo() {
+    if (!S.history.length || S.undos <= 0 || S.ended) return;
+    clearTimeout(endTimer);
+    const [from, to] = S.history.pop();
+    const ball = S.tubes[to].pop();
+    S.tubes[from].push(ball);
+    S.moves--;
+    S.undos--;
+    S.sel = -1;
+    closeOverlays();
+    render(ball.id);
+    updateHud();
+    resetIdle();
+  }
+
+  function addTube() {
+    if (S.extraUsed || S.ended) return;
+    clearTimeout(endTimer);
+    S.extraUsed = true;
+    S.tubes.push([]);
+    S.sel = -1;
+    closeOverlays();
+    layout();
+    render();
+    updateHud();
+    resetIdle();
+  }
+
+  // ---------- Desenho ----------
+  function layout() {
+    const board = $('board');
+    const n = S.tubes.length;
+    const rows = n <= 5 ? 1 : 2;
+    const perRow = Math.ceil(n / rows);
+    const r = board.getBoundingClientRect();
+    const gapX = Math.max(6, Math.min(16, Math.floor((r.width / perRow) * 0.14)));
+    const byWidth = Math.floor((r.width - gapX * (perRow - 1)) / perRow) - 18;
+    const byHeight = Math.floor((r.height / rows - 46) / (CAP + 1));
+    ballSize = Math.max(18, Math.min(56, byWidth, byHeight));
+    board.style.setProperty('--ball', ballSize + 'px');
+    board.style.setProperty('--gap-x', gapX + 'px');
+    board.dataset.perRow = String(perRow);
+  }
+
+  // Quanto a bolinha de cima sobe para ficar acima da boca do tubo.
+  const liftFor = (count) => (CAP - count) * (ballSize + 3) + 6 + ballSize * 0.8 + 6;
+
+  function render(movedId) {
+    const board = $('board');
+    const perRow = Number(board.dataset.perRow) || S.tubes.length;
+    const before = new Map();
+    if (!reduceMotion) {
+      board.querySelectorAll('.ball').forEach((el) => before.set(el.dataset.id, el.getBoundingClientRect()));
+    }
+    board.textContent = '';
+    let row = null;
+    S.tubes.forEach((tube, i) => {
+      if (i % perRow === 0) {
+        row = document.createElement('div');
+        row.className = 'row';
+        board.appendChild(row);
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tube';
+      btn.dataset.i = String(i);
+      const done = isDone(tube);
+      if (done) btn.classList.add('done');
+      if (i === S.sel) btn.classList.add('selected');
+      let label = 'Tubo ' + (i + 1) + ': ';
+      if (!tube.length) label += 'vazio';
+      else if (done) label += 'completo, cor ' + COLOR_NAMES[tube[0].c];
+      else label += tube.length + (tube.length === 1 ? ' bolinha' : ' bolinhas') + ', a de cima é ' + COLOR_NAMES[top(tube).c];
+      btn.setAttribute('aria-label', label);
+      tube.forEach((ball, k) => {
+        const el = document.createElement('span');
+        el.className = 'ball';
+        el.dataset.id = String(ball.id);
+        el.style.setProperty('--c', 'var(--c' + ball.c + ')');
+        el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="' + SYMBOLS[ball.c] + '"/></svg>';
+        if (i === S.sel && k === tube.length - 1) {
+          el.classList.add('lifted');
+          el.style.transform = 'translateY(' + (-liftFor(tube.length)) + 'px)';
+        }
+        btn.appendChild(el);
+      });
+      row.appendChild(btn);
+    });
+    if (reduceMotion) return;
+    board.querySelectorAll('.ball').forEach((el) => {
+      const old = before.get(el.dataset.id);
+      if (!old || !el.animate) return;
+      const now = el.getBoundingClientRect();
+      const dx = old.left - now.left;
+      const dy = old.top - now.top;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+      const rest = el.style.transform ? ' ' + el.style.transform : '';
+      const moved = movedId !== undefined && el.dataset.id === String(movedId);
+      let frames;
+      if (moved && Math.abs(dx) > 1) {
+        // Atravessa na altura da boca do tubo de destino e desce.
+        const rim = el.parentElement.getBoundingClientRect().top - ballSize * 0.8 - 6;
+        const midDy = Math.min(0, rim - now.top);
+        frames = [
+          { transform: 'translate(' + dx + 'px,' + dy + 'px)' },
+          { transform: 'translate(0px,' + midDy + 'px)', offset: 0.55 },
+          { transform: 'translate(0px,0px)' },
+        ];
+      } else {
+        frames = [
+          { transform: 'translate(' + dx + 'px,' + dy + 'px)' + rest },
+          { transform: 'translate(0px,0px)' + rest },
+        ];
+      }
+      el.animate(frames, { duration: moved ? 260 : 140, easing: 'cubic-bezier(.3,.7,.3,1)' });
+    });
+  }
+
+  function updateHud() {
+    const lvl = LEVELS[S.level];
+    $('levelNum').textContent = String(S.level + 1).padStart(2, '0');
+    $('challengeBadge').hidden = !lvl.c;
+    $('movesNum').textContent = String(S.moves);
+    $('undoCount').textContent = String(S.undos);
+    $('btnUndo').disabled = !S.history.length || S.undos <= 0;
+    $('btnExtra').disabled = S.extraUsed;
+    $('hint').textContent = HINTS[S.level] || (lvl.c ? 'Fase desafio: mais difícil que as vizinhas.' : '');
+  }
+
+  function updateStuckButtons() {
+    $('btnStuckUndo').disabled = !S.history.length || S.undos <= 0;
+    $('btnStuckExtra').disabled = S.extraUsed;
+  }
+
+  function buildLevelGrid() {
+    const grid = $('levelGrid');
+    grid.textContent = '';
+    LEVELS.forEach((lvl, i) => {
+      const b = document.createElement('button');
+      const locked = i >= S.progress.unlocked;
+      const stars = S.progress.stars[i];
+      b.type = 'button';
+      b.className = 'level-btn' + (lvl.c ? ' challenge' : '') + (i === S.level ? ' current' : '');
+      b.disabled = locked;
+      b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="s" aria-hidden="true">' +
+        (locked ? '' : '★'.repeat(stars) + '☆'.repeat(3 - stars)) + '</span>';
+      b.setAttribute('aria-label', 'Fase ' + (i + 1) + (lvl.c ? ', desafio' : '') +
+        (locked ? ', bloqueada' : ', ' + stars + ' de 3 estrelas'));
+      b.addEventListener('click', () => startLevel(i));
+      grid.appendChild(b);
+    });
+    $('optSymbols').checked = S.progress.symbols;
+  }
+
+  // ---------- Painéis ----------
+  function openOverlay(id) {
+    closeOverlays();
+    if (id === 'levelsOverlay') buildLevelGrid();
+    if (id === 'stuckOverlay') updateStuckButtons();
+    const el = $(id);
+    el.hidden = false;
+    const first = el.querySelector('button:not(:disabled)');
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function closeOverlays() {
+    document.querySelectorAll('.overlay').forEach((el) => { el.hidden = true; });
+  }
+
+  // ---------- Ajudas ----------
+  function buzz(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* sem vibração */ }
+  }
+
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    $('btnUndo').classList.remove('nudge');
+    $('btnExtra').classList.remove('nudge');
+    idleTimer = setTimeout(() => {
+      if (S.ended) return;
+      $('btnUndo').classList.add('nudge');
+      $('btnExtra').classList.add('nudge');
+    }, 20000);
+  }
+
+  // ---------- Início ----------
+  function start(data) {
+    S = { progress: loadProgress(), level: 0, tubes: [], sel: -1, moves: 0, undos: UNDOS, extraUsed: false, history: [], ended: false };
+    document.body.classList.toggle('symbols', S.progress.symbols);
+
+    $('board').addEventListener('click', (ev) => {
+      const tube = ev.target.closest('.tube');
+      if (tube) tapTube(Number(tube.dataset.i));
+    });
+    $('btnUndo').addEventListener('click', undo);
+    $('btnRestart').addEventListener('click', () => startLevel(S.level));
+    $('btnExtra').addEventListener('click', addTube);
+    $('btnLevels').addEventListener('click', () => openOverlay('levelsOverlay'));
+    $('btnCloseLevels').addEventListener('click', closeOverlays);
+    $('btnNext').addEventListener('click', () => {
+      if (S.level === LEVELS.length - 1) openOverlay('levelsOverlay');
+      else startLevel(S.level + 1);
+    });
+    $('btnAgain').addEventListener('click', () => startLevel(S.level));
+    $('btnStuckUndo').addEventListener('click', undo);
+    $('btnStuckExtra').addEventListener('click', addTube);
+    $('btnStuckAgain').addEventListener('click', () => startLevel(S.level));
+    $('optSymbols').addEventListener('change', (ev) => {
+      S.progress.symbols = ev.target.checked;
+      document.body.classList.toggle('symbols', S.progress.symbols);
+      saveProgress();
+    });
+    window.addEventListener('resize', () => { layout(); render(); });
+
+    const saved = data && data.v === 1 && Number.isInteger(data.level) && LEVELS[data.level] && Array.isArray(data.tubes) ? data : null;
+    if (saved) {
+      S.level = saved.level;
+      S.tubes = saved.tubes;
+      S.moves = saved.moves | 0;
+      S.undos = saved.undos | 0;
+      S.extraUsed = !!saved.extraUsed;
+      S.history = Array.isArray(saved.history) ? saved.history : [];
+      layout();
+      render();
+      updateHud();
+      resetIdle();
+      if (isSolved()) startLevel(S.level);
+    } else {
+      startLevel(Math.min(S.progress.unlocked, LEVELS.length) - 1);
+    }
+
+    const hot = window.claude && window.claude.hot;
+    if (hot && hot.snapshot) {
+      hot.snapshot(() => ({ v: 1, level: S.level, tubes: S.tubes, moves: S.moves, undos: S.undos, extraUsed: S.extraUsed, history: S.history }));
+    }
+  }
+
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.ready) hot.ready(start);
+  else start((hot && hot.data) || {});
+})();
+</script>
+<script>
+// Guarda o jogo no aparelho para abrir sem internet depois da primeira visita.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
