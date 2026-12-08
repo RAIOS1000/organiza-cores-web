@@ -430,6 +430,45 @@ body.symbols .ball svg { display: block; }
   min-height: 48px;
 }
 
+.wallet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+
+.coins-earned {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--c2);
+}
+
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.theme-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 1.5px solid var(--glass);
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+
+.theme-row .name { flex: 1; font-weight: 700; }
+.theme-row .dots { display: flex; gap: 3px; }
+.theme-row .dots i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+.theme-row .btn { min-height: 40px; padding: 0 12px; white-space: nowrap; }
+
 .switch input {
   width: 26px;
   height: 26px;
@@ -497,6 +536,7 @@ body.symbols .ball svg { display: block; }
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"/></svg>
     </div>
     <p id="winText"></p>
+    <p class="coins-earned" id="winCoins" hidden></p>
     <p class="small" id="winNote" hidden></p>
     <div class="panel-actions">
       <button class="btn primary" id="btnNext" type="button">Próxima fase</button>
@@ -517,11 +557,30 @@ body.symbols .ball svg { display: block; }
   </div>
 </div>
 
+<div class="overlay" id="themesOverlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="themesTitle">
+    <h2 id="themesTitle">Temas</h2>
+    <p class="small">Você tem <strong id="coinTotal2">0</strong> moedas. Ganhe mais concluindo fases e buscando 3 estrelas.</p>
+    <div class="theme-list" id="themeList"></div>
+    <div class="panel-actions">
+      <button class="btn primary" id="btnCloseThemes" type="button">Voltar</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="levelsOverlay" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
     <h2 id="levelsTitle">Fases</h2>
     <div class="level-grid" id="levelGrid"></div>
     <p class="legend">Borda tracejada marca as fases desafio. Concluir uma fase libera a seguinte.</p>
+    <div class="wallet">
+      <span><strong id="coinTotal">0</strong> moedas</span>
+      <button class="btn" id="btnThemes" type="button">Temas</button>
+    </div>
+    <label class="switch" for="optSound">
+      <span>Som</span>
+      <input type="checkbox" id="optSound">
+    </label>
     <label class="switch" for="optSymbols">
       <span>Mostrar um símbolo em cada cor</span>
       <input type="checkbox" id="optSymbols">
@@ -570,7 +629,64 @@ body.symbols .ball svg { display: block; }
 
   // ---------- Progresso guardado no aparelho ----------
   function freshProgress() {
-    return { stars: LEVELS.map(() => 0), best: LEVELS.map(() => 0), unlocked: 1, symbols: false };
+    return { stars: LEVELS.map(() => 0), best: LEVELS.map(() => 0), unlocked: 1, symbols: false, coins: 0, sound: true, theme: 'classico', owned: ['classico'] };
+  }
+
+  // Temas: mudam as cores das bolinhas e do fundo. Compram-se com as moedas ganhas nas fases.
+  const THEMES = [
+    { id: 'classico', name: 'Clássico', price: 0, ink: '#16193b', raised: '#21275a',
+      balls: ['#f0544f', '#ff9f1c', '#ffe066', '#3ddc97', '#4cc9f0', '#b388ff', '#ff7eb6', '#f7f3e8', '#2a9d8f', '#a47148'] },
+    { id: 'doces', name: 'Doces', price: 300, ink: '#3b1638', raised: '#5a2155',
+      balls: ['#ff8fa3', '#ffc49b', '#fff3a3', '#b8f2c9', '#a8e0ff', '#d4b8ff', '#ff5d8f', '#ffffff', '#7fd8be', '#c9a27e'] },
+    { id: 'frutas', name: 'Frutas', price: 600, ink: '#12301f', raised: '#1c4a30',
+      balls: ['#e63946', '#f77f00', '#fcd53f', '#80b918', '#4895ef', '#7b2cbf', '#ff70a6', '#fff8e7', '#2ec4b6', '#8d5524'] },
+    { id: 'planetas', name: 'Planetas', price: 900, ink: '#0b1026', raised: '#161d42',
+      balls: ['#d1495b', '#edae49', '#f6e27f', '#66a182', '#00a6d6', '#8e7dbe', '#f29ca3', '#e8e8f0', '#2e8b8b', '#9c6644'] },
+    { id: 'neon', name: 'Neon', price: 1200, ink: '#08080f', raised: '#15152b',
+      balls: ['#ff1744', '#ff9100', '#ffea00', '#00e676', '#00e5ff', '#d500f9', '#ff4081', '#ffffff', '#1de9b6', '#c6ff00'] },
+    { id: 'tesouro', name: 'Tesouro', price: 1500, ink: '#2b1d0e', raised: '#44301a',
+      balls: ['#c1121f', '#e09f3e', '#ffd700', '#2a9d5c', '#3a86ff', '#9d4edd', '#ff8fab', '#f5efe0', '#1b9aaa', '#b08968'] },
+  ];
+
+  function applyTheme() {
+    const t = THEMES.find((x) => x.id === S.progress.theme) || THEMES[0];
+    const st = document.documentElement.style;
+    t.balls.forEach((c, i) => st.setProperty('--c' + i, c));
+    st.setProperty('--ink', t.ink);
+    st.setProperty('--ink-raised', t.raised);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t.ink);
+  }
+
+  // Sons curtos feitos na hora, sem arquivos de áudio.
+  let audio = null;
+  function tone(freq, start, dur, type, vol) {
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    const t0 = audio.currentTime + start;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(audio.destination);
+    o.start(t0);
+    o.stop(t0 + dur + 0.02);
+  }
+  function sfx(kind) {
+    if (!S.progress.sound) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audio) audio = new Ctx();
+      if (audio.state === 'suspended') audio.resume();
+      if (kind === 'lift') tone(520, 0, 0.07, 'sine', 0.07);
+      else if (kind === 'drop') { tone(330, 0, 0.09, 'triangle', 0.14); tone(220, 0.03, 0.08, 'sine', 0.08); }
+      else if (kind === 'bad') tone(140, 0, 0.16, 'square', 0.06);
+      else if (kind === 'tube') { tone(660, 0, 0.1, 'triangle', 0.12); tone(880, 0.09, 0.16, 'triangle', 0.12); }
+      else if (kind === 'coin') { tone(988, 0, 0.08, 'square', 0.05); tone(1319, 0.07, 0.2, 'square', 0.05); }
+      else if (kind === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.24, 'triangle', 0.13));
+    } catch (e) { /* sem som: o jogo segue normal */ }
   }
 
   function loadProgress() {
@@ -584,6 +700,10 @@ body.symbols .ball svg { display: block; }
         });
         p.unlocked = Math.max(1, Math.min(LEVELS.length, raw.unlocked | 0));
         p.symbols = !!raw.symbols;
+        p.coins = Math.max(0, raw.coins | 0);
+        p.sound = raw.sound !== false;
+        if (Array.isArray(raw.owned)) p.owned = THEMES.filter((t) => t.price === 0 || raw.owned.includes(t.id)).map((t) => t.id);
+        if (p.owned.includes(raw.theme)) p.theme = raw.theme;
       }
     } catch (e) { /* sem armazenamento: o jogo funciona sem guardar */ }
     return p;
@@ -650,6 +770,7 @@ body.symbols .ball svg { display: block; }
     if (S.sel === -1) {
       if (!tube.length || isDone(tube)) return;
       S.sel = i;
+      sfx('lift');
       render();
       return;
     }
@@ -669,6 +790,7 @@ body.symbols .ball svg { display: block; }
     S.moves++;
     S.sel = -1;
     buzz(8);
+    sfx(isDone(tube) ? 'tube' : 'drop');
     render(ball.id);
     updateHud();
     afterMove();
@@ -676,6 +798,7 @@ body.symbols .ball svg { display: block; }
 
   function invalidMove(from) {
     buzz(30);
+    sfx('bad');
     const drop = () => {
       if (S.sel === from) {
         S.sel = -1;
@@ -714,6 +837,13 @@ body.symbols .ball svg { display: block; }
     const stars = starsFor(S.moves, lvl.r, S.extraUsed);
     const p = S.progress;
     S.ended = true;
+    // 20 moedas na primeira vez, 10 por estrela nova; fase desafio vale o dobro.
+    const newStars = Math.max(0, stars - p.stars[S.level]);
+    const earned = ((p.best[S.level] ? 0 : 20) + 10 * newStars) * (lvl.c ? 2 : 1);
+    p.coins += earned;
+    $('winCoins').textContent = '+' + earned + ' moedas';
+    $('winCoins').hidden = earned === 0;
+    sfx('win');
     p.stars[S.level] = Math.max(p.stars[S.level], stars);
     p.best[S.level] = p.best[S.level] ? Math.min(p.best[S.level], S.moves) : S.moves;
     p.unlocked = Math.max(p.unlocked, Math.min(LEVELS.length, S.level + 2));
@@ -873,7 +1003,48 @@ body.symbols .ball svg { display: block; }
     $('btnStuckExtra').disabled = S.extraUsed;
   }
 
+  function buildThemeList() {
+    const p = S.progress;
+    $('coinTotal').textContent = String(p.coins);
+    $('coinTotal2').textContent = String(p.coins);
+    const list = $('themeList');
+    list.textContent = '';
+    THEMES.forEach((t) => {
+      const row = document.createElement('div');
+      row.className = 'theme-row';
+      const dots = document.createElement('span');
+      dots.className = 'dots';
+      t.balls.slice(0, 5).forEach((c) => { const d = document.createElement('i'); d.style.background = c; dots.appendChild(d); });
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = t.name;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      b.dataset.theme = t.id;
+      const owned = p.owned.includes(t.id);
+      if (p.theme === t.id) { b.textContent = 'Em uso'; b.disabled = true; }
+      else if (owned) b.textContent = 'Usar';
+      else { b.textContent = t.price + ' moedas'; b.disabled = p.coins < t.price; }
+      b.addEventListener('click', () => {
+        if (!p.owned.includes(t.id)) {
+          if (p.coins < t.price) return;
+          p.coins -= t.price;
+          p.owned.push(t.id);
+          sfx('coin');
+        }
+        p.theme = t.id;
+        saveProgress();
+        applyTheme();
+        buildThemeList();
+      });
+      row.append(dots, name, b);
+      list.appendChild(row);
+    });
+  }
+
   function buildLevelGrid() {
+    buildThemeList();
     const grid = $('levelGrid');
     grid.textContent = '';
     LEVELS.forEach((lvl, i) => {
@@ -946,6 +1117,15 @@ body.symbols .ball svg { display: block; }
     $('btnStuckUndo').addEventListener('click', undo);
     $('btnStuckExtra').addEventListener('click', addTube);
     $('btnStuckAgain').addEventListener('click', () => startLevel(S.level));
+    $('optSound').checked = S.progress.sound;
+    $('optSound').addEventListener('change', (ev) => {
+      S.progress.sound = ev.target.checked;
+      saveProgress();
+      sfx('drop');
+    });
+    $('btnThemes').addEventListener('click', () => { buildThemeList(); openOverlay('themesOverlay'); });
+    $('btnCloseThemes').addEventListener('click', () => openOverlay('levelsOverlay'));
+    applyTheme();
     $('optSymbols').addEventListener('change', (ev) => {
       S.progress.symbols = ev.target.checked;
       document.body.classList.toggle('symbols', S.progress.symbols);
