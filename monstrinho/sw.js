@@ -1,6 +1,6 @@
 // Guarda os arquivos do jogo para ele abrir sem internet.
 // Tenta a rede primeiro, para sempre pegar a versão mais nova; sem rede, usa o que está guardado.
-const CACHE = 'monstrinho-emocoes-v1';
+const CACHE = 'monstrinho-emocoes-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', (event) => {
