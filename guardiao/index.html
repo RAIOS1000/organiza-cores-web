@@ -126,6 +126,13 @@ button{font-family:inherit}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mc{padding:10px 6px;min-height:58px;border:0;cursor:pointer;font-family:Cinzel;font-size:12px;letter-spacing:.03em;color:#3a1e08;background:linear-gradient(180deg,#f3e3bf,#d4b884);box-shadow:0 0 0 1px #8a6428;border-radius:2px}
 .mc.lock{background:rgba(40,28,16,.8);color:#6a5a40;cursor:default}
+/* loja */
+.eraList{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;text-align:left}
+.eraList div{padding:10px 12px;background:rgba(70,48,24,.6);box-shadow:0 0 0 1px #8a6428;border-radius:3px}
+.eraList b{display:block;font-family:Cinzel;font-size:15px;color:#ffe2a8}
+.eraList span{font-size:15px;color:#f0e4cc}
+.shopNote{font-size:15px!important}
+#shopMsg{min-height:18px;font-size:14px;color:#ffd0b0}
 /* histórias */
 #story{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.65));padding:0 12px calc(18px + env(safe-area-inset-bottom));cursor:pointer}
 #story.on{display:flex;animation:ovIn .3s ease}
@@ -180,6 +187,7 @@ button{font-family:inherit}
 <div id="card" class="ov"><div class="frame"><div class="new" style="display:none">NOVA CARTA</div><div class="tag"></div><h2></h2><div class="place"></div><canvas width="640" height="260"></canvas><div class="txt"></div><div class="count"></div><button class="btn">Continuar</button></div></div>
 <div id="enc" class="ov"><div class="frame"><h2>Enciclopédia</h2><div class="total"></div><div class="eras"></div><button class="btn" id="encBack">Voltar</button></div></div>
 <div id="panel" class="ov"><div class="frame"><h2></h2><p class="sub"></p><div class="stats"></div><div class="opts" style="align-items:center"><button class="btn" id="revive">Reviver</button><div class="ad" id="reviveAd">Uma vez por jornada</div><button class="btn" id="again">Tentar de novo</button><button class="btn dark small" id="toMenu">Menu</button></div></div></div>
+<div id="shop" class="ov"><div class="frame"><div class="era" style="position:static;text-align:center;font-size:12px;letter-spacing:.3em;margin-bottom:8px">JORNADA COMPLETA</div><h2>Continue atravessando o tempo</h2><p>Você libertou a Esfinge! Para seguir viagem, libere de uma vez as duas próximas épocas:</p><div class="eraList"><div><b>Grécia e Roma</b><span>Atenas, o Coliseu e o Minotauro de Bronze</span></div><div><b>China Imperial</b><span>A Cidade Proibida e o Dragão de Jade</span></div></div><p class="shopNote">Compra única: paga uma vez, é sua para sempre. Sem anúncios.</p><div class="opts" style="align-items:center"><button class="btn" id="buyBtn">Liberar</button><button class="btn dark small" id="testBuy" style="display:none">Liberar (só na versão de teste)</button><div class="row"><button class="btn dark small" id="restoreBtn">Restaurar compra</button><button class="btn dark small" id="shopClose">Agora não</button></div><div class="ad" id="shopMsg"></div></div></div></div>
 <div id="story"><div class="box"><div class="who"><i></i><span></span></div><p class="t"></p><div class="nx">Toque para continuar ▸</div></div></div>
 <div id="pause" class="ov"><div class="frame"><h2>Pausa</h2><p class="pw"></p><div class="opts" style="align-items:center"><button class="btn" id="resume">Continuar</button><div class="row"><button class="btn dark small" id="sndBtn2">Som: sim</button><button class="btn dark small" id="vibBtn2">Vibrar: sim</button></div><button class="btn dark small" id="quit">Sair para o menu</button></div></div></div>
 <script src="game.js"></script>

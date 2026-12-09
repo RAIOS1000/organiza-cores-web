@@ -1,6 +1,6 @@
 // Guarda os arquivos do jogo para ele abrir sem internet.
 // Tenta a rede primeiro, para sempre pegar a versão mais nova; sem rede, usa o que está guardado.
-const CACHE = 'guardiao-tempo-v2';
+const CACHE = 'guardiao-tempo-v3';
 const FILES = ['./', 'index.html', 'game.js', 'fonts/cinzel.woff2', 'fonts/cormorant.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', (event) => {
