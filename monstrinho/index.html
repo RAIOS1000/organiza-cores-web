@@ -26,7 +26,8 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .top .sp{flex:1}
 .rb{width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15);font-size:26px;display:grid;place-items:center;flex:none}
 .pill{background:#fff;border-radius:30px;padding:6px 16px;box-shadow:0 4px 0 rgba(0,0,0,.12);font-weight:800;white-space:nowrap}
-.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;min-height:0;overflow-y:auto;overflow-x:hidden;padding-bottom:4px}
+.stage>*{flex-shrink:0}.stage>.moni,.stage>#m{flex-shrink:1;min-height:90px}
 .moni{width:min(62vw,280px);height:auto;max-height:36vh;overflow:visible}
 .moni.big{width:min(70vw,320px);max-height:40vh}
 .say{font-size:clamp(20px,5vw,26px);font-weight:700;text-align:center;min-height:2.6em;max-width:30ch;text-wrap:balance}
@@ -115,7 +116,7 @@ h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:0;text-align:center;fo
 @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:1}100%{transform:translateY(-220px) scale(1.3);opacity:0}}
 .moni g.body{transform-box:fill-box;transform-origin:50% 100%}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
-@media (max-height:680px){.moni{max-height:28vh}.ch svg{width:66px;height:66px}.ch .em{font-size:38px}.scene .em{font-size:40px}.say{min-height:2em}}
+@media (max-height:680px){.moni{max-height:24vh}.map{gap:18px 10px}.house .em{font-size:34px}.ch svg{width:66px;height:66px}.ch .em{font-size:38px}.scene .em{font-size:40px}.say{min-height:2em}}
 </style>
 </head>
 <body>
@@ -244,7 +245,9 @@ const VERSAO = '1.0.0';
 const FAST = window.__fast ? 0.05 : 1;
 const C = CONTENT, EMO = C.emocoes, CASAS = C.casas, N = 6;
 const KEY = 'moni-v1';
-const st = {done: {}, stickers: [], acc: [], wear: [], items: [], voz: true, som: true, grande: false, fim: false};
+const GRATIS = 2; // casinhas liberadas sem compra
+const st = {done: {}, stickers: [], acc: [], wear: [], items: [], voz: true, som: true, grande: false, fim: false, completo: false};
+let preco = '', teste = false;
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const app = document.getElementById('app');
@@ -412,10 +415,12 @@ function showStart() {
   $('#go').onclick = () => { tone([440]); showMap(true); };
 }
 const feitas = id => st.done[id] || 0;
-const aberta = i => i === 0 || feitas(CASAS[i - 1].id) >= N;
+const paga = i => i >= GRATIS && !st.completo;
+const aberta = i => !paga(i) && (i === 0 || feitas(CASAS[i - 1].id) >= N);
 function showMap(first) {
   token++; tela = 'mapa'; setBg('#E9F7EF'); closeOverlays();
   const nextI = CASAS.findIndex((h, i) => aberta(i) && feitas(h.id) < N);
+  const fimGratis = nextI < 0 && !st.completo;
   app.innerHTML = topBar(false) + `<div class="stage">${monster(nextI < 0 ? 'feliz' : 'neutro', {acc: wearing()})}
     <div class="say"></div>
     <div class="row"><button class="btn2" id="quarto">🏠 Quarto</button><button class="btn2" id="espelho">🪞 Espelho</button></div>
@@ -429,11 +434,13 @@ function showMap(first) {
   $('#quarto').onclick = showRoom; $('#espelho').onclick = showMirror;
   app.querySelectorAll('.house').forEach(b => b.onclick = () => {
     const i = +b.dataset.i, h = CASAS[i];
+    if (paga(i)) { sSoft(); speak('Esta casinha está fechada. Peça para um adulto abrir!'); adultGate(loja); return; }
     if (!aberta(i)) { sSoft(); speak('Primeiro vamos terminar a casinha ' + CASAS[i - 1].nome + '.'); return; }
     tone([523, 784]); startRound(i, feitas(h.id) % N);
   });
-  if (nextI < 0) speak(first ? 'Oi de novo! Você já ajudou o Moni em todas as casinhas. Pode brincar de novo quando quiser!' : 'Escolha uma casinha para brincar de novo!');
-  else speak(first ? 'Oi! Eu sou o Moni. Toque na casinha que está pulando para brincar comigo!' : 'Escolha uma casinha!');
+  if (fimGratis) speak('Você terminou as casinhas abertas! Peça para um adulto abrir as outras quatro.');
+  else if (nextI < 0) speak(first ? 'Oi de novo! Você já ajudou o Moni em todas as casinhas. Pode brincar de novo quando quiser!' : 'Escolha uma casinha para brincar de novo!');
+  else speak(first ? 'Oi! Eu sou o Moni. Toque na casinha que pula para brincar comigo!' : 'Escolha uma casinha!');
 }
 function startRound(hi, ri) {
   token++; busy = false; tela = 'rodada';
@@ -610,24 +617,27 @@ function showAlbum() {
     <button class="btn" id="ok">OK</button>`, true);
   o.querySelector('#ok').onclick = () => o.remove();
 }
-function adultGate() {
+function adultGate(depois) {
+  if (typeof depois !== 'function') depois = settings;
   const nums = shuffle([17, 71, 7, 12]);
   const o = overlay(`<div class="say">Para adultos: toque no número dezessete.</div>
     <div class="gate">${nums.map(n => `<button data-n="${n}">${n}</button>`).join('')}</div><button class="opt" id="x">Fechar</button>`, true);
   o.querySelector('#x').onclick = () => o.remove();
-  o.querySelectorAll('.gate button').forEach(b => b.onclick = () => { o.remove(); if (+b.dataset.n === 17) settings(); });
+  o.querySelectorAll('.gate button').forEach(b => b.onclick = () => { o.remove(); if (+b.dataset.n === 17) depois(); });
 }
 function settings() {
   const o = overlay(`<div class="say">Ajustes</div>
     <button class="opt" id="v">Voz do Moni <span>${st.voz ? 'ligada' : 'desligada'}</span></button>
     <button class="opt" id="s">Sons <span>${st.som ? 'ligados' : 'desligados'}</span></button>
     <button class="opt" id="g">Letras maiores <span>${st.grande ? 'sim' : 'não'}</span></button>
+    <button class="opt" id="c">Jogo completo <span>${st.completo ? 'liberado' : 'liberar'}</span></button>
     <button class="opt" id="r">Apagar progresso <span>↺</span></button>
-    <p class="small">Este jogo não tem anúncios, não usa internet e não coleta nenhum dado. Versão ${VERSAO}.</p>
+    <p class="small">Este jogo não tem anúncios e não coleta nenhum dado. Versão ${VERSAO}.</p>
     <button class="btn" id="ok">OK</button>`, true);
   const re = () => { save(); o.remove(); settings(); };
   o.querySelector('#v').onclick = () => { st.voz = !st.voz; calar(); re(); };
   o.querySelector('#s').onclick = () => { st.som = !st.som; re(); };
+  o.querySelector('#c').onclick = () => { o.remove(); loja(); };
   o.querySelector('#g').onclick = () => { st.grande = !st.grande; document.body.classList.toggle('big', st.grande); re(); };
   o.querySelector('#r').onclick = () => {
     o.remove();
@@ -639,6 +649,48 @@ function settings() {
   };
   o.querySelector('#ok').onclick = () => o.remove();
 }
+// Loja: compra única feita pelos pais, pelo Google Play (só no aplicativo).
+function loja() {
+  closeOverlays();
+  if (st.completo) {
+    const o = overlay(`<div class="say">O jogo completo já está liberado. Obrigado!</div><button class="btn" id="ok">OK</button>`, true);
+    o.querySelector('#ok').onclick = () => o.remove(); return;
+  }
+  const temLoja = nativo && nativo.comprar;
+  const o = overlay(`<div class="say">Jogo completo</div>
+    <p style="margin:0">Libera as casinhas Vulcão, Caverna, Festa e Cozinha: mais 4 emoções, 24 figurinhas, roupinhas e enfeites para o quarto. Pagamento único, sem anúncios e sem assinatura.</p>
+    ${temLoja ? `<button class="btn" id="buy">Comprar${preco ? ' por ' + esc(preco) : ''}</button>
+      <button class="opt" id="rest">Já comprei: restaurar compra</button>
+      ${teste ? '<button class="opt" id="tst">Liberar (só na versão de teste)</button>' : ''}`
+    : `<p class="small">A compra é feita no aplicativo Monstrinho das Emoções, na Google Play.</p>`}
+    <button class="opt" id="x">Agora não</button>`, true);
+  o.querySelector('#x').onclick = () => o.remove();
+  if (temLoja) {
+    o.querySelector('#buy').onclick = () => { try { nativo.comprar(); } catch (e) {} };
+    o.querySelector('#rest').onclick = () => { try { nativo.restaurar(); } catch (e) {} o.querySelector('#rest').textContent = 'Procurando sua compra...'; };
+    const t = o.querySelector('#tst'); if (t) t.onclick = () => window.moniCompra(true, preco);
+  }
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+// Chamado pelo aplicativo Android quando a compra é confirmada, restaurada ou estornada.
+window.moniCompra = (tem, p, ehTeste) => {
+  if (p) preco = String(p);
+  if (ehTeste) teste = true;
+  if (tem === null || tem === undefined) return;
+  const antes = st.completo; st.completo = !!tem; save();
+  if (st.completo && !antes) {
+    closeOverlays(); sWin(); burst(['🎉', '⭐', '💗'], 14);
+    if (tela === 'mapa') showMap();
+    const o = overlay(`${monster('feliz', {acc: wearing(), cls: 'big'})}<div class="say"></div><button class="btn" id="ok">➜</button>`, true);
+    speak('Obrigado! Agora todas as casinhas estão abertas!', null, o.querySelector('.say'));
+    o.querySelector('#ok').onclick = () => { o.remove(); showMap(); };
+  } else if (tela === 'mapa') showMap();
+};
+window.moniCompraFalhou = msg => {
+  const o = overlay(`<div class="say">${esc(msg || 'A compra não foi concluída.')}</div><button class="btn" id="ok">OK</button>`, true);
+  o.querySelector('#ok').onclick = () => o.remove();
+};
+
 // Botão voltar do Android: fecha a janela aberta, volta ao mapa ou ao início; no início, sai.
 window.moniVoltar = () => {
   const os = overlays();
