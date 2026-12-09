@@ -34,6 +34,7 @@ h2{font-size:24px;margin:0;line-height:1.1}
 .lvgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .lvbtn{aspect-ratio:1;border-radius:16px;background:var(--navy);color:#fff;font-size:22px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #0e1638;line-height:1}
 .lvbtn small{font-size:12px;color:#ffcf3f;letter-spacing:1px;margin-top:4px}
+.lvbtn.shoplock{background:#3b4775}
 .lvbtn[disabled]{background:#9aa0b8;box-shadow:0 4px 0 #6d7390;cursor:default}
 .lvbtn:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 #0e1638}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -80,7 +81,9 @@ h2{font-size:24px;margin:0;line-height:1.1}
 .pb svg{width:30px;height:30px;margin-bottom:3px}
 .pb:active{transform:translateY(4px);box-shadow:0 1px 0 #0004}
 .pb:disabled{opacity:.4}
-.c-F{background:#2f80ed}.c-L{background:#9b51e0}.c-R{background:#e0519b}.c-J{background:#f2994a}.c-X2,.c-X3{background:#27ae60}.c-P{background:#7b3fd1}.c-W{background:#0fa3b1}
+.c-F{background:#2f80ed}.c-L{background:#9b51e0}.c-R{background:#e0519b}.c-J{background:#f2994a}.c-X2,.c-X3{background:#27ae60}.c-P{background:#7b3fd1}.c-W{background:#0fa3b1}.c-S,.c-T{background:#d35400}.c-Q{background:#16a085}.c-K{background:#c0392b}
+.qbox.fn2 .qhead b{color:#c0392b}
+.wtag{font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px;margin-left:6px;color:#fff;vertical-align:middle}.wt0{background:#2fbf71}.wt1{background:#2f80ed}.wt2{background:#f2994a}.wt3{background:#eb3b2f}
 .ctl{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
 .cb{min-height:58px;border-radius:18px;background:var(--card);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 5px 0 #0002;padding:6px 10px}
 .cb svg{width:24px;height:24px}
@@ -124,8 +127,13 @@ h2{font-size:24px;margin:0;line-height:1.1}
   <symbol id="i-X3" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-5l2-2v6h-6l2-2a4 4 0 0 0-7 3" fill="currentColor" opacity=".55"/><text x="12" y="21" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" font-family="Baloo 2,sans-serif">3×</text></symbol>
   <symbol id="i-P" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M7 9h6M7 12h10M7 15h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-W" viewBox="0 0 24 24"><path d="M3 12h11" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3"/><path d="M12 6l6 6-6 6z" fill="currentColor"/><rect x="19" y="3" width="3" height="18" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-S" viewBox="0 0 24 24"><rect x="2" y="3" width="4" height="18" rx="1" fill="currentColor" opacity=".55"/><path d="M9 21v-6a5 5 0 0 1 5-5h3V6l6 6-6 6v-4h-3a1 1 0 0 0-1 1v6z" fill="currentColor"/><text x="10" y="8" font-size="8" font-weight="800" fill="currentColor" font-family="Baloo 2,sans-serif">?</text></symbol>
+  <symbol id="i-T" viewBox="0 0 24 24"><rect x="18" y="3" width="4" height="18" rx="1" fill="currentColor" opacity=".55"/><path d="M15 21v-6a5 5 0 0 0-5-5H7V6l-6 6 6 6v-4h3a1 1 0 0 1 1 1v6z" fill="currentColor"/><text x="9" y="8" font-size="8" font-weight="800" fill="currentColor" font-family="Baloo 2,sans-serif">?</text></symbol>
+  <symbol id="i-Q" viewBox="0 0 24 24"><path d="M4 12a7 7 0 0 1 12-5l2-2v6h-6l2-2a4 4 0 0 0-7 3" fill="currentColor" opacity=".55"/><rect x="9" y="13" width="7" height="10" rx="2" fill="currentColor"/><rect x="11" y="11.5" width="3" height="2" fill="currentColor"/></symbol>
+  <symbol id="i-K" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2.6"/><text x="12" y="17" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor" font-family="Baloo 2,sans-serif">2</text></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-del" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 9l5 6m0-6l-5 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3" fill="#ffcf3f"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#ffcf3f" stroke-width="2.6"/><circle cx="12" cy="16" r="2" fill="#1e2a5a"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#ffcf3f" stroke="#1e2a5a" stroke-width="1.6"/><rect x="8.5" y="19" width="7" height="3" rx="1" fill="#1e2a5a"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 5.2l1.6 1.2-2 3.4-1.9-.7a8 8 0 0 1-2.2 1.3l-.3 2h-4l-.3-2a8 8 0 0 1-2.2-1.3l-1.9.7-2-3.4 1.6-1.2a8 8 0 0 1 0-2.6L2.3 9.9l2-3.4 1.9.7A8 8 0 0 1 8.4 6l.3-2h4l.3 2a8 8 0 0 1 2.2 1.3l1.9-.7 2 3.4-1.6 1.2a8 8 0 0 1 0 2.6z" fill="currentColor" fill-rule="evenodd"/></symbol>
@@ -173,6 +181,7 @@ h2{font-size:24px;margin:0;line-height:1.1}
   <button class="mb" id="goSet"><svg><use href="#i-gear"/></svg><span data-t="settings">Ajustes</span></button>
  </div>
  <div class="row"><span class="pill" id="totStars"></span></div>
+ <button class="cb play hidden" id="buyBanner" style="font-size:19px"></button>
  <div id="worlds" style="display:flex;flex-direction:column;gap:14px"></div>
  <p class="foot" data-t="footMenu">Seu progresso fica salvo neste aparelho. O jogo não coleta nenhum dado.</p>
 </div>
@@ -187,6 +196,7 @@ h2{font-size:24px;margin:0;line-height:1.1}
  <div class="board" id="board"><div class="grid" id="grid"></div><div class="bot" id="bot"></div></div>
  <div class="qbox on" id="qMain"><div class="qhead"><b data-t="program">Programa</b><span id="qcount"></span></div><div class="queue" id="queue" data-empty="Toque nas peças abaixo para montar o caminho" data-te="emptyMain" aria-live="polite"></div></div>
  <div class="qbox fn hidden" id="qFn"><div class="qhead"><b data-t="func">Função</b><span id="fcount"></span></div><div class="queue" id="fqueue" data-empty="Toque aqui e coloque as peças que a função vai fazer" data-te="emptyFn"></div></div>
+ <div class="qbox fn2 hidden" id="qFn2"><div class="qhead"><b data-t="func2">Função 2</b><span id="kcount"></span></div><div class="queue" id="kqueue" data-empty="Toque aqui e monte a Função 2" data-te="emptyFn2"></div></div>
  <div class="pal" id="pal"></div>
  <div class="ctl">
   <button class="cb" id="undo" aria-label="Apagar o último"><svg><use href="#i-del"/></svg></button>
@@ -213,6 +223,7 @@ h2{font-size:24px;margin:0;line-height:1.1}
  <div class="set"><span data-t="voice">Voz que lê as peças</span><button class="sw" data-k="voice" aria-label="Voz"></button></div>
  <div class="set"><span data-t="big">Letras maiores</span><button class="sw" data-k="big" aria-label="Letras maiores"></button></div>
  <div class="set"><span data-t="lang">Idioma</span><span class="row" id="langs" style="gap:6px"></span></div>
+ <div class="set hidden" id="restoreRow"><span data-t="restoreTxt">Já comprou?</span><button class="cb" id="restore" style="min-height:44px;font-size:16px" data-t="restore">Restaurar</button></div>
  <div class="set"><span data-t="reset">Começar tudo de novo</span><button class="cb" id="reset" style="min-height:44px;font-size:16px" data-t="erase">Apagar</button></div>
  <p class="foot" id="footSet"></p>
 </div>
@@ -222,9 +233,10 @@ h2{font-size:24px;margin:0;line-height:1.1}
 <script>
 // Motor do Robô Programador (puro, sem tela). Usado pelo jogo, pelo gerador de fases e pelos testes.
 // Peças: F andar, L virar à esquerda, R virar à direita, J pular, X2/X3 repetir a peça seguinte,
-// P chamar a função, W andar até parar, S se bloqueado, virar à direita.
+// Q repetir a peça seguinte até chegar, P função 1, K função 2, W andar até parar,
+// S se tiver parede vire à direita, T se tiver parede vire à esquerda.
 const DIRS = [[0,1],[1,0],[0,-1],[-1,0]]; // 0=direita 1=baixo 2=esquerda 3=cima
-const MAX_STEPS = 200;
+const MAX_STEPS = 400, MAX_DEPTH = 60;
 function parseLevel(lv){
   const rows = lv.map.map(r => r.split(''));
   let start = null, goal = null;
@@ -237,6 +249,7 @@ function parseLevel(lv){
 function cell(g, r, c){ return (g.rows[r] && g.rows[r][c]) || ' '; }
 function free(ch){ return ch === '.' || ch === 'E'; }
 function blocked(g, s){ const [dr, dc] = DIRS[s.d]; return !free(cell(g, s.r + dr, s.c + dc)); }
+const isRep = q => q === 'X2' || q === 'X3' || q === 'Q';
 // Um movimento simples. Devolve novo estado e resultado ('ok' | 'win' | 'crash' | 'fall').
 function step(g, s, cmd){
   let {r, c, d} = s;
@@ -257,55 +270,92 @@ function step(g, s, cmd){
   }
   return {r, c, d, res: (r === g.goal.r && c === g.goal.c) ? 'win' : 'ok'};
 }
-// Executa uma peça a partir de um estado. Empilha os passos em trace (com idx da fila principal e fidx da função).
-// Devolve o estado final; s.res diz se acabou ('win' | 'crash' | 'fall') ou pode seguir ('ok').
-function exec(g, s, cmd, fn, trace, idx, fidx){
-  if (cmd === 'P'){
-    for (let k = 0; k < fn.length; k++){
-      const q = fn[k];
-      if (q === 'X2' || q === 'X3'){
-        const nx = fn[k+1];
-        if (nx && nx[0] !== 'X' && nx !== 'P'){ for (let n = q === 'X2' ? 2 : 3; n > 0; n--){ s = exec(g, s, nx, fn, trace, idx, k+1); if (s.res !== 'ok') return s; } k++; }
-        continue;
+// Normaliza as funções: aceita só a lista da função 1 (formato antigo) ou {P: [...], K: [...]}.
+function fnsOf(f){ return Array.isArray(f) ? {P: f, K: []} : {P: (f && f.P) || [], K: (f && f.K) || []}; }
+// Quais funções cada lista pode chamar: K pode chamar P; P só chama P se a fase tiver recursão.
+function canCall(where, name, ctx){
+  if (where === 'main') return true;
+  if (where === 'K') return name === 'P';
+  if (where === 'P') return name === 'P' && ctx.rec;
+  return false;
+}
+// Executa uma lista de peças (fila principal ou corpo de função).
+function execList(g, s, list, where, ctx, trace, depth){
+  for (let k = 0; k < list.length; k++){
+    const q = list[k];
+    const mark = where === 'main' ? {idx: k} : {fidx: k, fwhich: where};
+    if (isRep(q)){
+      const nx = list[k+1];
+      if (!nx || isRep(nx) || ((nx === 'P' || nx === 'K') && !canCall(where, nx, ctx))) continue;
+      const nmark = where === 'main' ? {idx: k + 1} : {fidx: k + 1, fwhich: where};
+      if (q === 'Q'){
+        const seen = new Set();
+        while (true){
+          const key = s.r + ',' + s.c + ',' + s.d;
+          if (seen.has(key)) return {...s, res: 'loop'};
+          seen.add(key);
+          s = execOne(g, s, nx, where, ctx, trace, depth, nmark);
+          if (s.res !== 'ok') return s;
+          if (trace.length > MAX_STEPS) return {...s, res: 'loop'};
+        }
       }
-      if (q === 'P') continue; // sem função dentro da função
-      s = exec(g, s, q, fn, trace, idx, k);
-      if (s.res !== 'ok') return s;
+      for (let n = q === 'X2' ? 2 : 3; n > 0; n--){ s = execOne(g, s, nx, where, ctx, trace, depth, nmark); if (s.res !== 'ok') return s; }
+      k++;
+      continue;
     }
-    return s;
+    if ((q === 'P' || q === 'K') && !canCall(where, q, ctx)) continue;
+    s = execOne(g, s, q, where, ctx, trace, depth, mark);
+    if (s.res !== 'ok') return s;
+    if (trace.length > MAX_STEPS) return {...s, res: 'loop'};
+  }
+  return s;
+}
+// Executa uma peça. Mantém no rastro qual peça da fila principal (idx) e da função (fidx) está ativa.
+function execOne(g, s, cmd, where, ctx, trace, depth, mark){
+  const out = where === 'main' ? {idx: mark.idx} : {idx: ctx.mainIdx, fidx: mark.fidx, fwhich: mark.fwhich};
+  if (cmd === 'P' || cmd === 'K'){
+    if (depth >= MAX_DEPTH) return {...s, res: 'loop'};
+    const saved = ctx.mainIdx;
+    if (where === 'main') ctx.mainIdx = mark.idx;
+    const r = execList(g, s, ctx.fns[cmd], cmd, ctx, trace, depth + 1);
+    ctx.mainIdx = saved;
+    return r;
   }
   if (cmd === 'W'){
     let n = 0;
-    while (!blocked(g, s) && n++ < 50){ s = step(g, s, 'F'); trace.push({...s, idx, fidx, cmd: 'F'}); if (s.res !== 'ok') return s; }
-    if (n === 0) trace.push({...s, res: 'ok', idx, fidx, cmd: 'W'});
+    while (!blocked(g, s) && n++ < 50){ s = step(g, s, 'F'); trace.push({...s, ...out, cmd: 'F'}); if (s.res !== 'ok') return s; }
+    if (n === 0) trace.push({...s, res: 'ok', ...out, cmd: 'W'});
     return {...s, res: 'ok'};
   }
-  if (cmd === 'S'){
-    const t = blocked(g, s) ? {...step(g, s, 'R')} : {...s, res: 'ok'};
-    trace.push({...t, idx, fidx, cmd: 'S'});
+  if (cmd === 'S' || cmd === 'T'){
+    const t = blocked(g, s) ? step(g, s, cmd === 'S' ? 'R' : 'L') : {...s, res: 'ok'};
+    trace.push({...t, ...out, cmd});
     return t;
   }
   s = step(g, s, cmd);
-  trace.push({...s, idx, fidx, cmd});
+  trace.push({...s, ...out, cmd});
   return s;
 }
-// Roda a fila principal (e a função). Para no primeiro 'win', 'crash' ou 'fall'.
-function run(g, queue, fn = [], from){
-  let s = from ? {...from, res: 'ok'} : {r: g.start.r, c: g.start.c, d: g.dir, res: 'ok'};
+// Roda a fila principal com as funções. Resultado: 'win' | 'crash' | 'fall' | 'short' (parou antes) | 'loop' (ficou rodando).
+function run(g, queue, fns, from, opts){
+  const ctx = {fns: fnsOf(fns), rec: !!(opts && opts.rec), mainIdx: -1};
+  const s0 = from ? {...from, res: 'ok'} : {r: g.start.r, c: g.start.c, d: g.dir, res: 'ok'};
   const trace = [];
-  for (let i = 0; i < queue.length; i++){
-    const q = queue[i];
-    if (q === 'X2' || q === 'X3'){
-      const nx = queue[i+1];
-      if (nx && nx[0] !== 'X'){ for (let n = q === 'X2' ? 2 : 3; n > 0; n--){ s = exec(g, s, nx, fn, trace, i+1, -1); if (s.res !== 'ok') break; } i++; }
-    } else s = exec(g, s, q, fn, trace, i, -1);
-    if (s.res !== 'ok' || trace.length > MAX_STEPS) break;
-  }
+  const s = execList(g, s0, queue, 'main', ctx, trace, 0);
   const result = s.res === 'ok' ? 'short' : s.res;
   return {result, trace, end: s};
 }
 function starsFor(len, best){ return len <= best ? 3 : len <= best + 2 ? 2 : 1; }
-if (typeof module !== 'undefined') module.exports = {parseLevel, run, exec, step, starsFor, DIRS, cell, free, blocked};
+// Peças usadas: fila principal + funções que ela usa (direta ou indiretamente).
+function piecesUsed(queue, fns){
+  const f = fnsOf(fns);
+  let n = queue.length;
+  const usesK = queue.includes('K'), usesP = queue.includes('P') || (usesK && f.K.includes('P'));
+  if (usesK) n += f.K.length;
+  if (usesP) n += f.P.length;
+  return n;
+}
+if (typeof module !== 'undefined') module.exports = {parseLevel, run, step, starsFor, piecesUsed, DIRS, cell, free, blocked};
 
 // Textos do jogo em português, inglês e espanhol. A língua vem do aparelho e pode ser trocada nos Ajustes.
 const I18N = {
@@ -316,23 +366,26 @@ const I18N = {
   program: 'Programa', func: 'Função', of: (a, b) => `${a} de ${b}`,
   emptyMain: 'Toque nas peças abaixo para montar o caminho', emptyFn: 'Toque aqui e coloque as peças que a função vai fazer',
   clear: 'Limpar', play: 'Play', back: 'Voltar', hint: 'Dica', undo: 'Apagar o último', remove: n => `Tirar ${n}`,
-  cmd: {F: 'andar', L: 'virar à esquerda', R: 'virar à direita', J: 'pular', X2: 'repetir 2 vezes', X3: 'repetir 3 vezes', P: 'função', W: 'andar até parar'},
-  short: {F: 'Andar', L: 'Virar', R: 'Virar', J: 'Pular', X2: 'Repetir', X3: 'Repetir', P: 'Função', W: 'Até parar'},
-  worlds: {'Garagem': 'Garagem', 'Fábrica': 'Fábrica', 'Floresta': 'Floresta', 'Cidade': 'Cidade', 'Espaço': 'Espaço'},
-  worldInfo: {'Garagem': 'Ensine o robô a andar e virar.', 'Fábrica': 'Pule caixas e buracos.', 'Floresta': 'Use Repetir para caminhos longos.', 'Cidade': 'Crie funções: um bloco que guarda várias peças.', 'Espaço': 'Andar até parar: o robô anda sozinho até a parede.'},
-  tips: {0: 'Toque na seta de andar 3 vezes e aperte Play!', 1: 'As setas curvas viram o robô. Ele vira no lugar, sem andar.', 10: 'Peça nova: Pular! O robô pula por cima de uma caixa ou de um buraco.', 20: 'Peça nova: Repetir! Ela repete a peça que vem logo depois dela.', 30: 'Peça nova: Função! Toque na caixa Função e monte um pedaço do caminho. Depois use a peça Função no programa.', 31: 'Dica: Repetir seguido de Função repete o pedaço inteiro!', 40: 'Peça nova: Andar até parar! O robô anda sozinho até encontrar uma parede.'},
+  cmd: {F: 'andar', L: 'virar à esquerda', R: 'virar à direita', J: 'pular', X2: 'repetir 2 vezes', X3: 'repetir 3 vezes', P: 'função', W: 'andar até parar', S: 'se tiver parede, virar à direita', T: 'se tiver parede, virar à esquerda', Q: 'repetir até chegar', K: 'função 2'},
+  short: {F: 'Andar', L: 'Virar', R: 'Virar', J: 'Pular', X2: 'Repetir', X3: 'Repetir', P: 'Função', W: 'Até parar', S: 'Se parede', T: 'Se parede', Q: 'Até chegar', K: 'Função 2'},
+  worlds: {'Garagem': 'Garagem', 'Fábrica': 'Fábrica', 'Floresta': 'Floresta', 'Cidade': 'Cidade', 'Espaço': 'Espaço', 'Oceano': 'Oceano', 'Vulcão': 'Vulcão', 'Fábrica de robôs': 'Fábrica de robôs', 'Castelo': 'Castelo', 'Galáxia': 'Galáxia'},
+  worldInfo: {'Garagem': 'Ensine o robô a andar e virar.', 'Fábrica': 'Pule caixas e buracos.', 'Floresta': 'Use Repetir para caminhos longos.', 'Cidade': 'Crie funções: um bloco que guarda várias peças.', 'Espaço': 'Andar até parar: o robô anda sozinho até a parede.', 'Oceano': 'Condições: o robô olha a parede e decide para onde virar.', 'Vulcão': 'Repetir até chegar: repete sem parar até a bateria.', 'Fábrica de robôs': 'Duas funções: uma função pode usar a outra.', 'Castelo': 'Caça aos erros: o programa está pronto, mas tem um erro. Conserte!', 'Galáxia': 'Recursão: a função chama ela mesma.'},
+  tips: {0: 'Toque na seta de andar 3 vezes e aperte Play!', 1: 'As setas curvas viram o robô. Ele vira no lugar, sem andar.', 10: 'Peça nova: Pular! O robô pula por cima de uma caixa ou de um buraco.', 20: 'Peça nova: Repetir! Ela repete a peça que vem logo depois dela.', 30: 'Peça nova: Função! Toque na caixa Função e monte um pedaço do caminho. Depois use a peça Função no programa.', 31: 'Dica: Repetir seguido de Função repete o pedaço inteiro!', 40: 'Peça nova: Andar até parar! O robô anda sozinho até encontrar uma parede.', 50: 'Peças novas: Se parede! O robô só vira se tiver uma parede na frente dele. Ele decide sozinho.', 60: 'Peça nova: Repetir até chegar! Ela repete a peça seguinte até o robô chegar na bateria.', 70: 'Peça nova: Função 2! Ela pode usar a Função 1 dentro dela.', 80: 'Caça aos erros! O programa já está montado, mas tem uma peça errada. Aperte Play, veja onde o robô erra e troque a peça.', 90: 'Nível experiente: Recursão! Coloque a peça Função dentro da própria função. Ela se repete até chegar.'},
   limit: (n, fn) => `Nesta fase o programa só cabe ${n} peças.${fn ? ' Use a Função!' : ''}`,
   hintFn: 'Dica: a função já está pronta. Agora monte o programa usando a peça Função!', hintMain: 'Dica: o programa começa assim. Continue daqui!',
+  func2: 'Função 2', emptyFn2: 'Toque aqui e monte a Função 2 (ela pode usar a Função)', loop: 'O robô ficou rodando em círculos! Mude o programa para ele sair do lugar.', levelTags: ['Iniciante', 'Intermediário', 'Avançado', 'Experiente'], rank: t => `Nível ${t}`,
+  fixIt: 'Este programa tem um erro. Aperte Play e descubra onde!', hintBug: 'Dica: a peça que treme está errada, ou falta uma peça bem ali.',
   crash: 'Opa, o robô bateu! Mude as peças e tente de novo.', fall: 'Ih, o robô caiu! Tente outro caminho.', shortRun: 'Quase! O robô parou antes da bateria. Coloque mais peças.',
   great: 'Incrível!', good: 'Muito bem!', perfect: 'Programa perfeito!', used: (u, b) => `Você usou ${u} peças. Dá para chegar com ${b}!`,
   sayGreat: 'Incrível! Três estrelas!', sayGood: 'Muito bem!', finished: 'Você terminou todas as fases! Parabéns!',
   next: 'Próxima fase', again: 'Jogar de novo', levels: 'Ver fases', newMedal: n => `Medalha nova: ${n}`, newItem: n => `Oficina: ${n} liberado`,
   shopTitle: 'Oficina do robô', youHave: n => `Você tem ${n} estrelas`, paints: 'Pinturas', hats: 'Acessórios', using: 'Usando', open: 'Liberado',
-  items: {azul: 'Azul', verde: 'Verde', laranja: 'Laranja', roxo: 'Roxo', rosa: 'Rosa', vermelho: 'Vermelho', ouro: 'Ouro', '': 'Nada', bone: 'Boné', oculos: 'Óculos', coroa: 'Coroa', cartola: 'Cartola'},
-  medalList: [['Primeiro programa', 'Passe a primeira fase.'], ['Sem ajuda', 'Passe 10 fases sem usar dica.'], ['Mecânico', 'Termine a Garagem.'], ['Pulo perfeito', 'Termine a Fábrica.'], ['Mestre da repetição', 'Termine a Floresta.'], ['Criador de funções', 'Termine a Cidade.'], ['Astronauta', 'Termine o Espaço.'], ['Perfeccionista', 'Ganhe 3 estrelas em todas as fases de um mundo.'], ['Colecionador', 'Junte 75 estrelas.'], ['Gênio da programação', 'Junte todas as 150 estrelas.']],
+  items: {mar: 'Mar', noite: 'Noite', diamante: 'Diamante', azul: 'Azul', verde: 'Verde', laranja: 'Laranja', roxo: 'Roxo', rosa: 'Rosa', vermelho: 'Vermelho', ouro: 'Ouro', '': 'Nada', bone: 'Boné', oculos: 'Óculos', coroa: 'Coroa', cartola: 'Cartola'},
+  medalList: [['Primeiro programa', 'Passe a primeira fase.'], ['Sem ajuda', 'Passe 10 fases sem usar dica.'], ['Mecânico', 'Termine a Garagem.'], ['Pulo perfeito', 'Termine a Fábrica.'], ['Mestre da repetição', 'Termine a Floresta.'], ['Criador de funções', 'Termine a Cidade.'], ['Astronauta', 'Termine o Espaço.'], ['Perfeccionista', 'Ganhe 3 estrelas em todas as fases de um mundo.'], ['Colecionador', 'Junte 150 estrelas.'], ['Gênio da programação', 'Junte todas as 300 estrelas.'], ['Explorador do mar', 'Termine o Oceano.'], ['Coração de fogo', 'Termine o Vulcão.'], ['Engenheiro de robôs', 'Termine a Fábrica de robôs.'], ['Caçador de bugs', 'Termine o Castelo.'], ['Programador experiente', 'Termine a Galáxia.']],
   sound: 'Sons', voice: 'Voz que lê as peças', big: 'Letras maiores', lang: 'Idioma', reset: 'Começar tudo de novo', erase: 'Apagar',
   footSet: v => `Robô Programador, versão ${v}. Feito para crianças de 5 a 12 anos. Sem anúncios e sem coleta de dados. Fonte Baloo 2 (SIL Open Font License).`,
-  adults: 'Pergunta para adultos', resetQ: (a, b) => `Isto apaga todas as estrelas. Quanto é ${a} × ${b}?`, cancel: 'Cancelar',
+  adults: 'Pergunta para adultos', resetQ: 'Isto apaga todas as estrelas.', gateQ: (a, b) => `Quanto é ${a} × ${b}?`, cancel: 'Cancelar',
+  shopWorlds: 'Mundos 2 a 10', buyPitch: 'Mais 90 fases, do iniciante ao experiente: pulos, repetições, funções, condições, caça aos erros e recursão. Pagamento único, sem anúncios.', askAdult: 'Pedir a um adulto', notNow: 'Agora não', buyGate: 'Para comprar os mundos 2 a 10:', opening: 'Abrindo a Google Play...', buyOk: 'Pronto! Todos os mundos foram liberados.', buyPending: 'O pagamento está sendo processado. Os mundos abrem assim que ele for confirmado.', buyError: 'Não foi possível abrir a compra agora. Verifique a internet e tente de novo.', unlockAll: 'Liberar todos os mundos', restoreTxt: 'Já comprou em outro celular?', restore: 'Restaurar',
   voiceLang: 'pt-BR', names: null
  },
  en: {
@@ -342,25 +395,28 @@ const I18N = {
   program: 'Program', func: 'Function', of: (a, b) => `${a} of ${b}`,
   emptyMain: 'Tap the pieces below to build the path', emptyFn: 'Tap here and add the pieces the function will do',
   clear: 'Clear', play: 'Play', back: 'Back', hint: 'Hint', undo: 'Delete last', remove: n => `Remove ${n}`,
-  cmd: {F: 'forward', L: 'turn left', R: 'turn right', J: 'jump', X2: 'repeat 2 times', X3: 'repeat 3 times', P: 'function', W: 'go until stop'},
-  short: {F: 'Go', L: 'Turn', R: 'Turn', J: 'Jump', X2: 'Repeat', X3: 'Repeat', P: 'Function', W: 'Until stop'},
-  worlds: {'Garagem': 'Garage', 'Fábrica': 'Factory', 'Floresta': 'Forest', 'Cidade': 'City', 'Espaço': 'Space'},
-  worldInfo: {'Garagem': 'Teach the robot to move and turn.', 'Fábrica': 'Jump over boxes and holes.', 'Floresta': 'Use Repeat for long paths.', 'Cidade': 'Make functions: one block that holds many pieces.', 'Espaço': 'Go until stop: the robot moves on its own until a wall.'},
-  tips: {0: 'Tap the forward arrow 3 times and press Play!', 1: 'The curved arrows turn the robot. It turns in place without moving.', 10: 'New piece: Jump! The robot jumps over a box or a hole.', 20: 'New piece: Repeat! It repeats the piece right after it.', 30: 'New piece: Function! Tap the Function box and build part of the path. Then use the Function piece in the program.', 31: 'Hint: Repeat followed by Function repeats the whole part!', 40: 'New piece: Go until stop! The robot moves on its own until it finds a wall.'},
+  cmd: {F: 'forward', L: 'turn left', R: 'turn right', J: 'jump', X2: 'repeat 2 times', X3: 'repeat 3 times', P: 'function', W: 'go until stop', S: 'if wall, turn right', T: 'if wall, turn left', Q: 'repeat until there', K: 'function 2'},
+  short: {F: 'Go', L: 'Turn', R: 'Turn', J: 'Jump', X2: 'Repeat', X3: 'Repeat', P: 'Function', W: 'Until stop', S: 'If wall', T: 'If wall', Q: 'Until there', K: 'Function 2'},
+  worlds: {'Garagem': 'Garage', 'Fábrica': 'Factory', 'Floresta': 'Forest', 'Cidade': 'City', 'Espaço': 'Space', 'Oceano': 'Ocean', 'Vulcão': 'Volcano', 'Fábrica de robôs': 'Robot Factory', 'Castelo': 'Castle', 'Galáxia': 'Galaxy'},
+  worldInfo: {'Garagem': 'Teach the robot to move and turn.', 'Fábrica': 'Jump over boxes and holes.', 'Floresta': 'Use Repeat for long paths.', 'Cidade': 'Make functions: one block that holds many pieces.', 'Espaço': 'Go until stop: the robot moves on its own until a wall.', 'Oceano': 'Conditions: the robot checks for a wall and decides where to turn.', 'Vulcão': 'Repeat until there: repeats nonstop until the battery.', 'Fábrica de robôs': 'Two functions: one function can use the other.', 'Castelo': 'Bug hunt: the program is ready, but it has a mistake. Fix it!', 'Galáxia': 'Recursion: the function calls itself.'},
+  tips: {0: 'Tap the forward arrow 3 times and press Play!', 1: 'The curved arrows turn the robot. It turns in place without moving.', 10: 'New piece: Jump! The robot jumps over a box or a hole.', 20: 'New piece: Repeat! It repeats the piece right after it.', 30: 'New piece: Function! Tap the Function box and build part of the path. Then use the Function piece in the program.', 31: 'Hint: Repeat followed by Function repeats the whole part!', 40: 'New piece: Go until stop! The robot moves on its own until it finds a wall.', 50: 'New pieces: If wall! The robot only turns if there is a wall in front of it. It decides on its own.', 60: 'New piece: Repeat until there! It repeats the next piece until the robot reaches the battery.', 70: 'New piece: Function 2! It can use Function 1 inside it.', 80: 'Bug hunt! The program is already built, but one piece is wrong. Press Play, see where the robot goes wrong and swap the piece.', 90: 'Expert level: Recursion! Put the Function piece inside the function itself. It repeats until it gets there.'},
   limit: (n, fn) => `In this level the program only fits ${n} pieces.${fn ? ' Use the Function!' : ''}`,
   hintFn: 'Hint: the function is ready. Now build the program using the Function piece!', hintMain: 'Hint: the program starts like this. Keep going!',
+  func2: 'Function 2', emptyFn2: 'Tap here and build Function 2 (it can use Function)', loop: 'The robot kept going in circles! Change the program so it gets out.', levelTags: ['Beginner', 'Intermediate', 'Advanced', 'Expert'], rank: t => `${t} level`,
+  fixIt: 'This program has a mistake. Press Play and find where!', hintBug: 'Hint: the shaking piece is wrong, or a piece is missing right there.',
   crash: 'Oops, the robot bumped! Change the pieces and try again.', fall: 'Uh-oh, the robot fell! Try another path.', shortRun: 'Almost! The robot stopped before the battery. Add more pieces.',
   great: 'Amazing!', good: 'Well done!', perfect: 'Perfect program!', used: (u, b) => `You used ${u} pieces. You can do it with ${b}!`,
   sayGreat: 'Amazing! Three stars!', sayGood: 'Well done!', finished: 'You finished every level! Congratulations!',
   next: 'Next level', again: 'Play again', levels: 'See levels', newMedal: n => `New medal: ${n}`, newItem: n => `Workshop: ${n} unlocked`,
   shopTitle: 'Robot workshop', youHave: n => `You have ${n} stars`, paints: 'Paint', hats: 'Accessories', using: 'Wearing', open: 'Unlocked',
-  items: {azul: 'Blue', verde: 'Green', laranja: 'Orange', roxo: 'Purple', rosa: 'Pink', vermelho: 'Red', ouro: 'Gold', '': 'None', bone: 'Cap', oculos: 'Glasses', coroa: 'Crown', cartola: 'Top hat'},
-  medalList: [['First program', 'Finish the first level.'], ['No help', 'Finish 10 levels without hints.'], ['Mechanic', 'Finish the Garage.'], ['Perfect jump', 'Finish the Factory.'], ['Repeat master', 'Finish the Forest.'], ['Function maker', 'Finish the City.'], ['Astronaut', 'Finish Space.'], ['Perfectionist', 'Get 3 stars on every level of a world.'], ['Collector', 'Collect 75 stars.'], ['Coding genius', 'Collect all 150 stars.']],
+  items: {mar: 'Sea', noite: 'Night', diamante: 'Diamond', azul: 'Blue', verde: 'Green', laranja: 'Orange', roxo: 'Purple', rosa: 'Pink', vermelho: 'Red', ouro: 'Gold', '': 'None', bone: 'Cap', oculos: 'Glasses', coroa: 'Crown', cartola: 'Top hat'},
+  medalList: [['First program', 'Finish the first level.'], ['No help', 'Finish 10 levels without hints.'], ['Mechanic', 'Finish the Garage.'], ['Perfect jump', 'Finish the Factory.'], ['Repeat master', 'Finish the Forest.'], ['Function maker', 'Finish the City.'], ['Astronaut', 'Finish Space.'], ['Perfectionist', 'Get 3 stars on every level of a world.'], ['Collector', 'Collect 150 stars.'], ['Coding genius', 'Collect all 300 stars.'], ['Ocean explorer', 'Finish the Ocean.'], ['Heart of fire', 'Finish the Volcano.'], ['Robot engineer', 'Finish the Robot Factory.'], ['Bug hunter', 'Finish the Castle.'], ['Expert coder', 'Finish the Galaxy.']],
   sound: 'Sounds', voice: 'Voice that reads the pieces', big: 'Bigger text', lang: 'Language', reset: 'Start over', erase: 'Erase',
   footSet: v => `Robot Coder, version ${v}. Made for kids aged 5 to 12. No ads and no data collection. Font Baloo 2 (SIL Open Font License).`,
-  adults: 'Question for grown-ups', resetQ: (a, b) => `This erases all stars. What is ${a} × ${b}?`, cancel: 'Cancel',
+  adults: 'Question for grown-ups', resetQ: 'This erases all stars.', gateQ: (a, b) => `What is ${a} × ${b}?`, cancel: 'Cancel',
+  shopWorlds: 'Worlds 2 to 10', buyPitch: '90 more levels, from beginner to expert: jumps, repeats, functions, conditions, bug hunts and recursion. One-time payment, no ads.', askAdult: 'Ask a grown-up', notNow: 'Not now', buyGate: 'To buy worlds 2 to 10:', opening: 'Opening Google Play...', buyOk: 'Done! All worlds are unlocked.', buyPending: 'The payment is being processed. The worlds open as soon as it is confirmed.', buyError: 'Could not open the purchase now. Check the internet and try again.', unlockAll: 'Unlock all worlds', restoreTxt: 'Bought on another phone?', restore: 'Restore',
   voiceLang: 'en-US',
-  names: ['First steps', 'The curve', 'Zigzag', 'Around the corner', 'Messy garage', 'Tools', 'Parking lot', 'Flat tire', 'Repair shop', 'Garage exit', 'The jump', 'Boxes', 'Shortcut', 'Conveyor belt', 'Holes', 'Box pile', 'Warehouse', 'Bouncy', 'Assembly line', 'Factory boss', 'Corridor', 'Snail', 'Trail', 'Creek', 'Rabbit hole', 'Log bridge', 'Mushrooms', 'Clearing', 'Giant tree', 'Forest finale', 'Little stairs', 'City block', 'Crosswalk', 'Plaza', 'Traffic light', 'Crooked streets', 'Buildings', 'Park', 'Traffic', 'Downtown', 'Liftoff', 'Moon', 'Crater', 'Space station', 'Asteroids', 'Mars', 'Rings', 'Comet', 'Black hole', 'Back home']
+  names: ['First steps', 'The curve', 'Zigzag', 'Around the corner', 'Messy garage', 'Tools', 'Parking lot', 'Flat tire', 'Repair shop', 'Garage exit', 'The jump', 'Boxes', 'Shortcut', 'Conveyor belt', 'Holes', 'Box pile', 'Warehouse', 'Bouncy', 'Assembly line', 'Factory boss', 'Corridor', 'Snail', 'Trail', 'Creek', 'Rabbit hole', 'Log bridge', 'Mushrooms', 'Clearing', 'Giant tree', 'Forest finale', 'Little stairs', 'City block', 'Crosswalk', 'Plaza', 'Traffic light', 'Crooked streets', 'Buildings', 'Park', 'Traffic', 'Downtown', 'Liftoff', 'Moon', 'Crater', 'Space station', 'Asteroids', 'Mars', 'Rings', 'Comet', 'Black hole', 'Back home', 'Low tide', 'Reef', 'Corals', 'Octopus', 'Sea cave', 'Sunken ship', 'Current', 'Shark', 'Deep trench', 'Sea treasure', 'Smoke', 'Lava', 'Hot rocks', 'Magma tunnel', 'Geyser', 'Burning crater', 'River of fire', 'Eruption', 'Heart of the volcano', 'Volcano top', 'Double belt', 'Assembly', 'Gears', 'Parts', 'Robots in line', 'Welding', 'Control room', 'New line', 'Supervisor', 'Factory complete', 'Gate', 'Drawbridge', 'Tower', 'Great hall', 'Dungeon', 'Library', 'Trap', 'Staircase', 'Throne room', 'Bug dragon', 'Orbit', 'Nebula', 'Spiral', 'Shooting star', 'Satellite', 'Constellation', 'Supernova', 'Milky Way', 'Universe', 'Master coder']
  },
  es: {
   title: 'Robot Programador', shop: 'Taller', medals: 'Medallas', settings: 'Ajustes',
@@ -369,25 +425,28 @@ const I18N = {
   program: 'Programa', func: 'Función', of: (a, b) => `${a} de ${b}`,
   emptyMain: 'Toca las piezas de abajo para armar el camino', emptyFn: 'Toca aquí y pon las piezas que hará la función',
   clear: 'Borrar', play: 'Play', back: 'Volver', hint: 'Pista', undo: 'Borrar la última', remove: n => `Quitar ${n}`,
-  cmd: {F: 'avanzar', L: 'girar a la izquierda', R: 'girar a la derecha', J: 'saltar', X2: 'repetir 2 veces', X3: 'repetir 3 veces', P: 'función', W: 'avanzar hasta parar'},
-  short: {F: 'Avanzar', L: 'Girar', R: 'Girar', J: 'Saltar', X2: 'Repetir', X3: 'Repetir', P: 'Función', W: 'Hasta parar'},
-  worlds: {'Garagem': 'Garaje', 'Fábrica': 'Fábrica', 'Floresta': 'Bosque', 'Cidade': 'Ciudad', 'Espaço': 'Espacio'},
-  worldInfo: {'Garagem': 'Enseña al robot a avanzar y girar.', 'Fábrica': 'Salta cajas y agujeros.', 'Floresta': 'Usa Repetir para caminos largos.', 'Cidade': 'Crea funciones: un bloque que guarda varias piezas.', 'Espaço': 'Avanzar hasta parar: el robot avanza solo hasta la pared.'},
-  tips: {0: '¡Toca la flecha de avanzar 3 veces y pulsa Play!', 1: 'Las flechas curvas giran el robot. Gira en su lugar, sin avanzar.', 10: '¡Pieza nueva: Saltar! El robot salta sobre una caja o un agujero.', 20: '¡Pieza nueva: Repetir! Repite la pieza que viene justo después.', 30: '¡Pieza nueva: Función! Toca la caja Función y arma un trozo del camino. Luego usa la pieza Función en el programa.', 31: 'Pista: ¡Repetir seguido de Función repite el trozo entero!', 40: '¡Pieza nueva: Avanzar hasta parar! El robot avanza solo hasta encontrar una pared.'},
+  cmd: {F: 'avanzar', L: 'girar a la izquierda', R: 'girar a la derecha', J: 'saltar', X2: 'repetir 2 veces', X3: 'repetir 3 veces', P: 'función', W: 'avanzar hasta parar', S: 'si hay pared, girar a la derecha', T: 'si hay pared, girar a la izquierda', Q: 'repetir hasta llegar', K: 'función 2'},
+  short: {F: 'Avanzar', L: 'Girar', R: 'Girar', J: 'Saltar', X2: 'Repetir', X3: 'Repetir', P: 'Función', W: 'Hasta parar', S: 'Si pared', T: 'Si pared', Q: 'Hasta llegar', K: 'Función 2'},
+  worlds: {'Garagem': 'Garaje', 'Fábrica': 'Fábrica', 'Floresta': 'Bosque', 'Cidade': 'Ciudad', 'Espaço': 'Espacio', 'Oceano': 'Océano', 'Vulcão': 'Volcán', 'Fábrica de robôs': 'Fábrica de robots', 'Castelo': 'Castillo', 'Galáxia': 'Galaxia'},
+  worldInfo: {'Garagem': 'Enseña al robot a avanzar y girar.', 'Fábrica': 'Salta cajas y agujeros.', 'Floresta': 'Usa Repetir para caminos largos.', 'Cidade': 'Crea funciones: un bloque que guarda varias piezas.', 'Espaço': 'Avanzar hasta parar: el robot avanza solo hasta la pared.', 'Oceano': 'Condiciones: el robot mira si hay pared y decide hacia dónde girar.', 'Vulcão': 'Repetir hasta llegar: repite sin parar hasta la batería.', 'Fábrica de robôs': 'Dos funciones: una función puede usar la otra.', 'Castelo': 'Caza de errores: el programa está listo, pero tiene un error. ¡Arréglalo!', 'Galáxia': 'Recursión: la función se llama a sí misma.'},
+  tips: {0: '¡Toca la flecha de avanzar 3 veces y pulsa Play!', 1: 'Las flechas curvas giran el robot. Gira en su lugar, sin avanzar.', 10: '¡Pieza nueva: Saltar! El robot salta sobre una caja o un agujero.', 20: '¡Pieza nueva: Repetir! Repite la pieza que viene justo después.', 30: '¡Pieza nueva: Función! Toca la caja Función y arma un trozo del camino. Luego usa la pieza Función en el programa.', 31: 'Pista: ¡Repetir seguido de Función repite el trozo entero!', 40: '¡Pieza nueva: Avanzar hasta parar! El robot avanza solo hasta encontrar una pared.', 50: '¡Piezas nuevas: Si pared! El robot solo gira si hay una pared delante. Decide solo.', 60: '¡Pieza nueva: Repetir hasta llegar! Repite la pieza siguiente hasta que el robot llegue a la batería.', 70: '¡Pieza nueva: Función 2! Puede usar la Función 1 dentro de ella.', 80: '¡Caza de errores! El programa ya está armado, pero una pieza está mal. Pulsa Play, mira dónde falla el robot y cambia la pieza.', 90: 'Nivel experto: ¡Recursión! Pon la pieza Función dentro de la propia función. Se repite hasta llegar.'},
   limit: (n, fn) => `En este nivel el programa solo admite ${n} piezas.${fn ? ' ¡Usa la Función!' : ''}`,
   hintFn: 'Pista: la función ya está lista. ¡Ahora arma el programa usando la pieza Función!', hintMain: 'Pista: el programa empieza así. ¡Sigue desde aquí!',
+  func2: 'Función 2', emptyFn2: 'Toca aquí y arma la Función 2 (puede usar la Función)', loop: '¡El robot se quedó dando vueltas! Cambia el programa para que salga.', levelTags: ['Principiante', 'Intermedio', 'Avanzado', 'Experto'], rank: t => `Nivel ${t.toLowerCase()}`,
+  fixIt: 'Este programa tiene un error. ¡Pulsa Play y descubre dónde!', hintBug: 'Pista: la pieza que tiembla está mal, o falta una pieza justo ahí.',
   crash: '¡Uy, el robot chocó! Cambia las piezas e inténtalo de nuevo.', fall: '¡Ay, el robot se cayó! Prueba otro camino.', shortRun: '¡Casi! El robot se detuvo antes de la batería. Pon más piezas.',
   great: '¡Increíble!', good: '¡Muy bien!', perfect: '¡Programa perfecto!', used: (u, b) => `Usaste ${u} piezas. ¡Se puede con ${b}!`,
   sayGreat: '¡Increíble! ¡Tres estrellas!', sayGood: '¡Muy bien!', finished: '¡Terminaste todos los niveles! ¡Felicidades!',
   next: 'Siguiente nivel', again: 'Jugar de nuevo', levels: 'Ver niveles', newMedal: n => `Medalla nueva: ${n}`, newItem: n => `Taller: ${n} desbloqueado`,
   shopTitle: 'Taller del robot', youHave: n => `Tienes ${n} estrellas`, paints: 'Pinturas', hats: 'Accesorios', using: 'En uso', open: 'Desbloqueado',
-  items: {azul: 'Azul', verde: 'Verde', laranja: 'Naranja', roxo: 'Morado', rosa: 'Rosa', vermelho: 'Rojo', ouro: 'Oro', '': 'Nada', bone: 'Gorra', oculos: 'Gafas', coroa: 'Corona', cartola: 'Sombrero de copa'},
-  medalList: [['Primer programa', 'Supera el primer nivel.'], ['Sin ayuda', 'Supera 10 niveles sin usar pistas.'], ['Mecánico', 'Termina el Garaje.'], ['Salto perfecto', 'Termina la Fábrica.'], ['Maestro de la repetición', 'Termina el Bosque.'], ['Creador de funciones', 'Termina la Ciudad.'], ['Astronauta', 'Termina el Espacio.'], ['Perfeccionista', 'Consigue 3 estrellas en todos los niveles de un mundo.'], ['Coleccionista', 'Junta 75 estrellas.'], ['Genio de la programación', 'Junta las 150 estrellas.']],
+  items: {mar: 'Mar', noite: 'Noche', diamante: 'Diamante', azul: 'Azul', verde: 'Verde', laranja: 'Naranja', roxo: 'Morado', rosa: 'Rosa', vermelho: 'Rojo', ouro: 'Oro', '': 'Nada', bone: 'Gorra', oculos: 'Gafas', coroa: 'Corona', cartola: 'Sombrero de copa'},
+  medalList: [['Primer programa', 'Supera el primer nivel.'], ['Sin ayuda', 'Supera 10 niveles sin usar pistas.'], ['Mecánico', 'Termina el Garaje.'], ['Salto perfecto', 'Termina la Fábrica.'], ['Maestro de la repetición', 'Termina el Bosque.'], ['Creador de funciones', 'Termina la Ciudad.'], ['Astronauta', 'Termina el Espacio.'], ['Perfeccionista', 'Consigue 3 estrellas en todos los niveles de un mundo.'], ['Coleccionista', 'Junta 150 estrellas.'], ['Genio de la programación', 'Junta las 300 estrellas.'], ['Explorador del mar', 'Termina el Océano.'], ['Corazón de fuego', 'Termina el Volcán.'], ['Ingeniero de robots', 'Termina la Fábrica de robots.'], ['Cazador de bugs', 'Termina el Castillo.'], ['Programador experto', 'Termina la Galaxia.']],
   sound: 'Sonidos', voice: 'Voz que lee las piezas', big: 'Letras más grandes', lang: 'Idioma', reset: 'Empezar de nuevo', erase: 'Borrar',
   footSet: v => `Robot Programador, versión ${v}. Hecho para niños de 5 a 12 años. Sin anuncios y sin recogida de datos. Fuente Baloo 2 (SIL Open Font License).`,
-  adults: 'Pregunta para adultos', resetQ: (a, b) => `Esto borra todas las estrellas. ¿Cuánto es ${a} × ${b}?`, cancel: 'Cancelar',
+  adults: 'Pregunta para adultos', resetQ: 'Esto borra todas las estrellas.', gateQ: (a, b) => `¿Cuánto es ${a} × ${b}?`, cancel: 'Cancelar',
+  shopWorlds: 'Mundos 2 a 10', buyPitch: '90 niveles más, de principiante a experto: saltos, repeticiones, funciones, condiciones, caza de errores y recursión. Pago único, sin anuncios.', askAdult: 'Pedir a un adulto', notNow: 'Ahora no', buyGate: 'Para comprar los mundos 2 a 10:', opening: 'Abriendo Google Play...', buyOk: '¡Listo! Todos los mundos están desbloqueados.', buyPending: 'El pago se está procesando. Los mundos se abren en cuanto se confirme.', buyError: 'No se pudo abrir la compra ahora. Revisa internet e inténtalo de nuevo.', unlockAll: 'Desbloquear todos los mundos', restoreTxt: '¿Ya compraste en otro teléfono?', restore: 'Restaurar',
   voiceLang: 'es-ES',
-  names: ['Primeros pasos', 'La curva', 'Zigzag', 'Dando la vuelta', 'Garaje desordenado', 'Herramientas', 'Aparcamiento', 'Rueda pinchada', 'Taller', 'Salida del garaje', 'El salto', 'Cajas', 'Atajo', 'Cinta transportadora', 'Agujeros', 'Montón de cajas', 'Almacén', 'Saltarín', 'Línea de montaje', 'Jefe de la fábrica', 'Pasillo', 'Caracol', 'Sendero', 'Arroyo', 'Madriguera', 'Puente de troncos', 'Setas', 'Claro', 'Árbol gigante', 'Gran final del bosque', 'Escalerita', 'Manzana', 'Paso de cebra', 'Plaza', 'Semáforo', 'Calles torcidas', 'Edificios', 'Parque', 'Tráfico', 'Centro de la ciudad', 'Despegue', 'Luna', 'Cráter', 'Estación espacial', 'Asteroides', 'Marte', 'Anillos', 'Cometa', 'Agujero negro', 'Vuelta a casa']
+  names: ['Primeros pasos', 'La curva', 'Zigzag', 'Dando la vuelta', 'Garaje desordenado', 'Herramientas', 'Aparcamiento', 'Rueda pinchada', 'Taller', 'Salida del garaje', 'El salto', 'Cajas', 'Atajo', 'Cinta transportadora', 'Agujeros', 'Montón de cajas', 'Almacén', 'Saltarín', 'Línea de montaje', 'Jefe de la fábrica', 'Pasillo', 'Caracol', 'Sendero', 'Arroyo', 'Madriguera', 'Puente de troncos', 'Setas', 'Claro', 'Árbol gigante', 'Gran final del bosque', 'Escalerita', 'Manzana', 'Paso de cebra', 'Plaza', 'Semáforo', 'Calles torcidas', 'Edificios', 'Parque', 'Tráfico', 'Centro de la ciudad', 'Despegue', 'Luna', 'Cráter', 'Estación espacial', 'Asteroides', 'Marte', 'Anillos', 'Cometa', 'Agujero negro', 'Vuelta a casa', 'Marea baja', 'Arrecife', 'Corales', 'Pulpo', 'Cueva submarina', 'Barco hundido', 'Corriente', 'Tiburón', 'Fosa', 'Tesoro del mar', 'Humo', 'Lava', 'Piedras calientes', 'Túnel de magma', 'Géiser', 'Cráter ardiente', 'Río de fuego', 'Erupción', 'Corazón del volcán', 'Cima del volcán', 'Cinta doble', 'Montaje', 'Engranajes', 'Piezas', 'Robots en fila', 'Soldadura', 'Sala de control', 'Línea nueva', 'Supervisor', 'Fábrica completa', 'Portón', 'Puente levadizo', 'Torre', 'Gran salón', 'Mazmorra', 'Biblioteca', 'Trampa', 'Escalera', 'Sala del trono', 'Dragón del bug', 'Órbita', 'Nebulosa', 'Espiral', 'Estrella fugaz', 'Satélite', 'Constelación', 'Supernova', 'Vía Láctea', 'Universo', 'Maestro programador']
  }
 };
 if (typeof module !== 'undefined') module.exports = {I18N};
@@ -395,8 +454,8 @@ if (typeof module !== 'undefined') module.exports = {I18N};
 </script>
 <script>
 {
-const LEVELS = [{"world":"Garagem","name":"Primeiros passos","cmds":["F","L","R"],"map":["R..E"],"dir":0,"lim":16,"best":3,"sol":["F","F","F"],"fsol":[]},{"world":"Garagem","name":"A curva","cmds":["F","L","R"],"map":[".E##","...R"],"dir":2,"lim":16,"best":4,"sol":["F","F","R","F"],"fsol":[]},{"world":"Garagem","name":"Zigue-zague","cmds":["F","L","R"],"map":["R..#","##.#","##.E"],"dir":0,"lim":16,"best":7,"sol":["F","F","R","F","F","L","F"],"fsol":[]},{"world":"Garagem","name":"Dando a volta","cmds":["F","L","R"],"map":["....","R#..","###E"],"dir":3,"lim":16,"best":8,"sol":["F","R","F","F","F","R","F","F"],"fsol":[]},{"world":"Garagem","name":"Garagem bagunçada","cmds":["F","L","R"],"map":["R.##","#..#","##.E"],"dir":0,"lim":16,"best":9,"sol":["F","R","F","L","F","R","F","L","F"],"fsol":[]},{"world":"Garagem","name":"Ferramentas","cmds":["F","L","R"],"map":["...",".#.","R#E"],"dir":0,"lim":16,"best":9,"sol":["L","F","F","R","F","F","R","F","F"],"fsol":[]},{"world":"Garagem","name":"Estacionamento","cmds":["F","L","R"],"map":["##E."," .#.","## .","R..."],"dir":0,"lim":16,"best":9,"sol":["F","F","F","L","F","F","F","L","F"],"fsol":[]},{"world":"Garagem","name":"Pneu furado","cmds":["F","L","R"],"map":["....","..R.",". #.","..E#"],"dir":0,"lim":16,"best":10,"sol":["L","L","F","F","L","F","F","L","F","F"],"fsol":[]},{"world":"Garagem","name":"Oficina","cmds":["F","L","R"],"map":["E##.##",". ...R","...##.","...#.#"],"dir":2,"lim":16,"best":11,"sol":["F","F","F","L","F","R","F","F","R","F","F"],"fsol":[]},{"world":"Garagem","name":"Saída da garagem","cmds":["F","L","R"],"map":["....","..#R","...#","##.."," #..","##E#"],"dir":3,"lim":16,"best":13,"sol":["F","L","F","F","L","F","F","L","F","R","F","F","F"],"fsol":[]},{"world":"Fábrica","name":"O pulo","cmds":["F","L","R","J"],"map":["R.B.E"],"dir":0,"lim":16,"best":3,"sol":["F","J","F"],"fsol":[]},{"world":"Fábrica","name":"Caixas","cmds":["F","L","R","J"],"map":["E..#","B#.#",".#.#","R..#"],"dir":0,"lim":16,"best":3,"sol":["L","F","J"],"fsol":[]},{"world":"Fábrica","name":"Atalho","cmds":["F","L","R","J"],"map":["E###","..BR"],"dir":2,"lim":16,"best":4,"sol":["J","F","R","F"],"fsol":[]},{"world":"Fábrica","name":"Esteira","cmds":["F","L","R","J"],"map":["EB.B.B.","## # #B","##.#.B.",".###R.#"],"dir":3,"lim":16,"best":5,"sol":["F","J","L","J","J"],"fsol":[]},{"world":"Fábrica","name":"Buracos","cmds":["F","L","R","J"],"map":["R.B..","###.#","###.E"],"dir":0,"lim":16,"best":6,"sol":["F","J","R","J","L","F"],"fsol":[]},{"world":"Fábrica","name":"Pilha de caixas","cmds":["F","L","R","J"],"map":["...##","R#.BE"],"dir":3,"lim":16,"best":7,"sol":["F","R","J","R","F","L","J"],"fsol":[]},{"world":"Fábrica","name":"Armazém","cmds":["F","L","R","J"],"map":["##.R",".#.."," .B#"," ..#","## .","E..#"],"dir":2,"lim":16,"best":7,"sol":["F","L","F","J","J","R","J"],"fsol":[]},{"world":"Fábrica","name":"Pula-pula","cmds":["F","L","R","J"],"map":[". E# ","..###","... ."," ###B","#.# R"],"dir":3,"lim":16,"best":8,"sol":["J","L","J","J","R","J","R","J"],"fsol":[]},{"world":"Fábrica","name":"Linha de montagem","cmds":["F","L","R","J"],"map":["R.##","# .#","#.##","#.##","#B #","#.B.","##.E"],"dir":0,"lim":16,"best":9,"sol":["F","R","J","F","J","L","J","R","F"],"fsol":[]},{"world":"Fábrica","name":"Chefe da fábrica","cmds":["F","L","R","J"],"map":["##.E##"," #..##","..B##R","...##.",".  ##B","..B.B."],"dir":1,"lim":16,"best":14,"sol":["F","J","R","J","J","R","J","R","F","L","J","F","R","F"],"fsol":[]},{"world":"Floresta","name":"Corredor","cmds":["F","L","R","J","X2","X3"],"map":["R......E"],"dir":0,"lim":16,"best":3,"sol":["F","X3","J"],"fsol":[]},{"world":"Floresta","name":"Caracol","cmds":["F","L","R","J","X2","X3"],"map":["R...","## .",".##E"],"dir":0,"lim":16,"best":4,"sol":["X3","F","R","J"],"fsol":[]},{"world":"Floresta","name":"Trilha","cmds":["F","L","R","J","X2","X3"],"map":[" .E####","##B####","#..###.","##.....","##....."," #.#.#.","...###.","R..B..."],"dir":0,"lim":16,"best":5,"sol":["J","L","F","X3","J"],"fsol":[]},{"world":"Floresta","name":"Riacho","cmds":["F","L","R","J","X2","X3"],"map":["E#. #",".#.##","..###",".## .",".###.","....R"],"dir":2,"lim":16,"best":6,"sol":["X2","J","R","F","X2","J"],"fsol":[]},{"world":"Floresta","name":"Toca do coelho","cmds":["F","L","R","J","X2","X3"],"map":["R....","####.","E...."],"dir":0,"lim":16,"best":7,"sol":["X2","J","R","J","R","X2","J"],"fsol":[]},{"world":"Floresta","name":"Ponte de troncos","cmds":["F","L","R","J","X2","X3"],"map":["...R",".###",".# #","...E"],"dir":2,"lim":16,"best":8,"sol":["X3","F","L","X3","F","L","X3","F"],"fsol":[]},{"world":"Floresta","name":"Cogumelos","cmds":["F","L","R","J","X2","X3"],"map":["E....",".###B","###..","####.","##.#.","#R..."],"dir":0,"lim":16,"best":9,"sol":["X3","F","L","F","X2","J","L","X2","J"],"fsol":[]},{"world":"Floresta","name":"Clareira","cmds":["F","L","R","J","X2","X3"],"map":["E#.###",".# # #","......","#..##.","#####.",".#.##.","#. ##.","#### R"],"dir":3,"lim":16,"best":9,"sol":["F","X2","J","L","F","X2","J","R","J"],"fsol":[]},{"world":"Floresta","name":"Árvore gigante","cmds":["F","L","R","J","X2","X3"],"map":["###..."," ##B#.","###.#.","#.#.#.","###.#R","###B##","###..#","E...##"],"dir":3,"lim":16,"best":11,"sol":["X2","J","L","J","L","X3","J","F","R","X3","F"],"fsol":[]},{"world":"Floresta","name":"Grande final da floresta","cmds":["F","L","R","J","X2","X3"],"map":["# RB.B.","E###..B",".#####.","B.####B","..####.","..####.","....B.."],"dir":0,"lim":16,"best":14,"sol":["X2","J","R","X3","J","R","F","J","X3","F","R","X2","J","F"],"fsol":[]},{"world":"Cidade","name":"Escadinha","cmds":["F","L","R","J","X2","X3","P"],"map":["E..."," ##."," #..","R..."],"dir":0,"lim":4,"best":5,"sol":["X3","P"],"fsol":["F","J","L"]},{"world":"Cidade","name":"Quarteirão","cmds":["F","L","R","J","X2","X3","P"],"map":[".B.E",".##.","B#.#","..BR"],"dir":2,"lim":4,"best":5,"sol":["X3","P"],"fsol":["J","F","R"]},{"world":"Cidade","name":"Faixa de pedestre","cmds":["F","L","R","J","X2","X3","P"],"map":["R.##E",".##.B",".## .","B##..","...B."],"dir":1,"lim":4,"best":5,"sol":["X3","P"],"fsol":["J","J","L"]},{"world":"Cidade","name":"Praça","cmds":["F","L","R","J","X2","X3","P"],"map":["RB..","###B","E##.","..B."],"dir":0,"lim":4,"best":6,"sol":["X3","P","F"],"fsol":["J","F","R"]},{"world":"Cidade","name":"Semáforo","cmds":["F","L","R","J","X2","X3","P"],"map":["..B.","B##.",".##B",".E#R"],"dir":3,"lim":4,"best":6,"sol":["X3","P","F"],"fsol":["J","F","L"]},{"world":"Cidade","name":"Ruas tortas","cmds":["F","L","R","J","X2","X3","P"],"map":[".E #R",".#..B",".#.#.","B.##.","...B."],"dir":1,"lim":4,"best":6,"sol":["X3","P","F"],"fsol":["J","J","R"]},{"world":"Cidade","name":"Prédios","cmds":["F","L","R","J","X2","X3","P"],"map":["#.#.. R",".## .B.","#..B.##","EB..## "],"dir":1,"lim":4,"best":6,"sol":["X3","P"],"fsol":["F","R","J","L"]},{"world":"Cidade","name":"Parque","cmds":["F","L","R","J","X2","X3","P"],"map":["###..R","###..#","##..# ","E.. ##"],"dir":2,"lim":4,"best":7,"sol":["X3","P","J"],"fsol":["F","L","F","R"]},{"world":"Cidade","name":"Trânsito","cmds":["F","L","R","J","X2","X3","P"],"map":[".B..B.","B.##.B",".##.#.",".####.","B..##B","R #E.."],"dir":3,"lim":4,"best":7,"sol":["J","X3","P"],"fsol":["F","J","R","J"]},{"world":"Cidade","name":"Centro da cidade","cmds":["F","L","R","J","X2","X3","P"],"map":["E####",".#.##",".. # ","#..##","##..#","## ..","####R"],"dir":3,"lim":5,"best":8,"sol":["P","X3","P","J"],"fsol":["F","L","F","R"]},{"world":"Espaço","name":"Decolagem","cmds":["F","L","R","X2","X3","P","W"],"map":["###...E","###.###","R...###"],"dir":0,"lim":6,"best":5,"sol":["W","L","W","R","W"],"fsol":[]},{"world":"Espaço","name":"Lua","cmds":["F","L","R","X2","X3","P","W"],"map":["...",".#.","R#.","##E"],"dir":3,"lim":4,"best":4,"sol":["X3","P"],"fsol":["W","R"]},{"world":"Espaço","name":"Cratera","cmds":["F","L","R","X2","X3","P","W"],"map":["#E...","####.","R...."],"dir":0,"lim":4,"best":4,"sol":["X3","P"],"fsol":["W","L"]},{"world":"Espaço","name":"Estação espacial","cmds":["F","L","R","X2","X3","P","W"],"map":["...",".#.",".#.","E#.","##.","##R"],"dir":3,"lim":4,"best":4,"sol":["X3","P"],"fsol":["W","L"]},{"world":"Espaço","name":"Asteroides","cmds":["F","L","R","X2","X3","P","W"],"map":["##..E","##.##","##.##","##.##","##.##","R..##"],"dir":0,"lim":6,"best":5,"sol":["W","L","W","R","W"],"fsol":[]},{"world":"Espaço","name":"Marte","cmds":["F","L","R","X2","X3","P","W"],"map":["###...R","###.###","###.###","###.###","E...###"],"dir":2,"lim":6,"best":5,"sol":["W","L","W","R","W"],"fsol":[]},{"world":"Espaço","name":"Anéis","cmds":["F","L","R","X2","X3","P","W"],"map":["...#E",".#.#.",".#.#.",".#R#.",".###.","....."],"dir":3,"lim":5,"best":6,"sol":["W","P","X3","P"],"fsol":["L","W"]},{"world":"Espaço","name":"Cometa","cmds":["F","L","R","X2","X3","P","W"],"map":["E...###","###.###","###.###","###.###","###.###","###....","######.","######R"],"dir":3,"lim":4,"best":6,"sol":["P","R","P"],"fsol":["W","L","W"]},{"world":"Espaço","name":"Buraco negro","cmds":["F","L","R","X2","X3","P","W"],"map":["R#####",".#####","......","#####.","##E##.","##.##.","##...."],"dir":1,"lim":6,"best":7,"sol":["W","L","W","X3","P"],"fsol":["R","W"]},{"world":"Espaço","name":"Volta para casa","cmds":["F","L","R","X2","X3","P","W"],"map":["####E#","####.#","####.#",".....#",".#####","......","#####.","#####R"],"dir":3,"lim":6,"best":8,"sol":["P","R","W","R","P"],"fsol":["W","L","W"]}];
-const VERSION = '1.0.0';
+const LEVELS = [{"world":"Garagem","name":"Primeiros passos","cmds":["F","L","R"],"map":["R..E"],"dir":0,"lim":16,"best":3,"sol":["F","F","F"],"fsol":[]},{"world":"Garagem","name":"A curva","cmds":["F","L","R"],"map":[".E##","...R"],"dir":2,"lim":16,"best":4,"sol":["F","F","R","F"],"fsol":[]},{"world":"Garagem","name":"Zigue-zague","cmds":["F","L","R"],"map":["R..#","##.#","##.E"],"dir":0,"lim":16,"best":7,"sol":["F","F","R","F","F","L","F"],"fsol":[]},{"world":"Garagem","name":"Dando a volta","cmds":["F","L","R"],"map":["....","R#..","###E"],"dir":3,"lim":16,"best":8,"sol":["F","R","F","F","F","R","F","F"],"fsol":[]},{"world":"Garagem","name":"Garagem bagunçada","cmds":["F","L","R"],"map":["R.##","#..#","##.E"],"dir":0,"lim":16,"best":9,"sol":["F","R","F","L","F","R","F","L","F"],"fsol":[]},{"world":"Garagem","name":"Ferramentas","cmds":["F","L","R"],"map":["...",".#.","R#E"],"dir":0,"lim":16,"best":9,"sol":["L","F","F","R","F","F","R","F","F"],"fsol":[]},{"world":"Garagem","name":"Estacionamento","cmds":["F","L","R"],"map":["##E."," .#.","## .","R..."],"dir":0,"lim":16,"best":9,"sol":["F","F","F","L","F","F","F","L","F"],"fsol":[]},{"world":"Garagem","name":"Pneu furado","cmds":["F","L","R"],"map":["....","..R.",". #.","..E#"],"dir":0,"lim":16,"best":10,"sol":["L","L","F","F","L","F","F","L","F","F"],"fsol":[]},{"world":"Garagem","name":"Oficina","cmds":["F","L","R"],"map":["E##.##",". ...R","...##.","...#.#"],"dir":2,"lim":16,"best":11,"sol":["F","F","F","L","F","R","F","F","R","F","F"],"fsol":[]},{"world":"Garagem","name":"Saída da garagem","cmds":["F","L","R"],"map":["....","..#R","...#","##.."," #..","##E#"],"dir":3,"lim":16,"best":13,"sol":["F","L","F","F","L","F","F","L","F","R","F","F","F"],"fsol":[]},{"world":"Fábrica","name":"O pulo","cmds":["F","L","R","J"],"map":["R.B.E"],"dir":0,"lim":16,"best":3,"sol":["F","J","F"],"fsol":[]},{"world":"Fábrica","name":"Caixas","cmds":["F","L","R","J"],"map":["E..#","B#.#",".#.#","R..#"],"dir":0,"lim":16,"best":3,"sol":["L","F","J"],"fsol":[]},{"world":"Fábrica","name":"Atalho","cmds":["F","L","R","J"],"map":["E###","..BR"],"dir":2,"lim":16,"best":4,"sol":["J","F","R","F"],"fsol":[]},{"world":"Fábrica","name":"Esteira","cmds":["F","L","R","J"],"map":["EB.B.B.","## # #B","##.#.B.",".###R.#"],"dir":3,"lim":16,"best":5,"sol":["F","J","L","J","J"],"fsol":[]},{"world":"Fábrica","name":"Buracos","cmds":["F","L","R","J"],"map":["R.B..","###.#","###.E"],"dir":0,"lim":16,"best":6,"sol":["F","J","R","J","L","F"],"fsol":[]},{"world":"Fábrica","name":"Pilha de caixas","cmds":["F","L","R","J"],"map":["...##","R#.BE"],"dir":3,"lim":16,"best":7,"sol":["F","R","J","R","F","L","J"],"fsol":[]},{"world":"Fábrica","name":"Armazém","cmds":["F","L","R","J"],"map":["##.R",".#.."," .B#"," ..#","## .","E..#"],"dir":2,"lim":16,"best":7,"sol":["F","L","F","J","J","R","J"],"fsol":[]},{"world":"Fábrica","name":"Pula-pula","cmds":["F","L","R","J"],"map":[". E# ","..###","... ."," ###B","#.# R"],"dir":3,"lim":16,"best":8,"sol":["J","L","J","J","R","J","R","J"],"fsol":[]},{"world":"Fábrica","name":"Linha de montagem","cmds":["F","L","R","J"],"map":["R.##","# .#","#.##","#.##","#B #","#.B.","##.E"],"dir":0,"lim":16,"best":9,"sol":["F","R","J","F","J","L","J","R","F"],"fsol":[]},{"world":"Fábrica","name":"Chefe da fábrica","cmds":["F","L","R","J"],"map":["##.E##"," #..##","..B##R","...##.",".  ##B","..B.B."],"dir":1,"lim":16,"best":14,"sol":["F","J","R","J","J","R","J","R","F","L","J","F","R","F"],"fsol":[]},{"world":"Floresta","name":"Corredor","cmds":["F","L","R","J","X2","X3"],"map":["R......E"],"dir":0,"lim":16,"best":3,"sol":["F","X3","J"],"fsol":[]},{"world":"Floresta","name":"Caracol","cmds":["F","L","R","J","X2","X3"],"map":["R...","## .",".##E"],"dir":0,"lim":16,"best":4,"sol":["X3","F","R","J"],"fsol":[]},{"world":"Floresta","name":"Trilha","cmds":["F","L","R","J","X2","X3"],"map":[" .E####","##B####","#..###.","##.....","##....."," #.#.#.","...###.","R..B..."],"dir":0,"lim":16,"best":5,"sol":["J","L","F","X3","J"],"fsol":[]},{"world":"Floresta","name":"Riacho","cmds":["F","L","R","J","X2","X3"],"map":["E#. #",".#.##","..###",".## .",".###.","....R"],"dir":2,"lim":16,"best":6,"sol":["X2","J","R","F","X2","J"],"fsol":[]},{"world":"Floresta","name":"Toca do coelho","cmds":["F","L","R","J","X2","X3"],"map":["R....","####.","E...."],"dir":0,"lim":16,"best":7,"sol":["X2","J","R","J","R","X2","J"],"fsol":[]},{"world":"Floresta","name":"Ponte de troncos","cmds":["F","L","R","J","X2","X3"],"map":["...R",".###",".# #","...E"],"dir":2,"lim":16,"best":8,"sol":["X3","F","L","X3","F","L","X3","F"],"fsol":[]},{"world":"Floresta","name":"Cogumelos","cmds":["F","L","R","J","X2","X3"],"map":["E....",".###B","###..","####.","##.#.","#R..."],"dir":0,"lim":16,"best":9,"sol":["X3","F","L","F","X2","J","L","X2","J"],"fsol":[]},{"world":"Floresta","name":"Clareira","cmds":["F","L","R","J","X2","X3"],"map":["E#.###",".# # #","......","#..##.","#####.",".#.##.","#. ##.","#### R"],"dir":3,"lim":16,"best":9,"sol":["F","X2","J","L","F","X2","J","R","J"],"fsol":[]},{"world":"Floresta","name":"Árvore gigante","cmds":["F","L","R","J","X2","X3"],"map":["###..."," ##B#.","###.#.","#.#.#.","###.#R","###B##","###..#","E...##"],"dir":3,"lim":16,"best":11,"sol":["X2","J","L","J","L","X3","J","F","R","X3","F"],"fsol":[]},{"world":"Floresta","name":"Grande final da floresta","cmds":["F","L","R","J","X2","X3"],"map":["# RB.B.","E###..B",".#####.","B.####B","..####.","..####.","....B.."],"dir":0,"lim":16,"best":14,"sol":["X2","J","R","X3","J","R","F","J","X3","F","R","X2","J","F"],"fsol":[]},{"world":"Cidade","name":"Escadinha","cmds":["F","L","R","J","X2","X3","P"],"map":["E..."," ##."," #..","R..."],"dir":0,"lim":4,"best":5,"sol":["X3","P"],"fsol":["F","J","L"]},{"world":"Cidade","name":"Quarteirão","cmds":["F","L","R","J","X2","X3","P"],"map":[".B.E",".##.","B#.#","..BR"],"dir":2,"lim":4,"best":5,"sol":["X3","P"],"fsol":["J","F","R"]},{"world":"Cidade","name":"Faixa de pedestre","cmds":["F","L","R","J","X2","X3","P"],"map":["R.##E",".##.B",".## .","B##..","...B."],"dir":1,"lim":4,"best":5,"sol":["X3","P"],"fsol":["J","J","L"]},{"world":"Cidade","name":"Praça","cmds":["F","L","R","J","X2","X3","P"],"map":["RB..","###B","E##.","..B."],"dir":0,"lim":4,"best":6,"sol":["X3","P","F"],"fsol":["J","F","R"]},{"world":"Cidade","name":"Semáforo","cmds":["F","L","R","J","X2","X3","P"],"map":["..B.","B##.",".##B",".E#R"],"dir":3,"lim":4,"best":6,"sol":["X3","P","F"],"fsol":["J","F","L"]},{"world":"Cidade","name":"Ruas tortas","cmds":["F","L","R","J","X2","X3","P"],"map":[".E #R",".#..B",".#.#.","B.##.","...B."],"dir":1,"lim":4,"best":6,"sol":["X3","P","F"],"fsol":["J","J","R"]},{"world":"Cidade","name":"Prédios","cmds":["F","L","R","J","X2","X3","P"],"map":["#.#.. R",".## .B.","#..B.##","EB..## "],"dir":1,"lim":4,"best":6,"sol":["X3","P"],"fsol":["F","R","J","L"]},{"world":"Cidade","name":"Parque","cmds":["F","L","R","J","X2","X3","P"],"map":["###..R","###..#","##..# ","E.. ##"],"dir":2,"lim":4,"best":7,"sol":["X3","P","J"],"fsol":["F","L","F","R"]},{"world":"Cidade","name":"Trânsito","cmds":["F","L","R","J","X2","X3","P"],"map":[".B..B.","B.##.B",".##.#.",".####.","B..##B","R #E.."],"dir":3,"lim":4,"best":7,"sol":["J","X3","P"],"fsol":["F","J","R","J"]},{"world":"Cidade","name":"Centro da cidade","cmds":["F","L","R","J","X2","X3","P"],"map":["E####",".#.##",".. # ","#..##","##..#","## ..","####R"],"dir":3,"lim":5,"best":8,"sol":["P","X3","P","J"],"fsol":["F","L","F","R"]},{"world":"Espaço","name":"Decolagem","cmds":["F","L","R","X2","X3","P","W"],"map":["###...E","###.###","R...###"],"dir":0,"lim":6,"best":5,"sol":["W","L","W","R","W"],"fsol":[]},{"world":"Espaço","name":"Lua","cmds":["F","L","R","X2","X3","P","W"],"map":["...",".#.","R#.","##E"],"dir":3,"lim":4,"best":4,"sol":["X3","P"],"fsol":["W","R"]},{"world":"Espaço","name":"Cratera","cmds":["F","L","R","X2","X3","P","W"],"map":["#E...","####.","R...."],"dir":0,"lim":4,"best":4,"sol":["X3","P"],"fsol":["W","L"]},{"world":"Espaço","name":"Estação espacial","cmds":["F","L","R","X2","X3","P","W"],"map":["...",".#.",".#.","E#.","##.","##R"],"dir":3,"lim":4,"best":4,"sol":["X3","P"],"fsol":["W","L"]},{"world":"Espaço","name":"Asteroides","cmds":["F","L","R","X2","X3","P","W"],"map":["##..E","##.##","##.##","##.##","##.##","R..##"],"dir":0,"lim":6,"best":5,"sol":["W","L","W","R","W"],"fsol":[]},{"world":"Espaço","name":"Marte","cmds":["F","L","R","X2","X3","P","W"],"map":["###...R","###.###","###.###","###.###","E...###"],"dir":2,"lim":6,"best":5,"sol":["W","L","W","R","W"],"fsol":[]},{"world":"Espaço","name":"Anéis","cmds":["F","L","R","X2","X3","P","W"],"map":["...#E",".#.#.",".#.#.",".#R#.",".###.","....."],"dir":3,"lim":5,"best":6,"sol":["W","P","X3","P"],"fsol":["L","W"]},{"world":"Espaço","name":"Cometa","cmds":["F","L","R","X2","X3","P","W"],"map":["E...###","###.###","###.###","###.###","###.###","###....","######.","######R"],"dir":3,"lim":4,"best":6,"sol":["P","R","P"],"fsol":["W","L","W"]},{"world":"Espaço","name":"Buraco negro","cmds":["F","L","R","X2","X3","P","W"],"map":["R#####",".#####","......","#####.","##E##.","##.##.","##...."],"dir":1,"lim":6,"best":7,"sol":["W","L","W","X3","P"],"fsol":["R","W"]},{"world":"Espaço","name":"Volta para casa","cmds":["F","L","R","X2","X3","P","W"],"map":["####E#","####.#","####.#",".....#",".#####","......","#####.","#####R"],"dir":3,"lim":6,"best":8,"sol":["P","R","W","R","P"],"fsol":["W","L","W"]},{"world":"Oceano","name":"Maré baixa","cmds":["F","L","R","W","S","T","X2","X3","P"],"map":["#####","#E###","#.###","#...#","###.#","#R..#","#####"],"dir":0,"lim":3,"best":7,"sol":["X3","P","P"],"fsol":["W","T","S","S"],"ksol":[]},{"world":"Oceano","name":"Recife","cmds":["F","L","R","W","S","T","X2","X3","P"],"map":["######","...R##",".#####",".....#","####.#","####.#","####.#","####E#"],"dir":2,"lim":3,"best":7,"sol":["X3","P","P"],"fsol":["W","S","T","T"],"ksol":[]},{"world":"Oceano","name":"Corais","cmds":["F","L","R","W","S","T","X2","X3","P"],"map":["####R#","...#.#","E#.#.#","##...#","######"],"dir":1,"lim":4,"best":8,"sol":["X3","P","X2","P"],"fsol":["W","S","T","T"],"ksol":[]},{"world":"Oceano","name":"Polvo","cmds":["F","L","R","W","S","T","X2","X3","P"],"map":["########","#...####","#.#.####","#.#.####","#.#.####","#R#...E#","########"],"dir":3,"lim":3,"best":7,"sol":["X3","P","P"],"fsol":["W","T","S","S"],"ksol":[]},{"world":"Oceano","name":"Caverna submarina","cmds":["F","L","R","W","S","T","X2","X3","P"],"map":["#E.#","##..","###.","###.","###.","##..","##R#","####"],"dir":3,"lim":4,"best":8,"sol":["X3","P","X3","P"],"fsol":["W","T","S","S"],"ksol":[]},{"world":"Oceano","name":"Navio afundado","cmds":["F","L","R","W","S","T","X2","X3","P"],"map":["########","#R######","#.###...","#.###.#E","#.....##","########"],"dir":1,"lim":4,"best":8,"sol":["X3","P","X2","P"],"fsol":["W","S","T","T"],"ksol":[]},{"world":"Oceano","name":"Corrente","cmds":["F","L","R","W","S","T","X2","X3","P"],"map":["..R####",".######","...##E#","##....#","#######"],"dir":2,"lim":4,"best":8,"sol":["X3","P","X3","P"],"fsol":["W","S","T","T"],"ksol":[]},{"world":"Oceano","name":"Tubarão","cmds":["F","L","R","W","S","T","X2","X3","P"],"map":["#####","#...#","#.#.#","#.#..","#R##.","###E."],"dir":3,"lim":4,"best":8,"sol":["X3","P","X3","P"],"fsol":["W","T","S","S"],"ksol":[]},{"world":"Oceano","name":"Fossa","cmds":["F","L","R","W","S","T","X2","X3","P"],"map":["#######","##R####","##.##.E","#..##.#","#.###.#","#.....#","#######"],"dir":1,"lim":4,"best":8,"sol":["X3","P","X3","P"],"fsol":["W","T","S","S"],"ksol":[]},{"world":"Oceano","name":"Tesouro do mar","cmds":["F","L","R","W","S","T","X2","X3","P"],"map":["####...","####.#.","####.#R","####..#","#####.#","#E###.#","#.###.#","#.....#"],"dir":3,"lim":5,"best":9,"sol":["X3","P","X3","P","P"],"fsol":["W","S","T","T"],"ksol":[]},{"world":"Vulcão","name":"Fumaça","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P"],"map":["R# ###","..####","#..###","##..##","## ..#","####.E"],"dir":1,"lim":2,"best":6,"sol":["Q","P"],"fsol":["F","L","F","R"],"ksol":[]},{"world":"Vulcão","name":"Lava","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P"],"map":[" ###.E","###..#","##..# ","#..###","..####","R### #"],"dir":3,"lim":2,"best":6,"sol":["Q","P"],"fsol":["F","R","F","L"],"ksol":[]},{"world":"Vulcão","name":"Pedras quentes","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P"],"map":["E#### ","..####"," ..###","##..##","###..#","## #.R"],"dir":3,"lim":2,"best":6,"sol":["Q","P"],"fsol":["L","F","R","F"],"ksol":[]},{"world":"Vulcão","name":"Túnel de magma","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P"],"map":["E. ####"," ..####","##.. # ","# #..##","# ##..#","#####..","######R"],"dir":3,"lim":2,"best":6,"sol":["Q","P"],"fsol":["F","L","F","R"],"ksol":[]},{"world":"Vulcão","name":"Gêiser","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P"],"map":["#####.E","## #..#","## ..##","##..###","#..####","..#####","R######"],"dir":3,"lim":2,"best":6,"sol":["Q","P"],"fsol":["F","R","F","L"],"ksol":[]},{"world":"Vulcão","name":"Cratera ardente","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P"],"map":["#####","#...E","#.###","#....","####.","####.","###R.","#####"],"dir":0,"lim":2,"best":6,"sol":["Q","P"],"fsol":["W","T","S","S"],"ksol":[]},{"world":"Vulcão","name":"Rio de fogo","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P"],"map":["E...#","###.#","###.#","##..#","R#.##","...##","#####"],"dir":1,"lim":2,"best":6,"sol":["Q","P"],"fsol":["W","T","S","S"],"ksol":[]},{"world":"Vulcão","name":"Erupção","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P"],"map":["R. #####","#..##  #","##..### ","# #..###","####..##","# ###..#"," #####..","### ###E"],"dir":1,"lim":2,"best":6,"sol":["Q","P"],"fsol":["L","F","R","F"],"ksol":[]},{"world":"Vulcão","name":"Coração do vulcão","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P"],"map":["#####R##","#####...","#######.","#####...","##....##","##.#####","#E.#####","########"],"dir":1,"lim":2,"best":6,"sol":["Q","P"],"fsol":["W","T","S","S"],"ksol":[]},{"world":"Vulcão","name":"Topo do vulcão","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P"],"map":["##R..###","####.###","####.###","####...#","######.#","####...#","#....###","#E######"],"dir":0,"lim":2,"best":6,"sol":["Q","P"],"fsol":["W","T","S","S"],"ksol":[]},{"world":"Fábrica de robôs","name":"Esteira dupla","cmds":["F","L","R","J","X2","X3","P","K"],"map":["E.B..B.","######."," ### #B","######.","##### .","## ## B","RB.. .."],"dir":0,"lim":2,"best":7,"sol":["X3","K"],"fsol":["J","F"],"ksol":["X2","P","L"]},{"world":"Fábrica de robôs","name":"Montagem","cmds":["F","L","R","J","X2","X3","P","K"],"map":[".B.. .R",".###  #","B## #  ",".######",".######","B### ##","..B.. E"],"dir":2,"lim":2,"best":7,"sol":["X3","K"],"fsol":["F","J"],"ksol":["X2","P","L"]},{"world":"Fábrica de robôs","name":"Engrenagens","cmds":["F","L","R","J","X2","X3","P","K"],"map":[".B..B..",".##### "," #  ##.",".### #.",".#####B"," ## ##.","R## ##E"],"dir":3,"lim":2,"best":7,"sol":["X3","K"],"fsol":["J","F"],"ksol":["X2","P","R"]},{"world":"Fábrica de robôs","name":"Peças","cmds":["F","L","R","J","X2","X3","P","K"],"map":["E#####R"," #####.",".##   B",".#  ##.","B#####.",".##### ",". ..B.."],"dir":1,"lim":2,"best":7,"sol":["X3","K"],"fsol":["F","J"],"ksol":["X2","P","R"]},{"world":"Fábrica de robôs","name":"Robôs em fila","cmds":["F","L","R","J","X2","X3","P","K"],"map":["#R.B.","####.","####B","### .","####."," ###.","#### ","E.B.."],"dir":0,"lim":2,"best":9,"sol":["X2","K"],"fsol":["F","J","R"],"ksol":["X2","P","L","F"]},{"world":"Fábrica de robôs","name":"Solda","cmds":["F","L","R","J","X2","X3","P","K"],"map":["R## ####",".#######",". ######",".#######",".## ####",".# ####E","........"],"dir":1,"lim":2,"best":8,"sol":["X2","K"],"fsol":["F","F"],"ksol":["X3","P","L","F"]},{"world":"Fábrica de robôs","name":"Controle","cmds":["F","L","R","J","X2","X3","P","K"],"map":["........","E #####.","# #####."," ## # #.","# #####."," ######."," ######R"],"dir":3,"lim":2,"best":9,"sol":["X2","K"],"fsol":["F","F","F"],"ksol":["X2","P","L","F"]},{"world":"Fábrica de robôs","name":"Linha nova","cmds":["F","L","R","J","X2","X3","P","K"],"map":["R...","## .","###.","# #.","###.","   .","E..."],"dir":0,"lim":2,"best":9,"sol":["X2","K"],"fsol":["F","F","F","R"],"ksol":["X2","P","L"]},{"world":"Fábrica de robôs","name":"Supervisor","cmds":["F","L","R","J","X2","X3","P","K"],"map":["E...","###.","# #.","# #.","###.","###.","R..."],"dir":0,"lim":2,"best":9,"sol":["X2","K"],"fsol":["F","F","F","L"],"ksol":["X2","P","R"]},{"world":"Fábrica de robôs","name":"Fábrica completa","cmds":["F","L","R","J","X2","X3","P","K"],"map":[".E####R","B#### .",".   ##B",".#### ."," ### #.",".## ##B",".B..B.."],"dir":1,"lim":3,"best":8,"sol":["X3","K","F"],"fsol":["F","J"],"ksol":["X2","P","R"]},{"world":"Castelo","name":"Portão","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P","K"],"map":["EB.B.##"," ###.##","## #.# ","####...","## ###B","##### .","# ###  ","######R"],"dir":3,"lim":11,"best":11,"sol":["X2","J","L","X2","F","R","X3","F","L","X2","J"],"fsol":[],"ksol":[],"pre":["X2","J","L","X3","F","R","X3","F","L","X2","J"],"preP":[],"preK":[]},{"world":"Castelo","name":"Ponte levadiça","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P","K"],"map":[".B.E",".###"," ###",".# #",".## ","B###",".. R"],"dir":2,"lim":2,"best":8,"sol":["X2","K"],"fsol":["J","F","R"],"ksol":["X2","P","L"],"pre":["X2","K"],"preP":["J","F","R"],"preK":["X3","P","L"]},{"world":"Castelo","name":"Torre","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P","K"],"map":["..R",". #",".##",".##","..E"],"dir":2,"lim":2,"best":8,"sol":["X2","K"],"fsol":["F","F","L"],"ksol":["X2","P","R"],"pre":["X2","K"],"preP":["F","F","L"],"preK":["X3","P","R"]},{"world":"Castelo","name":"Salão","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P","K"],"map":["E .B.","R # B",".## .",".###B",". .B."],"dir":1,"lim":11,"best":11,"sol":["X3","F","L","X2","J","L","X2","J","L","X2","J"],"fsol":[],"ksol":[],"pre":["X3","F","L","X2","J","L","X2","F","L","X2","J"],"preP":[],"preK":[]},{"world":"Castelo","name":"Masmorra","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P","K"],"map":["RB.B. .","## ###.","###....","# #B# #","###.###","### ###","###E###"],"dir":0,"lim":11,"best":11,"sol":["X3","J","R","X2","F","R","X3","F","L","X2","J"],"fsol":[],"ksol":[],"pre":["X3","J","L","X2","F","R","X3","F","L","X2","J"],"preP":[],"preK":[]},{"world":"Castelo","name":"Biblioteca","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P","K"],"map":["E#######"," #######",".#######","B##.B. .",". #.# #."," ##.## R","....### "],"dir":3,"lim":14,"best":14,"sol":["X2","F","L","X2","J","L","X3","F","R","X3","F","R","X3","J"],"fsol":[],"ksol":[],"pre":["X2","F","L","X2","J","L","X3","F","R","X3","F","R","X2","J"],"preP":[],"preK":[]},{"world":"Castelo","name":"Armadilha","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P","K"],"map":["###R##","###.##","#...##","#.####","#...E#","######"],"dir":1,"lim":2,"best":6,"sol":["Q","P"],"fsol":["W","T","S","S"],"ksol":[],"pre":["Q","P"],"preP":["W","T","T","S"],"preK":[]},{"world":"Castelo","name":"Escadaria","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P","K"],"map":["#######","#####R#","#####.#","##....#","##.####","E..####","#######"],"dir":1,"lim":4,"best":8,"sol":["X3","P","X3","P"],"fsol":["W","T","S","S"],"ksol":[],"pre":["X3","P","X3","P"],"preP":["T","S","S"],"preK":[]},{"world":"Castelo","name":"Sala do trono","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P","K"],"map":["##...E#","##.####","##.####","...####",".######","R######","#######"],"dir":3,"lim":2,"best":6,"sol":["Q","P"],"fsol":["W","T","S","S"],"ksol":[],"pre":["Q","P"],"preP":["W","T","S","T"],"preK":[]},{"world":"Castelo","name":"Dragão do bug","cmds":["F","L","R","J","W","S","T","X2","X3","Q","P","K"],"map":["########","####...E","####.###","#....###","#.######","#R######"],"dir":3,"lim":4,"best":8,"sol":["X3","P","X3","P"],"fsol":["W","T","S","S"],"ksol":[],"pre":["X3","P","X3","P"],"preP":["W","S","S","S"],"preK":[]},{"world":"Galáxia","name":"Órbita","cmds":["F","L","R","J","W","S","T","X2","X3","P"],"map":["# ###E","##  ..","###..#"," #..##"," .. ##","R.####"],"dir":0,"lim":2,"best":6,"sol":["P"],"fsol":["F","L","F","R","P"],"ksol":[],"flim":5,"rec":true},{"world":"Galáxia","name":"Nebulosa","cmds":["F","L","R","J","W","S","T","X2","X3","P"],"map":["# # #.R","####.. ","###..##"," #..# #","#..### ","..#####","E#  ###"],"dir":2,"lim":2,"best":6,"sol":["P"],"fsol":["F","L","F","R","P"],"ksol":[],"flim":5,"rec":true},{"world":"Galáxia","name":"Espiral","cmds":["F","L","R","J","W","S","T","X2","X3","P"],"map":["R#### #","..#####","#..####","##..###","###..# ","####..#","#####.E"],"dir":1,"lim":2,"best":6,"sol":["P"],"fsol":["F","L","F","R","P"],"ksol":[],"flim":5,"rec":true},{"world":"Galáxia","name":"Estrela cadente","cmds":["F","L","R","J","W","S","T","X2","X3","P"],"map":["#### #R","#####..","### ..#"," ##.. #","##..###","#..####","E.## ##"],"dir":2,"lim":2,"best":6,"sol":["P"],"fsol":["L","F","R","F","P"],"ksol":[],"flim":5,"rec":true},{"world":"Galáxia","name":"Satélite","cmds":["F","L","R","J","W","S","T","X2","X3","P"],"map":[" ##   .E","#####..#","####..  ","###..# #","##..####","#..### #","..######","R#######"],"dir":3,"lim":2,"best":6,"sol":["P"],"fsol":["F","R","F","L","P"],"ksol":[],"flim":5,"rec":true},{"world":"Galáxia","name":"Constelação","cmds":["F","L","R","J","W","S","T","X2","X3","P"],"map":["#....##","#.##R##","#.#####","#..####","##.##E#","##.##.#","##....#","#######"],"dir":3,"lim":2,"best":6,"sol":["P"],"fsol":["W","T","S","S","P"],"ksol":[],"flim":5,"rec":true},{"world":"Galáxia","name":"Supernova","cmds":["F","L","R","J","W","S","T","X2","X3","P"],"map":["########","E#######",".#######",".#######","..##....","#.##.##.","#....##.","#######R"],"dir":3,"lim":2,"best":6,"sol":["P"],"fsol":["W","T","S","S","P"],"ksol":[],"flim":5,"rec":true},{"world":"Galáxia","name":"Via Láctea","cmds":["F","L","R","J","W","S","T","X2","X3","P"],"map":["########","######R.","#....##.","..##....",".#######","E#######","########"],"dir":0,"lim":2,"best":6,"sol":["P"],"fsol":["W","T","S","S","P"],"ksol":[],"flim":5,"rec":true},{"world":"Galáxia","name":"Universo","cmds":["F","L","R","J","W","S","T","X2","X3","P"],"map":["#######","#...###","#.#....","#.####E","#...###","###.###","###..R#"],"dir":2,"lim":2,"best":6,"sol":["P"],"fsol":["W","T","S","S","P"],"ksol":[],"flim":5,"rec":true},{"world":"Galáxia","name":"Mestre programador","cmds":["F","L","R","J","W","S","T","X2","X3","P"],"map":["..R#E..#",".#####.#","...#...#","##...###","########"],"dir":2,"lim":2,"best":6,"sol":["P"],"fsol":["W","T","S","S","P"],"ksol":[],"flim":5,"rec":true}];
+const VERSION = '1.1.0';
 let T = I18N.pt;
 const PAINTS = [
  {id:'azul', name:'Azul', rb:'#e9f3ff', ra:'#2f80ed', cost:0},
@@ -405,7 +464,10 @@ const PAINTS = [
  {id:'roxo', name:'Roxo', rb:'#f3eaff', ra:'#9b51e0', cost:20},
  {id:'rosa', name:'Rosa', rb:'#ffe8f3', ra:'#e0519b', cost:35},
  {id:'vermelho', name:'Vermelho', rb:'#ffe9e7', ra:'#eb3b2f', cost:55},
- {id:'ouro', name:'Ouro', rb:'#fff4c2', ra:'#d4a20a', cost:100}
+ {id:'ouro', name:'Ouro', rb:'#fff4c2', ra:'#d4a20a', cost:100},
+ {id:'mar', name:'Mar', rb:'#e0fbff', ra:'#0fa3b1', cost:150},
+ {id:'noite', name:'Noite', rb:'#e8e6ff', ra:'#3b2f8f', cost:220},
+ {id:'diamante', name:'Diamante', rb:'#effcff', ra:'#5ec8e5', cost:290}
 ];
 const HATS = [
  {id:'', name:'Nada', cost:0},
@@ -416,14 +478,14 @@ const HATS = [
 ];
 const WORLDS = [...new Set(LEVELS.map(l => l.world))];
 const $ = id => document.getElementById(id);
-const MAXF = 4;
+const flim = () => LEVELS[cur].flim || 4;
 let save = {stars: [], sound: true, voice: true, big: false, paint: 'azul', hat: '', noHint: 0, lang: ''};
 try { const s = JSON.parse(localStorage.getItem('robo.v1')); if (s && Array.isArray(s.stars)) save = {...save, ...s}; } catch (e) {}
 while (save.stars.length < LEVELS.length) save.stars.push(0);
 function store(){ try { localStorage.setItem('robo.v1', JSON.stringify(save)); } catch (e) {} }
 const totalStars = () => save.stars.reduce((a, b) => a + b, 0);
 
-let cur = 0, g = null, queue = [], fq = [], target = 'main', running = false, fails = 0, angle = 0, usedHint = false;
+let cur = 0, g = null, queue = [], fq = [], kq = [], target = 'main', running = false, fails = 0, angle = 0, usedHint = false;
 
 let ac = null;
 function beep(f, d = .1, type = 'sine', v = .15){
@@ -461,7 +523,40 @@ function botFront(paint, hat){
 function botTop(){ return `<svg class="spr" viewBox="0 0 100 100"><use href="#robo-top"/>${save.hat ? `<use href="#ht-${save.hat}"/>` : ''}</svg>`; }
 
 function starRow(n, size){ return [0,1,2].map(i => `<svg style="width:${size}px;height:${size}px"><use href="#${i < n ? 'star' : 'star0'}"/></svg>`).join(''); }
-function unlocked(i){ return i === 0 || save.stars[i-1] > 0; }
+// Loja: só existe dentro do aplicativo (RoboNativo). No navegador todas as fases ficam abertas.
+const FREE = 10;
+const STORE = !!(window.RoboNativo && RoboNativo.temLoja && RoboNativo.temLoja());
+const paid = i => !STORE || save.full || i < FREE;
+function unlocked(i){ return i === 0 || (save.stars[i-1] > 0 && paid(i)) || (i === FREE && save.stars[i-1] > 0); }
+function lockedByShop(i){ return !paid(i) && (i === FREE ? save.stars[i-1] > 0 : true); }
+let price = '';
+window.roboPreco = p => { price = p || ''; if (!$('menu').classList.contains('hidden')) showMenu(); };
+window.roboDesbloqueado = ok => { const was = !!save.full; save.full = !!ok; store(); if (was !== save.full && !$('menu').classList.contains('hidden')) showMenu(); };
+window.roboCompra = estado => {
+ const msg = {ok: T.buyOk, pendente: T.buyPending, cancelado: '', erro: T.buyError}[estado];
+ if (estado === 'ok'){ save.full = true; store(); beep(523, .12); setTimeout(() => beep(784, .25), 140); say(T.buyOk); }
+ if (msg){ $('mcard').innerHTML = `<h2>${estado === 'ok' ? T.great : T.shopWorlds}</h2><p>${msg}</p><button class="cb play" id="mOk">OK</button>`; $('modal').classList.remove('hidden'); $('mOk').onclick = () => { $('modal').classList.add('hidden'); showMenu(); }; }
+ else { $('modal').classList.add('hidden'); showMenu(); }
+};
+function gate(question, onOk){
+ // portão dos pais: uma conta que criança pequena não resolve sozinha
+ const a = 6 + Math.floor(Math.random() * 4), b = 3 + Math.floor(Math.random() * 6), opts = [a * b, a * b + 2, a * b - 3].sort(() => Math.random() - .5);
+ $('mcard').innerHTML = `<h2>${T.adults}</h2><p>${question} ${T.gateQ(a, b)}</p>${opts.map(o => `<button class="cb" data-o="${o}">${o}</button>`).join('')}<button class="cb" id="mNo">${T.cancel}</button>`;
+ $('modal').classList.remove('hidden');
+ const close = () => $('modal').classList.add('hidden');
+ $('mNo').onclick = close;
+ document.querySelectorAll('[data-o]').forEach(x => x.onclick = () => { close(); if (+x.dataset.o === a * b) onOk(); });
+}
+function showBuy(){
+ $('mcard').innerHTML = `<h2>${T.shopWorlds}</h2><p>${T.buyPitch}</p><p style="font-size:28px;font-weight:800">${price || ''}</p>
+  <button class="cb play" id="mBuy">${T.askAdult}</button><button class="cb" id="mNo2">${T.notNow}</button>`;
+ $('modal').classList.remove('hidden'); say(T.buyPitch);
+ $('mNo2').onclick = () => $('modal').classList.add('hidden');
+ $('mBuy').onclick = () => gate(T.buyGate, () => {
+  $('mcard').innerHTML = `<h2>${T.shopWorlds}</h2><p>${T.opening}</p>`; $('modal').classList.remove('hidden');
+  try { RoboNativo.comprar(); } catch (e) { window.roboCompra('erro'); }
+ });
+}
 function show(id){ for (const s of ['menu','game','shop','medals','settings']) $(s).classList.toggle('hidden', s !== id); scrollTo(0, 0); }
 document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { beep(400); showMenu(); });
 
@@ -472,20 +567,30 @@ function showMenu(){
  $('worlds').innerHTML = WORLDS.map((w, wi) => {
   const ids = worldIds(w);
   const st = ids.reduce((a, i) => a + save.stars[i], 0);
-  return `<div class="world"><h3>${wi + 1}. ${T.worlds[w]}<span>${st}/${ids.length * 3} ★</span></h3><div class="lvgrid">${
-   ids.map(i => `<button class="lvbtn" data-i="${i}" ${unlocked(i) ? '' : 'disabled'} aria-label="${T.level(i+1)}">${i+1}<small>${'★'.repeat(save.stars[i])}${'☆'.repeat(3 - save.stars[i])}</small></button>`).join('')
+  const tg = wi < 3 ? 0 : wi < 5 ? 1 : wi < 8 ? 2 : 3;
+  return `<div class="world"><h3>${wi + 1}. ${T.worlds[w]}<i class="wtag wt${tg}">${T.levelTags[tg]}</i><span>${st}/${ids.length * 3} ★</span></h3><div class="lvgrid">${
+   ids.map(i => lockedByShop(i) ? `<button class="lvbtn shoplock" data-shop="1" aria-label="${T.level(i+1)}"><svg style="width:26px;height:26px"><use href="#i-lock"/></svg><small>${i+1}</small></button>`
+    : `<button class="lvbtn" data-i="${i}" ${unlocked(i) ? '' : 'disabled'} aria-label="${T.level(i+1)}">${i+1}<small>${'★'.repeat(save.stars[i])}${'☆'.repeat(3 - save.stars[i])}</small></button>`).join('')
   }</div></div>`;
  }).join('');
- document.querySelectorAll('.lvbtn').forEach(b => b.onclick = () => { beep(660); openLevel(+b.dataset.i); });
+ document.querySelectorAll('.lvbtn').forEach(b => b.onclick = () => { beep(660); if (b.dataset.shop) showBuy(); else openLevel(+b.dataset.i); });
+ const showBanner = STORE && !save.full;
+ $('buyBanner').classList.toggle('hidden', !showBanner);
+ if (showBanner){ $('buyBanner').textContent = T.unlockAll + (price ? ` · ${price}` : ''); $('buyBanner').onclick = () => { beep(660); showBuy(); }; }
  const next = save.stars.findIndex(s => s === 0);
  if (next > 4) setTimeout(() => document.querySelector(`.lvbtn[data-i="${next}"]`)?.scrollIntoView({block: 'center'}), 50);
 }
 
 function tileSvg(ch){ return ch === 'E' ? '<svg viewBox="0 0 40 40"><use href="#bat"/></svg>' : ch === 'B' ? '<svg viewBox="0 0 40 40"><use href="#box"/></svg>' : ''; }
-const hasFn = () => LEVELS[cur].cmds.includes('P');
+// nas fases de caça aos erros só aparecem as caixas que o programa usa
+const useBox = (k, sol, pre) => { const lv = LEVELS[cur]; return lv.cmds.includes(k) && (!lv.pre || (lv[sol] || []).length > 0 || (lv[pre] || []).length > 0); };
+const hasFn = () => useBox('P', 'fsol', 'preP');
+const hasFn2 = () => useBox('K', 'ksol', 'preK');
+const levelCmds = () => LEVELS[cur].cmds.filter(c => (c !== 'P' || hasFn()) && (c !== 'K' || hasFn2()));
+const listOf = t => t === 'fn' ? fq : t === 'fn2' ? kq : queue;
 
 function openLevel(i){
- cur = i; const lv = LEVELS[i]; g = parseLevel(lv); queue = []; fq = []; target = 'main'; fails = 0; running = false; usedHint = false;
+ cur = i; const lv = LEVELS[i]; g = parseLevel(lv); queue = (lv.pre || []).slice(); fq = (lv.preP || []).slice(); kq = (lv.preK || []).slice(); target = 'main'; fails = 0; running = false; usedHint = false;
  show('game');
  $('lvName').textContent = `${T.level(i+1)}: ${lvName(i)}`;
  $('lvGoal').textContent = T.goal(T.worlds[lv.world], lv.best);
@@ -500,10 +605,11 @@ function openLevel(i){
  $('board').style.maxWidth = Math.min(500, g.w * 90, Math.max(240, innerHeight * .42) * g.w / g.h + 16) + 'px';
  $('bot').innerHTML = botTop();
  $('qFn').classList.toggle('hidden', !hasFn());
- $('pal').innerHTML = lv.cmds.map(c => `<button class="pb c-${c}" data-c="${c}" aria-label="${T.cmd[c]}"><svg><use href="#i-${c}"/></svg>${T.short[c]}</button>`).join('');
+ $('qFn2').classList.toggle('hidden', !hasFn2());
+ $('pal').innerHTML = levelCmds().map(c => `<button class="pb c-${c}" data-c="${c}" aria-label="${T.cmd[c]}"><svg><use href="#i-${c}"/></svg>${T.short[c]}</button>`).join('');
  document.querySelectorAll('.pb').forEach(b => b.onclick = () => add(b.dataset.c));
  const firstOfWorld = LEVELS.findIndex(l => l.world === lv.world) === i;
- tip(T.tips[i] || (firstOfWorld ? T.worldInfo[lv.world] : ''));
+ tip(T.tips[i] || (firstOfWorld ? T.worldInfo[lv.world] : lv.pre ? T.fixIt : ''));
  placeBot({r: g.start.r, c: g.start.c, d: g.dir}, true);
  drawQueue();
 }
@@ -525,40 +631,54 @@ addEventListener('resize', () => { if (g && !running && !$('game').classList.con
 function qHtml(list, active, bad, kind){
  return list.map((c, i) => `<button class="qi c-${c} ${i === active ? 'now' : ''} ${i === bad ? 'bad' : ''}" data-i="${i}" data-q="${kind}" aria-label="${T.remove(T.cmd[c])}"><svg><use href="#i-${c}"/></svg></button>`).join('');
 }
-function drawQueue(active = -1, bad = -1, factive = -1){
+function drawQueue(active = -1, bad = -1, factive = -1, kactive = -1){
  const lv = LEVELS[cur];
  $('queue').innerHTML = qHtml(queue, active, bad, 'main');
  $('fqueue').innerHTML = qHtml(fq, factive, -1, 'fn');
+ $('kqueue').innerHTML = qHtml(kq, kactive, -1, 'fn2');
  document.querySelectorAll('.qi').forEach(b => b.onclick = e => {
   e.stopPropagation(); if (running) return;
-  (b.dataset.q === 'fn' ? fq : queue).splice(+b.dataset.i, 1); beep(300); drawQueue();
+  listOf(b.dataset.q).splice(+b.dataset.i, 1); beep(300); drawQueue();
  });
  $('qcount').textContent = T.of(queue.length, lv.lim);
- $('fcount').textContent = T.of(fq.length, MAXF);
+ $('fcount').textContent = T.of(fq.length, flim());
+ $('kcount').textContent = T.of(kq.length, flim());
  $('qMain').classList.toggle('on', hasFn() && target === 'main');
  $('qFn').classList.toggle('on', target === 'fn');
+ $('qFn2').classList.toggle('on', target === 'fn2');
  $('play').disabled = running || !queue.length;
- $('undo').disabled = $('clear').disabled = running || !(queue.length || fq.length);
- document.querySelectorAll('.pb').forEach(b => b.disabled = running || (b.dataset.c === 'P' && target === 'fn'));
+ $('undo').disabled = $('clear').disabled = running || !(queue.length || fq.length || kq.length);
+ document.querySelectorAll('.pb').forEach(b => b.disabled = running || !allowed(b.dataset.c));
 }
 $('qMain').onclick = () => { if (!running && hasFn()){ target = 'main'; beep(500); drawQueue(); } };
 $('qFn').onclick = () => { if (!running){ target = 'fn'; beep(500); drawQueue(); } };
+$('qFn2').onclick = () => { if (!running){ target = 'fn2'; beep(500); drawQueue(); } };
+// Função 2 pode usar a Função; a Função só chama ela mesma nas fases de recursão
+function allowed(c){ return target === 'main' || (c !== 'K' && (c !== 'P' || target === 'fn2' || LEVELS[cur].rec)); }
 function add(c){
  if (running) return;
  const lv = LEVELS[cur];
- if (target === 'fn'){ if (c === 'P' || fq.length >= MAXF) return; fq.push(c); }
+ if (target !== 'main'){ const l = listOf(target); if (!allowed(c) || l.length >= flim()) return; l.push(c); }
  else {
   if (queue.length >= lv.lim){ tip(T.limit(lv.lim, hasFn())); beep(200, .2, 'square', .08); return; }
   queue.push(c);
  }
- beep(520 + (queue.length + fq.length) * 20, .08, 'triangle'); say(T.cmd[c]); drawQueue();
+ beep(520 + (queue.length + fq.length + kq.length) * 20, .08, 'triangle'); say(T.cmd[c]); drawQueue();
 }
-$('undo').onclick = () => { (target === 'fn' ? fq : queue).pop(); beep(300); drawQueue(); };
-$('clear').onclick = () => { if (target === 'fn') fq = []; else queue = []; beep(250); drawQueue(); };
+$('undo').onclick = () => { listOf(target).pop(); beep(300); drawQueue(); };
+$('clear').onclick = () => { listOf(target).length = 0; beep(250); drawQueue(); };
 $('back').onclick = () => { if (!running) showMenu(); };
 $('hint').onclick = () => {
  const lv = LEVELS[cur]; usedHint = true;
- if (lv.fsol && lv.fsol.length){ fq = lv.fsol.slice(); queue = []; target = 'main'; tip(T.hintFn); }
+ if (lv.pre){
+  // depuração: mostra onde está o erro (a primeira peça diferente da solução)
+  const diff = (a, b) => { for (let k = 0; k < Math.max(a.length, b.length); k++) if (a[k] !== b[k]) return k; return -1; };
+  const cand = [['main', diff(lv.pre, lv.sol)], ['fn', diff(lv.preP, lv.fsol)], ['fn2', diff(lv.preK, lv.ksol)]].find(x => x[1] >= 0);
+  queue = lv.pre.slice(); fq = lv.preP.slice(); kq = lv.preK.slice(); target = cand ? cand[0] : 'main'; drawQueue();
+  if (cand){ const b = document.querySelector(`.qi[data-q="${cand[0]}"][data-i="${Math.min(cand[1], listOf(cand[0]).length - 1)}"]`); if (b) b.classList.add('bad'); }
+  tip(T.hintBug); return;
+ }
+ if (lv.fsol && lv.fsol.length){ fq = lv.fsol.slice(); kq = (lv.ksol || []).slice(); queue = []; target = 'main'; tip(T.hintFn); }
  else { queue = lv.sol.slice(0, Math.max(1, Math.ceil(lv.sol.length / 3))); tip(T.hintMain); }
  drawQueue();
 };
@@ -569,9 +689,9 @@ $('play').onclick = async () => {
  running = true; drawQueue(); $('tip').classList.add('hidden');
  const bot = $('bot');
  placeBot({r: g.start.r, c: g.start.c, d: g.dir}, true); await wait(120);
- const {result, trace} = run(g, queue, fq);
+ const lv = LEVELS[cur], {result, trace} = run(g, queue, {P: fq, K: kq}, null, {rec: lv.rec});
  for (const st of trace){
-  drawQueue(st.idx, -1, st.fidx);
+  drawQueue(st.idx, -1, st.fwhich === 'K' ? -1 : st.fidx, st.fwhich === 'K' ? st.fidx : -1);
   bot.classList.toggle('jump', st.cmd === 'J'); void bot.offsetWidth;
   if (st.res === 'crash'){
    beep(140, .3, 'square', .12); bot.classList.add('jump');
@@ -588,7 +708,7 @@ $('play').onclick = async () => {
  bot.classList.remove('jump');
  if (result === 'win') return winLevel();
  fails++;
- const msg = {crash: T.crash, fall: T.fall, short: T.shortRun}[result];
+ const msg = {crash: T.crash, fall: T.fall, short: T.shortRun, loop: T.loop}[result];
  tip(msg);
  if (fails >= 3) $('hint').classList.remove('hidden');
  await wait(400);
@@ -608,14 +728,19 @@ const MEDALS = [
  {name: 'Criador de funções', desc: 'Termine a Cidade.', ok: () => worldDone('Cidade')},
  {name: 'Astronauta', desc: 'Termine o Espaço.', ok: () => worldDone('Espaço')},
  {name: 'Perfeccionista', desc: 'Ganhe 3 estrelas em todas as fases de um mundo.', ok: worldPerfect},
- {name: 'Colecionador', desc: 'Junte 75 estrelas.', ok: () => totalStars() >= 75},
- {name: 'Gênio da programação', desc: 'Junte todas as 150 estrelas.', ok: () => totalStars() >= LEVELS.length * 3}
+ {name: 'Colecionador', desc: 'Junte 150 estrelas.', ok: () => totalStars() >= 150},
+ {name: 'Gênio da programação', desc: 'Junte todas as 300 estrelas.', ok: () => totalStars() >= LEVELS.length * 3},
+ {name: 'Explorador do mar', ok: () => worldDone('Oceano')},
+ {name: 'Coração de fogo', ok: () => worldDone('Vulcão')},
+ {name: 'Engenheiro de robôs', ok: () => worldDone('Fábrica de robôs')},
+ {name: 'Caçador de bugs', ok: () => worldDone('Castelo')},
+ {name: 'Programador experiente', ok: () => worldDone('Galáxia')}
 ];
 const medalsOn = () => MEDALS.map(m => m.ok());
 
 async function winLevel(){
  $('bot').classList.add('win'); beep(523, .12); await wait(130); beep(659, .12); await wait(130); beep(784, .25);
- const lv = LEVELS[cur], used = queue.length + (queue.includes('P') ? fq.length : 0), st = starsFor(used, lv.best);
+ const lv = LEVELS[cur], used = piecesUsed(queue, {P: fq, K: kq}), st = starsFor(used, lv.best);
  const before = medalsOn(), starsBefore = totalStars();
  if (!usedHint && save.stars[cur] === 0) save.noHint++;
  save.stars[cur] = Math.max(save.stars[cur], st); store();
@@ -631,7 +756,7 @@ async function winLevel(){
  $('modal').classList.remove('hidden');
  say(st === 3 ? T.sayGreat : T.sayGood);
  const close = () => $('modal').classList.add('hidden');
- if (!last) $('mNext').onclick = () => { close(); openLevel(cur + 1); };
+ if (!last) $('mNext').onclick = () => { close(); if (lockedByShop(cur + 1)) { showMenu(); showBuy(); } else openLevel(cur + 1); };
  $('mAgain').onclick = () => { close(); openLevel(cur); };
  $('mMenu').onclick = () => { close(); showMenu(); };
  running = false;
@@ -666,24 +791,18 @@ $('goMed').onclick = () => { beep(500); showMedals(); };
 
 function showSettings(){
  show('settings');
+ $('restoreRow').classList.toggle('hidden', !STORE);
  $('langs').innerHTML = [['pt','PT'],['en','EN'],['es','ES']].map(([k, l]) => `<button class="cb" data-lang="${k}" style="min-height:44px;font-size:16px;${T === I18N[k] ? 'background:var(--coral);color:#fff' : ''}">${l}</button>`).join('');
  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { save.lang = b.dataset.lang; store(); setLang(); showSettings(); beep(600); });
  document.querySelectorAll('.sw').forEach(b => { b.classList.toggle('on', !!save[b.dataset.k]); b.onclick = () => { save[b.dataset.k] = !save[b.dataset.k]; store(); applyPrefs(); showSettings(); beep(600); }; });
 }
 function applyPrefs(){ document.body.classList.toggle('big', !!save.big); }
 $('goSet').onclick = () => { beep(500); showSettings(); };
-$('reset').onclick = () => {
- // portão dos pais: uma conta que criança pequena não resolve sozinha
- const a = 6 + Math.floor(Math.random() * 4), b = 3 + Math.floor(Math.random() * 6), opts = [a * b, a * b + 2, a * b - 3].sort(() => Math.random() - .5);
- $('mcard').innerHTML = `<h2>${T.adults}</h2><p>${T.resetQ(a, b)}</p>${opts.map(o => `<button class="cb" data-o="${o}">${o}</button>`).join('')}<button class="cb" id="mNo">${T.cancel}</button>`;
- $('modal').classList.remove('hidden');
- const close = () => $('modal').classList.add('hidden');
- $('mNo').onclick = close;
- document.querySelectorAll('[data-o]').forEach(x => x.onclick = () => {
-  if (+x.dataset.o === a * b){ save = {...save, stars: Array(LEVELS.length).fill(0), noHint: 0, paint: 'azul', hat: ''}; store(); }
-  close(); showMenu();
- });
-};
+$('reset').onclick = () => gate(T.resetQ, () => { save = {...save, stars: Array(LEVELS.length).fill(0), noHint: 0, paint: 'azul', hat: ''}; store(); showMenu(); });
+$('restore').onclick = () => { beep(600); try { RoboNativo.restaurar(); } catch (e) {} };
+
+// usado só pelos testes automáticos: muda o progresso sem reabrir o app
+window.roboTeste = mudar => { save = {...save, ...mudar}; store(); showMenu(); };
 
 // botão voltar do Android: devolve true se o jogo tratou
 window.roboVoltar = () => {
