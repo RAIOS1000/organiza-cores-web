@@ -165,16 +165,16 @@ h2{font-size:24px;margin:0;line-height:1.1}
 </svg>
 
 <div id="menu" class="wrap">
- <h1>Robô Programador</h1>
+ <h1 data-t="title">Robô Programador</h1>
  <div class="hero" id="heroBot"></div>
  <div class="menu3">
-  <button class="mb" id="goShop"><svg><use href="#i-shirt"/></svg>Oficina</button>
-  <button class="mb" id="goMed"><svg viewBox="0 0 24 24"><use href="#i-medal"/></svg>Medalhas</button>
-  <button class="mb" id="goSet"><svg><use href="#i-gear"/></svg>Ajustes</button>
+  <button class="mb" id="goShop"><svg><use href="#i-shirt"/></svg><span data-t="shop">Oficina</span></button>
+  <button class="mb" id="goMed"><svg viewBox="0 0 24 24"><use href="#i-medal"/></svg><span data-t="medals">Medalhas</span></button>
+  <button class="mb" id="goSet"><svg><use href="#i-gear"/></svg><span data-t="settings">Ajustes</span></button>
  </div>
  <div class="row"><span class="pill" id="totStars"></span></div>
  <div id="worlds" style="display:flex;flex-direction:column;gap:14px"></div>
- <p class="foot">Seu progresso fica salvo neste aparelho. O jogo não coleta nenhum dado.</p>
+ <p class="foot" data-t="footMenu">Seu progresso fica salvo neste aparelho. O jogo não coleta nenhum dado.</p>
 </div>
 
 <div id="game" class="wrap hidden">
@@ -185,35 +185,36 @@ h2{font-size:24px;margin:0;line-height:1.1}
  </div>
  <div class="tip hidden" id="tip"><svg viewBox="0 0 100 100"><use href="#robo"/></svg><span id="tipTxt"></span></div>
  <div class="board" id="board"><div class="grid" id="grid"></div><div class="bot" id="bot"></div></div>
- <div class="qbox on" id="qMain"><div class="qhead"><b>Programa</b><span id="qcount"></span></div><div class="queue" id="queue" data-empty="Toque nas peças abaixo para montar o caminho" aria-live="polite"></div></div>
- <div class="qbox fn hidden" id="qFn"><div class="qhead"><b>Função</b><span id="fcount"></span></div><div class="queue" id="fqueue" data-empty="Toque aqui e coloque as peças que a função vai fazer"></div></div>
+ <div class="qbox on" id="qMain"><div class="qhead"><b data-t="program">Programa</b><span id="qcount"></span></div><div class="queue" id="queue" data-empty="Toque nas peças abaixo para montar o caminho" data-te="emptyMain" aria-live="polite"></div></div>
+ <div class="qbox fn hidden" id="qFn"><div class="qhead"><b data-t="func">Função</b><span id="fcount"></span></div><div class="queue" id="fqueue" data-empty="Toque aqui e coloque as peças que a função vai fazer" data-te="emptyFn"></div></div>
  <div class="pal" id="pal"></div>
  <div class="ctl">
   <button class="cb" id="undo" aria-label="Apagar o último"><svg><use href="#i-del"/></svg></button>
-  <button class="cb" id="clear">Limpar</button>
+  <button class="cb" id="clear" data-t="clear">Limpar</button>
   <button class="cb play" id="play"><svg><use href="#i-play"/></svg>Play</button>
  </div>
 </div>
 
 <div id="shop" class="wrap hidden">
- <div class="bar"><button class="icon" data-home aria-label="Voltar"><svg><use href="#i-back"/></svg></button><div class="title"><b>Oficina do robô</b><span id="shopStars"></span></div></div>
+ <div class="bar"><button class="icon" data-home aria-label="Voltar"><svg><use href="#i-back"/></svg></button><div class="title"><b data-t="shopTitle">Oficina do robô</b><span id="shopStars"></span></div></div>
  <div class="hero" id="shopBot"></div>
- <h2>Pinturas</h2><div class="items" id="paints"></div>
- <h2>Acessórios</h2><div class="items" id="hats"></div>
+ <h2 data-t="paints">Pinturas</h2><div class="items" id="paints"></div>
+ <h2 data-t="hats">Acessórios</h2><div class="items" id="hats"></div>
 </div>
 
 <div id="medals" class="wrap hidden">
- <div class="bar"><button class="icon" data-home aria-label="Voltar"><svg><use href="#i-back"/></svg></button><div class="title"><b>Medalhas</b><span id="medCount"></span></div></div>
+ <div class="bar"><button class="icon" data-home aria-label="Voltar"><svg><use href="#i-back"/></svg></button><div class="title"><b data-t="medals">Medalhas</b><span id="medCount"></span></div></div>
  <div id="medList" style="display:flex;flex-direction:column;gap:10px"></div>
 </div>
 
 <div id="settings" class="wrap hidden">
- <div class="bar"><button class="icon" data-home aria-label="Voltar"><svg><use href="#i-back"/></svg></button><div class="title"><b>Ajustes</b></div></div>
- <div class="set">Sons<button class="sw" data-k="sound" aria-label="Sons"></button></div>
- <div class="set">Voz que lê as peças<button class="sw" data-k="voice" aria-label="Voz"></button></div>
- <div class="set">Letras maiores<button class="sw" data-k="big" aria-label="Letras maiores"></button></div>
- <div class="set">Começar tudo de novo<button class="cb" id="reset" style="min-height:44px;font-size:16px">Apagar</button></div>
- <p class="foot">Robô Programador, versão 1.0.0. Feito para crianças de 5 a 12 anos. Sem anúncios e sem coleta de dados. Fonte Baloo 2 (SIL Open Font License).</p>
+ <div class="bar"><button class="icon" data-home aria-label="Voltar"><svg><use href="#i-back"/></svg></button><div class="title"><b data-t="settings">Ajustes</b></div></div>
+ <div class="set"><span data-t="sound">Sons</span><button class="sw" data-k="sound" aria-label="Sons"></button></div>
+ <div class="set"><span data-t="voice">Voz que lê as peças</span><button class="sw" data-k="voice" aria-label="Voz"></button></div>
+ <div class="set"><span data-t="big">Letras maiores</span><button class="sw" data-k="big" aria-label="Letras maiores"></button></div>
+ <div class="set"><span data-t="lang">Idioma</span><span class="row" id="langs" style="gap:6px"></span></div>
+ <div class="set"><span data-t="reset">Começar tudo de novo</span><button class="cb" id="reset" style="min-height:44px;font-size:16px" data-t="erase">Apagar</button></div>
+ <p class="foot" id="footSet"></p>
 </div>
 
 <div class="modal hidden" id="modal"><div class="card" id="mcard"></div></div>
@@ -306,28 +307,97 @@ function run(g, queue, fn = [], from){
 function starsFor(len, best){ return len <= best ? 3 : len <= best + 2 ? 2 : 1; }
 if (typeof module !== 'undefined') module.exports = {parseLevel, run, exec, step, starsFor, DIRS, cell, free, blocked};
 
+// Textos do jogo em português, inglês e espanhol. A língua vem do aparelho e pode ser trocada nos Ajustes.
+const I18N = {
+ pt: {
+  title: 'Robô Programador', shop: 'Oficina', medals: 'Medalhas', settings: 'Ajustes',
+  footMenu: 'Seu progresso fica salvo neste aparelho. O jogo não coleta nenhum dado.',
+  stars: (a, b) => `${a} de ${b} estrelas`, level: n => `Fase ${n}`, goal: (w, n) => `${w} · 3 estrelas com ${n} peças`,
+  program: 'Programa', func: 'Função', of: (a, b) => `${a} de ${b}`,
+  emptyMain: 'Toque nas peças abaixo para montar o caminho', emptyFn: 'Toque aqui e coloque as peças que a função vai fazer',
+  clear: 'Limpar', play: 'Play', back: 'Voltar', hint: 'Dica', undo: 'Apagar o último', remove: n => `Tirar ${n}`,
+  cmd: {F: 'andar', L: 'virar à esquerda', R: 'virar à direita', J: 'pular', X2: 'repetir 2 vezes', X3: 'repetir 3 vezes', P: 'função', W: 'andar até parar'},
+  short: {F: 'Andar', L: 'Virar', R: 'Virar', J: 'Pular', X2: 'Repetir', X3: 'Repetir', P: 'Função', W: 'Até parar'},
+  worlds: {'Garagem': 'Garagem', 'Fábrica': 'Fábrica', 'Floresta': 'Floresta', 'Cidade': 'Cidade', 'Espaço': 'Espaço'},
+  worldInfo: {'Garagem': 'Ensine o robô a andar e virar.', 'Fábrica': 'Pule caixas e buracos.', 'Floresta': 'Use Repetir para caminhos longos.', 'Cidade': 'Crie funções: um bloco que guarda várias peças.', 'Espaço': 'Andar até parar: o robô anda sozinho até a parede.'},
+  tips: {0: 'Toque na seta de andar 3 vezes e aperte Play!', 1: 'As setas curvas viram o robô. Ele vira no lugar, sem andar.', 10: 'Peça nova: Pular! O robô pula por cima de uma caixa ou de um buraco.', 20: 'Peça nova: Repetir! Ela repete a peça que vem logo depois dela.', 30: 'Peça nova: Função! Toque na caixa Função e monte um pedaço do caminho. Depois use a peça Função no programa.', 31: 'Dica: Repetir seguido de Função repete o pedaço inteiro!', 40: 'Peça nova: Andar até parar! O robô anda sozinho até encontrar uma parede.'},
+  limit: (n, fn) => `Nesta fase o programa só cabe ${n} peças.${fn ? ' Use a Função!' : ''}`,
+  hintFn: 'Dica: a função já está pronta. Agora monte o programa usando a peça Função!', hintMain: 'Dica: o programa começa assim. Continue daqui!',
+  crash: 'Opa, o robô bateu! Mude as peças e tente de novo.', fall: 'Ih, o robô caiu! Tente outro caminho.', shortRun: 'Quase! O robô parou antes da bateria. Coloque mais peças.',
+  great: 'Incrível!', good: 'Muito bem!', perfect: 'Programa perfeito!', used: (u, b) => `Você usou ${u} peças. Dá para chegar com ${b}!`,
+  sayGreat: 'Incrível! Três estrelas!', sayGood: 'Muito bem!', finished: 'Você terminou todas as fases! Parabéns!',
+  next: 'Próxima fase', again: 'Jogar de novo', levels: 'Ver fases', newMedal: n => `Medalha nova: ${n}`, newItem: n => `Oficina: ${n} liberado`,
+  shopTitle: 'Oficina do robô', youHave: n => `Você tem ${n} estrelas`, paints: 'Pinturas', hats: 'Acessórios', using: 'Usando', open: 'Liberado',
+  items: {azul: 'Azul', verde: 'Verde', laranja: 'Laranja', roxo: 'Roxo', rosa: 'Rosa', vermelho: 'Vermelho', ouro: 'Ouro', '': 'Nada', bone: 'Boné', oculos: 'Óculos', coroa: 'Coroa', cartola: 'Cartola'},
+  medalList: [['Primeiro programa', 'Passe a primeira fase.'], ['Sem ajuda', 'Passe 10 fases sem usar dica.'], ['Mecânico', 'Termine a Garagem.'], ['Pulo perfeito', 'Termine a Fábrica.'], ['Mestre da repetição', 'Termine a Floresta.'], ['Criador de funções', 'Termine a Cidade.'], ['Astronauta', 'Termine o Espaço.'], ['Perfeccionista', 'Ganhe 3 estrelas em todas as fases de um mundo.'], ['Colecionador', 'Junte 75 estrelas.'], ['Gênio da programação', 'Junte todas as 150 estrelas.']],
+  sound: 'Sons', voice: 'Voz que lê as peças', big: 'Letras maiores', lang: 'Idioma', reset: 'Começar tudo de novo', erase: 'Apagar',
+  footSet: v => `Robô Programador, versão ${v}. Feito para crianças de 5 a 12 anos. Sem anúncios e sem coleta de dados. Fonte Baloo 2 (SIL Open Font License).`,
+  adults: 'Pergunta para adultos', resetQ: (a, b) => `Isto apaga todas as estrelas. Quanto é ${a} × ${b}?`, cancel: 'Cancelar',
+  voiceLang: 'pt-BR', names: null
+ },
+ en: {
+  title: 'Robot Coder', shop: 'Workshop', medals: 'Medals', settings: 'Settings',
+  footMenu: 'Your progress is saved on this device. The game collects no data.',
+  stars: (a, b) => `${a} of ${b} stars`, level: n => `Level ${n}`, goal: (w, n) => `${w} · 3 stars with ${n} pieces`,
+  program: 'Program', func: 'Function', of: (a, b) => `${a} of ${b}`,
+  emptyMain: 'Tap the pieces below to build the path', emptyFn: 'Tap here and add the pieces the function will do',
+  clear: 'Clear', play: 'Play', back: 'Back', hint: 'Hint', undo: 'Delete last', remove: n => `Remove ${n}`,
+  cmd: {F: 'forward', L: 'turn left', R: 'turn right', J: 'jump', X2: 'repeat 2 times', X3: 'repeat 3 times', P: 'function', W: 'go until stop'},
+  short: {F: 'Go', L: 'Turn', R: 'Turn', J: 'Jump', X2: 'Repeat', X3: 'Repeat', P: 'Function', W: 'Until stop'},
+  worlds: {'Garagem': 'Garage', 'Fábrica': 'Factory', 'Floresta': 'Forest', 'Cidade': 'City', 'Espaço': 'Space'},
+  worldInfo: {'Garagem': 'Teach the robot to move and turn.', 'Fábrica': 'Jump over boxes and holes.', 'Floresta': 'Use Repeat for long paths.', 'Cidade': 'Make functions: one block that holds many pieces.', 'Espaço': 'Go until stop: the robot moves on its own until a wall.'},
+  tips: {0: 'Tap the forward arrow 3 times and press Play!', 1: 'The curved arrows turn the robot. It turns in place without moving.', 10: 'New piece: Jump! The robot jumps over a box or a hole.', 20: 'New piece: Repeat! It repeats the piece right after it.', 30: 'New piece: Function! Tap the Function box and build part of the path. Then use the Function piece in the program.', 31: 'Hint: Repeat followed by Function repeats the whole part!', 40: 'New piece: Go until stop! The robot moves on its own until it finds a wall.'},
+  limit: (n, fn) => `In this level the program only fits ${n} pieces.${fn ? ' Use the Function!' : ''}`,
+  hintFn: 'Hint: the function is ready. Now build the program using the Function piece!', hintMain: 'Hint: the program starts like this. Keep going!',
+  crash: 'Oops, the robot bumped! Change the pieces and try again.', fall: 'Uh-oh, the robot fell! Try another path.', shortRun: 'Almost! The robot stopped before the battery. Add more pieces.',
+  great: 'Amazing!', good: 'Well done!', perfect: 'Perfect program!', used: (u, b) => `You used ${u} pieces. You can do it with ${b}!`,
+  sayGreat: 'Amazing! Three stars!', sayGood: 'Well done!', finished: 'You finished every level! Congratulations!',
+  next: 'Next level', again: 'Play again', levels: 'See levels', newMedal: n => `New medal: ${n}`, newItem: n => `Workshop: ${n} unlocked`,
+  shopTitle: 'Robot workshop', youHave: n => `You have ${n} stars`, paints: 'Paint', hats: 'Accessories', using: 'Wearing', open: 'Unlocked',
+  items: {azul: 'Blue', verde: 'Green', laranja: 'Orange', roxo: 'Purple', rosa: 'Pink', vermelho: 'Red', ouro: 'Gold', '': 'None', bone: 'Cap', oculos: 'Glasses', coroa: 'Crown', cartola: 'Top hat'},
+  medalList: [['First program', 'Finish the first level.'], ['No help', 'Finish 10 levels without hints.'], ['Mechanic', 'Finish the Garage.'], ['Perfect jump', 'Finish the Factory.'], ['Repeat master', 'Finish the Forest.'], ['Function maker', 'Finish the City.'], ['Astronaut', 'Finish Space.'], ['Perfectionist', 'Get 3 stars on every level of a world.'], ['Collector', 'Collect 75 stars.'], ['Coding genius', 'Collect all 150 stars.']],
+  sound: 'Sounds', voice: 'Voice that reads the pieces', big: 'Bigger text', lang: 'Language', reset: 'Start over', erase: 'Erase',
+  footSet: v => `Robot Coder, version ${v}. Made for kids aged 5 to 12. No ads and no data collection. Font Baloo 2 (SIL Open Font License).`,
+  adults: 'Question for grown-ups', resetQ: (a, b) => `This erases all stars. What is ${a} × ${b}?`, cancel: 'Cancel',
+  voiceLang: 'en-US',
+  names: ['First steps', 'The curve', 'Zigzag', 'Around the corner', 'Messy garage', 'Tools', 'Parking lot', 'Flat tire', 'Repair shop', 'Garage exit', 'The jump', 'Boxes', 'Shortcut', 'Conveyor belt', 'Holes', 'Box pile', 'Warehouse', 'Bouncy', 'Assembly line', 'Factory boss', 'Corridor', 'Snail', 'Trail', 'Creek', 'Rabbit hole', 'Log bridge', 'Mushrooms', 'Clearing', 'Giant tree', 'Forest finale', 'Little stairs', 'City block', 'Crosswalk', 'Plaza', 'Traffic light', 'Crooked streets', 'Buildings', 'Park', 'Traffic', 'Downtown', 'Liftoff', 'Moon', 'Crater', 'Space station', 'Asteroids', 'Mars', 'Rings', 'Comet', 'Black hole', 'Back home']
+ },
+ es: {
+  title: 'Robot Programador', shop: 'Taller', medals: 'Medallas', settings: 'Ajustes',
+  footMenu: 'Tu progreso se guarda en este dispositivo. El juego no recoge ningún dato.',
+  stars: (a, b) => `${a} de ${b} estrellas`, level: n => `Nivel ${n}`, goal: (w, n) => `${w} · 3 estrellas con ${n} piezas`,
+  program: 'Programa', func: 'Función', of: (a, b) => `${a} de ${b}`,
+  emptyMain: 'Toca las piezas de abajo para armar el camino', emptyFn: 'Toca aquí y pon las piezas que hará la función',
+  clear: 'Borrar', play: 'Play', back: 'Volver', hint: 'Pista', undo: 'Borrar la última', remove: n => `Quitar ${n}`,
+  cmd: {F: 'avanzar', L: 'girar a la izquierda', R: 'girar a la derecha', J: 'saltar', X2: 'repetir 2 veces', X3: 'repetir 3 veces', P: 'función', W: 'avanzar hasta parar'},
+  short: {F: 'Avanzar', L: 'Girar', R: 'Girar', J: 'Saltar', X2: 'Repetir', X3: 'Repetir', P: 'Función', W: 'Hasta parar'},
+  worlds: {'Garagem': 'Garaje', 'Fábrica': 'Fábrica', 'Floresta': 'Bosque', 'Cidade': 'Ciudad', 'Espaço': 'Espacio'},
+  worldInfo: {'Garagem': 'Enseña al robot a avanzar y girar.', 'Fábrica': 'Salta cajas y agujeros.', 'Floresta': 'Usa Repetir para caminos largos.', 'Cidade': 'Crea funciones: un bloque que guarda varias piezas.', 'Espaço': 'Avanzar hasta parar: el robot avanza solo hasta la pared.'},
+  tips: {0: '¡Toca la flecha de avanzar 3 veces y pulsa Play!', 1: 'Las flechas curvas giran el robot. Gira en su lugar, sin avanzar.', 10: '¡Pieza nueva: Saltar! El robot salta sobre una caja o un agujero.', 20: '¡Pieza nueva: Repetir! Repite la pieza que viene justo después.', 30: '¡Pieza nueva: Función! Toca la caja Función y arma un trozo del camino. Luego usa la pieza Función en el programa.', 31: 'Pista: ¡Repetir seguido de Función repite el trozo entero!', 40: '¡Pieza nueva: Avanzar hasta parar! El robot avanza solo hasta encontrar una pared.'},
+  limit: (n, fn) => `En este nivel el programa solo admite ${n} piezas.${fn ? ' ¡Usa la Función!' : ''}`,
+  hintFn: 'Pista: la función ya está lista. ¡Ahora arma el programa usando la pieza Función!', hintMain: 'Pista: el programa empieza así. ¡Sigue desde aquí!',
+  crash: '¡Uy, el robot chocó! Cambia las piezas e inténtalo de nuevo.', fall: '¡Ay, el robot se cayó! Prueba otro camino.', shortRun: '¡Casi! El robot se detuvo antes de la batería. Pon más piezas.',
+  great: '¡Increíble!', good: '¡Muy bien!', perfect: '¡Programa perfecto!', used: (u, b) => `Usaste ${u} piezas. ¡Se puede con ${b}!`,
+  sayGreat: '¡Increíble! ¡Tres estrellas!', sayGood: '¡Muy bien!', finished: '¡Terminaste todos los niveles! ¡Felicidades!',
+  next: 'Siguiente nivel', again: 'Jugar de nuevo', levels: 'Ver niveles', newMedal: n => `Medalla nueva: ${n}`, newItem: n => `Taller: ${n} desbloqueado`,
+  shopTitle: 'Taller del robot', youHave: n => `Tienes ${n} estrellas`, paints: 'Pinturas', hats: 'Accesorios', using: 'En uso', open: 'Desbloqueado',
+  items: {azul: 'Azul', verde: 'Verde', laranja: 'Naranja', roxo: 'Morado', rosa: 'Rosa', vermelho: 'Rojo', ouro: 'Oro', '': 'Nada', bone: 'Gorra', oculos: 'Gafas', coroa: 'Corona', cartola: 'Sombrero de copa'},
+  medalList: [['Primer programa', 'Supera el primer nivel.'], ['Sin ayuda', 'Supera 10 niveles sin usar pistas.'], ['Mecánico', 'Termina el Garaje.'], ['Salto perfecto', 'Termina la Fábrica.'], ['Maestro de la repetición', 'Termina el Bosque.'], ['Creador de funciones', 'Termina la Ciudad.'], ['Astronauta', 'Termina el Espacio.'], ['Perfeccionista', 'Consigue 3 estrellas en todos los niveles de un mundo.'], ['Coleccionista', 'Junta 75 estrellas.'], ['Genio de la programación', 'Junta las 150 estrellas.']],
+  sound: 'Sonidos', voice: 'Voz que lee las piezas', big: 'Letras más grandes', lang: 'Idioma', reset: 'Empezar de nuevo', erase: 'Borrar',
+  footSet: v => `Robot Programador, versión ${v}. Hecho para niños de 5 a 12 años. Sin anuncios y sin recogida de datos. Fuente Baloo 2 (SIL Open Font License).`,
+  adults: 'Pregunta para adultos', resetQ: (a, b) => `Esto borra todas las estrellas. ¿Cuánto es ${a} × ${b}?`, cancel: 'Cancelar',
+  voiceLang: 'es-ES',
+  names: ['Primeros pasos', 'La curva', 'Zigzag', 'Dando la vuelta', 'Garaje desordenado', 'Herramientas', 'Aparcamiento', 'Rueda pinchada', 'Taller', 'Salida del garaje', 'El salto', 'Cajas', 'Atajo', 'Cinta transportadora', 'Agujeros', 'Montón de cajas', 'Almacén', 'Saltarín', 'Línea de montaje', 'Jefe de la fábrica', 'Pasillo', 'Caracol', 'Sendero', 'Arroyo', 'Madriguera', 'Puente de troncos', 'Setas', 'Claro', 'Árbol gigante', 'Gran final del bosque', 'Escalerita', 'Manzana', 'Paso de cebra', 'Plaza', 'Semáforo', 'Calles torcidas', 'Edificios', 'Parque', 'Tráfico', 'Centro de la ciudad', 'Despegue', 'Luna', 'Cráter', 'Estación espacial', 'Asteroides', 'Marte', 'Anillos', 'Cometa', 'Agujero negro', 'Vuelta a casa']
+ }
+};
+if (typeof module !== 'undefined') module.exports = {I18N};
+
 </script>
 <script>
 {
 const LEVELS = [{"world":"Garagem","name":"Primeiros passos","cmds":["F","L","R"],"map":["R..E"],"dir":0,"lim":16,"best":3,"sol":["F","F","F"],"fsol":[]},{"world":"Garagem","name":"A curva","cmds":["F","L","R"],"map":[".E##","...R"],"dir":2,"lim":16,"best":4,"sol":["F","F","R","F"],"fsol":[]},{"world":"Garagem","name":"Zigue-zague","cmds":["F","L","R"],"map":["R..#","##.#","##.E"],"dir":0,"lim":16,"best":7,"sol":["F","F","R","F","F","L","F"],"fsol":[]},{"world":"Garagem","name":"Dando a volta","cmds":["F","L","R"],"map":["....","R#..","###E"],"dir":3,"lim":16,"best":8,"sol":["F","R","F","F","F","R","F","F"],"fsol":[]},{"world":"Garagem","name":"Garagem bagunçada","cmds":["F","L","R"],"map":["R.##","#..#","##.E"],"dir":0,"lim":16,"best":9,"sol":["F","R","F","L","F","R","F","L","F"],"fsol":[]},{"world":"Garagem","name":"Ferramentas","cmds":["F","L","R"],"map":["...",".#.","R#E"],"dir":0,"lim":16,"best":9,"sol":["L","F","F","R","F","F","R","F","F"],"fsol":[]},{"world":"Garagem","name":"Estacionamento","cmds":["F","L","R"],"map":["##E."," .#.","## .","R..."],"dir":0,"lim":16,"best":9,"sol":["F","F","F","L","F","F","F","L","F"],"fsol":[]},{"world":"Garagem","name":"Pneu furado","cmds":["F","L","R"],"map":["....","..R.",". #.","..E#"],"dir":0,"lim":16,"best":10,"sol":["L","L","F","F","L","F","F","L","F","F"],"fsol":[]},{"world":"Garagem","name":"Oficina","cmds":["F","L","R"],"map":["E##.##",". ...R","...##.","...#.#"],"dir":2,"lim":16,"best":11,"sol":["F","F","F","L","F","R","F","F","R","F","F"],"fsol":[]},{"world":"Garagem","name":"Saída da garagem","cmds":["F","L","R"],"map":["....","..#R","...#","##.."," #..","##E#"],"dir":3,"lim":16,"best":13,"sol":["F","L","F","F","L","F","F","L","F","R","F","F","F"],"fsol":[]},{"world":"Fábrica","name":"O pulo","cmds":["F","L","R","J"],"map":["R.B.E"],"dir":0,"lim":16,"best":3,"sol":["F","J","F"],"fsol":[]},{"world":"Fábrica","name":"Caixas","cmds":["F","L","R","J"],"map":["E..#","B#.#",".#.#","R..#"],"dir":0,"lim":16,"best":3,"sol":["L","F","J"],"fsol":[]},{"world":"Fábrica","name":"Atalho","cmds":["F","L","R","J"],"map":["E###","..BR"],"dir":2,"lim":16,"best":4,"sol":["J","F","R","F"],"fsol":[]},{"world":"Fábrica","name":"Esteira","cmds":["F","L","R","J"],"map":["EB.B.B.","## # #B","##.#.B.",".###R.#"],"dir":3,"lim":16,"best":5,"sol":["F","J","L","J","J"],"fsol":[]},{"world":"Fábrica","name":"Buracos","cmds":["F","L","R","J"],"map":["R.B..","###.#","###.E"],"dir":0,"lim":16,"best":6,"sol":["F","J","R","J","L","F"],"fsol":[]},{"world":"Fábrica","name":"Pilha de caixas","cmds":["F","L","R","J"],"map":["...##","R#.BE"],"dir":3,"lim":16,"best":7,"sol":["F","R","J","R","F","L","J"],"fsol":[]},{"world":"Fábrica","name":"Armazém","cmds":["F","L","R","J"],"map":["##.R",".#.."," .B#"," ..#","## .","E..#"],"dir":2,"lim":16,"best":7,"sol":["F","L","F","J","J","R","J"],"fsol":[]},{"world":"Fábrica","name":"Pula-pula","cmds":["F","L","R","J"],"map":[". E# ","..###","... ."," ###B","#.# R"],"dir":3,"lim":16,"best":8,"sol":["J","L","J","J","R","J","R","J"],"fsol":[]},{"world":"Fábrica","name":"Linha de montagem","cmds":["F","L","R","J"],"map":["R.##","# .#","#.##","#.##","#B #","#.B.","##.E"],"dir":0,"lim":16,"best":9,"sol":["F","R","J","F","J","L","J","R","F"],"fsol":[]},{"world":"Fábrica","name":"Chefe da fábrica","cmds":["F","L","R","J"],"map":["##.E##"," #..##","..B##R","...##.",".  ##B","..B.B."],"dir":1,"lim":16,"best":14,"sol":["F","J","R","J","J","R","J","R","F","L","J","F","R","F"],"fsol":[]},{"world":"Floresta","name":"Corredor","cmds":["F","L","R","J","X2","X3"],"map":["R......E"],"dir":0,"lim":16,"best":3,"sol":["F","X3","J"],"fsol":[]},{"world":"Floresta","name":"Caracol","cmds":["F","L","R","J","X2","X3"],"map":["R...","## .",".##E"],"dir":0,"lim":16,"best":4,"sol":["X3","F","R","J"],"fsol":[]},{"world":"Floresta","name":"Trilha","cmds":["F","L","R","J","X2","X3"],"map":[" .E####","##B####","#..###.","##.....","##....."," #.#.#.","...###.","R..B..."],"dir":0,"lim":16,"best":5,"sol":["J","L","F","X3","J"],"fsol":[]},{"world":"Floresta","name":"Riacho","cmds":["F","L","R","J","X2","X3"],"map":["E#. #",".#.##","..###",".## .",".###.","....R"],"dir":2,"lim":16,"best":6,"sol":["X2","J","R","F","X2","J"],"fsol":[]},{"world":"Floresta","name":"Toca do coelho","cmds":["F","L","R","J","X2","X3"],"map":["R....","####.","E...."],"dir":0,"lim":16,"best":7,"sol":["X2","J","R","J","R","X2","J"],"fsol":[]},{"world":"Floresta","name":"Ponte de troncos","cmds":["F","L","R","J","X2","X3"],"map":["...R",".###",".# #","...E"],"dir":2,"lim":16,"best":8,"sol":["X3","F","L","X3","F","L","X3","F"],"fsol":[]},{"world":"Floresta","name":"Cogumelos","cmds":["F","L","R","J","X2","X3"],"map":["E....",".###B","###..","####.","##.#.","#R..."],"dir":0,"lim":16,"best":9,"sol":["X3","F","L","F","X2","J","L","X2","J"],"fsol":[]},{"world":"Floresta","name":"Clareira","cmds":["F","L","R","J","X2","X3"],"map":["E#.###",".# # #","......","#..##.","#####.",".#.##.","#. ##.","#### R"],"dir":3,"lim":16,"best":9,"sol":["F","X2","J","L","F","X2","J","R","J"],"fsol":[]},{"world":"Floresta","name":"Árvore gigante","cmds":["F","L","R","J","X2","X3"],"map":["###..."," ##B#.","###.#.","#.#.#.","###.#R","###B##","###..#","E...##"],"dir":3,"lim":16,"best":11,"sol":["X2","J","L","J","L","X3","J","F","R","X3","F"],"fsol":[]},{"world":"Floresta","name":"Grande final da floresta","cmds":["F","L","R","J","X2","X3"],"map":["# RB.B.","E###..B",".#####.","B.####B","..####.","..####.","....B.."],"dir":0,"lim":16,"best":14,"sol":["X2","J","R","X3","J","R","F","J","X3","F","R","X2","J","F"],"fsol":[]},{"world":"Cidade","name":"Escadinha","cmds":["F","L","R","J","X2","X3","P"],"map":["E..."," ##."," #..","R..."],"dir":0,"lim":4,"best":5,"sol":["X3","P"],"fsol":["F","J","L"]},{"world":"Cidade","name":"Quarteirão","cmds":["F","L","R","J","X2","X3","P"],"map":[".B.E",".##.","B#.#","..BR"],"dir":2,"lim":4,"best":5,"sol":["X3","P"],"fsol":["J","F","R"]},{"world":"Cidade","name":"Faixa de pedestre","cmds":["F","L","R","J","X2","X3","P"],"map":["R.##E",".##.B",".## .","B##..","...B."],"dir":1,"lim":4,"best":5,"sol":["X3","P"],"fsol":["J","J","L"]},{"world":"Cidade","name":"Praça","cmds":["F","L","R","J","X2","X3","P"],"map":["RB..","###B","E##.","..B."],"dir":0,"lim":4,"best":6,"sol":["X3","P","F"],"fsol":["J","F","R"]},{"world":"Cidade","name":"Semáforo","cmds":["F","L","R","J","X2","X3","P"],"map":["..B.","B##.",".##B",".E#R"],"dir":3,"lim":4,"best":6,"sol":["X3","P","F"],"fsol":["J","F","L"]},{"world":"Cidade","name":"Ruas tortas","cmds":["F","L","R","J","X2","X3","P"],"map":[".E #R",".#..B",".#.#.","B.##.","...B."],"dir":1,"lim":4,"best":6,"sol":["X3","P","F"],"fsol":["J","J","R"]},{"world":"Cidade","name":"Prédios","cmds":["F","L","R","J","X2","X3","P"],"map":["#.#.. R",".## .B.","#..B.##","EB..## "],"dir":1,"lim":4,"best":6,"sol":["X3","P"],"fsol":["F","R","J","L"]},{"world":"Cidade","name":"Parque","cmds":["F","L","R","J","X2","X3","P"],"map":["###..R","###..#","##..# ","E.. ##"],"dir":2,"lim":4,"best":7,"sol":["X3","P","J"],"fsol":["F","L","F","R"]},{"world":"Cidade","name":"Trânsito","cmds":["F","L","R","J","X2","X3","P"],"map":[".B..B.","B.##.B",".##.#.",".####.","B..##B","R #E.."],"dir":3,"lim":4,"best":7,"sol":["J","X3","P"],"fsol":["F","J","R","J"]},{"world":"Cidade","name":"Centro da cidade","cmds":["F","L","R","J","X2","X3","P"],"map":["E####",".#.##",".. # ","#..##","##..#","## ..","####R"],"dir":3,"lim":5,"best":8,"sol":["P","X3","P","J"],"fsol":["F","L","F","R"]},{"world":"Espaço","name":"Decolagem","cmds":["F","L","R","X2","X3","P","W"],"map":["###...E","###.###","R...###"],"dir":0,"lim":6,"best":5,"sol":["W","L","W","R","W"],"fsol":[]},{"world":"Espaço","name":"Lua","cmds":["F","L","R","X2","X3","P","W"],"map":["...",".#.","R#.","##E"],"dir":3,"lim":4,"best":4,"sol":["X3","P"],"fsol":["W","R"]},{"world":"Espaço","name":"Cratera","cmds":["F","L","R","X2","X3","P","W"],"map":["#E...","####.","R...."],"dir":0,"lim":4,"best":4,"sol":["X3","P"],"fsol":["W","L"]},{"world":"Espaço","name":"Estação espacial","cmds":["F","L","R","X2","X3","P","W"],"map":["...",".#.",".#.","E#.","##.","##R"],"dir":3,"lim":4,"best":4,"sol":["X3","P"],"fsol":["W","L"]},{"world":"Espaço","name":"Asteroides","cmds":["F","L","R","X2","X3","P","W"],"map":["##..E","##.##","##.##","##.##","##.##","R..##"],"dir":0,"lim":6,"best":5,"sol":["W","L","W","R","W"],"fsol":[]},{"world":"Espaço","name":"Marte","cmds":["F","L","R","X2","X3","P","W"],"map":["###...R","###.###","###.###","###.###","E...###"],"dir":2,"lim":6,"best":5,"sol":["W","L","W","R","W"],"fsol":[]},{"world":"Espaço","name":"Anéis","cmds":["F","L","R","X2","X3","P","W"],"map":["...#E",".#.#.",".#.#.",".#R#.",".###.","....."],"dir":3,"lim":5,"best":6,"sol":["W","P","X3","P"],"fsol":["L","W"]},{"world":"Espaço","name":"Cometa","cmds":["F","L","R","X2","X3","P","W"],"map":["E...###","###.###","###.###","###.###","###.###","###....","######.","######R"],"dir":3,"lim":4,"best":6,"sol":["P","R","P"],"fsol":["W","L","W"]},{"world":"Espaço","name":"Buraco negro","cmds":["F","L","R","X2","X3","P","W"],"map":["R#####",".#####","......","#####.","##E##.","##.##.","##...."],"dir":1,"lim":6,"best":7,"sol":["W","L","W","X3","P"],"fsol":["R","W"]},{"world":"Espaço","name":"Volta para casa","cmds":["F","L","R","X2","X3","P","W"],"map":["####E#","####.#","####.#",".....#",".#####","......","#####.","#####R"],"dir":3,"lim":6,"best":8,"sol":["P","R","W","R","P"],"fsol":["W","L","W"]}];
-const NAMES = {F:'andar',L:'virar à esquerda',R:'virar à direita',J:'pular',X2:'repetir 2 vezes',X3:'repetir 3 vezes',P:'função',W:'andar até parar'};
-const SHORT = {F:'Andar',L:'Virar',R:'Virar',J:'Pular',X2:'Repetir',X3:'Repetir',P:'Função',W:'Até parar'};
-const WORLD_INFO = {
- 'Garagem': 'Ensine o robô a andar e virar.',
- 'Fábrica': 'Pule caixas e buracos.',
- 'Floresta': 'Use Repetir para caminhos longos.',
- 'Cidade': 'Crie funções: um bloco que guarda várias peças.',
- 'Espaço': 'Andar até parar: o robô anda sozinho até a parede.'
-};
-const TIPS = {
- 0: 'Toque na seta de andar 3 vezes e aperte Play!',
- 1: 'As setas curvas viram o robô. Ele vira no lugar, sem andar.',
- 10: 'Peça nova: Pular! O robô pula por cima de uma caixa ou de um buraco.',
- 20: 'Peça nova: Repetir! Ela repete a peça que vem logo depois dela.',
- 30: 'Peça nova: Função! Toque na caixa Função e monte um pedaço do caminho. Depois use a peça Função no programa.',
- 31: 'Dica: Repetir seguido de Função repete o pedaço inteiro!',
- 40: 'Peça nova: Andar até parar! O robô anda sozinho até encontrar uma parede.'
-};
+const VERSION = '1.0.0';
+let T = I18N.pt;
 const PAINTS = [
  {id:'azul', name:'Azul', rb:'#e9f3ff', ra:'#2f80ed', cost:0},
  {id:'verde', name:'Verde', rb:'#e6fff0', ra:'#27ae60', cost:5},
@@ -347,7 +417,7 @@ const HATS = [
 const WORLDS = [...new Set(LEVELS.map(l => l.world))];
 const $ = id => document.getElementById(id);
 const MAXF = 4;
-let save = {stars: [], sound: true, voice: true, big: false, paint: 'azul', hat: '', noHint: 0};
+let save = {stars: [], sound: true, voice: true, big: false, paint: 'azul', hat: '', noHint: 0, lang: ''};
 try { const s = JSON.parse(localStorage.getItem('robo.v1')); if (s && Array.isArray(s.stars)) save = {...save, ...s}; } catch (e) {}
 while (save.stars.length < LEVELS.length) save.stars.push(0);
 function store(){ try { localStorage.setItem('robo.v1', JSON.stringify(save)); } catch (e) {} }
@@ -366,10 +436,20 @@ function beep(f, d = .1, type = 'sine', v = .15){
 }
 function say(t){
  if (!save.voice) return;
- try { if (window.RoboNativo && RoboNativo.falar) { RoboNativo.falar(t); return; }
-  const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+ try { if (window.RoboNativo && RoboNativo.falar) { RoboNativo.falar(t, T.voiceLang); return; }
+  const u = new SpeechSynthesisUtterance(t); u.lang = T.voiceLang; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
 }
 
+function lvName(i){ return T.names ? T.names[i] : LEVELS[i].name; }
+function medName(m){ return T.medalList[MEDALS.indexOf(m)][0]; }
+function setLang(){
+ const pick = save.lang || ((navigator.languages && navigator.languages[0]) || navigator.language || 'pt').slice(0, 2).toLowerCase();
+ T = I18N[pick] || I18N.en; document.documentElement.lang = T.voiceLang;
+ document.querySelectorAll('[data-t]').forEach(e => { const v = T[e.dataset.t]; if (typeof v === 'string') e.textContent = v; });
+ document.querySelectorAll('[data-te]').forEach(e => e.dataset.empty = T[e.dataset.te]);
+ $('back').setAttribute('aria-label', T.back); $('hint').setAttribute('aria-label', T.hint); $('undo').setAttribute('aria-label', T.undo);
+ $('play').lastChild.textContent = T.play; $('footSet').textContent = T.footSet(VERSION); document.title = T.title;
+}
 function applyLook(){
  const p = PAINTS.find(x => x.id === save.paint) || PAINTS[0];
  document.documentElement.style.setProperty('--rb', p.rb); document.documentElement.style.setProperty('--ra', p.ra);
@@ -388,12 +468,12 @@ document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { beep(4
 function showMenu(){
  show('menu'); applyLook();
  $('heroBot').innerHTML = botFront(null, save.hat);
- $('totStars').innerHTML = `<svg style="width:24px;height:24px"><use href="#star"/></svg> ${totalStars()} de ${LEVELS.length * 3} estrelas`;
+ $('totStars').innerHTML = `<svg style="width:24px;height:24px"><use href="#star"/></svg> ${T.stars(totalStars(), LEVELS.length * 3)}`;
  $('worlds').innerHTML = WORLDS.map((w, wi) => {
   const ids = worldIds(w);
   const st = ids.reduce((a, i) => a + save.stars[i], 0);
-  return `<div class="world"><h3>${wi + 1}. ${w}<span>${st}/${ids.length * 3} ★</span></h3><div class="lvgrid">${
-   ids.map(i => `<button class="lvbtn" data-i="${i}" ${unlocked(i) ? '' : 'disabled'} aria-label="Fase ${i+1}">${i+1}<small>${'★'.repeat(save.stars[i])}${'☆'.repeat(3 - save.stars[i])}</small></button>`).join('')
+  return `<div class="world"><h3>${wi + 1}. ${T.worlds[w]}<span>${st}/${ids.length * 3} ★</span></h3><div class="lvgrid">${
+   ids.map(i => `<button class="lvbtn" data-i="${i}" ${unlocked(i) ? '' : 'disabled'} aria-label="${T.level(i+1)}">${i+1}<small>${'★'.repeat(save.stars[i])}${'☆'.repeat(3 - save.stars[i])}</small></button>`).join('')
   }</div></div>`;
  }).join('');
  document.querySelectorAll('.lvbtn').forEach(b => b.onclick = () => { beep(660); openLevel(+b.dataset.i); });
@@ -407,8 +487,8 @@ const hasFn = () => LEVELS[cur].cmds.includes('P');
 function openLevel(i){
  cur = i; const lv = LEVELS[i]; g = parseLevel(lv); queue = []; fq = []; target = 'main'; fails = 0; running = false; usedHint = false;
  show('game');
- $('lvName').textContent = `Fase ${i+1}: ${lv.name}`;
- $('lvGoal').textContent = `${lv.world} · 3 estrelas com ${lv.best} peças`;
+ $('lvName').textContent = `${T.level(i+1)}: ${lvName(i)}`;
+ $('lvGoal').textContent = T.goal(T.worlds[lv.world], lv.best);
  $('hint').classList.add('hidden');
  const grid = $('grid'); grid.style.gridTemplateColumns = `repeat(${g.w}, minmax(0,1fr))`;
  const cells = [];
@@ -420,10 +500,10 @@ function openLevel(i){
  $('board').style.maxWidth = Math.min(500, g.w * 90, Math.max(240, innerHeight * .42) * g.w / g.h + 16) + 'px';
  $('bot').innerHTML = botTop();
  $('qFn').classList.toggle('hidden', !hasFn());
- $('pal').innerHTML = lv.cmds.map(c => `<button class="pb c-${c}" data-c="${c}" aria-label="${NAMES[c]}"><svg><use href="#i-${c}"/></svg>${SHORT[c]}</button>`).join('');
+ $('pal').innerHTML = lv.cmds.map(c => `<button class="pb c-${c}" data-c="${c}" aria-label="${T.cmd[c]}"><svg><use href="#i-${c}"/></svg>${T.short[c]}</button>`).join('');
  document.querySelectorAll('.pb').forEach(b => b.onclick = () => add(b.dataset.c));
  const firstOfWorld = LEVELS.findIndex(l => l.world === lv.world) === i;
- tip(TIPS[i] || (firstOfWorld ? WORLD_INFO[lv.world] : ''));
+ tip(T.tips[i] || (firstOfWorld ? T.worldInfo[lv.world] : ''));
  placeBot({r: g.start.r, c: g.start.c, d: g.dir}, true);
  drawQueue();
 }
@@ -443,7 +523,7 @@ function placeBot(s, instant){
 addEventListener('resize', () => { if (g && !running && !$('game').classList.contains('hidden')) placeBot({r: g.start.r, c: g.start.c, d: g.dir}, true); });
 
 function qHtml(list, active, bad, kind){
- return list.map((c, i) => `<button class="qi c-${c} ${i === active ? 'now' : ''} ${i === bad ? 'bad' : ''}" data-i="${i}" data-q="${kind}" aria-label="Tirar ${NAMES[c]}"><svg><use href="#i-${c}"/></svg></button>`).join('');
+ return list.map((c, i) => `<button class="qi c-${c} ${i === active ? 'now' : ''} ${i === bad ? 'bad' : ''}" data-i="${i}" data-q="${kind}" aria-label="${T.remove(T.cmd[c])}"><svg><use href="#i-${c}"/></svg></button>`).join('');
 }
 function drawQueue(active = -1, bad = -1, factive = -1){
  const lv = LEVELS[cur];
@@ -453,8 +533,8 @@ function drawQueue(active = -1, bad = -1, factive = -1){
   e.stopPropagation(); if (running) return;
   (b.dataset.q === 'fn' ? fq : queue).splice(+b.dataset.i, 1); beep(300); drawQueue();
  });
- $('qcount').textContent = `${queue.length} de ${lv.lim}`;
- $('fcount').textContent = `${fq.length} de ${MAXF}`;
+ $('qcount').textContent = T.of(queue.length, lv.lim);
+ $('fcount').textContent = T.of(fq.length, MAXF);
  $('qMain').classList.toggle('on', hasFn() && target === 'main');
  $('qFn').classList.toggle('on', target === 'fn');
  $('play').disabled = running || !queue.length;
@@ -468,18 +548,18 @@ function add(c){
  const lv = LEVELS[cur];
  if (target === 'fn'){ if (c === 'P' || fq.length >= MAXF) return; fq.push(c); }
  else {
-  if (queue.length >= lv.lim){ tip(`Nesta fase o programa só cabe ${lv.lim} peças.${hasFn() ? ' Use a Função!' : ''}`); beep(200, .2, 'square', .08); return; }
+  if (queue.length >= lv.lim){ tip(T.limit(lv.lim, hasFn())); beep(200, .2, 'square', .08); return; }
   queue.push(c);
  }
- beep(520 + (queue.length + fq.length) * 20, .08, 'triangle'); say(NAMES[c]); drawQueue();
+ beep(520 + (queue.length + fq.length) * 20, .08, 'triangle'); say(T.cmd[c]); drawQueue();
 }
 $('undo').onclick = () => { (target === 'fn' ? fq : queue).pop(); beep(300); drawQueue(); };
 $('clear').onclick = () => { if (target === 'fn') fq = []; else queue = []; beep(250); drawQueue(); };
 $('back').onclick = () => { if (!running) showMenu(); };
 $('hint').onclick = () => {
  const lv = LEVELS[cur]; usedHint = true;
- if (lv.fsol && lv.fsol.length){ fq = lv.fsol.slice(); queue = []; target = 'main'; tip('Dica: a função já está pronta. Agora monte o programa usando a peça Função!'); }
- else { queue = lv.sol.slice(0, Math.max(1, Math.ceil(lv.sol.length / 3))); tip('Dica: o programa começa assim. Continue daqui!'); }
+ if (lv.fsol && lv.fsol.length){ fq = lv.fsol.slice(); queue = []; target = 'main'; tip(T.hintFn); }
+ else { queue = lv.sol.slice(0, Math.max(1, Math.ceil(lv.sol.length / 3))); tip(T.hintMain); }
  drawQueue();
 };
 
@@ -508,7 +588,7 @@ $('play').onclick = async () => {
  bot.classList.remove('jump');
  if (result === 'win') return winLevel();
  fails++;
- const msg = {crash: 'Opa, o robô bateu! Mude as peças e tente de novo.', fall: 'Ih, o robô caiu! Tente outro caminho.', short: 'Quase! O robô parou antes da bateria. Coloque mais peças.'}[result];
+ const msg = {crash: T.crash, fall: T.fall, short: T.shortRun}[result];
  tip(msg);
  if (fails >= 3) $('hint').classList.remove('hidden');
  await wait(400);
@@ -543,13 +623,13 @@ async function winLevel(){
  const newItems = [...PAINTS, ...HATS].filter(x => x.cost > starsBefore && x.cost <= totalStars());
  await wait(500);
  const last = cur === LEVELS.length - 1;
- const extra = st < 3 ? `<p>Você usou ${used} peças. Dá para chegar com ${lv.best}!</p>` : '<p>Programa perfeito!</p>';
- const news = [...newMed.map(m => `Medalha nova: ${m.name}`), ...newItems.map(x => `Oficina: ${x.name} liberado`)].map(t => `<p style="font-weight:800">${t}</p>`).join('');
- $('mcard').innerHTML = `<h2>${st === 3 ? 'Incrível!' : 'Muito bem!'}</h2><div class="stars">${starRow(st, 54)}</div>${extra}${news}
-  ${last ? '<p>Você terminou todas as fases! Parabéns!</p>' : '<button class="cb play" id="mNext">Próxima fase</button>'}
-  <button class="cb" id="mAgain">Jogar de novo</button><button class="cb" id="mMenu">Ver fases</button>`;
+ const extra = `<p>${st < 3 ? T.used(used, lv.best) : T.perfect}</p>`;
+ const news = [...newMed.map(m => T.newMedal(medName(m))), ...newItems.map(x => T.newItem(T.items[x.id]))].map(t => `<p style="font-weight:800">${t}</p>`).join('');
+ $('mcard').innerHTML = `<h2>${st === 3 ? T.great : T.good}</h2><div class="stars">${starRow(st, 54)}</div>${extra}${news}
+  ${last ? `<p>${T.finished}</p>` : `<button class="cb play" id="mNext">${T.next}</button>`}
+  <button class="cb" id="mAgain">${T.again}</button><button class="cb" id="mMenu">${T.levels}</button>`;
  $('modal').classList.remove('hidden');
- say(st === 3 ? 'Incrível! Três estrelas!' : 'Muito bem!');
+ say(st === 3 ? T.sayGreat : T.sayGood);
  const close = () => $('modal').classList.add('hidden');
  if (!last) $('mNext').onclick = () => { close(); openLevel(cur + 1); };
  $('mAgain').onclick = () => { close(); openLevel(cur); };
@@ -560,12 +640,12 @@ async function winLevel(){
 function showShop(){
  show('shop'); applyLook();
  const tot = totalStars();
- $('shopStars').textContent = `Você tem ${tot} estrelas`;
+ $('shopStars').textContent = T.youHave(tot);
  $('shopBot').innerHTML = botFront(null, save.hat);
  const item = (x, kind) => {
   const open = tot >= x.cost, on = kind === 'paint' ? save.paint === x.id : save.hat === x.id;
   const pic = kind === 'paint' ? botFront(x, '') : botFront(PAINTS.find(p => p.id === save.paint), x.id);
-  return `<button class="it ${on ? 'on' : ''}" data-k="${kind}" data-id="${x.id}" ${open ? '' : 'disabled'}>${pic}${x.name}<small>${open ? (on ? 'Usando' : 'Liberado') : `${x.cost} ★`}</small></button>`;
+  return `<button class="it ${on ? 'on' : ''}" data-k="${kind}" data-id="${x.id}" ${open ? '' : 'disabled'}>${pic}${T.items[x.id]}<small>${open ? (on ? T.using : T.open) : `${x.cost} ★`}</small></button>`;
  };
  $('paints').innerHTML = PAINTS.map(x => item(x, 'paint')).join('');
  $('hats').innerHTML = HATS.map(x => item(x, 'hat')).join('');
@@ -579,13 +659,15 @@ $('goShop').onclick = () => { beep(500); showShop(); };
 function showMedals(){
  show('medals');
  const on = medalsOn();
- $('medCount').textContent = `${on.filter(Boolean).length} de ${MEDALS.length}`;
- $('medList').innerHTML = MEDALS.map((m, i) => `<div class="med ${on[i] ? '' : 'off'}"><svg viewBox="0 0 24 24"><use href="#i-medal"/></svg><div><b>${m.name}</b><span>${m.desc}</span></div></div>`).join('');
+ $('medCount').textContent = T.of(on.filter(Boolean).length, MEDALS.length);
+ $('medList').innerHTML = MEDALS.map((m, i) => `<div class="med ${on[i] ? '' : 'off'}"><svg viewBox="0 0 24 24"><use href="#i-medal"/></svg><div><b>${T.medalList[i][0]}</b><span>${T.medalList[i][1]}</span></div></div>`).join('');
 }
 $('goMed').onclick = () => { beep(500); showMedals(); };
 
 function showSettings(){
  show('settings');
+ $('langs').innerHTML = [['pt','PT'],['en','EN'],['es','ES']].map(([k, l]) => `<button class="cb" data-lang="${k}" style="min-height:44px;font-size:16px;${T === I18N[k] ? 'background:var(--coral);color:#fff' : ''}">${l}</button>`).join('');
+ document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { save.lang = b.dataset.lang; store(); setLang(); showSettings(); beep(600); });
  document.querySelectorAll('.sw').forEach(b => { b.classList.toggle('on', !!save[b.dataset.k]); b.onclick = () => { save[b.dataset.k] = !save[b.dataset.k]; store(); applyPrefs(); showSettings(); beep(600); }; });
 }
 function applyPrefs(){ document.body.classList.toggle('big', !!save.big); }
@@ -593,7 +675,7 @@ $('goSet').onclick = () => { beep(500); showSettings(); };
 $('reset').onclick = () => {
  // portão dos pais: uma conta que criança pequena não resolve sozinha
  const a = 6 + Math.floor(Math.random() * 4), b = 3 + Math.floor(Math.random() * 6), opts = [a * b, a * b + 2, a * b - 3].sort(() => Math.random() - .5);
- $('mcard').innerHTML = `<h2>Pergunta para adultos</h2><p>Isto apaga todas as estrelas. Quanto é ${a} × ${b}?</p>${opts.map(o => `<button class="cb" data-o="${o}">${o}</button>`).join('')}<button class="cb" id="mNo">Cancelar</button>`;
+ $('mcard').innerHTML = `<h2>${T.adults}</h2><p>${T.resetQ(a, b)}</p>${opts.map(o => `<button class="cb" data-o="${o}">${o}</button>`).join('')}<button class="cb" id="mNo">${T.cancel}</button>`;
  $('modal').classList.remove('hidden');
  const close = () => $('modal').classList.add('hidden');
  $('mNo').onclick = close;
@@ -613,7 +695,7 @@ window.roboVoltar = () => {
 // quando o app sai da tela (ligação, tela apagada, troca de app): para som e voz; o progresso já está salvo
 document.addEventListener('visibilitychange', () => { if (document.hidden){ try { speechSynthesis.cancel(); } catch (e) {} if (ac && ac.suspend) ac.suspend(); } else if (ac && ac.resume) ac.resume(); });
 
-applyPrefs(); showMenu();
+setLang(); applyPrefs(); showMenu();
 }
 </script>
 </body>
