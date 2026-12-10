@@ -1,6 +1,6 @@
 // Guarda os arquivos do jogo para ele abrir sem internet.
 // Tenta a rede primeiro, para sempre pegar a versão mais nova; sem rede, usa o que está guardado.
-const CACHE = 'robo-programador-v4';
+const CACHE = 'robo-programador-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', (event) => {

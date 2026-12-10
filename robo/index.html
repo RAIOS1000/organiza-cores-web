@@ -52,8 +52,8 @@ h2{font-size:24px;margin:0;line-height:1.1}
 .grid{display:grid;gap:4px;position:relative}
 .t{aspect-ratio:1;border-radius:9px;background:var(--tile);position:relative}
 .t:nth-child(odd){background:var(--tile2)}
-.t.w{background:#5b6489;box-shadow:inset 0 -6px 0 #434b70}
-.t.w::after{content:"";position:absolute;inset:30%;border-radius:4px;background:#6f79a3}
+.t.w{background:#a0663a;box-shadow:inset 0 -6px 0 #6e4224}
+.t.w::after{content:"";position:absolute;inset:18% 14% 30%;border-radius:3px;background:linear-gradient(#0000 46%,#6e4224 46% 54%,#0000 54%),linear-gradient(90deg,#0000 46%,#6e4224 46% 54%,#0000 54%);opacity:.7}
 .t.h{background:transparent!important;box-shadow:inset 0 0 0 3px #ffffff22}
 .t svg{position:absolute;inset:10%;width:80%;height:80%}
 .t.hit{animation:shake .4s}
@@ -227,6 +227,7 @@ h2{font-size:24px;margin:0;line-height:1.1}
 <div id="settings" class="wrap hidden">
  <div class="bar"><button class="icon" data-home aria-label="Voltar"><svg><use href="#i-back"/></svg></button><div class="title"><b data-t="settings">Ajustes</b></div></div>
  <div class="set"><span data-t="sound">Sons</span><button class="sw" data-k="sound" aria-label="Sons"></button></div>
+ <div class="set"><span data-t="music">Música</span><button class="sw" data-k="music" aria-label="Música"></button></div>
  <div class="set"><span data-t="voice">Voz que lê as peças</span><button class="sw" data-k="voice" aria-label="Voz"></button></div>
  <div class="set"><span data-t="big">Letras maiores</span><button class="sw" data-k="big" aria-label="Letras maiores"></button></div>
  <div class="set"><span data-t="lang">Idioma</span><span class="row" id="langs" style="gap:6px"></span></div>
@@ -389,7 +390,7 @@ const I18N = {
   shopTitle: 'Oficina do robô', youHave: n => `Você tem ${n} estrelas`, paints: 'Pinturas', hats: 'Acessórios', using: 'Usando', open: 'Liberado',
   items: {mar: 'Mar', noite: 'Noite', diamante: 'Diamante', azul: 'Azul', verde: 'Verde', laranja: 'Laranja', roxo: 'Roxo', rosa: 'Rosa', vermelho: 'Vermelho', ouro: 'Ouro', '': 'Nada', bone: 'Boné', oculos: 'Óculos', coroa: 'Coroa', cartola: 'Cartola'},
   medalList: [['Primeiro programa', 'Passe a primeira fase.'], ['Sem ajuda', 'Passe 10 fases sem usar dica.'], ['Mecânico', 'Termine a Garagem.'], ['Pulo perfeito', 'Termine a Fábrica.'], ['Mestre da repetição', 'Termine a Floresta.'], ['Criador de funções', 'Termine a Cidade.'], ['Astronauta', 'Termine o Espaço.'], ['Perfeccionista', 'Ganhe 3 estrelas em todas as fases de um mundo.'], ['Colecionador', 'Junte 150 estrelas.'], ['Gênio da programação', 'Junte todas as 300 estrelas.'], ['Explorador do mar', 'Termine o Oceano.'], ['Coração de fogo', 'Termine o Vulcão.'], ['Engenheiro de robôs', 'Termine a Fábrica de robôs.'], ['Caçador de bugs', 'Termine o Castelo.'], ['Programador experiente', 'Termine a Galáxia.']],
-  sound: 'Sons', voice: 'Voz que lê as peças', big: 'Letras maiores', lang: 'Idioma', reset: 'Começar tudo de novo', erase: 'Apagar',
+  sound: 'Sons', music: 'Música', voice: 'Voz que lê as peças', big: 'Letras maiores', lang: 'Idioma', reset: 'Começar tudo de novo', erase: 'Apagar',
   footSet: v => `Robô Programador, versão ${v}. Feito para crianças de 5 a 12 anos. Sem anúncios e sem coleta de dados. Fonte Baloo 2 (SIL Open Font License).`,
   adults: 'Pergunta para adultos', resetQ: 'Isto apaga todas as estrelas.', gateQ: (a, b) => `Quanto é ${a} × ${b}?`, cancel: 'Cancelar',
   shopWorlds: 'Mundos 2 a 10', buyPitch: 'Mais 90 fases, do iniciante ao experiente: pulos, repetições, funções, condições, caça aos erros e recursão. Pagamento único, sem anúncios.', askAdult: 'Pedir a um adulto', notNow: 'Agora não', buyGate: 'Para comprar os mundos 2 a 10:', opening: 'Abrindo a Google Play...', buyOk: 'Pronto! Todos os mundos foram liberados.', buyPending: 'O pagamento está sendo processado. Os mundos abrem assim que ele for confirmado.', buyError: 'Não foi possível abrir a compra agora. Verifique a internet e tente de novo.', unlockAll: 'Liberar todos os mundos', restoreTxt: 'Já comprou em outro celular?', restore: 'Restaurar',
@@ -418,7 +419,7 @@ const I18N = {
   shopTitle: 'Robot workshop', youHave: n => `You have ${n} stars`, paints: 'Paint', hats: 'Accessories', using: 'Wearing', open: 'Unlocked',
   items: {mar: 'Sea', noite: 'Night', diamante: 'Diamond', azul: 'Blue', verde: 'Green', laranja: 'Orange', roxo: 'Purple', rosa: 'Pink', vermelho: 'Red', ouro: 'Gold', '': 'None', bone: 'Cap', oculos: 'Glasses', coroa: 'Crown', cartola: 'Top hat'},
   medalList: [['First program', 'Finish the first level.'], ['No help', 'Finish 10 levels without hints.'], ['Mechanic', 'Finish the Garage.'], ['Perfect jump', 'Finish the Factory.'], ['Repeat master', 'Finish the Forest.'], ['Function maker', 'Finish the City.'], ['Astronaut', 'Finish Space.'], ['Perfectionist', 'Get 3 stars on every level of a world.'], ['Collector', 'Collect 150 stars.'], ['Coding genius', 'Collect all 300 stars.'], ['Ocean explorer', 'Finish the Ocean.'], ['Heart of fire', 'Finish the Volcano.'], ['Robot engineer', 'Finish the Robot Factory.'], ['Bug hunter', 'Finish the Castle.'], ['Expert coder', 'Finish the Galaxy.']],
-  sound: 'Sounds', voice: 'Voice that reads the pieces', big: 'Bigger text', lang: 'Language', reset: 'Start over', erase: 'Erase',
+  sound: 'Sounds', music: 'Music', voice: 'Voice that reads the pieces', big: 'Bigger text', lang: 'Language', reset: 'Start over', erase: 'Erase',
   footSet: v => `Robot Coder, version ${v}. Made for kids aged 5 to 12. No ads and no data collection. Font Baloo 2 (SIL Open Font License).`,
   adults: 'Question for grown-ups', resetQ: 'This erases all stars.', gateQ: (a, b) => `What is ${a} × ${b}?`, cancel: 'Cancel',
   shopWorlds: 'Worlds 2 to 10', buyPitch: '90 more levels, from beginner to expert: jumps, repeats, functions, conditions, bug hunts and recursion. One-time payment, no ads.', askAdult: 'Ask a grown-up', notNow: 'Not now', buyGate: 'To buy worlds 2 to 10:', opening: 'Opening Google Play...', buyOk: 'Done! All worlds are unlocked.', buyPending: 'The payment is being processed. The worlds open as soon as it is confirmed.', buyError: 'Could not open the purchase now. Check the internet and try again.', unlockAll: 'Unlock all worlds', restoreTxt: 'Bought on another phone?', restore: 'Restore',
@@ -448,7 +449,7 @@ const I18N = {
   shopTitle: 'Taller del robot', youHave: n => `Tienes ${n} estrellas`, paints: 'Pinturas', hats: 'Accesorios', using: 'En uso', open: 'Desbloqueado',
   items: {mar: 'Mar', noite: 'Noche', diamante: 'Diamante', azul: 'Azul', verde: 'Verde', laranja: 'Naranja', roxo: 'Morado', rosa: 'Rosa', vermelho: 'Rojo', ouro: 'Oro', '': 'Nada', bone: 'Gorra', oculos: 'Gafas', coroa: 'Corona', cartola: 'Sombrero de copa'},
   medalList: [['Primer programa', 'Supera el primer nivel.'], ['Sin ayuda', 'Supera 10 niveles sin usar pistas.'], ['Mecánico', 'Termina el Garaje.'], ['Salto perfecto', 'Termina la Fábrica.'], ['Maestro de la repetición', 'Termina el Bosque.'], ['Creador de funciones', 'Termina la Ciudad.'], ['Astronauta', 'Termina el Espacio.'], ['Perfeccionista', 'Consigue 3 estrellas en todos los niveles de un mundo.'], ['Coleccionista', 'Junta 150 estrellas.'], ['Genio de la programación', 'Junta las 300 estrellas.'], ['Explorador del mar', 'Termina el Océano.'], ['Corazón de fuego', 'Termina el Volcán.'], ['Ingeniero de robots', 'Termina la Fábrica de robots.'], ['Cazador de bugs', 'Termina el Castillo.'], ['Programador experto', 'Termina la Galaxia.']],
-  sound: 'Sonidos', voice: 'Voz que lee las piezas', big: 'Letras más grandes', lang: 'Idioma', reset: 'Empezar de nuevo', erase: 'Borrar',
+  sound: 'Sonidos', music: 'Música', voice: 'Voz que lee las piezas', big: 'Letras más grandes', lang: 'Idioma', reset: 'Empezar de nuevo', erase: 'Borrar',
   footSet: v => `Robot Programador, versión ${v}. Hecho para niños de 5 a 12 años. Sin anuncios y sin recogida de datos. Fuente Baloo 2 (SIL Open Font License).`,
   adults: 'Pregunta para adultos', resetQ: 'Esto borra todas las estrellas.', gateQ: (a, b) => `¿Cuánto es ${a} × ${b}?`, cancel: 'Cancelar',
   shopWorlds: 'Mundos 2 a 10', buyPitch: '90 niveles más, de principiante a experto: saltos, repeticiones, funciones, condiciones, caza de errores y recursión. Pago único, sin anuncios.', askAdult: 'Pedir a un adulto', notNow: 'Ahora no', buyGate: 'Para comprar los mundos 2 a 10:', opening: 'Abriendo Google Play...', buyOk: '¡Listo! Todos los mundos están desbloqueados.', buyPending: 'El pago se está procesando. Los mundos se abren en cuanto se confirme.', buyError: 'No se pudo abrir la compra ahora. Revisa internet e inténtalo de nuevo.', unlockAll: 'Desbloquear todos los mundos', restoreTxt: '¿Ya compraste en otro teléfono?', restore: 'Restaurar',
@@ -486,7 +487,7 @@ const HATS = [
 const WORLDS = [...new Set(LEVELS.map(l => l.world))];
 const $ = id => document.getElementById(id);
 const flim = () => LEVELS[cur].flim || 4;
-let save = {stars: [], sound: true, voice: true, big: false, paint: 'azul', hat: '', noHint: 0, lang: ''};
+let save = {stars: [], sound: true, music: true, voice: true, big: false, paint: 'azul', hat: '', noHint: 0, lang: ''};
 try { const s = JSON.parse(localStorage.getItem('robo.v1')); if (s && Array.isArray(s.stars)) save = {...save, ...s}; } catch (e) {}
 while (save.stars.length < LEVELS.length) save.stars.push(0);
 function store(){ try { localStorage.setItem('robo.v1', JSON.stringify(save)); } catch (e) {} }
@@ -555,7 +556,7 @@ function gate(question, onOk){
  $('modal').classList.remove('hidden');
  const close = () => $('modal').classList.add('hidden');
  $('mNo').onclick = close;
- document.querySelectorAll('[data-k]').forEach(x => x.onclick = () => {
+ document.querySelectorAll('#mcard [data-k]').forEach(x => x.onclick = () => {
   const k = x.dataset.k;
   if (k === 'OK'){ close(); if (+typed === a * b) onOk(); return; }
   typed = k === '⌫' ? typed.slice(0, -1) : (typed + k).slice(0, 3);
@@ -814,7 +815,28 @@ function showSettings(){
  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { save.lang = b.dataset.lang; store(); setLang(); showSettings(); beep(600); });
  document.querySelectorAll('.sw').forEach(b => { b.classList.toggle('on', !!save[b.dataset.k]); b.onclick = () => { save[b.dataset.k] = !save[b.dataset.k]; store(); applyPrefs(); showSettings(); beep(600); }; });
 }
-function applyPrefs(){ document.body.classList.toggle('big', !!save.big); }
+function applyPrefs(){ document.body.classList.toggle('big', !!save.big); music(); }
+// música de fundo calma, feita na hora (sem arquivo): notas suaves de uma escala alegre
+let mTimer = null, mStep = 0;
+const MEL = [0, 4, 7, 9, 7, 4, 2, 4, 0, 2, 4, 7, 9, 12, 9, 7];
+function music(){
+ const on = save.music && !document.hidden;
+ if (!on){ clearInterval(mTimer); mTimer = null; return; }
+ if (mTimer) return;
+ mTimer = setInterval(() => {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') return;
+   const n = MEL[mStep % MEL.length], bar = Math.floor(mStep / MEL.length) % 4, root = [0, 5, 7, 5][bar];
+   const note = (f, d, v) => { const o = ac.createOscillator(), gn = ac.createGain(); o.type = 'triangle'; o.frequency.value = f;
+    gn.gain.setValueAtTime(0, ac.currentTime); gn.gain.linearRampToValueAtTime(v, ac.currentTime + .04); gn.gain.exponentialRampToValueAtTime(.0005, ac.currentTime + d);
+    o.connect(gn).connect(ac.destination); o.start(); o.stop(ac.currentTime + d + .05); };
+   if (mStep % 2 === 0) note(523.25 * Math.pow(2, (n + root) / 12) / 2, .5, .022);
+   if (mStep % 8 === 0) note(130.81 * Math.pow(2, root / 12), 1.6, .03);
+   mStep++;
+  } catch (e) {}
+ }, 300);
+}
+document.addEventListener('visibilitychange', music);
+addEventListener('pointerdown', () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} music(); }, {once: true});
 $('goSet').onclick = () => { beep(500); showSettings(); };
 $('reset').onclick = () => gate(T.resetQ, () => { save = {...save, stars: Array(LEVELS.length).fill(0), noHint: 0, paint: 'azul', hat: ''}; store(); showMenu(); });
 $('restore').onclick = () => { beep(600); try { RoboNativo.restaurar(); } catch (e) {} };
