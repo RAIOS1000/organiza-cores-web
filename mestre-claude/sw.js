@@ -1,6 +1,6 @@
 // Guarda os arquivos do jogo para ele abrir sem internet.
 // Tenta a rede primeiro, para pegar sempre a versão mais nova; sem rede, usa o que está guardado.
-const CACHE = 'mestre-claude-v3';
+const CACHE = 'mestre-claude-v4';
 const FILES = ['./', 'index.html', 'fonts.css', 'fonts/cormorant-latin-1.woff2', 'fonts/cormorant-latin-ext-0.woff2', 'fonts/manrope-latin-3.woff2', 'fonts/manrope-latin-ext-2.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-512-maskable.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
