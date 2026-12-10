@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0b0c10">
 <link rel="stylesheet" href="fonts.css">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mestre do Claude"><meta name="theme-color" content="#0b0c10">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mestre do Claude">
 <script>window.__PWA=1;if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
-<title>Mestre do Claude</title>
+<script>(function(){var N="https://pgalsom.netlify.app/mestre-claude/",i=new Image();i.onload=function(){var u=N;try{var s=localStorage.getItem("mestre_claude_v1");if(s){var o=JSON.parse(s);delete o.chat;u+="#importar="+encodeURIComponent("MC1."+btoa(unescape(encodeURIComponent(JSON.stringify(o)))))}}catch(e){}location.replace(u)};i.src=N+"icon-192.png?t="+Date.now()})()</script><title>Mestre do Claude</title>
 <meta name="claude:search" content="Formação em forma de jogo, em português, para aprender a usar o Claude e a inteligência artificial em nível profissional: 4 fases e 11 módulos do básico à arquitetura de sistemas com agentes, com laboratórios em que o Claude responde e avalia os pedidos do jogador. Missões de escolher o recurso e montar o pedido com cartas, consertar pedidos ruins e ordenar etapas, com aulas, provas de verdade ou mito, prática real, glossário e certificado. Visual escuro e elegante, estilo jogo de cartas e quiz.">
 <style>
 :root{--bg:#0f1115;--panel:#171a21;--panel2:#1d212a;--line:#2c313c;--ink:#f3eee5;--mute:#bdb7ac;--acc:#e0a95f;--acc2:#f3c98b;--ok:#86cfa3;--bad:#ef9484;--paper:#f4efe6;--paperInk:#1c1b19;
@@ -268,6 +268,10 @@ h3{font-size:23px}
 .ouv.on{background:var(--acc);color:#1b1408;border-color:var(--acc)}
 .liga{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.liga span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--mute)}
 .dots i.t{border-radius:3px}
+.fone{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:1px solid var(--line2);background:rgba(22,24,31,.92);color:var(--ink);font-size:24px;display:grid;place-items:center;z-index:8;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+.fone.on{background:var(--acc);color:#1b1408;font-size:20px}
+.ouvtudo.on{background:var(--acc);color:#1b1408;border-color:var(--acc)}
+#app{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
 </style>
 </head>
 <body>
@@ -1857,7 +1861,7 @@ function maxEstrelas(){return todasMissoes().length*3}
 function rankAtual(){let r=0;NIVEIS.forEach((n,i)=>{if(nivelCompleto(i))r=i+1});return r}
 function titulo(){const r=rankAtual();return r===0?"Iniciante":NIVEIS[r-1].nome}
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
-function render(h){if(_falando)pararVoz();const a=$("#app");a.innerHTML='<div class="tela">'+h+'</div>';window.scrollTo(0,0)}
+function render(h){if(_falando&&!_manter)pararVoz();const a=$("#app");a.innerHTML='<div class="tela">'+h+'</div>';window.scrollTo(0,0)}
 function topo(volta,dir=""){return `<div class="topo">${volta?`<button class="voltar" onclick="${volta}">← Voltar</button>`:"<span></span>"}${dir}</div>`}
 
 // telas
@@ -2452,11 +2456,10 @@ function paras(t){return t.split("\n\n").map(p=>`<p class="pag">${esc(p).replace
 let TT=null;
 function telaTeoria(i,pg=0){TT={i,pg,q:0,acertos:0,resp:null,inl:{}};teoPagina()}
 function teoTot(){const T=TEORIA[TT.i];return T.paginas.length+2}
-function teoTextoPagina(){const T=TEORIA[TT.i],pg=TT.pg;if(pg===0)return `Teoria do módulo ${TT.i+1}: ${NIVEIS[TT.i].tema}. ${T.abertura}`;if(pg>T.paginas.length)return "Resumo. "+T.resumo.join(" ");const p=T.paginas[pg-1];return `${p.h}. ${p.t.replace(/\n+/g," ")} Em uma frase: ${p.um}`}
-function vozBar(extra=""){return `<div class="vozbar"><button class="mini ouv" onclick="ouvir(teoTextoPagina())">🔊 Ouvir</button>${extra}<button class="mini" onclick="telaVoz('teo')">Voz: ${S.voz&&S.voz.auto?"leitura automática":"ajustes"}</button></div>`}
+function vozBar(extra=""){return `<div class="vozbar"><button class="mini ouvtudo" data-rot="▶ Ouvir o guia inteiro" onclick="ouvirGuia()">${_tudo?"■ Parar a leitura":"▶ Ouvir o guia inteiro"}</button><button class="mini ouv" onclick="ouvir(teoTextoPagina())">🔊 Ouvir</button>${extra}<button class="mini" onclick="telaVoz('teo')">Voz: ${S.voz&&S.voz.auto?"leitura automática":"ajustes"}</button></div>`}
 function teoPagina(){
  const T=TEORIA[TT.i],n=NIVEIS[TT.i],pg=TT.pg,tot=teoTot();
- let h=topo(`telaNivel(${TT.i})`,`<span class="chip">Teoria · módulo <b>${n.n}</b></span>`)+passos(pg,tot);
+ let h=topo(`telaNivel(${TT.i})`,`<span class="chip">Teoria · módulo <b>${n.n}</b></span>`)+passos(pg,tot)+'<span data-teo hidden></span>';
  if(pg===0){
   h+=`<div class="over">Teoria do módulo ${n.n}</div><h2>${esc(n.tema)}</h2><div class="cartao" style="margin-top:16px">${paras(T.abertura)}${vozBar()}</div>${fig(T.mapa)}
   <div class="cartao peq mute" style="padding:14px 16px">${T.paginas.length} páginas ilustradas · cerca de ${minTeo(TT.i)} minutos · 3 perguntas no fim. Cada página está ligada às etapas que usam aquele conhecimento.</div>`;
@@ -2471,7 +2474,7 @@ function teoPagina(){
  }
  const ult=pg>T.paginas.length;
  h+=`<button class="btn" onclick="SOM.toque();${ult?"TT.q=0;TT.resp=null;teoPergunta()":"TT.pg++;teoPagina()"}">${ult?"Responder 3 perguntas":pg===0?"Começar a leitura":"Avançar"}</button>${pg>0?`<button class="btn sec" onclick="TT.pg--;teoPagina()">Voltar uma página</button>`:""}`;
- render(h);if(S.voz&&S.voz.auto&&_gesto)setTimeout(()=>ouvir(teoTextoPagina(),1),350);
+ render(h);marcaOuv();if(S.voz&&S.voz.auto&&_gesto&&!_tudo)setTimeout(()=>{if(!_tudo)ouvir(teoTextoPagina(),1)},350);
 }
 function teoPergunta(){
  const T=TEORIA[TT.i],q=T.perguntas[TT.q];TT.qops=TT.qops&&TT.qops.q===TT.q?TT.qops:{q:TT.q,l:embaralha(q.ops)};
@@ -2496,33 +2499,86 @@ function telaBriefing(i,j){const m=NIVEIS[i].missoes[j],L=TEO_LINK[m.id],p=TEORI
  <div class="cartao teo" style="margin-top:16px"><div class="over">O que você precisa saber</div><h3 style="margin-bottom:10px">${esc(p.h)}</h3>${paras(p.t.split("\n\n")[0])}<div class="vozbar"><button class="mini ouv" onclick="ouvir(${esc(JSON.stringify(p.h+". "+p.t.split("\n\n")[0]+" Em uma frase: "+p.um))})">🔊 Ouvir</button></div></div>
  ${fig(p.fig)}<div class="dica"><div class="over">Lembre</div><p>${esc(p.um)}</p></div>
  <button class="btn" onclick="SOM.toque();iniciar(${i},${j},1)">Começar a etapa</button><button class="btn sec" onclick="verTeoria('${m.id}')">Ler a página completa da teoria</button>`)}
-// ===== voz =====
-let _falando=false,_gesto=false;addEventListener("pointerdown",()=>{_gesto=true},{capture:true,once:false});
+// ===== voz (v7): Claude, voz neural do Sonora (nuvem) ou voz do aparelho =====
+let _falando=false,_gesto=false,_sessao=0,_tudo=false,_manter=false,_audio=null;
+addEventListener("pointerdown",()=>{_gesto=true},{capture:true});
 const VOZES_CLAUDE=[["","Padrão"],["buttery","Suave"],["airy","Leve"],["glassy","Clara"],["rounded","Encorpada"]];
+const VOZES_NUVEM=[["pt-BR-FranciscaNeural","Francisca"],["pt-BR-ThalitaMultilingualNeural","Thalita"],["pt-BR-BrendaNeural","Brenda"],["pt-BR-AntonioNeural","Antonio"],["pt-BR-DonatoNeural","Donato"],["pt-BR-ValerioNeural","Valério"]];
+const temNuvem=()=>!!window.__NUVEM;
+const formaCod=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+let _codMem="";
+function codigoNuvem(){try{return formaCod(localStorage.getItem("sonora:acesso")||_codMem)}catch(e){return formaCod(_codMem)}}
+function salvaCodigo(c){_codMem=formaCod(c);try{localStorage.setItem("sonora:acesso",_codMem)}catch(e){}}
+function contaUso(n){try{const m=new Date().toISOString().slice(0,7);const u=JSON.parse(localStorage.getItem("sonora:uso")||"null");localStorage.setItem("sonora:uso",JSON.stringify({mes:m,chars:(u&&u.mes===m?u.chars:0)+(n||0)}))}catch(e){}}
+function usoMes(){try{const m=new Date().toISOString().slice(0,7);const u=JSON.parse(localStorage.getItem("sonora:uso")||"null");return u&&u.mes===m?u.chars:0}catch(e){return 0}}
+const usaNuvem=()=>temNuvem()&&(S.voz||{}).motor!=="aparelho"&&!!codigoNuvem();
 function vozesLocais(){try{const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^pt/i.test(v.lang));const nota=v=>(/natural|neural|online|premium|enhanced|aprimorad|google/i.test(v.name)?10:0)+(/pt[-_]BR/i.test(v.lang)?5:0)+(v.localService?0:1);return vs.sort((a,b)=>nota(b)-nota(a))}catch(e){return[]}}
 try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
-function marcaOuv(){document.querySelectorAll(".ouv").forEach(b=>{b.classList.toggle("on",_falando);b.textContent=_falando?"■ Parar":"🔊 Ouvir"})}
-function pararVoz(){_falando=false;try{speechSynthesis.cancel()}catch(e){}TTS_P.then(t=>{try{t&&t.stop&&t.stop()}catch(e){}});marcaOuv()}
-function pedacos(t){const fr=t.replace(/\s+/g," ").match(/[^.!?:]+[.!?:]*\s*/g)||[t];const out=[];let cur="";fr.forEach(s=>{if((cur+s).length>220&&cur){out.push(cur);cur=s}else cur+=s});if(cur.trim())out.push(cur);return out}
-function falaLocal(t){try{const ss=window.speechSynthesis;if(!ss)return false;ss.cancel();const V=S.voz||{};const vs=vozesLocais();const v=vs.find(x=>x.name===V.loc)||vs[0];const ps=pedacos(t);_falando=true;marcaOuv();
-  ps.forEach((s,k)=>{const u=new SpeechSynthesisUtterance(s);u.lang=v?v.lang:"pt-BR";if(v)u.voice=v;u.rate=V.r||1;if(k===ps.length-1){u.onend=()=>{_falando=false;marcaOuv()};u.onerror=u.onend}ss.speak(u)});return true}catch(e){return false}}
-async function ouvir(t,auto){if(!auto)SOM.toque();if(_falando&&!auto){pararVoz();return}const V=S.voz||{};const tts=V.dev?null:await TTS_P;
- if(!tts){if(!falaLocal(t)&&!auto)toast("Áudio não disponível aqui");return}
- const linhas=t.split(/\n+/).map(x=>x.trim()).filter(Boolean).flatMap(x=>x.length>1800?pedacos(x):[x]).map(x=>{const l={text:x,language:"pt-BR",rate:V.r||1};if(V.cl)l.voice=V.cl;return l});
- _falando=true;marcaOuv();
- try{await tts.speak(linhas)}catch(e){if(e&&e.code==="not_granted"){toast("Voz do Claude desligada: usando a voz do aparelho");S.voz=Object.assign({},V,{dev:1});salvar();_falando=false;falaLocal(t);return}else if(e&&e.code==="rate_limited")toast("Muitos pedidos de voz. Espere um pouco.");else if(!(e&&/stop|cancel|viewer/i.test(e.code||""))){if(!falaLocal(t)){}}}
- finally{if(!speechSynthesis?.speaking){_falando=false;marcaOuv()}}}
-async function telaVoz(volta){const tts=await TTS_P;S.voz=S.voz||{};const V=S.voz;const vs=vozesLocais();
+function marcaOuv(){document.querySelectorAll(".ouv").forEach(b=>{b.classList.toggle("on",_falando&&!_tudo);b.textContent=_falando&&!_tudo?"■ Parar":"🔊 Ouvir"});
+ document.querySelectorAll(".ouvtudo").forEach(b=>{b.classList.toggle("on",_tudo);b.textContent=_tudo?"■ Parar a leitura":b.dataset.rot||"▶ Ouvir tudo"});
+ const f=document.getElementById("fone");if(f){f.classList.toggle("on",_falando);f.textContent=_falando?"■":"🎧";f.title=_falando?"Parar":"Ouvir esta tela"}}
+function pararVoz(){_sessao++;_falando=false;_tudo=false;try{speechSynthesis.cancel()}catch(e){}if(_audio){try{_audio.pause()}catch(e){}}TTS_P.then(t=>{try{t&&t.stop&&t.stop()}catch(e){}});marcaOuv()}
+function frasesDe(t){return(String(t).replace(/\s+/g," ").match(/[^.!?:;]+[.!?:;]*["”)]?\s*/g)||[t]).map(s=>s.trim()).filter(s=>/[\p{L}\p{N}]/u.test(s)).flatMap(s=>s.length>600?s.match(/.{1,500}(\s|$)/g).map(x=>x.trim()):[s])}
+function lotesDe(fr){const out=[];let cur=[],n=0;fr.forEach(f=>{if(cur.length&&(n+f.length+1>1400||cur.length>=40)){out.push(cur);cur=[];n=0}cur.push(f);n+=f.length+1});if(cur.length)out.push(cur);return out}
+function pedacos(t){const out=[];let cur="";frasesDe(t).forEach(s=>{if((cur+" "+s).length>220&&cur){out.push(cur);cur=s}else cur=cur?cur+" "+s:s});if(cur)out.push(cur);return out}
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+async function pedirLote(textos,sess,tent=0){
+ const V=S.voz||{},pct=Math.round(((V.r||1)-1)*100);let r,d;
+ try{r=await fetch("/.netlify/functions/tts",{method:"POST",headers:{"content-type":"application/json","x-sonora-acesso":codigoNuvem()},body:JSON.stringify({voz:V.nv||VOZES_NUVEM[0][0],rate:(pct>=0?"+":"")+pct+"%",frases:textos})});d=await r.json().catch(()=>null)}catch(e){throw{tipo:"rede"}}
+ if(sess!==_sessao)throw{tipo:"parou"};
+ if(!d||!r.ok||!d.ok){const tipo=(d&&d.tipo)||"rede";if(tipo==="ritmo"&&tent<3){await espera((Number(r.headers.get("retry-after"))||10)*1000);if(sess!==_sessao)throw{tipo:"parou"};return pedirLote(textos,sess,tent+1)}throw{tipo}}
+ contaUso(d.chars);const b=Uint8Array.from(atob(d.audio),c=>c.charCodeAt(0));return URL.createObjectURL(new Blob([b],{type:"audio/mpeg"}))}
+function tocaUrl(url,sess){return new Promise((res,rej)=>{if(sess!==_sessao)return res();_audio=_audio||new Audio();const a=_audio;a.onended=()=>{URL.revokeObjectURL(url);res()};a.onerror=()=>{URL.revokeObjectURL(url);rej({tipo:"audio"})};a.onpause=()=>{if(sess!==_sessao)res()};a.src=url;a.play().catch(e=>rej({tipo:"audio"}))})}
+async function falaNuvem(t,sess){const ls=lotesDe(frasesDe(t));if(!ls.length)return;let prox=pedirLote(ls[0],sess);
+ for(let k=0;k<ls.length;k++){const url=await prox;if(sess!==_sessao){URL.revokeObjectURL(url);return}if(k+1<ls.length){prox=pedirLote(ls[k+1],sess);prox.catch(()=>{})}await tocaUrl(url,sess)}}
+function falaLocalP(t,sess){return new Promise(res=>{try{const ss=window.speechSynthesis;if(!ss)return res(false);ss.cancel();const V=S.voz||{};const vs=vozesLocais();const v=vs.find(x=>x.name===V.loc)||vs[0];const ps=pedacos(t);if(!ps.length)return res(true);
+  ps.forEach((s,k)=>{const u=new SpeechSynthesisUtterance(s);u.lang=v?v.lang:"pt-BR";if(v)u.voice=v;u.rate=V.r||1;if(k===ps.length-1){u.onend=()=>res(true);u.onerror=()=>res(false)}ss.speak(u)});
+  const vig=setInterval(()=>{if(sess!==_sessao){clearInterval(vig);res(false)}else if(!ss.speaking&&!ss.pending){clearInterval(vig);res(true)}},700)}catch(e){res(false)}})}
+async function falar(t){const sess=++_sessao;_falando=true;marcaOuv();const V=S.voz||{};
+ try{const tts=V.dev?null:await TTS_P;
+  if(tts){const linhas=String(t).split(/\n+/).map(x=>x.trim()).filter(Boolean).flatMap(x=>x.length>1800?pedacos(x):[x]).map(x=>{const l={text:x,language:"pt-BR",rate:V.r||1};if(V.cl)l.voice=V.cl;return l});
+   try{await tts.speak(linhas)}catch(e){if(e&&e.code==="not_granted"){toast("Voz do Claude desligada: usando a voz do aparelho");S.voz=Object.assign({},V,{dev:1});salvar();if(sess===_sessao)await falaLocalP(t,sess)}else if(e&&e.code==="rate_limited"){toast("Muitos pedidos de voz. Espere um pouco.");return false}else return false}}
+  else if(usaNuvem()){try{await falaNuvem(t,sess)}catch(e){if(e.tipo==="parou")return false;
+    toast(e.tipo==="acesso"?"Código da voz neural recusado. Confira em Voz e leitura.":e.tipo==="cota"?"A cota do mês da voz neural acabou: usando a voz do aparelho.":"Voz neural indisponível agora: usando a voz do aparelho.");
+    if(sess===_sessao)await falaLocalP(t,sess)}}
+  else{if(temNuvem()&&V.motor!=="aparelho"&&!codigoNuvem()&&!_avisouCod){_avisouCod=1;toast("Para a voz neural, coloque o código em Voz e leitura")}
+   if(!(await falaLocalP(t,sess))&&sess===_sessao&&!window.speechSynthesis){toast("Áudio não disponível aqui");return false}}
+  return sess===_sessao}
+ finally{if(sess===_sessao){_falando=false;marcaOuv()}}}
+let _avisouCod=0;
+async function ouvir(t,auto){if(!auto)SOM.toque();if(_falando&&!auto){pararVoz();return}if(_tudo)return;await falar(t)}
+// Ler a tela inteira (botão 🎧) e o guia inteiro em sequência
+function textoTela(){const a=document.querySelector("#app .tela");if(!a)return"";const c=a.cloneNode(true);c.querySelectorAll("button,.chip,.passos,.estrelas,svg,.vozbar,.liga,script,style,input,textarea").forEach(x=>x.remove());
+ c.querySelectorAll("h1,h2,h3,p,div,li,td,th,b").forEach(x=>{x.insertAdjacentText("afterend",". ")});return c.textContent.replace(/\s*\.\s*(\.\s*)+/g,". ").replace(/\s+/g," ").replace(/^[.\s]+/,"").trim()}
+async function ouvirTela(){SOM.toque();if(_falando){pararVoz();return}if(document.getElementById("app").querySelector(".tela")&&TT&&document.querySelector("[data-teo]")){ouvirGuia();return}await falar(textoTela())}
+async function ouvirGuia(){if(_tudo||_falando){pararVoz();return}if(!TT)return;_tudo=true;marcaOuv();
+ while(_tudo&&TT){const ok=await falar(teoTextoPagina());if(!ok||!_tudo)break;if(TT.pg>TEORIA[TT.i].paginas.length)break;_manter=true;TT.pg++;teoPagina();_manter=false;_tudo=true;marcaOuv();await espera(400)}
+ _tudo=false;marcaOuv()}
+function figTexto(f){if(!f)return"";const L=a=>a.join(". ");switch(f.k){case"fluxo":case"escada":return "No diagrama, passo a passo: "+f.n.map((t,k)=>`${k+1}, ${t}`).join(". ");case"ciclo":return "O ciclo: "+L(f.n)+". E o ciclo recomeça";case"hub":return `No centro, ${f.c}, ligado a: `+L(f.n);case"compara":return `${f.a.t}: ${L(f.a.l)}. ${f.b.t}: ${L(f.b.l)}`;case"anatomia":return "As peças do pedido. "+f.n.map(p=>`${p.k}: ${p.t}`).join(" ");case"check":return "Lista para conferir: "+L(f.n);case"camadas":return "As camadas: "+f.n.map(p=>`${p.t}, ${p.d}`).join(". ");case"semaforo":return f.n.map(p=>`${({verde:"Sinal verde",amarelo:"Sinal amarelo",vermelho:"Sinal vermelho"})[p.c]}: ${p.t}`).join(". ");case"relogio":return L(f.n);case"pasta":return `${f.t}: `+L(f.n);case"rota":return `${f.c} decide: `+f.n.map(p=>`${p.t} vai para ${p.d}`).join(". ");case"linha":return f.n.map(p=>`${p.t}: ${p.d}`).join(". ");case"escudo":return "Três proteções: "+L(f.n);case"escala":return `De ${f.a} até ${f.b}: `+L(f.n);case"tabela":return f.l.map(r=>r.map((c,k)=>`${f.cab[k]}: ${c}`).join(", ")).join(". ");default:return""}}
+function teoTextoPagina(){const T=TEORIA[TT.i],pg=TT.pg;if(pg===0)return `Teoria do módulo ${TT.i+1}: ${NIVEIS[TT.i].tema}.\n${T.abertura}\n${figTexto(T.mapa)}.`;if(pg>T.paginas.length)return "Resumo do módulo.\n"+T.resumo.join("\n");const p=T.paginas[pg-1];
+ let t=`${p.h}.\n${p.t}\n${figTexto(p.fig)}.`;if(p.ex)t+=p.ex.r?`\nPedido fraco: ${p.ex.r}\nPedido forte: ${p.ex.b}`:`\n${p.ex.t||"Exemplo"}: ${p.ex.x}`;t+=`\nEm uma frase: ${p.um}`;if(p.q)t+=`\nPergunta relâmpago: ${p.q.p}`;return t}
+function nomeMotor(){const V=S.voz||{};return usaNuvem()?"voz neural "+(VOZES_NUVEM.find(v=>v[0]===V.nv)||VOZES_NUVEM[0])[1]:"voz do aparelho"}
+async function telaVoz(volta){const tts=await TTS_P;S.voz=S.voz||{};const V=S.voz;const vs=vozesLocais();const vo=volta||"";
  const vt=volta==="teo"?"teoPagina()":"telaInicio()";
  let h=topo(vt)+`<div class="over">Voz e leitura</div><h2>Ouça as aulas com voz natural</h2>
- <div class="cartao" style="margin-top:16px"><div class="over">Voz em uso</div><p style="margin:0">${tts&&!V.dev?"<b>Voz neural do Claude</b>: natural e expressiva, disponível quando o jogo é aberto no Claude.":"<b>Voz do aparelho</b>: o jogo escolhe a voz mais natural instalada no seu celular ou computador."}</p></div>`;
- if(tts)h+=`<div class="cartao"><div class="over">Voz do Claude</div><div class="chips">${VOZES_CLAUDE.map(([id,nm])=>`<button class="mini ${!V.dev&&(V.cl||"")===id?"on":""}" onclick="S.voz.dev=0;S.voz.cl='${id}';salvar();telaVoz('${volta||""}')">${nm}</button>`).join("")}<button class="mini ${V.dev?"on":""}" onclick="S.voz.dev=1;salvar();telaVoz('${volta||""}')">Usar a voz do aparelho</button></div></div>`;
- if(!tts||V.dev)h+=`<div class="cartao"><div class="over">Vozes do aparelho em português</div>${vs.length?`<div class="chips">${vs.slice(0,8).map((v,k)=>`<button class="mini ${(V.loc?V.loc===v.name:k===0)?"on":""}" onclick="S.voz.loc=${esc(JSON.stringify(v.name))};salvar();telaVoz('${volta||""}')">${esc(v.name.replace(/Microsoft |Google |\(.*?\)/g,"").trim()||v.name)}${/natural|neural|online|premium|enhanced|aprimorad/i.test(v.name)?" ✦":""}</button>`).join("")}</div><p class="mute peq" style="margin:8px 0 0">✦ = voz neural ou aprimorada.</p>`:`<p class="mute peq" style="margin:0">Nenhuma voz em português encontrada ainda. Toque em Testar a voz ou recarregue a página.</p>`}
- <p class="mute peq" style="margin:12px 0 0">Para uma voz mais natural: no iPhone, vá em Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil) e baixe uma voz "Aprimorada" ou "Premium". No Android, use o mecanismo de voz do Google nas configurações de texto para fala. No computador, o navegador Edge traz vozes neurais (marcadas "Natural").</p></div>`;
- h+=`<div class="cartao"><div class="over">Velocidade</div><div class="chips">${[[.85,"Devagar"],[1,"Normal"],[1.15,"Rápida"],[1.3,"Bem rápida"]].map(([r,nm])=>`<button class="mini ${(V.r||1)===r?"on":""}" onclick="S.voz.r=${r};salvar();telaVoz('${volta||""}')">${nm}</button>`).join("")}</div>
- <div class="pr ${V.auto?"on":""}" style="margin-top:8px" onclick="S.voz.auto=S.voz.auto?0:1;salvar();telaVoz('${volta||""}')"><span class="cx">${V.auto?"✓":""}</span><span style="text-decoration:none;color:var(--ink)">Leitura automática da teoria: cada página é lida ao abrir</span></div></div>
+ <div class="cartao" style="margin-top:16px"><div class="over">Voz em uso</div><p style="margin:0">${tts&&!V.dev?"<b>Voz neural do Claude</b>: natural e expressiva, disponível quando o jogo é aberto no Claude.":usaNuvem()?`<b>Voz neural ${esc((VOZES_NUVEM.find(v=>v[0]===V.nv)||VOZES_NUVEM[0])[1])}</b>: a mesma voz do Sonora, gerada na nuvem.`:"<b>Voz do aparelho</b>: o jogo escolhe a voz mais natural instalada no seu celular ou computador."}</p></div>`;
+ if(tts)h+=`<div class="cartao"><div class="over">Voz do Claude</div><div class="chips">${VOZES_CLAUDE.map(([id,nm])=>`<button class="mini ${!V.dev&&(V.cl||"")===id?"on":""}" onclick="S.voz.dev=0;S.voz.cl='${id}';salvar();telaVoz('${vo}')">${nm}</button>`).join("")}<button class="mini ${V.dev?"on":""}" onclick="S.voz.dev=1;salvar();telaVoz('${vo}')">Usar a voz do aparelho</button></div></div>`;
+ if(!tts&&temNuvem()){const cod=codigoNuvem();h+=`<div class="cartao teo"><div class="over">Voz neural (a mesma do Sonora)</div>
+  ${cod?`<div class="chips">${VOZES_NUVEM.map(([id,nm])=>`<button class="mini ${V.motor!=="aparelho"&&(V.nv||VOZES_NUVEM[0][0])===id?"on":""}" onclick="S.voz.motor='nuvem';S.voz.nv='${id}';salvar();telaVoz('${vo}')">${nm}</button>`).join("")}<button class="mini ${V.motor==="aparelho"?"on":""}" onclick="S.voz.motor='aparelho';salvar();telaVoz('${vo}')">Usar a voz do aparelho</button></div>
+  <p class="mute peq" style="margin:8px 0 0">Uso neste aparelho no mês (junto com o Sonora): ${usoMes().toLocaleString("pt-BR")} caracteres. O plano grátis da voz tem 500 mil por mês.</p><button class="mini" style="margin-top:8px" onclick="salvaCodigo('');telaVoz('${vo}')">Trocar o código de acesso</button>`
+  :`<p class="mute peq" style="margin:0 0 8px">Digite o código de acesso da voz, o mesmo que você usa no Sonora. Ele fica guardado só neste aparelho.</p><input class="campo" id="codvoz" placeholder="Código de acesso" autocomplete="off" autocapitalize="off"><button class="btn" onclick="const v=document.getElementById('codvoz').value;if(!formaCod(v)){toast('Digite o código');return}salvaCodigo(v);S.voz.motor='nuvem';salvar();telaVoz('${vo}')">Ligar a voz neural</button>`}
+  <p class="mute peq" style="margin:10px 0 0">O texto lido é enviado ao serviço de voz da Microsoft para virar áudio. Precisa de internet.</p></div>`}
+ if((!tts||V.dev)&&!(temNuvem()&&usaNuvem()))h+=`<div class="cartao"><div class="over">Vozes do aparelho em português</div>${vs.length?`<div class="chips">${vs.slice(0,8).map((v,k)=>`<button class="mini ${(V.loc?V.loc===v.name:k===0)?"on":""}" onclick="S.voz.loc=${esc(JSON.stringify(v.name))};salvar();telaVoz('${vo}')">${esc(v.name.replace(/Microsoft |Google |\(.*?\)/g,"").trim()||v.name)}${/natural|neural|online|premium|enhanced|aprimorad/i.test(v.name)?" ✦":""}</button>`).join("")}</div><p class="mute peq" style="margin:8px 0 0">✦ = voz neural ou aprimorada.</p>`:`<p class="mute peq" style="margin:0">Nenhuma voz em português encontrada ainda. Toque em Testar a voz ou recarregue a página.</p>`}
+ <p class="mute peq" style="margin:12px 0 0">Para uma voz mais natural: no iPhone, vá em Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil) e baixe uma voz "Aprimorada" ou "Premium". No Android, use o mecanismo de voz do Google. No computador, o Edge traz vozes neurais (marcadas "Natural").</p></div>`;
+ h+=`<div class="cartao"><div class="over">Velocidade</div><div class="chips">${[[.85,"Devagar"],[1,"Normal"],[1.15,"Rápida"],[1.3,"Bem rápida"]].map(([r,nm])=>`<button class="mini ${(V.r||1)===r?"on":""}" onclick="S.voz.r=${r};salvar();telaVoz('${vo}')">${nm}</button>`).join("")}</div>
+ <div class="pr ${V.auto?"on":""}" style="margin-top:8px" onclick="S.voz.auto=S.voz.auto?0:1;salvar();telaVoz('${vo}')"><span class="cx">${V.auto?"✓":""}</span><span style="text-decoration:none;color:var(--ink)">Leitura automática da teoria: cada página é lida ao abrir</span></div></div>
+ <div class="cartao"><div class="over">Ouvir tudo</div><p class="mute peq" style="margin:0">Na teoria, o botão <b>▶ Ouvir o guia inteiro</b> lê todas as páginas em sequência e vira as páginas sozinho. Em qualquer tela, o botão 🎧 no canto lê a tela inteira.</p></div>
  <button class="btn" onclick="ouvir('Olá! Esta é a voz que vai ler as suas aulas no Mestre do Claude.')">🔊 Testar a voz</button><button class="btn sec" onclick="${vt}">Voltar</button>`;
  render(h)}
+// botão flutuante 🎧
+(function(){const b=document.createElement("button");b.id="fone";b.className="fone";b.textContent="🎧";b.title="Ouvir esta tela";b.setAttribute("aria-label","Ouvir esta tela");b.onclick=ouvirTela;document.body.appendChild(b)})();
+// progresso vindo do link antigo (#importar=MC1....)
+(function(){try{const m=location.hash.match(/^#importar=(MC1\..+)$/);if(!m)return;const o=JSON.parse(b64dec(decodeURIComponent(m[1]).slice(4)));if(o&&o.m){juntaProgresso(o);salvarRaw()}history.replaceState(null,"",location.pathname+location.search)}catch(e){}})();
 
 normaliza();aplicaTema();S.nvVisto=S.nvVisto||nivelXP(xpTotal()).n;checaMedalhas();_medFila=[];document.querySelectorAll('.modal').forEach(x=>x.remove());telaInicio();
 </script>
