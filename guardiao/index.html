@@ -85,6 +85,36 @@ button{font-family:inherit}
 .num.crit{font-size:30px;color:#fff}
 .num.heal{color:#7dffa0}
 .num.gold{color:#ffd860;font-size:18px}
+/* sequência de golpes */
+#combo{position:absolute;right:14px;top:41%;text-align:right;opacity:0;transition:opacity .25s;font-family:Cinzel;text-shadow:0 2px 0 #2a1406,0 0 10px rgba(0,0,0,.8)}
+#combo.on{opacity:1}
+#combo b{display:block;font-weight:900;font-size:40px;line-height:1;color:#ffe2a0;transform-origin:right center}
+#combo small{display:block;font-size:13px;letter-spacing:.12em;color:#f6e2b0}
+#combo em{display:block;font-style:normal;font-weight:700;font-size:16px;color:#fff;margin-top:2px}
+#combo.bate b{animation:bate .22s ease-out}
+@keyframes bate{0%{transform:scale(1.4)}100%{transform:none}}
+/* cinema dos chefes */
+#hud{transition:opacity .3s}#hud.some{opacity:0!important}
+#hud .bar .stats{white-space:nowrap}#hud .bar .stats span{white-space:nowrap}
+#cine{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#cine:before,#cine:after{content:'';position:absolute;left:0;right:0;height:13vh;background:#050307;transition:transform .45s ease}
+#cine:before{top:0;transform:translateY(-101%)}#cine:after{bottom:0;transform:translateY(101%)}
+#cine.on:before,#cine.on:after{transform:none}
+#cine div{position:absolute;left:0;right:0;bottom:16vh;text-align:center;padding:26px 16px 22px;background:linear-gradient(180deg,transparent,rgba(5,3,7,.86) 28%,rgba(5,3,7,.86) 72%,transparent);opacity:0;transform:translateY(14px);transition:opacity .4s .15s,transform .6s .15s}
+#cine.on div{opacity:1;transform:none}
+#cine h2{margin:0;font-family:Cinzel;font-weight:900;font-size:clamp(28px,8.6vw,54px);line-height:1.1;color:#ffd9a0;text-shadow:0 3px 0 #2a1406}
+#cine p{margin:8px 0 0;font-size:19px;font-weight:600;color:#fff4e0}
+#cine.fim h2{color:#f4e6c8}#cine.fim p{font-family:Cinzel;font-weight:900;font-size:26px;letter-spacing:.14em;color:#ffcf70}
+/* selos do fim da época */
+.selos{display:flex;justify-content:center;gap:10px;margin:18px 0 6px}
+.selo{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px;line-height:1.25;color:#cbb794}
+.selo i{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:900 20px Cinzel;color:#6d5a3c;border:2px dashed #6d5a3c}
+.selo.tem{color:#fff4e0}
+.selo.tem i{color:#3a1e08;border:0;background:radial-gradient(circle at 35% 30%,#fff0c0,#e0a848 55%,#8a5418);box-shadow:0 0 0 3px #3a2410,0 0 0 5px #c9a050,0 6px 14px rgba(0,0,0,.6);animation:selo .5s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.35s + var(--i)*.38s)}
+@keyframes selo{from{opacity:0;transform:scale(2.4) rotate(-25deg)}to{opacity:1;transform:none}}
+#eraFim .stats{justify-content:center;flex-wrap:wrap}
+#eraFim .nota{font-size:16px;color:#e6d5b0;margin:12px 0 14px}
+@media (prefers-reduced-motion:reduce){.selo.tem i,#combo.bate b{animation:none}}
 /* janelas */
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,3,7,.74);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));overflow:auto}
 .ov.on{display:flex;animation:ovIn .35s ease}
@@ -164,12 +194,14 @@ button{font-family:inherit}
   <button id="btnPause" aria-label="Pausar"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12" fill="#e8c27a"/><rect x="9.5" y="2" width="3.5" height="12" fill="#e8c27a"/></svg></button>
   <canvas id="mini" width="168" height="168"></canvas>
   <div id="bossbar"><div id="bossName"></div><div class="bb"><div id="bossFill"></div></div></div>
+  <div id="combo"><b>3</b><small>golpes</small><em></em></div>
   <div id="btnDash" class="ctl"><div id="dashCd"></div><svg viewBox="0 0 24 24" fill="none" stroke="#cfe0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h10M11 6l6 6-6 6"/><path d="M3 8h4M3 16h4" opacity=".6"/></svg></div>
   <div id="btnAtk" class="ctl"><svg viewBox="0 0 48 48" fill="none"><path d="M38 6 L20 24" stroke="#f6e2b0" stroke-width="4" stroke-linecap="round"/><path d="M38 6l-1 6-5-5z" fill="#f6e2b0"/><path d="M14 22l12 12" stroke="#d9a750" stroke-width="4" stroke-linecap="round"/><path d="M19 29l-9 9" stroke="#8a5a28" stroke-width="5" stroke-linecap="round"/><circle cx="9" cy="39" r="3" fill="#d9a750"/></svg></div>
 </div>
 <div id="joy"><div id="knob"></div></div>
 <div id="banner"><h2></h2><p></p></div>
 <div id="eraTitle"><small id="eraNum">ÉPOCA I</small><div id="eraName">Egito Antigo</div><div id="eraPlace">Gizé, Egito</div></div>
+<div id="cine"><div><h2></h2><p></p></div></div>
 <div id="fade"></div>
 
 <div id="title">
@@ -189,6 +221,7 @@ button{font-family:inherit}
 <div id="enc" class="ov"><div class="frame"><h2>Enciclopédia</h2><div class="total"></div><div class="eras"></div><button class="btn" id="encBack">Voltar</button></div></div>
 <div id="panel" class="ov"><div class="frame"><h2></h2><p class="sub"></p><div class="stats"></div><div class="opts" style="align-items:center"><button class="btn" id="revive">Reviver</button><div class="ad" id="reviveAd">Uma vez por jornada</div><button class="btn" id="again">Tentar de novo</button><button class="btn dark small" id="toMenu">Menu</button></div></div></div>
 <div id="shop" class="ov"><div class="frame"><div class="era" style="position:static;text-align:center;font-size:12px;letter-spacing:.3em;margin-bottom:8px">JORNADA COMPLETA</div><h2>Continue atravessando o tempo</h2><p>Você libertou a Esfinge! Para seguir viagem, libere de uma vez as duas próximas épocas:</p><div class="eraList"><div><b>Grécia e Roma</b><span>Atenas, o Coliseu e o Minotauro de Bronze</span></div><div><b>China Imperial</b><span>A Cidade Proibida e o Dragão de Jade</span></div></div><p class="shopNote">Compra única: paga uma vez, é sua para sempre. Sem anúncios.</p><div class="opts" style="align-items:center"><button class="btn" id="buyBtn">Liberar</button><button class="btn dark small" id="testBuy" style="display:none">Liberar (só na versão de teste)</button><div class="row"><button class="btn dark small" id="restoreBtn">Restaurar compra</button><button class="btn dark small" id="shopClose">Agora não</button></div><div class="ad" id="shopMsg"></div></div></div></div>
+<div id="eraFim" class="ov"><div class="frame"><div style="text-align:center;font-family:Cinzel;font-size:12px;letter-spacing:.3em;color:#c9a46a;margin-bottom:8px">ÉPOCA SALVA</div><h2></h2><p class="sub"></p><div class="selos"></div><div class="stats"></div><p class="nota"></p><div class="opts" style="align-items:center"><button class="btn" id="eraFimOk">Seguir viagem</button></div></div></div>
 <div id="story"><div class="box"><div class="who"><i></i><span></span></div><p class="t"></p><div class="nx">Toque para continuar ▸</div></div></div>
 <div id="pause" class="ov"><div class="frame"><h2>Pausa</h2><p class="pw"></p><div class="opts" style="align-items:center"><button class="btn" id="resume">Continuar</button><div class="row"><button class="btn dark small" id="sndBtn2">Som: sim</button><button class="btn dark small" id="vibBtn2">Vibrar: sim</button></div><button class="btn dark small" id="quit">Sair para o menu</button></div></div></div>
 <script src="game.js"></script>
