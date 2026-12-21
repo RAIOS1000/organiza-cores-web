@@ -515,10 +515,52 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
 .level-grid .mundo small { display: block; font-weight: 400; color: var(--muted); }
 #worldArt { height: 96px; }
 #worldArt svg { height: 100%; }
+
+/* Zeca, cenas e festa */
+#ar, #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#ar { z-index: -1; } #fx { z-index: 20; }
+.fala { display: flex; align-items: center; gap: 8px; min-height: 58px; }
+.fala .hint { flex: 1; min-height: 0; color: var(--paper); }
+#zeca { flex: none; width: 52px; height: 57px; padding: 0; border: 0; background: none; cursor: pointer; }
+.zeca { display: block; width: 100%; height: 100%; overflow: visible; }
+.zeca .corpo { transform-origin: 50% 95%; animation: respira 3.2s ease-in-out infinite; }
+.zeca .olhos { transform-origin: 50% 34px; animation: pisca 4.5s infinite; }
+.zeca .asaE { transform-origin: 26px 48px; } .zeca .asaD { transform-origin: 74px 48px; }
+.zeca.festa .asaE { animation: bateE .3s ease-in-out infinite alternate; } .zeca.festa .asaD { animation: bateD .3s ease-in-out infinite alternate; }
+#zeca.pula { animation: pula .5s ease-out 2; } #zeca.nega { animation: nega .35s ease-in-out; }
+@keyframes respira { 50% { transform: scale(1.02, .975); } }
+@keyframes pisca { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+@keyframes bateE { from { transform: none; } to { transform: rotate(70deg); } }
+@keyframes bateD { from { transform: none; } to { transform: rotate(-70deg); } }
+@keyframes pula { 45% { transform: translateY(-12px); } }
+@keyframes nega { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+.tube.vibra { animation: vibra .45s ease-out; }
+@keyframes vibra { 25% { transform: translateY(-9px) rotate(-2.5deg); } 55% { transform: translateY(0) rotate(2deg); } 80% { transform: translateY(-3px); } }
+#winZeca { height: 92px; margin: -4px auto -6px; width: 84px; animation: pula .6s ease-in-out infinite; }
+#winSeq { font-weight: 700; color: var(--c2); }
+#winOverlay:not([hidden]) .panel, #cenaOverlay:not([hidden]) .panel { animation: chega .38s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes chega { from { opacity: 0; transform: translateY(26px) scale(.94); } }
+#winOverlay:not([hidden]) .stars svg.on { animation: estrela .42s cubic-bezier(.2, 1.7, .4, 1) both; animation-delay: .26s; }
+#winOverlay:not([hidden]) .stars svg.on:nth-child(2) { animation-delay: .5s; } #winOverlay:not([hidden]) .stars svg.on:nth-child(3) { animation-delay: .74s; }
+@keyframes estrela { from { opacity: 0; transform: scale(2.2) rotate(-40deg); } }
+.carro { display: block; width: 100%; max-height: 26vh; overflow: visible; }
+.carro .nova { transform-box: fill-box; transform-origin: 50% 100%; animation: ganha .8s .35s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes ganha { from { opacity: 0; transform: translateY(-60px) scale(.5); } }
+.cena-fala { display: flex; align-items: center; gap: 12px; text-align: left; }
+#cenaZeca { flex: none; width: 82px; height: 90px; }
+#cenaTexto { font-size: 1.08rem; min-height: 5.4em; display: flex; align-items: center; }
+.meu-carro { flex: none; } .meu-carro .carro { max-height: 84px; }
+#levelGrid { flex: none; height: max(210px, 36vh); }
+#levelsOverlay .panel > * { flex-shrink: 0; }
+#levelsOverlay .panel-actions { position: sticky; bottom: -20px; margin: 0 -20px -20px; padding: 10px 20px 16px; flex-direction: row; background: var(--ink-raised); }
+#levelsOverlay .panel-actions .btn { flex: 1; padding: 0 8px; }
+@media (max-height: 560px) { .fala { min-height: 44px; } #zeca { width: 40px; height: 44px; } #winZeca { display: none; } }
+@media (prefers-reduced-motion: reduce) { .zeca *, #zeca, #winZeca, .tube.vibra, .stars svg.on, .panel, .carro .nova { animation: none !important; } }
 </style>
 </head>
 <body>
 <div class="faixa" id="faixa" aria-hidden="true"></div>
+<canvas id="ar" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <main class="app">
   <header class="top">
     <div class="level">
@@ -535,7 +577,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     </div>
   </header>
 
-  <p class="hint" id="hint"></p>
+  <div class="fala"><button type="button" id="zeca" aria-label="Zeca, o papagaio"></button><p class="hint" id="hint" aria-live="polite"></p></div>
 
   <section class="board" id="board" aria-label="Tubos do jogo"></section>
 
@@ -544,11 +586,12 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     <button class="btn" id="btnRestart" type="button">Reiniciar</button>
     <button class="btn" id="btnExtra" type="button">Tubo extra</button>
   </footer>
-  <p class="demo-note">Versão de teste 2.0: no jogo final, o tubo extra vem depois de um anúncio.</p>
+  <p class="demo-note">Versão de teste 3.0: no jogo final, o tubo extra vem depois de um anúncio.</p>
 </main>
 
 <div class="overlay" id="winOverlay" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div id="winZeca" aria-hidden="true"></div>
     <h2 id="winTitle">Fase concluída</h2>
     <div class="stars" id="winStars" role="img" aria-label="">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"/></svg>
@@ -556,12 +599,21 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"/></svg>
     </div>
     <p id="winText"></p>
+    <p id="winSeq" hidden></p>
     <p class="coins-earned" id="winCoins" hidden></p>
     <p class="small" id="winNote" hidden></p>
     <div class="panel-actions">
       <button class="btn primary" id="btnNext" type="button">Próxima fase</button>
       <button class="btn" id="btnAgain" type="button">Jogar de novo</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="cenaOverlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="cenaTexto">
+    <div id="cenaArte" aria-hidden="true"></div>
+    <div class="cena-fala"><div id="cenaZeca" aria-hidden="true"></div><p id="cenaTexto"></p></div>
+    <div class="panel-actions"><button class="btn primary" id="btnCena" type="button">Continuar</button></div>
   </div>
 </div>
 
@@ -600,6 +652,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
 <div class="overlay" id="levelsOverlay" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
     <h2 id="levelsTitle">Fases</h2>
+    <div class="meu-carro" id="meuCarro" role="img"></div>
     <div class="level-grid" id="levelGrid"></div>
     <p class="legend">Borda tracejada marca as fases desafio. Concluir uma fase libera a seguinte.</p>
     <div class="wallet">
@@ -610,11 +663,16 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
       <span>Som</span>
       <input type="checkbox" id="optSound">
     </label>
+    <label class="switch" for="optMusic">
+      <span>Música</span>
+      <input type="checkbox" id="optMusic">
+    </label>
     <label class="switch" for="optSymbols">
       <span>Mostrar um símbolo em cada cor</span>
       <input type="checkbox" id="optSymbols">
     </label>
     <div class="panel-actions">
+      <button class="btn" id="btnHist" type="button">História</button>
       <button class="btn primary" id="btnCloseLevels" type="button">Voltar ao jogo</button>
     </div>
   </div>
@@ -737,7 +795,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     o.start(t0);
     o.stop(t0 + dur + 0.02);
   }
-  function sfx(kind) {
+  function sfx(kind, arg) {
     if (!S.progress.sound) return;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -746,10 +804,13 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
       if (audio.state === 'suspended') audio.resume();
       if (kind === 'lift') tone(520, 0, 0.07, 'sine', 0.07);
       else if (kind === 'drop') { tone(330, 0, 0.09, 'triangle', 0.14); tone(220, 0.03, 0.08, 'sine', 0.08); }
+      else if (kind === 'papel') [900, 1400, 2100].forEach((f, i) => tone(f, i * 0.03, 0.05, 'triangle', 0.05));
+      else if (kind === 'solta') [330, 440, 554, 740].forEach((f, i) => tone(f, i * 0.06, 0.18, 'sine', 0.1));
+      else if (kind === 'estrela') { const f = [784, 988, 1319][arg]; tone(f, 0, 0.35, 'triangle', 0.14); tone(f * 2, 0.02, 0.3, 'sine', 0.05); }
       else if (kind === 'bad') tone(140, 0, 0.16, 'square', 0.06);
-      else if (kind === 'tube') { tone(660, 0, 0.1, 'triangle', 0.12); tone(880, 0.09, 0.16, 'triangle', 0.12); }
+      else if (kind === 'tube') { const k = Math.pow(2, Math.min(7, S.tubes.filter(isDone).length - 1) / 6); [523, 659, 880].forEach((f, i) => tone(f * k, i * 0.07, 0.2, 'triangle', 0.12)); }
       else if (kind === 'coin') { tone(988, 0, 0.08, 'square', 0.05); tone(1319, 0.07, 0.2, 'square', 0.05); }
-      else if (kind === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.24, 'triangle', 0.13));
+      else if (kind === 'win') abaixa(1.6), [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.24, 'triangle', 0.13));
     } catch (e) { /* sem som: o jogo segue normal */ }
   }
 
@@ -764,6 +825,9 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
         });
         p.unlocked = Math.max(1, Math.min(LEVELS.length, raw.unlocked | 0));
         p.symbols = !!raw.symbols;
+        p.music = raw.music !== false;
+        p.hist = !!raw.hist;
+        p.seq = Math.max(0, raw.seq | 0);
         p.coins = Math.max(0, raw.coins | 0);
         p.sound = raw.sound !== false;
         if (Array.isArray(raw.owned)) p.owned = THEMES.filter((t) => t.price === 0 || raw.owned.includes(t.id)).map((t) => t.id);
@@ -828,10 +892,16 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     S.ended = false;
     closeOverlays();
     applyTheme();
+    falaAte = 0; ultimoTubo = -9;
     layout();
     render();
     updateHud();
     resetIdle();
+    humor('feliz'); clima(); musica();
+    if (!S.progress.hist) { S.progress.hist = true; saveProgress(); if (i === 0 && !S.progress.worlds.includes(0)) S.progress.worlds.push(0); cena(HISTORIA, () => apresenta(i)); } else apresenta(i);
+  }
+
+  function apresenta(i) {
     const w = worldOf(i);
     if (!S.progress.worlds.includes(w)) {
       $('worldArt').innerHTML = '<svg viewBox="0 0 120 40">' + [0, 1, 2].map((k) => '<g transform="translate(' + (6 + k * 38) + ' 4)"><circle cx="16" cy="16" r="16" fill="' + THEMES[0].balls[(w * 2 + k * 3) % 10] + '"/><g transform="scale(1.333)">' + ITEMS[(w * 2 + k * 3) % 10] + '</g></g>').join('') + '</svg>';
@@ -848,7 +918,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     resetIdle();
     const tube = S.tubes[i];
     if (S.sel === -1) {
-      if (locked(i)) { sfx('bad'); $('hint').textContent = 'Este tubo está amarrado. Complete outro primeiro.'; return; }
+      if (locked(i)) { sfx('bad'); fala('Este tubo está amarrado. Complete outro primeiro.', 'triste', 'nega'); return; }
       if (!tube.length || isDone(tube)) return;
       S.sel = i;
       sfx('lift');
@@ -862,9 +932,11 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     }
     const from = S.sel;
     if (!canMove(from, i)) {
+      const cheio = tube.length >= CAP; if (!cheio && tube.length && !locked(i)) fala('Aí não: só cabe em cima de uma igual.', 'triste', 'nega'); else if (locked(i)) fala('Este tubo está amarrado. Complete outro primeiro.', 'triste', 'nega'); else fala('Esse tubo já está cheio.', 'triste', 'nega');
       invalidMove(from);
       return;
     }
+    const antes = fotoAntes();
     const ball = S.tubes[from].pop();
     tube.push(ball);
     S.history.push([from, i]);
@@ -875,6 +947,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     sfx(isDone(tube) ? 'tube' : 'drop');
     render(ball.id);
     updateHud();
+    reage(i, ball, antes);
     afterMove();
   }
 
@@ -912,6 +985,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
       S.ended = true; // para o tabuleiro até escolher como continuar
       endTimer = setTimeout(() => openOverlay('stuckOverlay'), reduceMotion ? 0 : 350);
       updateStuckButtons();
+      fala('Calma, dá para resolver!', 'triste', 'nega');
     }
   }
 
@@ -933,7 +1007,6 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     saveProgress();
 
     const last = S.level === LEVELS.length - 1;
-    $('winTitle').textContent = last ? 'Você terminou o jogo' : 'Fase concluída';
     document.querySelectorAll('#winStars svg').forEach((svg, k) => svg.classList.toggle('on', k < stars));
     $('winStars').setAttribute('aria-label', stars + ' de 3 estrelas');
     $('winText').textContent = 'Você usou ' + S.moves + (S.moves === 1 ? ' jogada' : ' jogadas') +
@@ -948,7 +1021,8 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     } else {
       note.hidden = true;
     }
-    $('btnNext').textContent = last ? 'Ver as fases' : 'Próxima fase';
+    $('btnNext').textContent = (S.level + 1) % 20 === 0 ? 'Ver o carro da festa' : 'Próxima fase';
+    festaVitoria(stars, earned);
     endTimer = setTimeout(() => openOverlay('winOverlay'), reduceMotion ? 0 : 450);
   }
 
@@ -1074,7 +1148,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
           { transform: 'translate(0px,0px)' + rest },
         ];
       }
-      el.animate(frames, { duration: moved ? 260 : 140, easing: 'cubic-bezier(.3,.7,.3,1)' });
+      el.animate(frames, { duration: moved ? 300 : 140, easing: 'cubic-bezier(.3,.7,.3,1)' });
     });
   }
 
@@ -1090,7 +1164,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     $('undoCount').textContent = String(S.undos);
     $('btnUndo').disabled = !S.history.length || S.undos <= 0;
     $('btnExtra').disabled = S.extraUsed;
-    $('hint').textContent = HINTS[S.level] || (lvl.c ? 'Fase desafio: mais difícil que as vizinhas.' : '');
+    if (Date.now() > falaAte) $('hint').textContent = HINTS[S.level] || (S.moves ? '' : lvl.c ? 'Fase desafio: mais difícil que as vizinhas.' : ['Bora arrumar a banca?', 'Olha as bandeirinhas!', 'Escuta o som da mata.', 'Que brisa boa!', 'É festa!'][worldOf(S.level)]);
   }
 
   function updateStuckButtons() {
@@ -1146,6 +1220,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
 
   function buildLevelGrid() {
     buildThemeList();
+    $('meuCarro').innerHTML = carro(partes(), -1); $('meuCarro').setAttribute('aria-label', 'Carro da festa: ' + partes() + ' de 5 partes');
     const grid = $('levelGrid');
     grid.textContent = '';
     LEVELS.forEach((lvl, i) => {
@@ -1181,6 +1256,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     if (id === 'stuckOverlay') updateStuckButtons();
     const el = $(id);
     el.hidden = false;
+    if (id === 'levelsOverlay') { const g = $('levelGrid'), at = g.querySelector('.current'); if (at) g.scrollTop += at.getBoundingClientRect().top - g.getBoundingClientRect().top - 60; }
     const first = el.querySelector('button:not(:disabled)');
     if (first) first.focus({ preventScroll: true });
   }
@@ -1198,12 +1274,248 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     clearTimeout(idleTimer);
     $('btnUndo').classList.remove('nudge');
     $('btnExtra').classList.remove('nudge');
+    if (document.querySelector('#zeca .dorme')) { humor('feliz'); $('hint').textContent = ''; }
     idleTimer = setTimeout(() => {
       if (S.ended) return;
+      humor('dorme'); falaAte = 0; $('hint').textContent = 'Travou? Toque em Desfazer ou use o Tubo extra.';
       $('btnUndo').classList.add('nudge');
       $('btnExtra').classList.add('nudge');
     }, 20000);
   }
+
+  // ================= Vida do jogo: Zeca, história, música, festa =================
+  // Zeca, o papagaio: conta a história, comenta as jogadas e comemora.
+  const zeca = (cara) => '<svg class="zeca ' + (cara || 'feliz') + '" viewBox="0 0 100 110" aria-hidden="true">' +
+    '<g class="corpo"><path class="rabo" d="M40 82l-10 24 10-4 4 8 8-26z" fill="#1d6fd8"/><path d="M50 14c22 0 32 16 32 36 0 24-13 40-32 40S20 76 20 52c0-22 10-38 30-38z" fill="#2fae4a"/>' +
+    '<path d="M50 46c13 0 19 10 19 21 0 13-8 21-19 21s-19-9-19-21c0-11 7-21 19-21z" fill="#ffd23f"/>' +
+    '<path d="M44 16c-3-8 2-14 8-15-2 5 0 6 3 4 0 5 4 5 7 4-2 5-6 7-9 8z" fill="#e63946"/>' +
+    '<path class="asaE" d="M23 46c-14 6-17 22-12 34 8-3 17-12 17-24z" fill="#1f8a3a"/><path class="asaD" d="M77 46c14 6 17 22 12 34-8-3-17-12-17-24z" fill="#1f8a3a"/>' +
+    '<circle cx="36" cy="34" r="11" fill="#fff"/><circle cx="64" cy="34" r="11" fill="#fff"/>' +
+    (cara === 'dorme' ? '<path d="M28 35q8 6 16 0M56 35q8 6 16 0" stroke="#22252f" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      : cara === 'festa' ? '<path d="M28 37q8-11 16 0M56 37q8-11 16 0" stroke="#22252f" stroke-width="3.500" fill="none" stroke-linecap="round"/>'
+        : '<g class="olhos"><circle cx="38" cy="35" r="5.500" fill="#22252f"/><circle cx="62" cy="35" r="5.500" fill="#22252f"/><circle cx="40" cy="33" r="1.800" fill="#fff"/><circle cx="64" cy="33" r="1.800" fill="#fff"/></g>') +
+    (cara === 'triste' ? '<path d="M27 25l12-6M73 25l-12-6" stroke="#1f6b30" stroke-width="3" stroke-linecap="round"/>' : '') +
+    (cara === 'festa' ? '<path d="M40 48h20c-1 9-5 14-10 14s-9-5-10-14z" fill="#8e1220"/>' : '') +
+    '<path d="M50 34c8 0 12 5 12 10 0 6-6 8-8 16-9-3-16-10-16-17 0-5 5-9 12-9z" fill="#f28c28"/><path d="M50 34c8 0 12 5 12 10H38c0-6 5-10 12-10z" fill="#ffb04d"/>' +
+    '<path d="M41 90v7M59 90v7" stroke="#f28c28" stroke-width="5" stroke-linecap="round"/></g></svg>';
+
+  // O carro da festa ganha uma parte por mundo. n = quantas partes já tem; nova = parte que acabou de chegar.
+  const PARTES = [
+    '<g transform="translate(34 74)"><path d="M0 8h44l-6 22H6z" fill="#c98a45"/><path d="M3 15h38M5 22h34" stroke="#8a5a28" stroke-width="2"/><circle cx="10" cy="4" r="8" fill="#e5383b"/><circle cx="23" cy="1" r="9" fill="#f6c90e"/><circle cx="35" cy="4" r="8" fill="#38b000"/></g>',
+    '<g><path d="M30 38Q130 74 230 38" stroke="#fff6e0" stroke-width="2" fill="none"/>' + [0, 1, 2, 3, 4, 5, 6].map((i) => { const x = 42 + i * 27, y = 38 + 17 * Math.sin((x - 21) / 218 * Math.PI); return '<path d="M' + x + ' ' + y.toFixed(0) + 'h16v18l-8-6-8 6z" fill="' + ['#ffd23f', '#e63946', '#3ddc97', '#4cc9f0', '#ff8c42'][i % 5] + '"/>'; }).join('') + '</g>',
+    '<g transform="translate(94 66)"><ellipse cx="34" cy="34" rx="36" ry="9" fill="#2f9e44"/><path d="M34 32C14 26 12 12 18 6c8 4 12 12 16 26zM34 32c20-6 22-20 16-26-8 4-12 12-16 26z" fill="#ff8fc0"/><path d="M34 32c-9-10-7-24 0-30 7 6 9 20 0 30z" fill="#ffd0e6"/></g>',
+    '<g transform="translate(182 24)"><path d="M22 0c14 20 16 52 6 80H16C6 52 8 20 22 0z" fill="#4cc9f0"/><path d="M22 4v74" stroke="#fff" stroke-width="3"/><path d="M11 40h23" stroke="#ff8c42" stroke-width="7"/></g>',
+    '<g transform="translate(130 4)"><path d="M0 0l5 12 13 1-10 8 4 13-12-8-12 8 4-13-10-8 13-1z" fill="#ffd23f" stroke="#fff6e0" stroke-width="2"/><path d="M0 34v34" stroke="#fff6e0" stroke-width="3"/></g>',
+  ];
+  const carro = (n, nova) => '<svg class="carro" viewBox="0 0 260 150" aria-hidden="true"><path d="M14 102h232l-10 28H24z" fill="#9d4edd"/><path d="M14 102h232l-3 9H17z" fill="#ffd23f"/>' +
+    [0, 1, 2, 3, 4, 5, 6, 7].map((i) => '<circle cx="' + (38 + i * 26) + '" cy="120" r="4" fill="' + (n >= 5 ? '#fff6c9' : '#7c36b8') + '"/>').join('') +
+    '<g fill="#22252f"><circle cx="62" cy="133" r="14"/><circle cx="198" cy="133" r="14"/></g><g fill="#ffd23f"><circle cx="62" cy="133" r="6"/><circle cx="198" cy="133" r="6"/></g>' +
+    PARTES.map((p, i) => (i < n ? '<g class="' + (i === nova ? 'nova' : '') + '">' + p + '</g>' : '')).join('') + '</svg>';
+  const partes = () => WORLDS.filter((_, w) => S.progress.best[w * 20 + 19] > 0).length;
+
+  const HISTORIA = [
+    ['festa', 'Oi! Eu sou o Zeca. Todo ano eu viajo o Brasil juntando enfeites para o carro da festa.', () => carro(5, -1)],
+    ['triste', 'Mas passou uma ventania e misturou tudo: frutas, pipas, piões. O carro ficou pelado!', () => carro(0, -1)],
+    ['feliz', 'Me ajuda a organizar? Vamos da Feira até o Carnaval. Em cada lugar, o carro ganha uma parte nova.', () => carro(1, 0)],
+  ];
+  const FINAIS = [
+    'A feira está um brinco! Ganhamos o cesto de frutas para o carro.',
+    'O arraial está pronto! As bandeirinhas agora enfeitam o carro.',
+    'A floresta agradece! Uma vitória-régia abriu bem no meio do carro.',
+    'Praia limpa e arrumada! A prancha foi parar no carro.',
+    'Conseguimos! A estrela subiu, as luzes acenderam e o carro vai desfilar. Obrigado por viajar comigo!',
+  ];
+  let cenaFim = null, cenaN = 0, cenaL = [];
+  function cena(lista, fim) { cenaL = lista; cenaN = 0; cenaFim = fim; pintaCena(); openOverlay('cenaOverlay'); }
+  function pintaCena() {
+    const [cara, texto, arte] = cenaL[cenaN];
+    $('cenaArte').innerHTML = arte(); $('cenaZeca').innerHTML = zeca(cara); $('cenaTexto').textContent = texto;
+    $('btnCena').textContent = cenaN < cenaL.length - 1 ? 'Continuar' : 'Vamos lá';
+  }
+  function passaCena() {
+    sfx('lift');
+    if (++cenaN < cenaL.length) { pintaCena(); return; }
+    closeOverlays(); const f = cenaFim; cenaFim = null; if (f) f();
+  }
+  function fimDeMundo(w, depois) {
+    cena([['festa', FINAIS[w], () => carro(Math.max(partes(), w + 1), w)]], depois);
+    setTimeout(() => { sfx('win'); festa(w === 4 ? 160 : 90); }, 500);
+  }
+
+  // ---------- Fala do Zeca no alto do tabuleiro ----------
+  const sorteia = (l) => l[Math.floor(Math.random() * l.length)];
+  let falaAte = 0, zecaT = 0;
+  function humor(cara, anim) {
+    const z = $('zeca'); z.innerHTML = zeca(cara); clearTimeout(zecaT);
+    z.classList.remove('pula', 'nega'); if (anim) { void z.offsetWidth; z.classList.add(anim); }
+    if (cara !== 'feliz' && cara !== 'dorme') zecaT = setTimeout(() => humor('feliz'), 1700);
+  }
+  function fala(texto, cara, anim) { falaAte = Date.now() + 2600; $('hint').textContent = texto; humor(cara, anim); }
+
+  // ---------- Reações do tabuleiro ----------
+  let ultimoTubo = -9;
+  const centro = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r]; };
+  // antes = { ocultas, preso }: o que estava escondido antes da jogada
+  function reage(para, bola, antes) {
+    const tubos = document.querySelectorAll('.tube'), tubo = tubos[para], el = tubo && tubo.querySelector('[data-id="' + bola.id + '"]');
+    const cheio = isDone(S.tubes[para]), feitos = S.tubes.filter(isDone).length;
+    if (el && el.animate && !reduceMotion) el.animate([{ scale: '1 1' }, { scale: '1.16 .82', offset: 0.35 }, { scale: '.94 1.07', offset: 0.7 }, { scale: '1 1' }], { duration: 260, delay: 230 });
+    if (cheio) {
+      buzz([12, 40, 24]);
+      setTimeout(() => {
+        const t = document.querySelectorAll('.tube')[para]; if (!t) return; const [x, y, r] = centro(t);
+        const cor = getComputedStyle(document.documentElement).getPropertyValue('--c' + bola.c).trim();
+        estoura(x, r.top + 10, 26, [cor, '#fff6e0', '#ffd23f']); if (!reduceMotion) t.classList.add('vibra');
+      }, reduceMotion ? 0 : 260);
+      if (!isSolved()) {
+        const junto = S.moves - ultimoTubo <= 3;
+        fala(junto ? sorteia(['Um atrás do outro!', 'Que sequência!', 'Tá voando!']) : feitos === 1 ? 'Boa! Primeiro tubo pronto.' : sorteia(['Que beleza!', 'Tá ficando lindo!', 'Isso! Mais um.', 'Arrasou!']), 'festa', 'pula');
+      }
+      ultimoTubo = S.moves;
+    }
+    const abertas = antes.ocultas.filter((id) => S.tubes.some((t) => t.some((b) => b.id === id && !b.h)));
+    if (abertas.length) {
+      sfx('papel');
+      abertas.forEach((id) => { const b = document.querySelector('.ball[data-id="' + id + '"]'); if (!b) return; const [x, y] = centro(b); estoura(x, y, 9, ['#b98a52', '#d8b07a']); if (b.animate && !reduceMotion) b.animate([{ scale: '.4', rotate: '-60deg' }, { scale: '1.2', rotate: '8deg', offset: 0.7 }, { scale: '1', rotate: '0deg' }], { duration: 320 }); });
+    }
+    if (antes.preso >= 0 && !locked(antes.preso) && tubos[antes.preso]) {
+      const [x, y] = centro(tubos[antes.preso]); estoura(x, y, 30, ['#57b85c', '#8bd450', '#2f9e44']); sfx('solta');
+      if (!isSolved()) fala('O cipó soltou! Tubo liberado.', 'festa', 'pula');
+    }
+  }
+  const fotoAntes = () => ({ ocultas: S.tubes.flat().filter((b) => b.h).map((b) => b.id), preso: LEVELS[S.level].k !== undefined && locked(LEVELS[S.level].k) ? LEVELS[S.level].k : -1 });
+
+  function festaVitoria(estrelas, ganhou) {
+    const p = S.progress; p.seq = estrelas === 3 ? (p.seq || 0) + 1 : 0; saveProgress();
+    $('winZeca').innerHTML = zeca('festa');
+    const seq = $('winSeq'); seq.hidden = p.seq < 2; seq.textContent = p.seq + ' fases seguidas com 3 estrelas!';
+    $('winTitle').textContent = S.level === LEVELS.length - 1 ? 'Você terminou o jogo!' : estrelas === 3 ? sorteia(['Perfeito!', 'Uma beleza!', 'Craque!', 'Nota dez!']) : estrelas === 2 ? sorteia(['Muito bem!', 'Boa!', 'Mandou bem!']) : 'Conseguiu!';
+    humor('festa', 'pula');
+    const atraso = reduceMotion ? 0 : 450;
+    setTimeout(() => festa(estrelas === 3 ? 90 : 45), atraso);
+    for (let k = 0; k < estrelas; k++) setTimeout(() => { if (!$('winOverlay').hidden) sfx('estrela', k); }, atraso + 260 + k * 240);
+    if (ganhou && !reduceMotion) {
+      const el = $('winCoins'), t0 = performance.now() + atraso + 900; el.textContent = '+0 moedas';
+      const conta = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 600)); el.textContent = '+' + Math.round(ganhou * k) + ' moedas'; if (k < 1 && S.ended) requestAnimationFrame(conta); else { el.textContent = '+' + ganhou + ' moedas'; if (S.ended && !$('winOverlay').hidden) sfx('coin'); } };
+      requestAnimationFrame(conta);
+    }
+  }
+
+  // ---------- Partículas: festa na frente, clima do mundo no fundo ----------
+  let pts = [], ar = [], laco = 0, ultimoT = 0;
+  const FESTA = ['#ffd23f', '#e63946', '#3ddc97', '#4cc9f0', '#ff8c42', '#ff7eb6'];
+  function telaCanvas(id) { const c = $(id), d = Math.min(2, window.devicePixelRatio || 1); if (c.width !== Math.round(innerWidth * d)) { c.width = Math.round(innerWidth * d); c.height = Math.round(innerHeight * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight); return g; }
+  function estoura(x, y, n, cores) {
+    if (reduceMotion) return;
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 190; pts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, r: 2.5 + Math.random() * 3.5, c: cores[i % cores.length], t: 0, v: 0.6 + Math.random() * 0.4, g: 420, a: a, w: 8 }); }
+    acorda();
+  }
+  function festa(n) {
+    if (reduceMotion) return;
+    for (let i = 0; i < n; i++) { const e = i % 2; pts.push({ x: e ? innerWidth + 8 : -8, y: innerHeight * 0.62, vx: (e ? -1 : 1) * (80 + Math.random() * 300), vy: -260 - Math.random() * 420, r: 4 + Math.random() * 4, c: FESTA[i % 6], t: 0, v: 1.8 + Math.random() * 1.2, g: 460, a: Math.random() * 6, w: 4 + Math.random() * 8 }); }
+    acorda();
+  }
+  // bandeirinhas, folhas, bolhas e confete caindo devagar atrás do tabuleiro
+  function clima() {
+    ar = []; if (reduceMotion || S.progress.theme !== 'brasil') { telaCanvas('ar'); return; }
+    const w = worldOf(S.level), cores = [['#f6c90e', '#ff8c42'], ['#ffd23f', '#ff8c42'], ['#57b85c', '#8bd450'], ['#bfeaff', '#ffffff'], FESTA][w];
+    for (let i = 0; i < 13; i++) ar.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 3 + Math.random() * 4, c: cores[i % cores.length], f: Math.random() * 6, v: (w === 1 || w === 3 ? -1 : 1) * (9 + Math.random() * 14), w });
+    acorda();
+  }
+  function acorda() { if (!laco && !document.hidden) { ultimoT = performance.now(); laco = requestAnimationFrame(quadro); } }
+  function quadro(t) {
+    laco = 0; const dt = Math.min(0.05, (t - ultimoT) / 1000); ultimoT = t;
+    const g = telaCanvas('ar'); g.globalAlpha = 0.28;
+    for (const p of ar) {
+      p.y += p.v * dt; p.f += dt; const x = p.x + Math.sin(p.f) * 14; if (p.y > innerHeight + 10) p.y = -10; if (p.y < -10) p.y = innerHeight + 10;
+      g.fillStyle = g.strokeStyle = p.c; g.beginPath();
+      if (p.w === 2) { g.ellipse(x, p.y, p.r * 1.7, p.r * 0.7, p.f, 0, 6.3); g.fill(); }
+      else if (p.w === 3) { g.arc(x, p.y, p.r, 0, 6.3); g.stroke(); }
+      else if (p.w === 4) { g.save(); g.translate(x, p.y); g.rotate(p.f); g.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); g.restore(); }
+      else { g.arc(x, p.y, p.r * 0.6, 0, 6.3); g.fill(); }
+    }
+    if (pts.length || $('fx').dataset.sujo) {
+      const f = telaCanvas('fx'); $('fx').dataset.sujo = pts.length ? '1' : '';
+      pts = pts.filter((p) => (p.t += dt) < p.v);
+      for (const p of pts) { p.vy += p.g * dt; p.vx *= 1 - 0.9 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; f.globalAlpha = Math.min(1, (p.v - p.t) * 3); f.fillStyle = p.c; f.save(); f.translate(p.x, p.y); f.rotate(p.a); f.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r); f.restore(); }
+    }
+    if ((ar.length || pts.length || $('fx').dataset.sujo) && !document.hidden) laco = requestAnimationFrame(quadro);
+  }
+
+  // ---------- Música: um ritmo brasileiro por mundo, composto aqui (colcheias, em semitons a partir de dó) ----------
+  // ac = acordes de cada meio compasso [nota, terça]; bx = passos do baixo; bat = batida (G grave, A agudo, x leve)
+  const _ = null;
+  const MUSICAS = [
+    { nome: 'choro', bpm: 96, voz: 'corda', ac: [[0, 4], [9, 3], [2, 3], [7, 4]], bx: 'x..x.x..', bat: 'GxAxGAxA',
+      A: [12, _, 16, 19, 16, _, 12, _, 21, _, 16, 12, 9, _, 12, _, 14, _, 17, 21, 17, _, 14, _, 19, 17, 14, 11, 7, _, _, _],
+      B: [7, 12, 16, _, 19, _, 16, 12, 9, 12, 16, _, 21, _, _, _, 21, _, 17, 14, 17, _, 14, 9, 11, 14, 17, 14, 12, _, _, _] },
+    { nome: 'baião', bpm: 112, voz: 'sanfona', ac: [[0, 4], [0, 4], [10, 4], [0, 4]], bx: 'x..x....', bat: 'GxxGAxAx',
+      A: [12, _, 16, 19, 22, _, 19, _, 21, _, 19, 16, 19, _, _, _, 22, _, 22, 21, 22, _, 17, _, 19, 16, 14, 16, 12, _, _, _],
+      B: [19, _, 19, 16, 19, _, 22, _, 24, _, 22, 21, 19, _, _, _, 17, _, 17, 14, 17, _, 22, _, 16, 19, 16, 14, 12, _, _, _] },
+    { nome: 'carimbó', bpm: 104, voz: 'flauta', ac: [[9, 3], [2, 3], [7, 4], [9, 3]], bx: 'x.x.x.x.', bat: 'GAxAGAAx',
+      A: [9, _, 12, 16, 16, _, 12, _, 14, _, 17, 14, 14, _, _, _, 11, _, 14, 19, 17, _, 14, 11, 12, _, 11, _, 9, _, _, _],
+      B: [21, _, 19, 16, 21, _, _, _, 17, _, 21, 17, 14, _, _, _, 19, 17, 14, _, 11, _, 14, _, 12, 11, 9, _, 9, _, _, _] },
+    { nome: 'bossa', bpm: 76, voz: 'corda', ac: [[0, 4], [9, 3], [2, 3], [7, 4]], bx: 'x..xx..x', bat: 'x.Ax.xA.',
+      A: [_, _, 19, _, 16, _, 23, _, _, 21, _, _, 16, _, _, _, _, _, 21, _, 17, _, 14, _, _, 17, _, 16, 14, _, _, _],
+      B: [_, 16, _, 19, _, _, 16, _, _, 12, _, 16, _, _, _, _, _, 14, _, 17, _, _, 21, _, _, 19, _, 17, 16, _, _, _] },
+    { nome: 'frevo', bpm: 138, voz: 'metal', ac: [[0, 4], [7, 4], [2, 3], [7, 4]], bx: 'x.x.x.x.', bat: 'GAAxGAAA',
+      A: [12, 16, 19, 24, 23, 24, 19, 16, 19, 17, 14, 11, 14, _, _, _, 14, 17, 21, 26, 24, 21, 17, 14, 19, 17, 14, 11, 12, _, _, _],
+      B: [24, _, 19, _, 16, 19, 16, 12, 23, _, 19, _, 14, 17, 14, 11, 21, _, 17, _, 14, 17, 21, 17, 19, 21, 23, 26, 24, _, _, _] },
+  ];
+  let mus = null, musN = 0, musT = 0, musW = -1, musG = null, chiado = null;
+  const hz = (n) => 261.63 * Math.pow(2, n / 12);
+  function nota(f, t, d, v, voz) {
+    const o = audio.createOscillator(), g = audio.createGain(), fl = audio.createBiquadFilter();
+    const [tipo, ataque, corte] = { corda: ['triangle', 0.006, 2600], sanfona: ['sawtooth', 0.03, 1500], flauta: ['sine', 0.04, 3000], metal: ['sawtooth', 0.015, 1900], baixo: ['triangle', 0.01, 500] }[voz];
+    o.type = tipo; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = corte;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + ataque); if (voz !== 'corda' && voz !== 'baixo') g.gain.setValueAtTime(v, t + Math.max(ataque, d * 0.6)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(fl); fl.connect(g); g.connect(musG); o.start(t); o.stop(t + d + 0.05);
+  }
+  function batida(k, t) {
+    if (k === 'G') { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(50, t + 0.12); g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(musG); o.start(t); o.stop(t + 0.22); return; }
+    if (!chiado) { chiado = audio.createBuffer(1, audio.sampleRate / 2, audio.sampleRate); const d = chiado.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(); s.buffer = chiado; f.type = 'highpass'; f.frequency.value = k === 'A' ? 5200 : 7500;
+    g.gain.setValueAtTime(k === 'A' ? 0.09 : 0.035, t); g.gain.exponentialRampToValueAtTime(0.0001, t + (k === 'A' ? 0.09 : 0.04)); s.connect(f); f.connect(g); g.connect(musG); s.start(t, Math.random() * 0.3); s.stop(t + 0.12);
+  }
+  function passo(M, n, t, d) {
+    const i = n % 32, volta = Math.floor(n / 32) % 4, [raiz, terca] = M.ac[Math.floor(i / 8)], b = i % 8;
+    if (M.bx[b] === 'x') nota(hz((b % 4 && b !== 3 ? raiz + 7 : raiz) - (raiz > 6 ? 24 : 12)), t, d * 1.7, 0.16, 'baixo');
+    if (b % 4 === 2) [raiz, raiz + terca, raiz + 7].forEach((x) => nota(hz(x > 9 ? x - 12 : x), t, d * 1.1, 0.032, 'corda'));
+    if (M.bat[b] !== '.') batida(M.bat[b], t);
+    if (volta === 2) return; // a melodia respira uma volta
+    const l = volta === 1 ? M.B : M.A; if (l[i] === _) return;
+    let k = 1; while (k < 4 && l[(i + k) % 32] === _) k++;
+    nota(hz(l[i]), t, d * k * 0.95, { corda: 0.1, sanfona: 0.05, flauta: 0.09, metal: 0.045 }[M.voz], M.voz);
+  }
+  function musica() {
+    const quer = S.progress.sound && S.progress.music !== false && !document.hidden;
+    if (!quer || !audio) { clearInterval(mus); mus = null; return; }
+    const w = worldOf(S.level);
+    if (!musG) { musG = audio.createGain(); musG.gain.value = 0.42; musG.connect(audio.destination); }
+    if (w !== musW) { musW = w; musN = 0; musT = audio.currentTime + 0.25; }
+    if (mus) return;
+    musT = audio.currentTime + 0.1;
+    mus = setInterval(() => {
+      if (audio.state !== 'running') return;
+      if (musT < audio.currentTime - 0.3) musT = audio.currentTime + 0.05;
+      try { while (musT < audio.currentTime + 0.35) { const d = 30 / MUSICAS[musW].bpm; passo(MUSICAS[musW], musN++, musT, d); musT += d; } } catch (e) { /* sem música */ }
+    }, 90);
+  }
+  function abaixa(seg) { if (!musG) return; const t = audio.currentTime; musG.gain.setTargetAtTime(0.13, t, 0.08); musG.gain.setTargetAtTime(0.42, t + seg, 0.5); }
+  function somLigado() { if (!S.progress.sound) { musica(); return; } try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!audio) audio = new C(); if (audio.state !== 'running') audio.resume(); musica(); } catch (e) { /* sem som */ } }
+
+  function iniciaVida() {
+    $('btnCena').addEventListener('click', passaCena);
+    $('btnHist').addEventListener('click', () => cena(HISTORIA, () => {}));
+    $('zeca').addEventListener('click', () => fala(sorteia(['Curupaco!', 'Eu adoro frevo!', 'Falta pouco para a festa!', 'Pensa antes de mover, craque.']), 'festa', 'pula'));
+    $('optMusic').checked = S.progress.music !== false;
+    $('optMusic').addEventListener('change', (ev) => { S.progress.music = ev.target.checked; saveProgress(); somLigado(); });
+    document.addEventListener('pointerdown', somLigado, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (audio) { if (document.hidden) audio.suspend(); else audio.resume(); } musica(); acorda(); });
+    window.addEventListener('resize', acorda);
+    humor('feliz'); clima();
+  }
+  window.__oc = { cena, fimDeMundo, festa, MUSICAS, get S() { return S; }, get tocando() { return !!mus; }, get notas() { return musN; } };
 
   // ---------- Início ----------
   function start(data) {
@@ -1214,6 +1526,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
       const tube = ev.target.closest('.tube');
       if (tube) tapTube(Number(tube.dataset.i));
     });
+    iniciaVida();
     $('btnWorld').addEventListener('click', closeOverlays);
     $('btnUndo').addEventListener('click', undo);
     $('btnRestart').addEventListener('click', () => startLevel(S.level));
@@ -1221,8 +1534,8 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
     $('btnLevels').addEventListener('click', () => openOverlay('levelsOverlay'));
     $('btnCloseLevels').addEventListener('click', closeOverlays);
     $('btnNext').addEventListener('click', () => {
-      if (S.level === LEVELS.length - 1) openOverlay('levelsOverlay');
-      else startLevel(S.level + 1);
+      const segue = () => { if (S.level === LEVELS.length - 1) openOverlay('levelsOverlay'); else startLevel(S.level + 1); };
+      if ((S.level + 1) % 20 === 0) fimDeMundo(worldOf(S.level), segue); else segue();
     });
     $('btnAgain').addEventListener('click', () => startLevel(S.level));
     $('btnStuckUndo').addEventListener('click', undo);
@@ -1233,6 +1546,7 @@ body.brasil .ball svg { display: block; width: 100%; height: 100%; fill: initial
       S.progress.sound = ev.target.checked;
       saveProgress();
       sfx('drop');
+      somLigado();
     });
     $('btnThemes').addEventListener('click', () => { buildThemeList(); openOverlay('themesOverlay'); });
     $('btnCloseThemes').addEventListener('click', () => openOverlay('levelsOverlay'));
