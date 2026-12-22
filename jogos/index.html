@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vitrine de jogos grátis</title>
+<meta name="description" content="Cinco jogos grátis que abrem direto no navegador, sem instalar nada. Escolha um e jogue agora.">
+<meta name="theme-color" content="#ff7a59">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Vitrine de jogos grátis">
+<meta property="og:description" content="Cinco jogos que abrem direto no navegador, sem instalar nada.">
+<meta property="og:url" content="https://raios1000.github.io/organiza-cores-web/jogos/">
+<meta property="og:image" content="https://raios1000.github.io/organiza-cores-web/jogos/img/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://raios1000.github.io/organiza-cores-web/jogos/">
+<link rel="icon" href="../robo/icon-192.png">
+<link rel="apple-touch-icon" href="../robo/icon-180.png">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url(fonts/gabarito.woff2) format("woff2")}
+@font-face{font-family:Baloo;font-weight:400 800;font-display:swap;src:url(fonts/baloo.woff2) format("woff2")}
+@font-face{font-family:Sansita;font-weight:300 900;font-display:swap;src:url(fonts/sansita.woff2) format("woff2")}
+@font-face{font-family:Cinzel;font-weight:400 900;font-display:swap;src:url(fonts/cinzel.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 1.125rem/1.5 Gabarito,system-ui,sans-serif;color:#1d1440;background:#ff7a59}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:6px}
+.miolo{width:min(100% - 40px,1080px);margin-inline:auto}
+
+/* a vitrine */
+.vitrine{padding-top:max(36px,env(safe-area-inset-top));overflow:hidden}
+.vitrine h1{font-size:clamp(2.7rem,11.5vw,5.6rem);line-height:.95;font-weight:800;letter-spacing:-.03em;max-width:11ch;text-wrap:balance}
+.vitrine p{margin-top:18px;max-width:34ch;font-size:1.25rem;line-height:1.4}
+.ajuda{display:inline-block;margin-top:12px;padding:8px 0;font-weight:600;text-underline-offset:4px}
+.prateleira{list-style:none;padding:0;display:flex;justify-content:center;gap:2%;margin-top:20px;position:relative}
+.prateleira::after{content:"";position:absolute;left:-100vw;right:-100vw;top:var(--alt);height:14px;background:#a8331b}
+.prateleira li{flex:0 1 31%;min-width:0}
+.prateleira a{display:block;text-decoration:none;text-align:center;position:relative;z-index:1}
+.boneco{height:var(--alt);display:flex;align-items:flex-end;justify-content:center}
+.boneco img{max-height:88%;width:auto;max-width:92%;object-fit:contain;transform-origin:50% 100%;animation:chega .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*90ms)}
+.boneco .arco{border-radius:999px 999px 0 0;border:5px solid #3a1c0c;border-bottom:0;height:88%;width:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 50%}
+a:hover .boneco img{animation:pula .45s ease-out}
+.placa{display:inline-block;margin-top:22px;font-weight:700;font-size:1rem;line-height:1.15;text-wrap:balance}
+.prateleira,.prateleira.baixo{--alt:128px}
+.prateleira.baixo li{flex-basis:44%}
+.vitrine .fim{height:36px}
+@keyframes chega{from{transform:translateY(-60px) scale(.9,1.1);opacity:0}}
+@keyframes pula{40%{transform:translateY(-14px) scale(.97,1.04)}}
+
+/* um jogo por faixa, cada um com a cor e a letra dele */
+.jogo{background:var(--fundo);color:var(--tinta);overflow:hidden}
+.jogo .miolo{display:grid;gap:34px;padding-top:56px}
+.jogo h2{font-family:var(--letra);font-size:clamp(2.5rem,10.5vw,4.4rem);line-height:1;font-weight:800;text-wrap:balance}
+.jogo p{margin-top:16px;max-width:44ch}
+.jogo .quem{font-weight:600}
+.botao{display:inline-block;margin-top:26px;padding:15px 28px;border-radius:14px;background:var(--botao);color:var(--botaoTinta);font-weight:700;font-size:1.25rem;line-height:1.2;text-decoration:none;box-shadow:0 5px 0 var(--sombra)}
+.botao:hover{filter:brightness(1.06)}
+.botao:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sombra)}
+.tela{width:min(68vw,270px);height:clamp(330px,92vw,410px);margin-inline:auto;border:9px solid var(--moldura);border-bottom:0;border-radius:32px 32px 0 0;overflow:hidden;background:var(--moldura)}
+.tela img{width:100%;height:100%;object-fit:cover;object-position:top}
+#robo{--fundo:#ffcf3f;--tinta:#1e2a5a;--letra:Baloo;--botao:#1e2a5a;--botaoTinta:#fff;--sombra:#0d1536;--moldura:#1e2a5a}
+#fruta{--fundo:#8ed4f3;--tinta:#2a1238;--letra:Sansita;--botao:#c61d31;--botaoTinta:#fff;--sombra:#7d0d1c;--moldura:#2a1238}
+#monstrinho{--fundo:#fff1b8;--tinta:#2b2b45;--letra:Baloo;--botao:#0c7566;--botaoTinta:#fff;--sombra:#06493f;--moldura:#0c7566}
+#guardiao{--fundo:#1c0f08;--tinta:#f6e3bd;--letra:Cinzel;--botao:#e8c27a;--botaoTinta:#2a1806;--sombra:#8a6428;--moldura:#5b3a1a}
+#cores{--fundo:#14532f;--tinta:#fff;--letra:Gabarito;--botao:#ffd23f;--botaoTinta:#143a24;--sombra:#a67c00;--moldura:#0a2c19}
+#guardiao h2{font-weight:700;font-size:clamp(2.1rem,9vw,3.9rem)}
+
+/* convite para testar */
+.teste{background:#1e2a5a;color:#fff;padding:56px 0 64px;--botao:#ffcf3f;--botaoTinta:#1e2a5a;--sombra:#a87d00}
+.teste h2{font-size:clamp(2rem,8vw,3.2rem);line-height:1.02;font-weight:800;letter-spacing:-.02em;max-width:16ch;text-wrap:balance}
+.teste .miolo{display:grid;gap:32px}
+.teste p{margin-top:16px;max-width:46ch}
+.passos{padding-left:1.5em;display:grid;gap:14px;max-width:44ch}
+.passos li{padding-left:8px}
+.passos li::marker{font-weight:800;color:#ffcf3f}
+.nota{font-size:1rem;color:#d3daf5}
+
+footer{background:#0a2c19;color:#fff;padding:40px 0 max(48px,env(safe-area-inset-bottom));--botao:#fff;--botaoTinta:#0a2c19;--sombra:#7fa38d}
+footer p{max-width:46ch}
+footer .botao{border:0;font-family:inherit;cursor:pointer}
+footer ul{list-style:none;padding:0;margin-top:34px;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:1rem}
+footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
+
+@media(min-width:760px){
+  .vitrine{padding-top:64px}
+  .estante{display:flex;margin-top:28px;position:relative}
+  .prateleira,.prateleira.baixo{--alt:210px;margin-top:0;gap:0}
+  .prateleira{flex:3}.prateleira.baixo{flex:2}
+  .prateleira li,.prateleira.baixo li{flex:1}
+  .placa{font-size:1.125rem}
+  .vitrine .fim{height:52px}
+  .jogo .miolo{grid-template-columns:1.15fr 1fr;align-items:center;padding-top:72px}
+  .jogo .texto{padding-bottom:72px}
+  .jogo .tela{width:290px;height:460px;align-self:end}
+  .jogo.troca .texto{order:2}
+  .teste .miolo{grid-template-columns:1.1fr 1fr;align-items:center;gap:56px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.boneco img,a:hover .boneco img{animation:none}}
+</style>
+</head>
+<body>
+<header class="vitrine">
+  <div class="miolo">
+    <h1>Escolha um jogo e comece agora</h1>
+    <p>São cinco, todos grátis e sem anúncios. Abrem direto no navegador, sem instalar nada.</p>
+    <a class="ajuda" href="#teste">Tem celular Android? Ajude a testar</a>
+    <nav class="estante" aria-label="Jogos">
+      <ul class="prateleira">
+        <li><a href="#robo"><span class="boneco" style="--i:0"><img src="img/robo.webp" width="420" height="450" alt=""></span><span class="placa">Robô Programador</span></a></li>
+        <li><a href="#fruta"><span class="boneco" style="--i:1"><img src="img/fruta.webp" width="420" height="457" alt=""></span><span class="placa">Junta Fruta</span></a></li>
+        <li><a href="#monstrinho"><span class="boneco" style="--i:2"><img src="img/moni.webp" width="410" height="460" alt=""></span><span class="placa">Monstrinho das Emoções</span></a></li>
+      </ul>
+      <ul class="prateleira baixo">
+        <li><a href="#guardiao"><span class="boneco" style="--i:3"><img class="arco" src="img/guardiao.webp" width="420" height="544" alt=""></span><span class="placa">Guardião do Tempo</span></a></li>
+        <li><a href="#cores"><span class="boneco" style="--i:4"><img src="img/zeca.webp" width="360" height="460" alt=""></span><span class="placa">Organiza Cores</span></a></li>
+      </ul>
+    </nav>
+    <div class="fim"></div>
+  </div>
+</header>
+
+<main>
+<section class="jogo" id="robo" aria-labelledby="h-robo">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-robo">Robô Programador</h2>
+      <p>Monte a fila de comandos, aperte Play e veja se o robô chega até a bateria. A criança aprende a pensar como quem programa, uma fase de cada vez.</p>
+      <p class="quem">De 5 a 12 anos, com 100 fases.</p>
+      <a class="botao" href="../robo/">Jogar Robô Programador</a>
+    </div>
+    <div class="tela"><img src="img/t-robo.webp" width="560" height="1120" alt="Tabuleiro da fase 34, com o robô, caixas no caminho e as peças de comando embaixo"></div>
+  </div>
+</section>
+
+<section class="teste" id="teste" aria-labelledby="h-teste">
+  <div class="miolo">
+    <div>
+      <h2 id="h-teste">Ajude o Robô a chegar à Play Store</h2>
+      <p>Antes de liberar um jogo novo, o Google pede que 12 pessoas com celular Android fiquem 14 dias seguidos no teste. Você pode ser uma delas, e não paga nada.</p>
+      <a class="botao" id="testar" href="https://wa.me/?text=Oi!%20Quero%20ser%20testador%20do%20Rob%C3%B4%20Programador.%20Meu%20celular%20%C3%A9%20Android%20e%20o%20e-mail%20da%20minha%20Play%20Store%20%C3%A9%3A%20">Quero ser testador</a>
+      <p class="nota" id="notaTeste">O botão abre o WhatsApp com a mensagem pronta. Complete com seu e-mail e envie só para quem te mandou esta página. O teste ainda não abriu: o link para instalar chega para você quando abrir.</p>
+    </div>
+    <div>
+      <ol class="passos">
+        <li>Avise que quer participar.</li>
+        <li>Quando receber o link, aceite o convite e instale o jogo pela Play Store.</li>
+        <li>Abra o jogo algumas vezes, conte o que achou e deixe instalado por 14 dias.</li>
+      </ol>
+      <p class="nota">O convite é para adultos. No iPhone não dá para participar do teste, mas todos os jogos desta página funcionam no navegador.</p>
+    </div>
+  </div>
+</section>
+
+<section class="jogo troca" id="fruta" aria-labelledby="h-fruta">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-fruta">Junta Fruta</h2>
+      <p>O Liquidificador acordou com sede. Corra da feira até a festa de São João, pule os obstáculos e pegue frutas iguais para crescer.</p>
+      <p>Para uma partida mais calma, junte as frutas no caixote.</p>
+      <p class="quem">Para todas as idades, com 50 fases de corrida.</p>
+      <a class="botao" href="../junta-fruta/">Jogar Junta Fruta</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-fruta.webp" width="560" height="905" alt="Uma jabuticaba foge do Liquidificador pelas ladeiras coloridas de Olinda"></div>
+  </div>
+</section>
+
+<section class="jogo" id="monstrinho" aria-labelledby="h-moni">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-moni">Monstrinho das Emoções</h2>
+      <p>Moni sente alegria, tristeza, raiva, medo, surpresa e nojo. A criança descobre o que ele está sentindo e ajuda a trazer o arco-íris de volta.</p>
+      <p class="quem">Até 6 anos. O Moni fala, então não precisa saber ler.</p>
+      <a class="botao" href="../monstrinho/?liberar=1">Jogar Monstrinho das Emoções</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-moni.webp" width="560" height="1120" alt="Moni sorrindo e a pergunta: como o Moni está se sentindo? Feliz ou triste"></div>
+  </div>
+</section>
+
+<section class="jogo troca" id="guardiao" aria-labelledby="h-guard">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-guard">Guardião do Tempo</h2>
+      <p>Atravesse portais para o Egito, a Grécia e Roma, e a China. Lute contra as Sombras, resolva enigmas de história e enfrente a Esfinge, o Minotauro e o Dragão de Jade.</p>
+      <p class="quem">A partir de 10 anos. Aventura em 3D, com combate sem sangue.</p>
+      <a class="botao" href="../guardiao/">Jogar Guardião do Tempo</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-guardiao.webp" width="560" height="996" alt="O guardião luta em um templo egípcio visto de cima"></div>
+  </div>
+</section>
+
+<section class="jogo" id="cores" aria-labelledby="h-cores">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-cores">Organiza Cores</h2>
+      <p>Separe as bolinhas até cada tubo ficar com uma cor só. O papagaio Zeca viaja pelo Brasil com você e monta o carro da festa pelo caminho.</p>
+      <p class="quem">Para quem gosta de quebra-cabeça sem pressa, com 100 fases.</p>
+      <a class="botao" href="../">Jogar Organiza Cores</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-cores.webp" width="560" height="1120" alt="Fase 48, na Amazônia, com tubos cheios de frutas para separar"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="miolo">
+    <p>Gostou de algum? Mande a página para quem também vai gostar.</p>
+    <a class="botao" id="mandar" href="https://wa.me/?text=Olha%20estes%20jogos%20gr%C3%A1tis%2C%20abrem%20direto%20no%20celular%3A%20https%3A%2F%2Fraios1000.github.io%2Forganiza-cores-web%2Fjogos%2F">Mandar para um amigo</a>
+    <ul aria-label="Privacidade de cada jogo">
+      <li><a href="../robo/privacidade.html">Privacidade do Robô</a></li>
+      <li><a href="../junta-fruta/privacidade.html">Do Junta Fruta</a></li>
+      <li><a href="../monstrinho/privacidade.html">Do Monstrinho</a></li>
+      <li><a href="../guardiao/privacidade.html">Do Guardião</a></li>
+      <li><a href="../privacidade.html">Do Organiza Cores</a></li>
+    </ul>
+  </div>
+</footer>
+<script>
+// Quando o Grupo do Google existir, cole o endereço dele aqui: o botão de testador passa a levar direto para o grupo.
+const GRUPO = '';
+if (GRUPO) {
+  document.getElementById('testar').href = GRUPO;
+  document.getElementById('notaTeste').textContent = 'O botão abre o grupo de testadores. Entre com a mesma conta Google da sua Play Store: o link para instalar o jogo está lá dentro.';
+  document.querySelector('.passos li').textContent = 'Entre no grupo de testadores.';
+  document.querySelectorAll('.passos li')[1].textContent = 'Abra o link que está no grupo, aceite o convite e instale o jogo pela Play Store.';
+}
+if (navigator.share) document.getElementById('mandar').addEventListener('click', e => {
+  e.preventDefault();
+  navigator.share({ title: 'Vitrine de jogos grátis', text: 'Olha estes jogos grátis, abrem direto no celular:', url: 'https://raios1000.github.io/organiza-cores-web/jogos/' }).catch(() => {});
+});
+</script>
+</body>
+</html>
