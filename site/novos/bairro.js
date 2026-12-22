@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const { W, clamp, lerp, rnd, som, treme, fx, le, grava, sprite, poe, sorteio, degrade, luz, calmo } = K;
-const N = 44, P = 36, C = 29, L = N * P, DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]], id = (x, y) => y * N + x, dentro = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
+const N = 44, P = 36, C = 26, DURA = 100, L = N * P, DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]], id = (x, y) => y * N + x, dentro = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
 const CORES = ['', '#1fd1ab', '#ff4766', '#ffa51f', '#8757f5', '#2f8dff'], ESC = ['', '#0b7f6c', '#a5163a', '#b85f00', '#4a1fa8', '#0f4fae'], CLA = ['', '#a6ffe9', '#ffc2cc', '#ffe3a6', '#dccbff', '#c4e2ff'];
 const NOMES = ['', 'Você', 'Tinta Loka', 'Zé Rolinho', 'Spray Nina', 'Tio Brocha'];
 // cada mural tem cinco partes marcadas no mapa (nome, x, y numa tela de 1000 x 1000)
@@ -15,85 +15,103 @@ const MURAIS = [
   { nome: 'Pôr do sol na baía', partes: [['Bondinho', 420, 235], ['Morro', 690, 350], ['Veleiro', 230, 600], ['Coqueiro', 880, 640], ['Calçadão', 480, 900]] },
 ];
 const RAIO = 3; // raio de cada parte, em quadras do mapa
-let zoom = 1, venceu = false, mostra = 0, dono, rastro, visto, fresco, fila = [], ag, tempo, vidas, mural, pintado = -1, t, dedo, itens, cidade, arte, tela, mini, miniT = 0, nivel, cam, ranking, partes, fechou, perigo, quem, bate, relogio, avisoFim, forca, comecou, dicaT, perdoes = 0, tregua; // tregua: segundos em que os rivais não caçam (começo da partida e logo depois de perder uma lata)
+let zoom = 1, venceu = false, mostra = 0, dono, rastro, visto, fresco, fila = [], ag, tempo, vidas, mural, pintado = -1, t, dedo, itens, cidade, arte, tela, mini, miniT = 0, nivel, cam, ranking, partes, fechou, perigo, quem, bate, relogio, avisoFim, forca, comecou, dicaT, chefia = 0, reta, alvoPerto, ensinou, dedoAgora, tregua; // tregua: segundos em que os rivais não caçam (começo da partida e logo depois de perder uma lata)
 const nova = (l = L) => { const c = document.createElement('canvas'); c.width = c.height = l; return c; };
 function novo() {
-  nivel = le('bairro.nivel', 0); mural = nivel % MURAIS.length; forca = le('bairro.forca', Math.min(3, nivel) || .5); comecou = false; dicaT = 0; perdoes = 0; tregua = 12;
+  nivel = le('bairro.nivel', 0); mural = nivel % MURAIS.length; forca = le('bairro.forca', Math.min(3, nivel) || .5); comecou = false; dicaT = 0; reta = 0; alvoPerto = null; ensinou = 0; chefia = 0; tregua = 10;
   if (!cidade) { cidade = nova(); arte = nova(); tela = nova(); mini = nova(N * 4); GRAF.length || grafites(); }
   if (pintado !== mural) { pintado = mural; const c = cidade.getContext('2d'), a = arte.getContext('2d'); c.save(); pintaCidade(c); c.restore(); a.save(); pintaMural(a, mural); a.restore(); acabamento(a); c.save(); esboco(c); c.restore(); }
   tela.getContext('2d').drawImage(cidade, 0, 0);
-  dono = new Uint8Array(N * N); visto = new Uint8Array(N * N); rastro = new Uint8Array(N * N); fresco = new Float32Array(N * N).fill(-9); fila = []; ag = [null]; tempo = 120; venceu = false; mostra = 0; vidas = 3; t = 0; itens = []; dedo = null; fechou = 0; perigo = 0; quem = null; bate = 0; avisoFim = 0;
+  dono = new Uint8Array(N * N); visto = new Uint8Array(N * N); rastro = new Uint8Array(N * N); fresco = new Float32Array(N * N).fill(-9); fila = []; ag = [null]; tempo = DURA; venceu = false; mostra = 0; vidas = 3; t = 0; itens = []; dedo = null; fechou = 0; perigo = 0; quem = null; bate = 0; avisoFim = 0;
   partes = MURAIS[mural].partes.map(([nome, x, y]) => { const q = x / 1000 * N, w = y / 1000 * N, cel = []; for (let i = 0; i < N * N; i++) if (Math.hypot(i % N + .5 - q, (i / N | 0) + .5 - w) < RAIO) cel.push(i); return { nome, x: q - .5, y: w - .5, cel, tem: 0, ok: false }; });
   const onde = [[22, 32], [8, 9], [35, 9], [8, 35], [36, 34]], q = forca >= 2 ? 4 : 3;
   for (let i = 1; i <= q + 1; i++) { ag.push({ n: i, morto: 0, casa: onde[i - 1] }); nasce(ag[i]); }
-  const [mx, my] = mira(ag[1]); cam = { x: mx, y: my }; conta(); escorre(1e9); atualizaMini(); for (let i = 0; i < 3; i++) pinga();
+  const [mx, my] = mira(ag[1]); cam = { x: mx, y: my }; conta(); escorre(1e9); atualizaMini(); for (let i = 0; i < 5; i++) pinga();
 }
-function nasce(a) { let [x, y] = a.casa; if (a.rena) for (let k = 0; k < 60; k++) { const q = rnd(4, N - 4) | 0, w = rnd(4, N - 4) | 0; if (ag.every(b => !b || b === a || b.morto || Math.hypot(b.x - q, b.y - w) > 9) && !dono[id(q, w)]) { x = q; y = w; break; } } Object.assign(a, { x, y, px: x, py: y, de: [x, y], k: 1, dir: a.n === 1 ? 3 : rnd(4) | 0, traco: [], morto: 0, plano: [], turbo: 0, prot: 1.5, viradas: [], bateu: 1, parado: +(a.n === 1) }); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) toma(x + i, y + j, a.n); a.rena = 1; }
+function nasce(a) { let [x, y] = a.casa; if (a.rena) for (let k = 0; k < 60; k++) { const q = rnd(4, N - 4) | 0, w = rnd(4, N - 4) | 0; if (ag.every(b => !b || b === a || b.morto || Math.hypot(b.x - q, b.y - w) > 9) && !dono[id(q, w)]) { x = q; y = w; break; } } Object.assign(a, { x, y, px: x, py: y, de: [x, y], k: 1, dir: a.n === 1 ? 3 : rnd(4) | 0, traco: [], morto: 0, plano: [], turbo: 0, escudo: 0, gelo: 0, prot: 1.5, linha: [], parado: +(a.n === 1) }); a.rumo = a.quer = a.dir * Math.PI / 2; a.alvo = null; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) toma(x + i, y + j, a.n); a.rena = 1; }
 function toma(x, y, n) { if (!dentro(x, y)) return; const i = id(x, y); if (dono[i] === n) return; dono[i] = n; fila.push(i); }
-function pinga() { const x = rnd(3, N - 3) | 0, y = rnd(3, N - 3) | 0; itens.push({ x, y }); }
+const TIPOS = ['turbo', 'escudo', 'gelo']; let vez = 0;
+function pinga() { const x = rnd(3, N - 3) | 0, y = rnd(3, N - 3) | 0; itens.push({ x, y, tipo: TIPOS[vez++ % 3] }); }
+function pega(a, tipo) {
+  if (tipo === 'turbo') a.turbo = 4; else if (tipo === 'escudo') a.escudo = 7; else for (const b of ag) if (b && b !== a && b.n !== 1) b.gelo = 3.5; // só o jogador é que nunca congela
+  if (a.n !== 1) return; som.ponto(9); treme(20); fx.texto(W / 2, K.H * .4, { turbo: 'Turbo!', escudo: 'Rastro protegido!', gelo: 'Rivais congelados!' }[tipo], { turbo: '#ffe14a', escudo: '#a6ffe9', gelo: '#bfe6ff' }[tipo], 25);
+}
 function fecha(a) {
-  const n = a.n, ini = fila.length; for (const i of a.traco) { rastro[i] = 0; toma(i % N, i / N | 0, n); } const ganhou = a.traco.length; a.traco = [];
+  const n = a.n, ini = fila.length; for (const i of a.traco) { if (rastro[i] === n) rastro[i] = 0; toma(i % N, i / N | 0, n); } const ganhou = a.traco.length, susto = n === 1 && perigo > .55; a.traco = []; a.linha = [];
   const fora = new Uint8Array(N * N), pilha = []; const bota = i => { if (!fora[i] && dono[i] !== n) { fora[i] = 1; pilha.push(i); } }; for (let k = 0; k < N; k++) { bota(k); bota(N * (N - 1) + k); bota(k * N); bota(k * N + N - 1); }
   while (pilha.length) { const i = pilha.pop(), x = i % N, y = i / N | 0; if (x) bota(i - 1); if (x < N - 1) bota(i + 1); if (y) bota(i - N); if (y < N - 1) bota(i + N); }
   let g = ganhou; for (let i = 0; i < N * N; i++) if (!fora[i] && dono[i] !== n) { toma(i % N, i / N | 0, n); g++; }
   const d = i => Math.hypot(i % N - a.x, (i / N | 0) - a.y); fila = fila.slice(0, ini).concat(fila.slice(ini).sort((p, q) => d(p) - d(q))); // a tinta escorre a partir de quem fechou
-  conta(); if (n === 1 && g) { fechou++; if (fechou === 1) dicaT = t; som.ponto(Math.min(12, g / 8)); fx.texto(W / 2, K.H * .4, '+' + (g / N / N * 100).toFixed(1).replace('.', ',') + '%', '#fff', 22 + Math.min(18, g / 9)); fx.solta(...naTela(a.px, a.py), Math.min(40, 8 + g / 4), ['#1fd1ab', '#ff5d73', '#ffe14a', '#3f9bff'], 260); treme(20); if (g > 120) { fx.treme(5); som.festa(); } revelou(a); }
+  conta(); if (n === 1 && g) { fechou++; if (fechou === 1) dicaT = t; som.ponto(Math.min(12, g / 8)); fx.texto(W / 2, K.H * .4, '+' + (g / N / N * 100).toFixed(1).replace('.', ',') + '%', '#fff', 22 + Math.min(18, g / 9)); fx.solta(...naTela(a.px, a.py), Math.min(40, 8 + g / 4), ['#1fd1ab', '#ff5d73', '#ffe14a', '#3f9bff'], 260); treme(20); if (g > 120) { fx.treme(5); som.festa(); } if (susto) { tempo = Math.min(DURA, tempo + 2); fx.texto(W / 2, K.H * .3, 'Por um triz! +2 s', '#ffe14a', 22); } revelou(a); }
   for (const b of ag) if (b && b !== a && !b.morto && !b.total) { if (b.n === 1) morre(b, a, 'Cobriram toda a sua área'); else morre(b, a); }
 }
-function revelou(a) { for (const p of partes) if (!p.ok && p.tem >= p.cel.length * .7) { p.ok = true; a.turbo = 4; const lata = vidas < 3; if (lata) vidas++; else tempo = Math.min(120, tempo + 3); fx.texto(W / 2, K.H * .3, p.nome + (lata ? ' no mural! +1 lata' : ' no mural! +3 s'), '#ffe14a', 23); som.festa(); treme(40); } }
+function revelou(a) { for (const p of partes) if (!p.ok && p.tem >= p.cel.length * .7) { p.ok = true; a.turbo = 4; const lata = vidas < 3; if (lata) vidas++; else tempo = Math.min(DURA, tempo + 3); fx.texto(W / 2, K.H * .3, p.nome + (lata ? ' no mural! +1 lata' : ' no mural! +3 s'), '#ffe14a', 23); som.festa(); treme(40); } }
 function conta() { for (const a of ag) if (a) a.total = 0; for (let i = 0; i < N * N; i++) if (dono[i] && ag[dono[i]]) ag[dono[i]].total++; ranking = ag.filter(Boolean).slice().sort((a, b) => b.total - a.total); for (const p of partes) p.tem = p.cel.reduce((s, i) => s + (dono[i] === 1), 0); }
 const pct = a => Math.floor(a.total / N / N * 100), feitas = () => partes.filter(p => p.ok).length;
 function morre(a, por, motivo) {
-  if (a.morto || a.prot > 0 && a !== por) return; for (const i of a.traco) if (rastro[i] === a.n) rastro[i] = 0; a.traco = []; const [sx, sy] = naTela(a.px, a.py);
-  if (a.n === 1) { vidas--; tregua = 8; perigo = 0; quem = null; som.erro(); treme([60, 40, 90]); fx.treme(10); fx.texto(W / 2, K.H * .36, motivo || (por === a ? 'Cruzou o próprio rastro!' : NOMES[por.n] + ' cortou você!'), '#ffb3bd', 21); fx.solta(sx, sy, 30, CORES[1], 260); if (vidas <= 0) { resultado(false); return J.fim(pct(a), 'Acabaram suas latas de tinta.' + sobre()); } a.morto = 1.1; }
-  else { a.morto = 3.5; for (let i = 0; i < N * N; i++) if (dono[i] === a.n) toma(i % N, i / N | 0, 0); if (por && por.n === 1) { tempo = Math.min(120, tempo + 4); som.festa(); fx.treme(6); fx.texto(W / 2, K.H * .4, 'Apagou ' + NOMES[a.n] + '! +4 s', '#ffe14a', 24); J.congela(.07); treme(40); } if (sx > -20 && sx < W + 20 && sy > 0 && sy < K.H) fx.solta(sx, sy, 24, CORES[a.n], 240); conta(); }
+  if (a.morto || a.prot > 0 && a !== por) return; if (a.escudo > 0 && !motivo) { if (a.n === 1 && t - (a.tinido || -9) > .6) { a.tinido = t; som.nota(1500, .1, .14, 'square', 900); fx.solta(...naTela(por.px, por.py), 12, ['#a6ffe9', '#fff'], 200); } return; } for (const i of a.traco) if (rastro[i] === a.n) rastro[i] = 0; a.traco = []; a.linha = []; const [sx, sy] = naTela(a.px, a.py);
+  if (a.n === 1) { vidas--; tregua = 8; perigo = 0; quem = null; som.erro(); treme([60, 40, 90]); fx.treme(10); fx.texto(W / 2, K.H * .36, motivo || NOMES[por.n] + ' cortou você!', '#ffb3bd', 21); fx.solta(sx, sy, 30, CORES[1], 260); if (vidas <= 0) { resultado(false); return J.fim(pct(a), 'Acabaram suas latas de tinta.' + sobre()); } a.morto = 1.1; }
+  else { a.morto = 4; const meu = por && por.n === 1 && !por.morto, g = a.total; for (let i = 0; i < N * N; i++) if (dono[i] === a.n) toma(i % N, i / N | 0, meu ? 1 : 0); if (meu) { tempo = Math.min(DURA, tempo + 4); som.festa(); fx.treme(6); fx.texto(W / 2, K.H * .4, 'Tomou a área de ' + NOMES[a.n] + '!', '#ffe14a', 24); fx.texto(W / 2, K.H * .47, '+' + (g / N / N * 100).toFixed(1).replace('.', ',') + '% e +4 s', '#fff', 22); fx.solta(...naTela(por.px, por.py), 40, [CORES[a.n], '#ffe14a', '#fff'], 320); J.congela(.09); treme(40); ensinou = 9; } if (sx > -20 && sx < W + 20 && sy > 0 && sy < K.H) fx.solta(sx, sy, 24, CORES[a.n], 240); conta(); if (meu) revelou(por); }
 }
 function ressurge(a) { if (a.n === 1 && a.total) { // volta no centro do que ainda é seu
-    let m = null, md = 1e9, sx = 0, sy = 0; for (let i = 0; i < N * N; i++) if (dono[i] === 1) { sx += i % N; sy += i / N | 0; } sx /= a.total; sy /= a.total; for (let i = 0; i < N * N; i++) if (dono[i] === 1) { const d = Math.hypot(i % N - sx, (i / N | 0) - sy); if (d < md) { md = d; m = i; } } Object.assign(a, { x: m % N, y: m / N | 0, k: 1, morto: 0, viradas: [], bateu: 1, traco: [], prot: 1.5, parado: 1 }); a.px = a.x; a.py = a.y; a.de = [a.x, a.y]; } else { nasce(a); conta(); } }
+    let m = null, md = 1e9, sx = 0, sy = 0; for (let i = 0; i < N * N; i++) if (dono[i] === 1) { sx += i % N; sy += i / N | 0; } sx /= a.total; sy /= a.total; for (let i = 0; i < N * N; i++) if (dono[i] === 1) { const d = Math.hypot(i % N - sx, (i / N | 0) - sy); if (d < md) { md = d; m = i; } } Object.assign(a, { x: m % N, y: m / N | 0, k: 1, morto: 0, traco: [], linha: [], alvo: null, prot: 2, parado: 1 }); a.px = a.x; a.py = a.y; a.de = [a.x, a.y]; } else { nasce(a); conta(); } }
 // ---------- rivais ----------
 function livre(a, d) { const x = a.x + DIR[d][0], y = a.y + DIR[d][1]; return dentro(x, y) && rastro[id(x, y)] !== a.n; }
-function caminho(a, quer) { const evita = a.n !== 1 && (tregua > 0 || Math.random() < .85 - forca * .08), ant = new Int32Array(N * N).fill(-1), s = id(a.x, a.y), f = [s]; ant[s] = s; for (let h = 0; h < f.length && h < 900; h++) { const i = f[h]; if (i !== s && quer(i)) { let j = i; while (ant[j] !== s) j = ant[j]; const dx = j % N - a.x, dy = (j / N | 0) - a.y; return { d: DIR.findIndex(q => q[0] === dx && q[1] === dy), i }; } const x = i % N, y = i / N | 0; for (let k = 0; k < 4; k++) { const X = x + DIR[k][0], Y = y + DIR[k][1], j = id(X, Y); if (!dentro(X, Y) || ant[j] >= 0 || rastro[j] === a.n || evita && rastro[j] === 1 && !quer(j)) continue; ant[j] = i; f.push(j); } } return null; }
+function caminho(a, quer) { const evita = a.n !== 1 && (tregua > 0 || Math.random() < .85 - forca * .08), ant = new Int32Array(N * N).fill(-1), s = id(a.x, a.y), f = [s]; ant[s] = s; for (let h = 0; h < f.length; h++) { const i = f[h]; if (i !== s && quer(i)) { let j = i; while (ant[j] !== s) j = ant[j]; const dx = j % N - a.x, dy = (j / N | 0) - a.y; return { d: DIR.findIndex(q => q[0] === dx && q[1] === dy), i }; } const x = i % N, y = i / N | 0; for (let k = 0; k < 4; k++) { const X = x + DIR[k][0], Y = y + DIR[k][1], j = id(X, Y); if (!dentro(X, Y) || ant[j] >= 0 || rastro[j] === a.n || evita && rastro[j] === 1 && !quer(j)) continue; ant[j] = i; f.push(j); } } return null; }
 function pensa(a) {
-  const casa = dono[id(a.x, a.y)] === a.n, eu = ag[1]; let d = a.dir;
+  const casa = dono[id(a.x, a.y)] === a.n, eu = ag[1]; let d = a.vai === undefined ? a.dir : a.vai;
   if (a !== eu && tregua <= 0 && !eu.morto && eu.traco.length > 2 && eu.prot <= 0 && Math.random() < Math.min(.4, .03 + forca * .035)) { const p = caminho(a, i => rastro[i] === 1); if (p && Math.abs(p.i % N - a.x) + Math.abs((p.i / N | 0) - a.y) < 4 + Math.min(4, forca * .5)) return p.d; }
-  if (casa) { if (!a.plano.length || a.volta) { a.volta = 0; const s = rnd(4) | 0, l = Math.random() < .5 ? 1 : 3, m = 3 + rnd(4 + Math.min(4, forca * .5)) | 0; a.plano = [[s, m], [(s + l) % 4, m]]; const p = caminho(a, i => dono[i] !== a.n); if (p) { a.plano[0][0] = p.d; a.plano[1][0] = (p.d + l) % 4; } } } else if (!a.plano.length || a.traco.length > 20) { const p = caminho(a, i => dono[i] === a.n); a.volta = 1; if (p) return p.d; }
+  if (casa) { if (!a.plano.length || a.volta) { a.volta = 0; const s = rnd(4) | 0, l = Math.random() < .5 ? 1 : 3, m = 4 + rnd(4 + Math.min(4, forca * .5)) | 0; a.plano = [[s, m], [(s + l) % 4, m]]; const p = caminho(a, i => dono[i] !== a.n); if (p) { a.plano[0][0] = p.d; a.plano[1][0] = (p.d + l) % 4; } } } else if (!a.plano.length || a.traco.length > 20) { const p = caminho(a, i => dono[i] === a.n); a.volta = 1; if (p) return p.d; }
   if (a.plano.length) { d = a.plano[0][0]; if (!casa || a.plano[0][1] < 3) if (--a.plano[0][1] <= 0) a.plano.shift(); }
-  if (!livre(a, d)) { a.plano = []; const p = caminho(a, i => dono[i] === a.n); if (p) return p.d; d = [0, 1, 2, 3].find(k => livre(a, k)); if (d === undefined) d = a.dir; }
+  if (!livre(a, d)) { a.plano = []; const p = caminho(a, i => (dono[i] === a.n) !== casa); if (p) return p.d; d = [0, 1, 2, 3].find(k => livre(a, k)); if (d === undefined) d = a.dir; }
   // no começo os rivais quase não cruzam seu rastro sem querer; a força sobe a cada vitória e desce a cada derrota
   if (a !== eu) { const q = k => { const x = a.x + DIR[k][0], y = a.y + DIR[k][1]; return dentro(x, y) && rastro[id(x, y)] === 1; }; if (q(d) && Math.random() < (tregua > 0 ? 1 : 0) + .85 - forca * .08) { const z = [(d + 1) % 4, (d + 3) % 4].find(k => livre(a, k) && !q(k)); if (z !== undefined) { a.plano = []; return z; } } } return d;
 }
+// Todos andam livres, em qualquer direção; as quadras do mapa só contam a tinta.
+const volta = (a, b) => { let d = (b - a) % 6.2832; return d > Math.PI ? d - 6.2832 : d < -Math.PI ? d + 6.2832 : d; };
 function anda(a, dt) {
-  a.prot -= dt; a.turbo = Math.max(0, a.turbo - dt); if (a.parado) { if (!a.viradas.length) return; a.parado = 0; } a.k += dt * (a.n === 1 ? 7.2 : 5.5 + Math.min(1, forca * .12)) * (a.turbo ? 1.5 : 1);
-  if (a.k >= 1) {
-    if (a.x !== a.de[0] || a.y !== a.de[1] || a.ini) chegou(a); if (a.morto || J && J.estado() !== 'jogo') return; a.ini = 1;
-    if (a.n === 1) { while (a.viradas.length) { const d = a.viradas.shift(); if (d === a.dir || (d + 2) % 4 === a.dir && a.traco.length) continue; a.dir = d; break; } } else a.dir = pensa(a);
-    let x = a.x + DIR[a.dir][0], y = a.y + DIR[a.dir][1]; if (!dentro(x, y)) { if (a.n === 1) { a.k = 1; a.de = [a.x, a.y]; a.ini = 0; a.px = a.x; a.py = a.y; return; } const alt = [1, 3].map(z => (a.dir + z) % 4).find(z => livre(a, z)); a.dir = alt === undefined ? a.dir : alt; x = clamp(a.x + DIR[a.dir][0], 0, N - 1); y = clamp(a.y + DIR[a.dir][1], 0, N - 1); }
-    a.de = [a.x, a.y]; a.x = x; a.y = y; a.k = Math.min(.9, a.k - 1); a.bateu = 0;
+  a.prot -= dt; a.turbo = Math.max(0, a.turbo - dt); a.escudo = Math.max(0, a.escudo - dt); if (a.gelo > 0) { a.gelo -= dt; return; } if (a.parado) return;
+  const eu = a.n === 1 && !a.auto; if (!eu) { if (!a.alvo) decide(a); a.quer = Math.atan2(a.alvo[1] - a.py, a.alvo[0] - a.px); if ((a.presa = (a.presa || 0) + dt) > .35) { a.rumo = a.quer; if (a.presa > .7) { a.presa = 0; a.plano = []; decide(a); } } } // nunca fica rodando em volta de um ponto
+  const giro = volta(a.rumo, a.quer), g = (eu ? 13 : 10) * dt; a.rumo += clamp(giro, -g, g);
+  const v = (a.n === 1 ? 7.4 : 5.7 + clamp(forca * .14, 0, 1)) * (a.turbo ? 1.5 : 1) * (reta && a.n === 1 ? 1.12 : 1) * dt, lim = N - 1;
+  let dx = Math.cos(a.rumo), dy = Math.sin(a.rumo); // na beira do mapa, desliza em vez de travar
+  if (a.px + dx * v < 0 || a.px + dx * v > lim) { dx = 0; dy = Math.abs(dy) > .15 ? Math.sign(dy) : 0; } if (a.py + dy * v < 0 || a.py + dy * v > lim) { dy = 0; dx = Math.abs(dx) > .15 ? Math.sign(dx) : 0; }
+  a.px = clamp(a.px + dx * v, 0, lim); a.py = clamp(a.py + dy * v, 0, lim);
+  const c = Math.cos(a.rumo), s = Math.sin(a.rumo), [ux, uy] = DIR[a.dir]; if (c * ux + s * uy < .62) a.dir = Math.abs(c) > Math.abs(s) ? (c > 0 ? 0 : 2) : s > 0 ? 1 : 3;
+  const x = Math.round(a.px), y = Math.round(a.py); if (x !== a.x || y !== a.y) { a.presa = 0;
+    if (x !== a.x && y !== a.y) { const h = Math.abs(a.px - a.x) > Math.abs(a.py - a.y); entra(a, h ? x : a.x, h ? a.y : y); } // sem buraco na diagonal: ninguém atravessa o rastro sem cortar
+    if (!a.morto) entra(a, x, y); if (a.morto || J && J.estado() !== 'jogo') return; if (!eu) decide(a);
   }
-  a.px = lerp(a.de[0], a.x, clamp(a.k, 0, 1)); a.py = lerp(a.de[1], a.y, clamp(a.k, 0, 1));
-  if (!a.bateu && a.k > .45) { a.bateu = 1; const r = rastro[id(a.x, a.y)]; if (r && !(r === a.n && perdoa())) morre(ag[r], a); } // o corte vale quando o desenho encosta
+  if (a.traco.length) { const l = a.linha, u = l[l.length - 1]; if (!u || Math.hypot(u[0] - a.px, u[1] - a.py) > .3) l.push([a.px, a.py]); }
 }
-// no começo, tropeçar no próprio rastro só avisa (duas vezes por partida)
-function perdoa() { if (forca >= 1 || perdoes >= 2) return false; perdoes++; fx.texto(W / 2, K.H * .36, 'Cuidado com o seu rastro!', '#ffe14a', 20); som.nota(300, .14, .14, 'square', 220); return true; }
-function chegou(a) { const i = id(a.x, a.y); if (dono[i] === a.n) { if (a.traco.length) fecha(a); } else if (rastro[i] !== a.n) { if (rastro[i]) morre(ag[rastro[i]], a); rastro[i] = a.n; a.traco.push(i); if (a.n === 1) som.chia(2600 + a.traco.length * 60, .03, .05); } const q = itens.findIndex(o => o.x === a.x && o.y === a.y); if (q >= 0) { itens.splice(q, 1); a.turbo = 4; pinga(); if (a.n === 1) { som.ponto(9); fx.texto(W / 2, K.H * .4, 'Turbo!', '#ffe14a', 26); } } }
+function decide(a) { let d = pensa(a), x = a.x + DIR[d][0], y = a.y + DIR[d][1]; if (!dentro(x, y)) { const k = [0, 1, 2, 3].find(z => livre(a, z)); d = k === undefined ? (d + 2) % 4 : k; a.plano = []; x = a.x + DIR[d][0]; y = a.y + DIR[d][1]; } a.alvo = [clamp(x, 0, N - 1), clamp(y, 0, N - 1)]; a.vai = d; }
+function entra(a, x, y) {
+  const de = [a.x, a.y]; a.x = x; a.y = y; const i = id(x, y), r = rastro[i]; if (r && r !== a.n) { morre(ag[r], a); if (a.morto || J && J.estado() !== 'jogo') return; }
+  if (dono[i] === a.n) { if (a.traco.length) fecha(a); }
+  else if (rastro[i] !== a.n) { if (!a.traco.length) a.linha = [de]; if (!rastro[i]) rastro[i] = a.n; a.traco.push(i); if (a.n === 1) som.chia(2600 + Math.min(60, a.traco.length) * 50, .03, .05); }
+  const q = itens.findIndex(o => Math.abs(o.x - x) < 2 && Math.abs(o.y - y) < 2); if (q >= 0) { const [o] = itens.splice(q, 1); pega(a, o.tipo); pinga(); }
+}
 // rival chegando no seu rastro: aviso que cresce com a proximidade
 function vigia(dt) {
   const e = ag[1]; let m = 8, r = null; if (!e.morto && e.traco.length) for (const a of ag) if (a && a !== e && !a.morto) for (const i of e.traco) { const d = Math.abs(i % N - a.px) + Math.abs((i / N | 0) - a.py); if (d < m) { m = d; r = a; } }
   if (r) quem = r; perigo = lerp(perigo, r ? clamp((8 - m) / 6, 0, 1) : 0, Math.min(1, dt * 6)); if (perigo < .02) quem = null;
+  alvoPerto = null; m = 6; if (!e.morto && !e.parado) for (const a of ag) if (a && a !== e && !a.morto && a.prot <= 0 && a.traco.length > 2) for (const i of a.traco) { const d = Math.hypot(i % N - e.px, (i / N | 0) - e.py); if (d < m) { m = d; alvoPerto = a; } } if (alvoPerto && fechou && ensinou < 4) ensinou += dt;
   if (perigo > .3 && (bate -= dt) <= 0) { bate = lerp(.95, .42, perigo); som.nota(96, .13, .14 + perigo * .2, 'sine', 58); }
 }
 // a câmera não mostra mesa demais quando você chega na beira da maquete
-function mira(e) { const a = W / 2 / C, b = K.H / 2 / C; return [clamp(e.px, a - 3, N - a + 2), clamp(e.py, b - (topo + 50) / C, N - b + (150 + pe) / C)]; }
+function mira(e) { const a = W / 2 / C, b = K.H / 2 / C; const f = e.parado ? 0 : 2.2; return [clamp(e.px + Math.cos(e.rumo) * f, a - 3, N - a + 2), clamp(e.py + Math.sin(e.rumo) * f, b - (topo + 50) / C, N - b + (150 + pe) / C)]; }
 function passo(dt) {
-  t += dt; if (!comecou) { if (ag[1].parado && !ag[1].viradas.length) return; comecou = true; } tempo -= dt; tregua -= dt; for (const a of ag) if (a) { if (a.morto) { if ((a.morto -= dt) <= 0) { a.morto = 0; ressurge(a); } } else anda(a, dt); if (J.estado() !== 'jogo') return; }
+  t += dt; if (!comecou) { if (ag[1].parado) return; comecou = true; } tempo -= dt; tregua -= dt; for (const a of ag) if (a) { if (a.morto) { if ((a.morto -= dt) <= 0) { a.morto = 0; ressurge(a); } } else anda(a, dt); if (J.estado() !== 'jogo') return; }
   for (const a of ag) if (a && !a.morto && !a.total && a.prot <= 0) { morre(a, null, 'Cobriram toda a sua área'); if (J.estado() !== 'jogo') return; }
   escorre(Math.max(26, fila.length * .09)); vigia(dt); if ((miniT -= dt) < 0) { miniT = .5; atualizaMini(); }
-  const e = ag[1], [mx, my] = mira(e); cam.x = lerp(cam.x, mx, Math.min(1, dt * 9)); cam.y = lerp(cam.y, my, Math.min(1, dt * 9));
-  if (tempo < 10 && Math.ceil(tempo) !== avisoFim) { avisoFim = Math.ceil(tempo); if (avisoFim === 10) fx.texto(W / 2, K.H * .3, 'Últimos 10 segundos!', '#ffe14a', 22); if (avisoFim) som.nota(740, .07, .12, 'sine'); }
-  if (tempo <= 0) { tempo = 0; conta(); const l = ranking.indexOf(e) + 1; venceu = l === 1; resultado(venceu); J.fim(pct(e), l === 1 ? `Você venceu! O mural “${MURAIS[mural].nome}” fica no bairro.` + sobre() : `Você ficou em ${l}º lugar. ${NOMES[ranking[0].n]} pintou ${pct(ranking[0])}%.` + sobre()); }
+  const e = ag[1], [mx, my] = mira(e); cam.x = lerp(cam.x, mx, Math.min(1, dt * 5.5)); cam.y = lerp(cam.y, my, Math.min(1, dt * 5.5));
+  if (tempo < 20 && !reta) { reta = 1; fx.texto(W / 2, K.H * .3, 'Reta final! Você acelera', '#ffe14a', 23); som.festa(); treme(40); }
+  const l1 = ranking[0]; if (l1.n !== chefia) { if (l1.n === 1 && chefia && t > 6) { fx.texto(W / 2, K.H * .34, 'Você passou na frente!', '#a6ffe9', 22); som.ponto(8); } chefia = l1.n; }
+  if (tempo < 10 && Math.ceil(tempo) !== avisoFim) { avisoFim = Math.ceil(tempo); if (avisoFim) som.nota(740, .07, .12, 'sine'); }
+  if (tempo <= 0 || pct(e) >= 90) { if (tempo > 0) fx.texto(W / 2, K.H * .3, 'Bairro dominado!', '#ffe14a', 28); else tempo = 0; conta(); const l = ranking.indexOf(e) + 1; venceu = l === 1; resultado(venceu); J.fim(pct(e), l === 1 ? `Você venceu! O mural “${MURAIS[mural].nome}” fica no bairro.` + sobre() : `Você ficou em ${l}º lugar. ${NOMES[ranking[0].n]} pintou ${pct(ranking[0])}%.` + sobre()); }
 }
 const sobre = () => !feitas() ? '' : ` Partes reveladas: ${feitas()}\u00a0de\u00a0${partes.length}.`;
-function resultado(v) { if (v) grava('bairro.nivel', nivel + 1); grava('bairro.forca', clamp(forca + (v ? 1 : -1), -1, 8)); }
+function resultado(v) { if (v) grava('bairro.nivel', nivel + 1); grava('bairro.forca', clamp(forca + (v ? pct(ag[1]) > 60 ? 2 : 1 : -1), -1, 8)); }
 // ---------- tinta sobre a maquete ----------
 const acaso = (a, b = 0, s = 0) => { let h = Math.imul(a + 11, 374761393) + Math.imul(b + 7, 668265263) + Math.imul(s + 3, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const peso = n => n === 1 ? 9 : n, GRAF = [];
@@ -274,10 +292,11 @@ function tabuleiro(c, x, y, l) { const e = 9; c.fillStyle = 'rgba(4,22,30,.38)';
 function fundo(c, ox, oy) { const H = K.H, q = C * 4, x0 = ((ox % q) + q) % q - q - 14, y0 = ((oy % q) + q) % q - q - 14; for (let y = y0 + 14; y < H + 14; y += q) for (let x = x0 + 14; x < W + 14; x += q) poe(c, mesa, x, y); }
 const cap = (c, pt) => { c.beginPath(); pt.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); };
 function trilha(c, a) { // tinta molhada: sombra, massa escura, cor, brilho e pingos dos lados
-  const [ox, oy] = naTela(0, 0), n = a.n, pt = a.traco.map(i => [ox + i % N * C, oy + (i / N | 0) * C]); pt.push(naTela(a.px, a.py)); c.lineCap = c.lineJoin = 'round';
+  const [ox, oy] = naTela(0, 0), n = a.n, pt = a.linha.map(p => [ox + p[0] * C, oy + p[1] * C]); pt.push(naTela(a.px, a.py)); c.lineCap = c.lineJoin = 'round';
   const al = n === 1 ? perigo : 0; if (al > .08) { c.strokeStyle = `rgba(255,48,70,${al * (.62 + (calmo ? 0 : Math.sin(t * 5) * .16))})`; c.lineWidth = C * (.98 + al * .22); cap(c, pt); }
+  if (a === alvoPerto && !calmo || n === 1 && a.escudo > 0) { c.strokeStyle = n === 1 ? 'rgba(166,255,233,.8)' : `rgba(255,255,255,${.55 + Math.sin(t * 9) * .3})`; c.lineWidth = C * 1.02; cap(c, pt); }
   c.save(); c.translate(2, 4); c.strokeStyle = 'rgba(30,36,76,.3)'; c.lineWidth = C * .74; cap(c, pt); c.restore(); c.strokeStyle = ESC[n]; c.lineWidth = C * .76; cap(c, pt);
-  const pingo = (k, d) => { c.fillStyle = k; c.beginPath(); for (const i of a.traco) { const x = i % N, y = i / N | 0; for (let s = 0; s < 2; s++) { const h = acaso(x, y, 40 + s); if (h < .4) continue; const g = h * 40, r = 2.2 + h * 3.2 - d, X = ox + x * C + Math.cos(g) * C * (.34 + h * .16), Y = oy + y * C + Math.sin(g) * C * (.34 + h * .16); c.moveTo(X + r, Y); c.arc(X, Y, r, 0, 7); } } c.fill(); }; pingo(ESC[n], 0);
+  const pingo = (k, d) => { c.fillStyle = k; c.beginPath(); for (let j = 0; j < a.linha.length; j += 3) { const [x, y] = a.linha[j]; for (let s = 0; s < 2; s++) { const h = acaso(j, n, 40 + s); if (h < .4) continue; const g = h * 40, r = 2.2 + h * 3.2 - d, X = ox + x * C + Math.cos(g) * C * (.34 + h * .16), Y = oy + y * C + Math.sin(g) * C * (.34 + h * .16); c.moveTo(X + r, Y); c.arc(X, Y, r, 0, 7); } } c.fill(); }; pingo(ESC[n], 0);
   c.strokeStyle = CORES[n]; c.lineWidth = C * .6; cap(c, pt); pingo(CORES[n], 1.4); c.save(); c.translate(-C * .13, -C * .14); c.strokeStyle = CLA[n]; c.globalAlpha = .75; c.lineWidth = C * .13; cap(c, pt); c.setLineDash([C * .5, C * 1.7]); c.globalAlpha = .95; c.strokeStyle = '#fff'; c.lineWidth = C * .1; cap(c, pt); c.restore();
 }
 function pilula(c, s, x, y, tam, cor, fundo) { c.font = `700 ${tam}px Gabarito,sans-serif`; const w = c.measureText(s).width + 18; x = clamp(x, w / 2 + 8, W - w / 2 - 8); c.fillStyle = fundo; c.beginPath(); c.roundRect(x - w / 2, y - tam * .85, w, tam * 1.7, tam * .85); c.fill(); c.fillStyle = cor; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y + 1); }
@@ -290,12 +309,19 @@ function desenha(c) {
   const x0 = Math.max(0, Math.floor(cam.x - W / 2 / C) - 1), x1 = Math.min(N - 1, Math.ceil(cam.x + W / 2 / C) + 1), y0 = Math.max(0, Math.floor(cam.y - H / 2 / C) - 1), y1 = Math.min(N - 1, Math.ceil(cam.y + H / 2 / C) + 1);
   c.fillStyle = '#fff'; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = id(x, y), d = t - fresco[i]; if (d < .7 && visto[i]) { c.globalAlpha = (1 - d / .7) * .42; c.fillRect(X0 + x * C, Y0 + y * C, C + .5, C + .5); } } c.globalAlpha = 1; // brilho de tinta fresca
   marcas(c); for (const a of ag) if (a && !a.morto && a.traco.length) trilha(c, a);
-  for (const o of itens) { const [x, y] = naTela(o.x, o.y); if (x < -30 || x > W + 30 || y < -30 || y > H + 30) continue; poe(c, RAIOZ(), x - 26, y - 28 + (calmo ? 0 : Math.sin(t * 4) * 2.5)); }
+  for (const o of itens) { const [x, y] = naTela(o.x, o.y); if (x < -30 || x > W + 30 || y < -30 || y > H + 30) continue; poe(c, FICHA(o.tipo), x - 26, y - 28 + (calmo ? 0 : Math.sin(t * 4) * 2.5)); }
   for (const a of ag.filter(a => a && !a.morto).sort((a, b) => a.py - b.py)) { const [x, y] = naTela(a.px, a.py); if (x < -50 || x > W + 50 || y < -50 || y > H + 60) continue; boneco(c, x, y, a); }
-  painel(c); if (J && J.estado() === 'pausa') return; if (perigo > .05) alarme(c); fx.parts(c); fx.textos(c);
-  const e = ag[1], fora = dono[id(e.x, e.y)] !== 1, dica = e.parado ? 'Deslize para sair pintando' : !fechou && t < 40 && !e.morto ? (fora ? 'Dê a volta até a sua área' : 'Saia da sua área') : fechou && nivel < 2 && !feitas() && t - dicaT > 1.4 && t - dicaT < 7 ? 'Pinte os círculos: turbo e bônus' : ''; if (dica) pilula(c, dica, W / 2, H * .69, 17, '#fff', 'rgba(16,18,38,.88)');
+  painel(c); if (J && J.estado() === 'pausa') return; if (J) controle(c); if (perigo > .05) alarme(c); fx.parts(c); fx.textos(c);
+  const e = ag[1], fora = dono[id(e.x, e.y)] !== 1, dica = e.parado ? 'Arraste o dedo para qualquer lado' : !fechou && t < 40 && !e.morto ? (fora ? 'Dê a volta até a sua área' : 'Saia da sua área') : fechou && nivel < 2 && !feitas() && t - dicaT > 1.4 && t - dicaT < 7 ? 'Pinte os círculos: turbo e bônus' : alvoPerto && fechou && ensinou < 4 ? 'Corte o rastro dele e tome a área!' : ''; if (dica) pilula(c, dica, W / 2, H * .69, 17, '#fff', 'rgba(16,18,38,.88)');
 }
-let raioArte; const RAIOZ = () => raioArte || (raioArte = sprite(52, 56, c => { c.drawImage(luz(26, '255,214,60', .8), 0, 0, 52, 52); c.fillStyle = 'rgba(30,36,76,.3)'; c.beginPath(); c.ellipse(28, 48, 13, 5, 0, 0, 7); c.fill(); c.lineJoin = 'round'; c.fillStyle = '#fff'; c.strokeStyle = '#1b1f33'; c.lineWidth = 2.5; c.beginPath(); c.arc(26, 26, 17, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#ffd21f'; c.beginPath(); c.arc(26, 26, 13.5, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(29, 14); c.lineTo(18, 28); c.lineTo(25, 28); c.lineTo(22, 39); c.lineTo(34, 24); c.lineTo(27, 24); c.closePath(); c.stroke(); c.fill(); }, 3));
+const fichas = {}, FICHA = q => fichas[q] || (fichas[q] = sprite(52, 56, c => {
+  const [luzc, cor] = { turbo: ['255,214,60', '#ffd21f'], escudo: ['60,240,200', '#17b896'], gelo: ['120,200,255', '#3b9dff'] }[q]; c.drawImage(luz(26, luzc, .8), 0, 0, 52, 52); c.fillStyle = 'rgba(30,36,76,.3)'; c.beginPath(); c.ellipse(28, 48, 13, 5, 0, 0, 7); c.fill(); c.lineJoin = c.lineCap = 'round'; c.fillStyle = '#fff'; c.strokeStyle = '#1b1f33'; c.lineWidth = 2.5; c.beginPath(); c.arc(26, 26, 17, 0, 7); c.fill(); c.stroke(); c.fillStyle = cor; c.beginPath(); c.arc(26, 26, 13.5, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath();
+  if (q === 'turbo') { c.moveTo(29, 14); c.lineTo(18, 28); c.lineTo(25, 28); c.lineTo(22, 39); c.lineTo(34, 24); c.lineTo(27, 24); c.closePath(); c.stroke(); c.fill(); }
+  else if (q === 'escudo') { c.moveTo(26, 16); c.lineTo(34, 19); c.quadraticCurveTo(34.5, 31, 26, 36.5); c.quadraticCurveTo(17.5, 31, 18, 19); c.closePath(); c.stroke(); c.fill(); }
+  else { for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3 + .52, x = Math.cos(a), y = Math.sin(a); for (const z of [1, -1]) { c.moveTo(26, 26); c.lineTo(26 + x * z * 10, 26 + y * z * 10); for (const w of [.6, -.6]) { c.moveTo(26 + x * z * 6, 26 + y * z * 6); c.lineTo(26 + x * z * 6 + Math.cos(a + w) * z * 4.5, 26 + y * z * 6 + Math.sin(a + w) * z * 4.5); } } } c.strokeStyle = '#1b1f33'; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 2.4; c.stroke(); }
+}, 3));
+// controle que nasce onde o dedo encosta
+function controle(c) { const e = ag[1]; if (!dedo || !dedoAgora || J.estado() !== 'jogo') return; const [x, y] = dedo, a = e.quer; c.globalAlpha = .34; c.fillStyle = '#10121f'; c.beginPath(); c.arc(x, y, 44, 0, 7); c.fill(); c.globalAlpha = .7; c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.stroke(); c.globalAlpha = .9; c.fillStyle = CORES[1]; const d = Math.min(30, Math.hypot(dedoAgora[0] - x, dedoAgora[1] - y)); c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 17, 0, 7); c.fill(); c.stroke(); c.globalAlpha = 1; }
 // perto do rastro: borda avermelhada, seta para o rival e aviso escrito
 function alarme(c) { const H = K.H; c.globalAlpha = clamp(perigo * .7, 0, .55); c.drawImage(vermelho, -14, -14, W + 28, H + 28); c.globalAlpha = 1; if (!quem || quem.morto || perigo < .3) return; let [x, y] = naTela(quem.px, quem.py); const top = topo + 34, base = H - 130 - pe; if (x < 14 || x > W - 14 || y < top - 20 || y > base + 20) { const a = Math.atan2(y - H / 2, x - W / 2), px = clamp(x, 32, W - 32), py = clamp(y, top + 26, base); c.save(); c.translate(px, py); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 21, 0, 7); c.fill(); c.fillStyle = CORES[quem.n]; c.beginPath(); c.arc(0, 0, 18, 0, 7); c.fill(); c.rotate(a); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(12, 0); c.lineTo(-7, -10); c.lineTo(-3, 0); c.lineTo(-7, 10); c.fill(); c.restore(); } pilula(c, NOMES[quem.n] + ' perto do seu rastro!', W / 2, topo + 36, 15, '#fff', '#c3203c'); }
 function painel(c) {
@@ -335,13 +361,14 @@ function pintor(c, n, d) {
 function boneco(c, x, y, a) {
   const an = a.parado || calmo ? 0 : Math.sin(t * 17 + a.n), s = sprites(a.n, a.dir); c.globalAlpha = .55; c.drawImage(sombraR, x - 19, y + 4, 40, 22); c.globalAlpha = 1; c.fillStyle = '#1b1f33'; c.beginPath(); c.ellipse(x - 5, y + 14 - Math.max(0, an) * 4, 5, 3.6, 0, 0, 7); c.ellipse(x + 5, y + 14 - Math.max(0, -an) * 4, 5, 3.6, 0, 0, 7); c.fill();
   if (a.turbo) { c.globalAlpha = .28; const [dx, dy] = DIR[a.dir]; poe(c, s, x - 34 - dx * 14, y - 50 - dy * 14); c.globalAlpha = 1; } c.save(); c.translate(x, y - Math.abs(an) * 1.8); c.rotate(an * .05); c.scale(1.08, 1.08); poe(c, s, -34, -50); const [dx, dy] = DIR[a.dir], g = (t * 40) % 7; if (!a.parado && !calmo) { c.strokeStyle = ESC[a.n]; c.globalAlpha = .55; c.lineWidth = 1.4; c.beginPath(); if (dx) for (let i = 0; i < 3; i++) { const q = -9 + i * 7 + g; if (q < 12) { c.moveTo(dx * 21 - 4, q); c.lineTo(dx * 21 + 4, q); } } else for (let i = 0; i < 3; i++) { const q = -11 + i * 7 + g; if (q < 12) { c.moveTo(q, (dy > 0 ? 19 : -36) - 4); c.lineTo(q, (dy > 0 ? 19 : -36) + 4); } } c.stroke(); } c.restore();
-  if (a.prot > 0 && !a.parado) { c.globalAlpha = clamp(a.prot, 0, 1) * .8; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 4, 27, 0, 7); c.stroke(); c.globalAlpha = 1; }
+  if (a.gelo > 0) { c.globalAlpha = .55; c.fillStyle = '#bfe6ff'; c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); c.roundRect(x - 23, y - 38, 46, 58, 10); c.fill(); c.globalAlpha = .95; c.stroke(); c.globalAlpha = 1; } if (a.escudo > 0 && (a.escudo > 1.5 || Math.sin(t * 18) > 0)) { c.globalAlpha = .9; c.strokeStyle = '#a6ffe9'; c.lineWidth = 4; c.beginPath(); c.arc(x, y - 6, 30, 0, 7); c.stroke(); c.globalAlpha = 1; } if (a.prot > 0 && !a.parado) { c.globalAlpha = clamp(a.prot, 0, 1) * .8; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 4, 27, 0, 7); c.stroke(); c.globalAlpha = 1; }
   if (a === quem && perigo > .3) { c.fillStyle = '#fff'; c.strokeStyle = '#c3203c'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 50, 12, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#c3203c'; c.beginPath(); c.roundRect(x - 2, y - 57, 4, 8.5, 2); c.arc(x, y - 44.6, 2.3, 0, 7); c.fill(); }
 }
-var J = null; const vira = d => { const e = ag[1], q = e.viradas; if (e.morto) return; if (e.parado) { e.viradas = [d]; return; } if (d === (q.length ? q[q.length - 1] : e.dir)) return; q.length > 1 ? q[1] = d : q.push(d); };
-J = K.Jogo({ id: 'bairro', fimBaixo: true, nome: 'Pinta o Bairro', unidade: 'Do bairro pintado', mostra: r => r + '%', como: 'Saia da sua área, dê a volta e feche o caminho: tudo dentro vira mural. Quem pintar mais vence. Se alguém cruzar seu rastro, até você, lá se vai uma das 3 latas.', novo: () => { novo(); ag[1].parado = 1; }, passo, desenha, mede, ocioso: dt => { t += dt; },
+var J = null; const aponta = ang => { const e = ag[1]; e.quer = ang; if (e.morto) return; if (e.parado) { e.parado = 0; e.rumo = ang; } }, vira = d => aponta(d * Math.PI / 2);
+J = K.Jogo({ id: 'bairro', fimBaixo: true, nome: 'Pinta o Bairro', unidade: 'Do bairro pintado', mostra: r => r + '%', como: 'Saia da sua área, dê a volta e feche o caminho: tudo dentro vira mural. Quem pintar mais vence. Corte o rastro de um rival e tome a área dele. Se cortarem o seu, você perde uma das 3 latas.', novo: () => { novo(); ag[1].parado = 1; }, passo, desenha, mede, ocioso: dt => { t += dt; },
   hud: () => [['tempo', Math.ceil(tempo)], ['seu', parte(ag[1]).replace('<', '&lt;')], [vidas === 1 ? 'lata' : 'latas', vidas]],
-  desce: (x, y) => { dedo = [x, y]; }, move: (x, y) => { if (!dedo) return; const dx = x - dedo[0], dy = y - dedo[1]; if (Math.hypot(dx, dy) < 16) return; vira(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3)); dedo = [x, y]; }, sobe: () => { dedo = null; },
+  // o centro do controle acompanha o dedo: para virar, basta um movimento curto
+  desce: (x, y) => { dedo = [x, y]; dedoAgora = null; }, move: (x, y) => { if (!dedo) return; const dx = x - dedo[0], dy = y - dedo[1], d = Math.hypot(dx, dy); if (d < 9) return; dedoAgora = [x, y]; aponta(Math.atan2(dy, dx)); if (d > 40) { dedo[0] += dx * (1 - 40 / d); dedo[1] += dy * (1 - 40 / d); } }, sobe: () => { dedo = dedoAgora = null; },
   tecla: (k, b) => { const d = { ArrowRight: 0, ArrowDown: 1, ArrowLeft: 2, ArrowUp: 3 }[k]; if (b && d !== undefined) { vira(d); return true; } } });
-J.t = () => ({ ag, tempo, vidas, ranking, dono, rastro, nivel, forca, partes, perigo, quem, arte, cidade, tela, pct: ag.map(a => a && pct(a)) }); J.vira = vira; J.pensaEu = () => { const a = ag[1]; a.plano = a.plano || []; vira(pensa(a)); };
+J.t = () => ({ ag, tempo, vidas, ranking, dono, rastro, nivel, forca, partes, perigo, quem, arte, cidade, tela, pct: ag.map(a => a && pct(a)) }); J.vira = vira; J.aponta = aponta; J.pensaEu = () => { const a = ag[1]; a.auto = 1; a.parado = 0; };
 })();
