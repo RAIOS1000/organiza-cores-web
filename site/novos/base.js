@@ -34,6 +34,7 @@ const fx = {
   passo(dt) { tremor = Math.max(0, tremor - dt * 26); parts = parts.filter(p => (p.t += dt) < p.d); for (const p of parts) { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; } textos = textos.filter(t => (t.t += dt) < 1.25); },
   parts(c) { for (const p of parts) { c.save(); c.globalAlpha = 1 - p.t / p.d; c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = p.c; c.fillRect(-p.r, -p.r * .6, p.r * 2, p.r * 1.2); c.restore(); } },
   textos(c) { for (const t of textos) { const k = Math.min(1, t.t * 9); c.globalAlpha = clamp((1.25 - t.t) * 3, 0, 1); escreve(c, t.s, t.x, t.y - t.t * 26, t.tam * (1.35 - .35 * k), t.cor); c.globalAlpha = 1; } },
+  cala() { textos = []; },
   limpa() { parts = []; textos = []; tremor = 0; },
 };
 const mc = document.createElement('canvas').getContext('2d'), medeTexto = (s, tam) => { mc.font = `${tam}px Bungee,Gabarito,sans-serif`; return mc.measureText(s).width; };
@@ -53,7 +54,7 @@ function Jogo(def) {
   function comeca() { acorda(); som.toque(); fx.limpa(); vagar = 1; congela = 0; def.novo(); estado = 'jogo'; tela.hidden = true; $('#bp').style.visibility = ''; }
   function inicio() { estado = 'inicio'; const r = recorde(); abre(`<h1>${def.nome}</h1><p>${def.como}</p>${r ? `<p class="rec">Seu recorde: ${def.mostra ? def.mostra(r) : r}</p>` : ''}<button id="vai">Jogar</button>`); $('#vai').onclick = comeca; }
   function fim(pontos, frase) { if (estado !== 'jogo') return; estado = 'fim'; const r = recorde(), novo = pontos > r; if (novo) grava('rec.' + def.id, pontos); novo ? som.festa() : som.fim(); const f = def.mostra || (x => x);
-    setTimeout(() => { abre(`<p class="rec">${novo && r ? 'Novo recorde!' : def.unidade}</p><div class="placar">${f(pontos)}</div><p>${frase}</p>${novo ? '' : `<p>Seu recorde: ${f(r)}</p>`}<button id="vai">Jogar de novo</button><div class="fila"><a class="bt sec" href="./">Outros jogos</a></div>`, !def.fimBaixo); $('#vai').onclick = comeca; }, def.fimBaixo ? 1500 : 650); }
+    setTimeout(() => { fx.cala(); abre(`<p class="rec">${novo && r ? 'Novo recorde!' : def.unidade}</p><div class="placar">${f(pontos)}</div><p>${frase}</p>${novo ? '' : `<p>Seu recorde: ${f(r)}</p>`}<button id="vai">Jogar de novo</button><div class="fila"><a class="bt sec" href="./">Outros jogos</a></div>`, !def.fimBaixo); $('#vai').onclick = comeca; }, def.espera || (def.fimBaixo ? 1500 : 650)); }
   function pausa() { if (estado !== 'jogo') return; estado = 'pausa'; abre('<h1>Pausa</h1><p>' + def.como + '</p><button id="vai">Continuar</button><div class="fila"><button class="sec" id="re">Recomeçar</button><a class="bt sec" href="./">Outros jogos</a></div>', true); $('#vai').onclick = () => { acorda(); estado = 'jogo'; tela.hidden = true; $('#bp').style.visibility = ''; }; $('#re').onclick = comeca; }
   $('#bp').onclick = pausa; $('#bs').onclick = () => { mudo = !mudo; grava('mudo', mudo); acorda(); $('#bs').innerHTML = icone(mudo ? 'mudo' : 'som'); if (!mudo) som.toque(); };
   let dedo = null; const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / esc, (e.clientY - r.top) / esc]; };
@@ -74,6 +75,8 @@ function Jogo(def) {
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   return G.J = J;
 }
+// iPhone antigo (antes do iOS 16) não tem roundRect
+if (!CanvasRenderingContext2D.prototype.roundRect) { const rr = function (x, y, w, h, r = 0) { r = Math.max(0, Math.min(+(Array.isArray(r) ? r[0] : r) || 0, Math.abs(w) / 2, Math.abs(h) / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; CanvasRenderingContext2D.prototype.roundRect = rr; if (window.Path2D && !Path2D.prototype.roundRect) Path2D.prototype.roundRect = rr; }
 // Desenho feito uma vez e guardado: deixa a cena rica sem pesar no celular.
 function sprite(w, h, f, e = 2) { const s = document.createElement('canvas'); s.width = Math.ceil(w * e); s.height = Math.ceil(h * e); const c = s.getContext('2d'); c.scale(e, e); f(c); s.w = w; s.h = h; return s; }
 const poe = (c, s, x, y, k = 1) => c.drawImage(s, x, y, s.w * k, s.h * k);

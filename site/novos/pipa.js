@@ -34,11 +34,11 @@ function cruza(A, B) { for (let i = 0; i < A.length - 1; i++) for (let j = 0; j 
 const rap = p => Math.hypot(p.vx, p.vy);
 const BORDA = 37, FOLGA = 84; // o rival descansa longe da parede: sempre sobra espaço para cruzar a linha dele
 function voa(p, dt, max) {
-  const s = rap(p); p.forca = clamp(p.forca + (s > 170 ? -s / 900 : .55) * dt, 0, 1);
+  const s = rap(p); p.forca = clamp(p.forca + (s > 170 ? -s / 780 : .6) * dt, 0, 1);
   const lim = max * (p.forca > .05 ? 1 : .42), dx = p.alvo[0] - p.x, dy = p.alvo[1] - p.y, d = Math.hypot(dx, dy) || 1, q = Math.min(lim, d * 7);
   p.vx += (dx / d * q - p.vx) * Math.min(1, dt * 9); p.vy += (dy / d * q - p.vy) * Math.min(1, dt * 9);
   if (p.y >= TOPO) p.entrou = 1; p.x += (p.vx + vento * 26) * dt; p.y += p.vy * dt; p.x = clamp(p.x, BORDA, W - BORDA); p.y = clamp(p.y, p.entrou ? TOPO : -99, chao() - 76);
-  p.ang += (clamp(p.vx / 420, -.9, .9) + (p.prep > 0 ? Math.sin(t * 38) * .22 : 0) - p.ang) * Math.min(1, dt * 10); p.lado += ((p.x < p.ax ? -1 : 1) - p.lado) * Math.min(1, dt * 7); p.giro += (2 + s * .05) * dt; rabiola(p, dt); anima(p, dt);
+  p.ang += (clamp(p.vx / 520, -.55, .55) + (p.prep > 0 ? Math.sin(t * 38) * .22 : 0) - p.ang) * Math.min(1, dt * 10); p.lado += ((p.x < p.ax ? -1 : 1) - p.lado) * Math.min(1, dt * 7); p.giro += (2 + s * .05) * dt; rabiola(p, dt); anima(p, dt);
 }
 function anima(p, dt) { if (p.festa > 0) p.festa -= dt; if (p.falaT > 0) p.falaT -= dt; }
 function rabiola(p, dt) { let ax = p.x - Math.sin(p.ang) * 20, ay = p.y + Math.cos(p.ang) * 20; p.rab.forEach((r, i) => { r[1] += 90 * dt; r[0] += (vento * 30 + Math.sin(t * 7 + i) * 14) * dt; const dx = r[0] - ax, dy = r[1] - ay, d = Math.hypot(dx, dy) || 1; if (d > 9) { r[0] = ax + dx / d * 9; r[1] = ay + dy / d * 9; } ax = r[0]; ay = r[1]; }); }
@@ -47,7 +47,8 @@ function pensa(r, dt) {
   if (r.linha < .35 && r.medo <= 0) { r.medo = 5; r.plano = 'foge'; r.prep = 0; r.rel = 1.3; r.alvo = [r.casa > W / 2 ? W - FOLGA : FOLGA, rnd(TOPO, Math.max(TOPO + 20, K.H * .3))]; }
   if (r.q.ginga && r.plano !== 'ataca') r.alvo[0] = clamp(r.alvo[0] + Math.cos(t * 4 + r.casa) * r.q.ginga * 4 * dt, FOLGA, W - FOLGA);
   if (r.rel > 0) return;
-  if (r.plano === 'mira') { r.plano = 'ataca'; r.rel = rnd(.7, 1); r.alvo = [clamp((r.casa > eu.ax ? Math.min(meu, eu.ax) - rnd(50, 110) : Math.max(meu, eu.ax) + rnd(50, 110)), BORDA, W - BORDA), clamp(eu.y + rnd(-90, 50), TOPO, chao() - 106)]; }
+  if (r.plano === 'mira') { r.plano = 'ataca'; r.tent = (r.tent || 0) + 1; r.golpes = Math.min(4, (nivel / 9 | 0) + Math.max(0, r.tent - 2)); r.rel = rnd(.7, 1); r.alvo = [clamp((r.casa > eu.ax ? Math.min(meu, eu.ax) - rnd(50, 110) : Math.max(meu, eu.ax) + rnd(50, 110)), BORDA, W - BORDA), clamp(eu.y + rnd(-90, 50), TOPO, chao() - 106)]; }
+  else if (r.plano === 'ataca' && r.golpes-- > 0) { r.rel = .42; r.alvo = [r.alvo[0], clamp(eu.y + (r.golpes % 2 ? 95 : -95) + rnd(-25, 25), TOPO, chao() - 106)]; } // insiste, serrando a linha
   else if (r.plano === 'ataca' || r.plano === 'foge') { r.plano = 'passeia'; r.rel = rnd(.6, 1) * r.fome; r.alvo = [clamp(dentro[0] + rnd(-50, 50), FOLGA, W - FOLGA), K.H * rnd(.2, .45)]; }
   else { r.plano = 'mira'; r.prep = r.rel = .3; } // treme antes de atacar: dá tempo de reagir
 }
@@ -58,7 +59,7 @@ function passo(dt) {
   const L = pontosLinha(eu); let pegando = false;
   for (const r of riv) {
     r.ax += (r.casa - r.ax) * Math.min(1, dt * 5); pensa(r, dt); voa(r, dt, r.vel); const p = r.entrou ? cruza(L, pontosLinha(r)) : null; r.cruz = p;
-    if (p) { pegando = true; const me = rap(eu), e = rap(r), k = eu.forca > .05 ? 1 : .35, dr = clamp((me - 60) / 420, 0, 1.15) * 1.9 * k / r.resist, de = clamp((e - 50) / 420, 0, 1) * (me > e ? .28 : 1); r.linha -= dr * dt; eu.linha -= de * dt;
+    if (p) { pegando = true; const me = rap(eu), e = rap(r), k = eu.forca > .05 ? 1 : .35, dr = clamp((me - 60) / 420, 0, 1.15) * 1.9 * k / r.resist, de = clamp((e - 50) / 420, 0, 1) * (me > e ? .18 : .8); r.linha -= dr * dt; eu.linha -= de * dt;
       // quem está levando a melhor, sem ficar piscando
       r.vant += (clamp((dr - de) / .55, -1, 1) - r.vant) * Math.min(1, dt * 9); r.mostra = .4; r.onde = p; const s = Math.abs(r.vant) > .22 ? Math.sign(r.vant) : 0; r.neutro = s ? 0 : (r.neutro || 0) + dt;
       if ((r.trava = (r.trava || 0) - dt) <= 0) { if (s && s !== r.sinal) { r.sinal = s; r.trava = .5; } else if (r.neutro > .5 && r.sinal !== 2) { r.sinal = 2; r.trava = .5; } }
@@ -66,17 +67,17 @@ function passo(dt) {
     else { r.linha = Math.min(1, r.linha + .05 * dt); if ((r.mostra -= dt) <= 0) r.vant = r.sinal = r.trava = r.neutro = 0; }
     if (r.linha <= 0) corta(r, L);
   }
-  riv = riv.filter(r => r.linha > 0); if (!pegando) eu.linha = Math.min(1, eu.linha + .07 * dt);
-  if (eu.linha < .35 && !avisou) { avisou = 1; fx.texto(clamp(eu.x, 150, W - 150), Math.max(TOPO + 40, eu.y - 60), 'Linha fraca! Fuja!', '#ff9a8f', 20); som.nota(300, .16, .16, 'square', 200); treme(40); } else if (eu.linha > .6) avisou = 0;
+  riv = riv.filter(r => r.linha > 0); if (!pegando) eu.linha = Math.min(1, eu.linha + .085 * dt);
+  if (eu.linha < .35 && !avisou) { avisou = 1; fx.texto(clamp(eu.x, 150, W - 150), Math.max(TOPO + 40, eu.y - 60), 'Linha fraca! Recue!', '#ff9a8f', 20); som.nota(300, .16, .16, 'square', 200); treme(40); } else if (eu.linha > .6) avisou = 0;
   for (const q of caidas) { q.vy = Math.min(105, q.vy + 60 * dt); q.vx = lerp(q.vx, vento * 60 + Math.sin(t * 3 + q.f) * 55, dt * 2); q.x = clamp(q.x + q.vx * dt, BORDA, W - BORDA); q.y += q.vy * dt; q.ang = Math.sin(t * 3 + q.f) * 1.1; rabiola(q, dt); if (Math.hypot(q.x - eu.x, q.y - eu.y) < 48) apara(q); }
   caidas = caidas.filter(q => !q.pega && q.y < K.H + 60); efeitos(dt);
   if (eu.linha <= 0) { fx.limpa(); eu.festa = 0; const p = riv.find(r => r.cruz); J.vagar(1); if (p) { arrebenta(eu, L, p.cruz[2], p.cruz); fala(p, 'Cortei!', 3); p.festa = 2; } eu.humor = 'triste'; eu.vy = -40; fx.texto(W / 2, eu.y < K.H * .42 ? K.H * .56 : TOPO + 60, 'Cortaram você!', '#ff9a8f', 26); som.erro(); treme([60, 40, 90]); fx.treme(9); J.fim(pontos, frase('Sua linha foi cortada.')); }
   else if (tempo <= 0) { tempo = 0; fx.limpa(); J.vagar(1); J.fim(pontos, frase('O sol se pôs.')); }
 }
 const frase = s => `${s} Você cortou ${cortes} ${cortes === 1 ? 'pipa' : 'pipas'}${pegou ? ` e aparou ${pegou}` : ''}.`;
-function apara(q) { q.pega = 1; const g = 50 * combo; pegou++; pontos += g; tempo = Math.min(75, tempo + 3); eu.festa = .7; voando.push({ q, x: q.x, y: q.y, t: 0 }); fx.texto(q.x, q.y + 82, 'Aparou! +' + g, '#7ef0c0', 24); fx.solta(q.x, q.y, 14, ['#7ef0c0', '#fff', q.cor[0]], 190); ondas.push({ x: q.x, y: q.y, t: 0, cor: '#7ef0c0' }); som.ponto(7); treme(20); }
+function apara(q) { q.pega = 1; const g = 50 * combo; pegou++; pontos += g; tempo = Math.min(75, tempo + 1); eu.festa = .7; voando.push({ q, x: q.x, y: q.y, t: 0 }); fx.texto(q.x, q.y + 82, 'Aparou! +' + g, '#7ef0c0', 24); fx.solta(q.x, q.y, 14, ['#7ef0c0', '#fff', q.cor[0]], 190); ondas.push({ x: q.x, y: q.y, t: 0, cor: '#7ef0c0' }); som.ponto(7); treme(20); }
 function corta(r, L) {
-  const p = r.cruz || [r.x, r.y, 0, 7], ganho = 100 + (nivel - 1) * 10; arrebenta(r, pontosLinha(r), p[3], p); cortes++; combo = Math.min(5, combo + 1); pontos += ganho; tempo = Math.min(75, tempo + 7); eu.linha = Math.min(1, eu.linha + .25); eu.forca = 1; eu.festa = 1.05;
+  const p = r.cruz || [r.x, r.y, 0, 7], ganho = 100 + (nivel - 1) * 10; arrebenta(r, pontosLinha(r), p[3], p); cortes++; combo = Math.min(5, combo + 1); pontos += ganho; tempo = Math.min(75, tempo + lerp(6, 1.5, clamp(cortes / 12, 0, 1))); eu.linha = Math.min(1, eu.linha + .25); eu.forca = 1; eu.festa = 1.05;
   sai.push({ q: r.q, ax: r.ax, casa: r.casa, lado: r.lado, giro: r.giro, linha: 0, humor: 'triste', festa: 0, x: r.x, vx: 0, vy: 0, t: 0, fala: r.q.ai, falaT: 1.7 });
   caidas.push(Object.assign(r, { linha: 0, prep: 0, f: rnd(6), vy: -40, vx: 0 })); aviso(r, 'Cortou ' + r.nome + '!', '#ffd23e', 24); som.festa(); som.nota(1900, .12, .16, 'square', 260); som.chia(3000, .2, .3); treme([30, 20, 50]); fx.treme(6); J.congela(.08); if (!calmo) { lento = .13; J.vagar(.4); } espera = 1;
 }
@@ -225,7 +226,7 @@ function ocioso(dt) {
 // a pipa nunca sobe para trás do placar, nem com o recorte do iPhone
 function mede() { LETRA = Math.max(15, 12.2 * W / Math.min(innerWidth, innerHeight * .64)); const h = document.getElementById('hud'); if (h) { const r = h.querySelector('.ic').getBoundingClientRect(); TOPO = Math.max(112, r.bottom * K.H / innerHeight + 62); } }
 var J = null;
-J = K.Jogo({ id: 'pipa', nome: 'Rei da Pipa', unidade: 'Pontos', como: 'Arraste para guiar sua pipa. Cruze a linha do rival e puxe rápido: quem passa mais depressa corta. Depois pegue a pipa que cai.', novo, passo, desenha, ocioso, mede,
+J = K.Jogo({ id: 'pipa', nome: 'Rei da Pipa', espera: 1250, unidade: 'Pontos', como: 'Arraste para guiar sua pipa. Cruze a linha do rival e puxe rápido: quem passa mais depressa corta. Depois pegue a pipa que cai.', novo, passo, desenha, ocioso, mede,
   hud: () => [['tempo', Math.ceil(tempo)], ['pontos', pontos]],
   desce: (x, y) => { dedo = [x, y]; eu.alvo = [eu.x, eu.y]; }, move: (x, y) => { if (!dedo) return; eu.alvo[0] = clamp(eu.alvo[0] + (x - dedo[0]) * 1.55, BORDA, W - BORDA); eu.alvo[1] = clamp(eu.alvo[1] + (y - dedo[1]) * 1.55, TOPO, chao() - 76); dedo = [x, y]; }, sobe: () => { dedo = null; } });
 J.t = () => ({ eu, riv, caidas, tempo, cortes, pontos, nivel });

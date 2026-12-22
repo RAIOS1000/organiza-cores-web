@@ -12,7 +12,7 @@ const chao = X => base() - (Math.sin(X * .0031) * 26 + Math.sin(X * .0077 + 1) *
 const decl = X => Math.atan2(chao(X + 8) - chao(X - 8), 16);
 // 0 nas primeiras entregas, 1 quando o jogo já está no ritmo cheio
 const calor = () => clamp((ent - 1) / 3, 0, 1), ritmo = () => ent ? lerp(.74, 1, calor()) : .64;
-function novo() { x = 0; v = 130; ang = om = 0; seg = false; lanche = 100; gorj = 0; grau = 0; mult = 1; t = 0; ent = 0; entregas = 0; obs = []; cao = null; fala = null; caiu = 0; quica = 0; rodou = 0; melhor = 0; cli = null; joga = null; abaixa = 0; pano = 0; susto = 0; po = []; poT = 0; aprendeu = 0; ditoEm = -9; trecho(260); }
+function novo() { x = 0; v = 130; ang = om = 0; seg = false; lanche = 100; gorj = 0; grau = 0; mult = 1; t = 0; ent = 0; entregas = 0; obs = []; cao = null; fala = null; caiu = 0; preso = false; quica = 0; rodou = 0; melhor = 0; cli = null; joga = null; abaixa = 0; pano = 0; susto = 0; po = []; poT = 0; aprendeu = 0; ditoEm = -9; trecho(260); }
 function trecho(de) {
   ini = de; perdeuE = 0; const n = ent; fimE = ini + 2900 + Math.min(1900, n * 280); casa = fimE; let p = ini + (n ? 560 : 1150), ult = '', q = 0;
   // Primeira entrega: só levantar a roda. Segunda: aparece o varal. Da terceira em diante, tudo misturado.
@@ -21,17 +21,17 @@ function trecho(de) {
 }
 function passo(dt) {
   t += dt; piso += (PISO - piso) * Math.min(1, dt * 3.2); if (fala && (fala.t -= dt) < 0) fala = null; if (joga && (joga.t += dt * 2.4) > 1) joga = null; quica = Math.max(0, quica - dt * 5); pano = Math.max(0, pano - dt); susto = Math.max(0, susto - dt); poeira(dt);
-  if (caiu > 0) { caiu -= dt; v = lerp(v, 0, Math.min(1, dt * 5)); x += v * dt; rodou += v * dt / RODA; if (caiu <= 0) { if (lanche <= 0) return acabou(); ang = om = 0; v = 110; for (const o of obs) if (o.x < x + 280) o.ok = 1; } return; }
+  if (caiu > 0) { caiu -= dt; v = lerp(v, 0, Math.min(1, dt * 5)); x += v * dt; rodou += v * dt / RODA; if (caiu <= 0) { if (lanche <= 0) return acabou(); ang = om = 0; v = 110; if (preso) { preso = false; aperta(); } for (const o of obs) if (o.x < x + 280) o.ok = 1; } return; }
   const noGrau = ang > .34, alvoV = (ent ? 180 : 162) + Math.min(180, ent * 13) + (noGrau ? lerp(24, 46, calor()) : 0); v += (alvoV - v) * dt * 1.5; x += v * dt; rodou += v * dt / RODA;
   const d = decl(x), a = ang - d * .55, db = dt * ritmo(); if (ang > 0 || seg) { om += ((seg ? 5.5 : ent || ang < 1.15 ? -2.5 : -4.6) - 4.3 * Math.sin(EQ - a) - om * 1.05) * db; if (!ent && ang > 1.15 && om > 0) om -= om * 12 * db; ang += om * db; } // na primeira entrega a queda demora mais, para dar tempo de soltar
   if (ang <= 0) { if (om < -2.1) { fere((-om - 1.9) * (ent < 2 ? 5 : 9), 'Baque!'); som.baque(); fx.treme(4); quica = 1; for (let i = 0; i < 5; i++) sopra(BX + ENTRE, 0, 1); } ang = 0; om = Math.max(0, om); }
-  if (noGrau) { grau += dt; const bom = ang > .72 && ang < 1.3; if (bom) aprendeu += dt; const m = Math.min(5, 1 + Math.floor(grau / 1.8)); if (m > mult) { som.ponto(m * 2); diz('Grau x' + m, '#ffcf5a', 24); } mult = m; gorj += dt * mult * (bom ? 1.5 : .8); melhor = Math.max(melhor, grau); } else { if (grau > 3) diz(grau.toFixed(1).replace('.', ',') + ' s de grau', '#fff', 20); grau = 0; mult = 1; }
+  if (noGrau) { grau += dt; const bom = ang > .72 && ang < 1.3; if (bom) aprendeu += dt; const m = Math.min(5, 1 + Math.floor(grau / 1.8)); if (m > mult) { som.ponto(m * 2); diz('Grau x' + m, '#ffcf5a', 24); } mult = m; gorj += dt * mult * (bom ? 1.5 : .5); melhor = Math.max(melhor, grau); } else { if (grau > 3) diz(grau.toFixed(1).replace('.', ',') + ' s de grau', '#fff', 20); grau = 0; mult = 1; }
   if (ang > CAI) { caiu = 1.35; fere(ent < 2 ? 14 : lerp(20, 28, calor()), 'Caiu de costas!'); som.erro(); som.baque(); fx.treme(12); treme([80, 40, 120]); fx.solta(BX - 20, sy() - 30, 26, ['#e2574c', '#ffd98a', '#7cc46a', '#fff'], 260); for (let i = 0; i < 8; i++) sopra(BX - 30, 0, 1.4); grau = 0; mult = 1; cao = null; seg = false; return; }
   const fx0 = x + Math.cos(ang) * ENTRE, dano = ent < 2 ? .7 : lerp(.9, 1.12, calor()); let perto = 0;
   for (const o of obs) {
-    if (o.tipo === 'galho' && o.x - x < 120 && o.x - x > -110 && ang < .62) perto = 1; if (o.ok) continue;
-    if (o.tipo === 'galho') { if (x + 44 >= o.x) { o.ok = 1; if (ang > .62) { fere(20 * dano, 'Bateu no varal!'); om = -1.6; ang = Math.min(ang, .8); bate(); o.caiu = 1; pano = 2.6; } else passou('Por baixo!'); } }
-    else if (fx0 >= o.x) { o.ok = 1; if (ang < .2) { fere((o.tipo === 'buraco' ? 20 : 15) * dano, o.tipo === 'buraco' ? 'Buraco!' : 'Lombada!'); v *= .62; quica = 1; bate(); for (let i = 0; i < 6; i++) sopra(BX + ENTRE, 0, 1.2); } else passou('Passou!'); }
+    if (o.tipo === 'galho' && o.x - x < 120 && o.x - x > -110 && ang < (ent < 2 ? .62 : .5)) perto = 1; if (o.ok) continue;
+    if (o.tipo === 'galho') { if (x + 44 >= o.x) { o.ok = 1; if (ang > (ent < 2 ? .62 : .36)) { fere(20 * dano, 'Bateu no varal!'); om = -1.6; ang = Math.min(ang, .8); bate(); o.caiu = 1; pano = 2.6; } else passou('Por baixo!'); } }
+    else if (fx0 >= o.x) { o.ok = 1; if (ang < (ent < 2 ? .2 : .34)) { fere((o.tipo === 'buraco' ? 20 : 15) * dano, o.tipo === 'buraco' ? 'Buraco!' : 'Lombada!'); v *= .62; quica = 1; bate(); for (let i = 0; i < 6; i++) sopra(BX + ENTRE, 0, 1.2); } else passou('Passou!'); }
   }
   abaixa += (perto - abaixa) * Math.min(1, dt * 10);
   obs = obs.filter(o => o.x > x - 260);
@@ -44,10 +44,10 @@ function diz(s, cor, tam, manda) { if (!manda && (fala || t - ditoEm < 1)) retur
 const late = () => { som.nota(300, .1, .25, 'sawtooth', 200); som.nota(320, .12, .25, 'sawtooth', 190, .18); };
 function passou(s) { gorj += .5 * mult; diz(s, '#8df0b4', 20); som.toque(); }
 function bate() { som.erro(); fx.treme(7); treme(50); }
-function fere(n, s) { lanche = Math.max(0, lanche - n); perdeuE += n; susto = .8; fala = null; diz(s, '#ffb09e', 24, s !== 'Baque!'); fx.solta(BX - 20, sy() - 86, 9, ['#e2574c', '#ffd98a', '#7cc46a'], 170); }
+function fere(n, s) { lanche = Math.max(0, lanche - n); perdeuE += n; susto = .8; fala = null; if (s !== 'Baque!') fx.cala(); diz(s, '#ffb09e', 24, s !== 'Baque!'); fx.solta(BX - 20, sy() - 86, 9, ['#e2574c', '#ffd98a', '#7cc46a'], 170); }
 function entrega() {
   const tipo = perdeuE < 12 ? 'otimo' : perdeuE < 45 ? 'bom' : 'ruim', ex = { otimo: 15, bom: 7, ruim: 2 }[tipo] + ent * 2; gorj += ex; entregas++; fala = { s: FALAS[tipo][Math.random() * 3 | 0], t: 3.4 };
-  cli = { x: casa + CLIX, n: ent % CLI.length, tipo, prato: ent % 8, dano: perdeuE < 12 ? 0 : perdeuE < 45 ? 2 : 3 }; joga = { t: 0 }; som.festa(); treme(30); lanche = Math.min(100, lanche + lerp(28, 22, clamp(ent / 9, 0, 1))); v *= .5;
+  cli = { x: casa + CLIX, n: ent % CLI.length, tipo, prato: ent % 8, dano: perdeuE < 12 ? 0 : perdeuE < 45 ? 2 : 3 }; joga = { t: 0 }; som.festa(); treme(30); lanche = Math.min(100, lanche + lerp(28, 22, clamp(ent / 9, 0, 1)) * (ent < 2 || tipo === 'otimo' ? 1 : tipo === 'bom' ? .6 : .2)); v *= .5;
   fx.solta(W * .6, sy() - 80, 20, ['#ffcf5a', '#8df0b4', '#fff'], 220); fx.texto(W / 2, Math.min(150, base() - 330), 'Entregue! +R$ ' + ex, '#ffcf5a', 27); ent++; trecho(casa + 160);
 }
 function acabou() { J.fim(Math.floor(gorj), `O lanche virou farofa. Foram ${entregas} ${entregas === 1 ? 'entrega' : 'entregas'}, e seu melhor grau durou ${melhor.toFixed(1).replace('.', ',')} segundos.`); }
@@ -231,7 +231,7 @@ function bike(c) {
 }
 const estrela = (c, a, b, r) => { c.fillStyle = '#ffe27a'; c.strokeStyle = TINTA; c.lineWidth = 1.4; c.beginPath(); for (let i = 0; i < 10; i++) { const g = i * .6283 - 1.571, q = i % 2 ? r * .45 : r; c.lineTo(a + Math.cos(g) * q, b + Math.sin(g) * q); } c.closePath(); c.stroke(); c.fill(); };
 function cueca(c) { c.save(); c.translate(0, -12); c.rotate(-.2); pol(c, TINTA, -18, -13, 19, -13, 20, 3, 8, 11, 1, 4, -7, 11, -19, 3); pol(c, '#fff', -16, -11, 17, -11, 18, 2, 8, 8, 1, 1, -7, 8, -17, 2); ret(c, '#5ac8e8', -16, -11, 33, 4); [[-9, -2], [8, -2], [0, -4], [14, 1], [-14, 2]].forEach(([a, b]) => bola(c, '#ff5f86', a, b, 2)); c.restore(); }
-function medidor(c) { if (ang <= .05 || caiu > 0) return; const y = chao(x) - RODA, d = decl(x), R = 112, arco = (a, b, cor, w) => { c.strokeStyle = cor; c.lineWidth = w; c.beginPath(); c.arc(BX, y, R, d - b, d - a); c.stroke(); }; c.lineCap = 'round'; arco(0, CAI, 'rgba(22,10,38,.82)', 16); c.lineCap = 'butt'; arco(.02, .34, '#8f83a8', 9); arco(.36, .7, '#ffcf5a', 9); arco(.72, 1.29, '#4fe08c', 9); arco(1.31, CAI - .02, '#ff5a4a', 9); const a = d - ang, p = [BX + Math.cos(a) * R, y + Math.sin(a) * R]; bola(c, TINTA, p[0], p[1], 11); bola(c, '#fff', p[0], p[1], 8.4); bola(c, ang < .34 ? '#8f83a8' : ang < .72 ? '#f5a800' : ang < 1.3 ? '#14a85c' : '#e2383f', p[0], p[1], 5); }
+function medidor(c) { if (ang <= .05 || caiu > 0) return; const y = chao(x) - RODA, d = decl(x), R = 126, arco = (a, b, cor, w) => { c.strokeStyle = cor; c.lineWidth = w; c.beginPath(); c.arc(BX, y, R, d - b, d - a); c.stroke(); }; c.lineCap = 'round'; arco(0, CAI, 'rgba(22,10,38,.82)', 16); c.lineCap = 'butt'; arco(.02, .34, '#8f83a8', 9); arco(.36, .7, '#ffcf5a', 9); arco(.72, 1.29, '#4fe08c', 9); arco(1.31, CAI - .02, '#ff5a4a', 9); const a = d - ang, p = [BX + Math.cos(a) * R, y + Math.sin(a) * R]; bola(c, TINTA, p[0], p[1], 11); bola(c, '#fff', p[0], p[1], 8.4); bola(c, ang < .34 ? '#8f83a8' : ang < .72 ? '#f5a800' : ang < 1.3 ? '#14a85c' : '#e2383f', p[0], p[1], 5); }
 // poeira
 const poArte = () => arte('po', () => luz(16, '244,212,196', .75));
 function sopra(a, b, k = 1) { if (calmo || po.length > 30) return; po.push({ x: x + a - BX, b, vx: rnd(-46, 26) * k, vy: rnd(-34, -8) * k, r: rnd(7, 12) * k, t: 0 }); }
@@ -318,10 +318,10 @@ function desenha(c) {
   cena(c); for (const o of obs) objeto(c, o); if (cli && X(cli.x) < -80) cli = null; clientes(c); desenhaPo(c); bike(c); if (cao && (cao.on || cao.foi)) cachorro(c); voaPrato(c); frente(c); if (J && J.estado() !== 'inicio') medidor(c); avisos(c); if (fala) balao(c); fx.parts(c); fx.textos(c);
   if (J && J.estado() === 'jogo') { painel(c); const l = licao(); if (l) escreve(c, l[0], W / 2, Math.min(base() + 62, K.H - 116), 19, l[1]); }
 }
-var J = null, tique = 0; const aperta = () => { if (caiu > 0) return; if (!seg) { seg = true; if (ang <= .05) om = Math.max(om, 1.15); } };
+var J = null, tique = 0; let preso = false; const solta = () => { seg = preso = false; }, aperta = () => { if (caiu > 0) { preso = true; return; } if (!seg) { seg = true; if (ang <= .05) om = Math.max(om, 1.15); } };
 if (document.fonts) document.fonts.load('20px Bungee', 'AÇÍ').then(zera, () => {});
-J = K.Jogo({ id: 'grau', nome: 'Entrega no Grau', unidade: 'Gorjetas', mostra: r => 'R$ ' + r, como: 'Segure para empinar e solte para baixar. Levante a roda nos buracos, abaixe nos varais e não derrube o lanche.', novo, passo, desenha, mede: () => { const n = nitidez(); if (Math.abs(n - nit) > .04) { nit = n; zera(); } },
+J = K.Jogo({ id: 'grau', nome: 'Entrega no Grau', unidade: 'Gorjetas', mostra: r => 'R$ ' + r, como: 'Segure para empinar e solte para baixar. Levante a roda nos buracos, abaixe tudo nos varais e entregue o lanche inteiro: ele se recupera.', novo, passo, desenha, mede: () => { const n = nitidez(); if (Math.abs(n - nit) > .04) { nit = n; zera(); } },
   ocioso: dt => { t += dt; poeira(dt); if (J.estado() !== 'inicio') { v = lerp(v, 0, Math.min(1, dt * 4)); x += v * dt; rodou += v * dt / RODA; ang = Math.max(0, ang - dt * 2); return; } v = 120; rodou += dt * 6; x += dt * 120; obs = []; casa = x + 9999; ang = .86 + Math.sin(t * 1.6) * .16; },
-  hud: () => [['gorjeta', 'R$ ' + Math.floor(gorj)], ['grau', 'x' + mult]], desce: aperta, sobe: () => { seg = false; }, tecla: (k, b) => { if (k === ' ' || k === 'ArrowUp') { b ? aperta() : seg = false; return true; } } });
-J.t = () => ({ x, ang, om: om * ritmo(), lanche, gorj, ent, entregas, obs, cao, melhor, t }); J.seg = b => b ? aperta() : (seg = false);
+  hud: () => [['gorjeta', 'R$ ' + Math.floor(gorj)], ['grau', 'x' + mult]], desce: aperta, sobe: solta, tecla: (k, b) => { if (k === ' ' || k === 'ArrowUp') { b ? aperta() : solta(); return true; } } });
+J.t = () => ({ x, ang, om: om * ritmo(), lanche, gorj, ent, entregas, obs, cao, melhor, t }); J.seg = b => b ? aperta() : solta();
 })();

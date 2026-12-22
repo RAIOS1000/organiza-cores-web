@@ -15,10 +15,10 @@ const MURAIS = [
   { nome: 'Pôr do sol na baía', partes: [['Bondinho', 420, 235], ['Morro', 690, 350], ['Veleiro', 230, 600], ['Coqueiro', 880, 640], ['Calçadão', 480, 900]] },
 ];
 const RAIO = 3; // raio de cada parte, em quadras do mapa
-let zoom = 1, venceu = false, mostra = 0, dono, rastro, visto, fresco, fila = [], ag, tempo, vidas, mural, pintado = -1, t, dedo, itens, cidade, arte, tela, mini, miniT = 0, nivel, cam, ranking, partes, fechou, perigo, quem, bate, relogio, avisoFim, forca, comecou, dicaT, tregua; // tregua: segundos em que os rivais não caçam (começo da partida e logo depois de perder uma lata)
+let zoom = 1, venceu = false, mostra = 0, dono, rastro, visto, fresco, fila = [], ag, tempo, vidas, mural, pintado = -1, t, dedo, itens, cidade, arte, tela, mini, miniT = 0, nivel, cam, ranking, partes, fechou, perigo, quem, bate, relogio, avisoFim, forca, comecou, dicaT, perdoes = 0, tregua; // tregua: segundos em que os rivais não caçam (começo da partida e logo depois de perder uma lata)
 const nova = (l = L) => { const c = document.createElement('canvas'); c.width = c.height = l; return c; };
 function novo() {
-  nivel = le('bairro.nivel', 0); mural = nivel % MURAIS.length; forca = le('bairro.forca', Math.min(3, nivel) || .5); comecou = false; dicaT = 0; tregua = 12;
+  nivel = le('bairro.nivel', 0); mural = nivel % MURAIS.length; forca = le('bairro.forca', Math.min(3, nivel) || .5); comecou = false; dicaT = 0; perdoes = 0; tregua = 12;
   if (!cidade) { cidade = nova(); arte = nova(); tela = nova(); mini = nova(N * 4); GRAF.length || grafites(); }
   if (pintado !== mural) { pintado = mural; const c = cidade.getContext('2d'), a = arte.getContext('2d'); c.save(); pintaCidade(c); c.restore(); a.save(); pintaMural(a, mural); a.restore(); acabamento(a); c.save(); esboco(c); c.restore(); }
   tela.getContext('2d').drawImage(cidade, 0, 0);
@@ -71,8 +71,10 @@ function anda(a, dt) {
     a.de = [a.x, a.y]; a.x = x; a.y = y; a.k = Math.min(.9, a.k - 1); a.bateu = 0;
   }
   a.px = lerp(a.de[0], a.x, clamp(a.k, 0, 1)); a.py = lerp(a.de[1], a.y, clamp(a.k, 0, 1));
-  if (!a.bateu && a.k > .45) { a.bateu = 1; const r = rastro[id(a.x, a.y)]; if (r) morre(ag[r], a); } // o corte vale quando o desenho encosta
+  if (!a.bateu && a.k > .45) { a.bateu = 1; const r = rastro[id(a.x, a.y)]; if (r && !(r === a.n && perdoa())) morre(ag[r], a); } // o corte vale quando o desenho encosta
 }
+// no começo, tropeçar no próprio rastro só avisa (duas vezes por partida)
+function perdoa() { if (forca >= 1 || perdoes >= 2) return false; perdoes++; fx.texto(W / 2, K.H * .36, 'Cuidado com o seu rastro!', '#ffe14a', 20); som.nota(300, .14, .14, 'square', 220); return true; }
 function chegou(a) { const i = id(a.x, a.y); if (dono[i] === a.n) { if (a.traco.length) fecha(a); } else if (rastro[i] !== a.n) { if (rastro[i]) morre(ag[rastro[i]], a); rastro[i] = a.n; a.traco.push(i); if (a.n === 1) som.chia(2600 + a.traco.length * 60, .03, .05); } const q = itens.findIndex(o => o.x === a.x && o.y === a.y); if (q >= 0) { itens.splice(q, 1); a.turbo = 4; pinga(); if (a.n === 1) { som.ponto(9); fx.texto(W / 2, K.H * .4, 'Turbo!', '#ffe14a', 26); } } }
 // rival chegando no seu rastro: aviso que cresce com a proximidade
 function vigia(dt) {
@@ -90,7 +92,7 @@ function passo(dt) {
   if (tempo < 10 && Math.ceil(tempo) !== avisoFim) { avisoFim = Math.ceil(tempo); if (avisoFim === 10) fx.texto(W / 2, K.H * .3, 'Últimos 10 segundos!', '#ffe14a', 22); if (avisoFim) som.nota(740, .07, .12, 'sine'); }
   if (tempo <= 0) { tempo = 0; conta(); const l = ranking.indexOf(e) + 1; venceu = l === 1; resultado(venceu); J.fim(pct(e), l === 1 ? `Você venceu! O mural “${MURAIS[mural].nome}” fica no bairro.` + sobre() : `Você ficou em ${l}º lugar. ${NOMES[ranking[0].n]} pintou ${pct(ranking[0])}%.` + sobre()); }
 }
-const sobre = () => ` Partes reveladas: ${feitas()}\u00a0de\u00a0${partes.length}.`;
+const sobre = () => !feitas() ? '' : ` Partes reveladas: ${feitas()}\u00a0de\u00a0${partes.length}.`;
 function resultado(v) { if (v) grava('bairro.nivel', nivel + 1); grava('bairro.forca', clamp(forca + (v ? 1 : -1), -1, 8)); }
 // ---------- tinta sobre a maquete ----------
 const acaso = (a, b = 0, s = 0) => { let h = Math.imul(a + 11, 374761393) + Math.imul(b + 7, 668265263) + Math.imul(s + 3, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
@@ -337,7 +339,7 @@ function boneco(c, x, y, a) {
   if (a === quem && perigo > .3) { c.fillStyle = '#fff'; c.strokeStyle = '#c3203c'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 50, 12, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#c3203c'; c.beginPath(); c.roundRect(x - 2, y - 57, 4, 8.5, 2); c.arc(x, y - 44.6, 2.3, 0, 7); c.fill(); }
 }
 var J = null; const vira = d => { const e = ag[1], q = e.viradas; if (e.morto) return; if (e.parado) { e.viradas = [d]; return; } if (d === (q.length ? q[q.length - 1] : e.dir)) return; q.length > 1 ? q[1] = d : q.push(d); };
-J = K.Jogo({ id: 'bairro', fimBaixo: true, nome: 'Pinta o Bairro', unidade: 'Do bairro pintado', mostra: r => r + '%', como: 'Saia da sua área, dê a volta e feche o caminho: tudo dentro vira mural. Quem pintar mais em 2 minutos vence. Não deixe cruzarem seu rastro!', novo: () => { novo(); ag[1].parado = 1; }, passo, desenha, mede, ocioso: dt => { t += dt; },
+J = K.Jogo({ id: 'bairro', fimBaixo: true, nome: 'Pinta o Bairro', unidade: 'Do bairro pintado', mostra: r => r + '%', como: 'Saia da sua área, dê a volta e feche o caminho: tudo dentro vira mural. Quem pintar mais vence. Se alguém cruzar seu rastro, até você, lá se vai uma das 3 latas.', novo: () => { novo(); ag[1].parado = 1; }, passo, desenha, mede, ocioso: dt => { t += dt; },
   hud: () => [['tempo', Math.ceil(tempo)], ['seu', parte(ag[1]).replace('<', '&lt;')], [vidas === 1 ? 'lata' : 'latas', vidas]],
   desce: (x, y) => { dedo = [x, y]; }, move: (x, y) => { if (!dedo) return; const dx = x - dedo[0], dy = y - dedo[1]; if (Math.hypot(dx, dy) < 16) return; vira(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3)); dedo = [x, y]; }, sobe: () => { dedo = null; },
   tecla: (k, b) => { const d = { ArrowRight: 0, ArrowDown: 1, ArrowLeft: 2, ArrowUp: 3 }[k]; if (b && d !== undefined) { vira(d); return true; } } });

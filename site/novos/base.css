@@ -9,20 +9,20 @@ button:active,a.bt:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .sec{background:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:none!important}
 #hud{position:absolute;z-index:3;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;gap:8px;align-items:center;pointer-events:none}
-#hud .ic{pointer-events:auto;width:46px;height:46px;min-height:46px;padding:0;border-radius:12px;background:rgba(10,14,30,.62);box-shadow:none;color:#fff;flex:none}
+#hud .ic{pointer-events:auto;width:46px;height:46px;min-height:46px;padding:0;border-radius:12px;background:rgba(10,14,30,.8);box-shadow:none;color:#fff;flex:none}
 #hud .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #hud .val{flex:1;display:flex;justify-content:center;gap:8px;min-width:0}
-#hud .val span{background:rgba(10,14,30,.62);border-radius:12px;padding:5px 12px;font-weight:700;font-size:20px;line-height:1.05;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hud .val span{background:rgba(10,14,30,.8);border-radius:12px;padding:5px 12px;font-weight:700;font-size:20px;line-height:1.05;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 #hud .val small{display:block;font-size:13px;font-weight:500;opacity:.92}
 #tela{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 20px calc(env(safe-area-inset-bottom) + 22px);background:linear-gradient(transparent 0,rgba(9,12,28,.1) 30%,rgba(9,12,28,.88) 62%)}
 #tela[hidden]{display:none}
 #tela.cheia{background:rgba(9,12,28,.8);justify-content:center}
 #tela h1{font:400 clamp(38px,12.5vw,54px)/.95 Bungee,Gabarito,sans-serif;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.4);margin-bottom:12px;text-wrap:balance}
-#palco.larga #tela h1{font-size:54px}
+#palco.larga #tela h1{font-size:min(54px,14cqw)}
 #tela .placar{font:400 60px/1 Bungee,sans-serif;color:var(--acento,#ffd23e);margin:2px 0 4px}
 #tela p{font-size:19px;margin-bottom:10px;text-wrap:pretty}
 #tela .rec{font-weight:700}
-#tela .fila{display:flex;gap:10px;margin-top:10px}#tela .fila>*{flex:1}
+#tela .fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}#tela .fila>*{flex:1;min-width:0}
 @media (max-height:560px){#tela h1{font-size:34px}#tela p{font-size:16px;margin-bottom:6px}}
 #palco{container-type:inline-size}
 @container (max-width:370px){#hud{gap:4px;padding-left:6px;padding-right:6px}#hud .val{gap:4px}#hud .val span{font-size:16px;padding:6px 6px}#hud .val small{font-size:12px}#hud .ic{width:40px;height:44px}}
