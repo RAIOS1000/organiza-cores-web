@@ -1,7 +1,7 @@
 {
  "name": "Junta Fruta",
  "short_name": "Junta Fruta",
- "description": "Junte as frutas iguais no caixote e atenda os fregueses da feira.",
+ "description": "Corra no ritmo da música com as frutas do Brasil ou junte frutas iguais no caixote da feira.",
  "lang": "pt-BR", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
  "background_color": "#2b8fd0", "theme_color": "#d6283b",
  "icons": [

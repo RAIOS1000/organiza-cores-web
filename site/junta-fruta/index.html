@@ -8,7 +8,7 @@ if(localStorage.getItem(M)!==v&&a!==v){if((a===null&&doAntigo)||confirm("Trazer 
 var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.replaceState(null,"",location.pathname+location.search+h)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#d6283b">
-<meta name="description" content="Solte as frutas no caixote, junte as iguais e atenda os fregueses da feira. Passatempo para todas as idades.">
+<meta name="description" content="Corra no ritmo da música com as frutas do Brasil em 50 fases de um toque só, ou junte frutas iguais no caixote da feira. Para todas as idades.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Junta Fruta">
 <title>Junta Fruta</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -48,7 +48,7 @@ var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.
 
 <main id="fuga" hidden>
   <canvas id="pista" aria-label="Corrida das frutas. Toque para pular."></canvas>
-  <header><div class="placaF"><b id="nomeF"></b><span><i class="mo"></i><em id="moF">0</em><i class="ig"></i><em id="iguF"></em><i class="pi"></i><em id="piF"></em></span></div><button class="redondo" id="bPausaF" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div id="progF"><i></i></div></header>
+  <header><div class="placaF"><b id="nomeF"></b><span><i class="mo"></i><em id="moF">0</em><i class="ig"></i><em id="iguF"></em><i class="pi"></i><em id="piF"></em></span></div><button class="redondo" id="bPausaF" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div id="progF"><i></i><u hidden></u></div></header>
   <div id="pergunta" role="status" hidden></div><div id="avisoF" role="status" hidden></div>
   <button class="medio" id="bPula" hidden><b>Pular esta fase</b></button>
 </main>

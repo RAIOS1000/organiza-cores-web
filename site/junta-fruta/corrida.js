@@ -1,27 +1,45 @@
 // A Grande Fuga: tela, desenhos, mapa e toques. As regras ficam em fuga.js.
 (function () {
 'use strict';
-const F = Fuga, C = F.C, $ = id => document.getElementById(id), TAU = Math.PI * 2, cv = $('pista'), c = cv.getContext('2d'), INK = '#2a1636';
-const SV = () => JF.SV; const fug = () => SV().fuga || (SV().fuga = { aberta: 0, est: {}, dicas: {}, hist: 0 });
+const F = Fuga, C = F.C, $ = id => document.getElementById(id), TAU = Math.PI * 2, cv = $('pista'), c = cv.getContext('2d', { alpha: false }), INK = '#2a1636';
+const SV = () => JF.SV; const fug = () => { const s = SV(); if (!s.fuga || !s.fuga.est || !s.fuga.dicas) s.fuga = { aberta: 0, est: {}, dicas: {}, hist: 0, ...s.fuga }; s.fuga.aberta = Math.max(0, Math.min(F.TOTAL, s.fuga.aberta | 0)); return s.fuga; };
 const calmo = () => SV().op.calmo;
-let J = null, on = false, k = 0, W = 0, H = 0, d = 1, S = 1, VW = 410, CH = 0, fundo = null, tile = null, ant = 0, sobra = 0, esp = 0, morreEm = 0, fimEm = 0, trem = 0, giro = 0, part = [], txt = [], quedas = 0, parada = null, rasto = [], ardidas = [], arde = 0, liq = -120, amassa = 0, viuPorta = -1;
+let peso = 0, pesoFixo = false, soma = 0, medidos = 0, antesDe = 0;   // peso sobe quando o aparelho não dá conta, e a tela fica mais leve
+let camY = 0, ceuV = 0, dedo = null, passouMelhor = false;
+let J = null, on = false, k = 0, W = 0, H = 0, d = 1, S = 1, VW = 410, CH = 0, fundo = null, tile = null, ant = 0, sobra = 0, esp = 0, morreEm = 0, fimEm = 0, trem = 0, giro = 0, part = [], txt = [], quedas = 0, parada = null, rasto = [], ardidas = [], arde = 0, liq = -120, amassa = 0, viuPorta = -1, solo = null, longe = null, congela = 0, vira = 0, viraV = 0, noRitmo = 0, aneis = [], zoom = 1, lugarX = 0, chegou = 0, brilho = 0;
 
 // ---------- cores de cada lugar
+// ceu: cor que cobre o fundo no começo, no meio e no fim da fase (o dia passa enquanto a frutinha corre)
 const LUGAR = [
-  { chao: '#8d6a4a', topo: '#c99a63', buraco: '#3a2a3a', veu: 'rgba(255,255,255,.28)', cx: ['#d99a4e', '#9a5f28'] },
-  { chao: '#e2c184', topo: '#fff0c9', buraco: '#1286ad', agua: 1, veu: 'rgba(255,255,255,.28)', cx: ['#f4f7fa', '#3b84b5'] },
-  { chao: '#8f5068', topo: '#e0a08c', buraco: '#4b2340', veu: 'rgba(255,240,225,.3)', cx: ['#f0b13a', '#a3402c'] },
-  { chao: '#5b4327', topo: '#5fae4a', buraco: '#123f45', agua: 1, veu: 'rgba(225,255,230,.2)', cx: ['#a87343', '#5d3a1c'] },
-  { chao: '#5a3554', topo: '#d08b5a', buraco: '#1b0f2c', veu: 'rgba(120,90,190,.18)', cx: ['#f0cb58', '#a97a1c'] },
+  { chao: '#7a5540', escuro: '#5b3c30', topo: '#dba566', luz: '#ffd98a', buraco: '#2c1d28', veu: 'rgba(255,255,255,.04)', cx: ['#d99a4e', '#9a5f28'], ceu: [[[70, 150, 230, 0], [255, 214, 140, 0]], [[250, 170, 90, .35], [255, 190, 90, .4]], [[110, 40, 120, .7], [255, 120, 80, .5]]], ar: ['#fff3c9', '#ffd98a'], morro: ['#86b9ad', '#5f9d93'] },
+  { chao: '#d3a865', escuro: '#b98a4c', topo: '#fff0c9', luz: '#ffffff', buraco: '#0f7ba3', agua: 1, veu: 'rgba(255,255,255,.04)', cx: ['#f4f7fa', '#3b84b5'], ceu: [[[40, 150, 230, 0], [255, 255, 255, 0]], [[70, 120, 220, .45], [255, 176, 120, .5]], [[92, 40, 140, .8], [255, 110, 100, .62]]], ar: ['#ffffff', '#d6f4ff'], morro: ['#4c9aa0', '#3b7f8c'] },
+  { chao: '#6d3a5c', escuro: '#542a49', topo: '#e8a48e', luz: '#ffd6a8', buraco: '#321330', veu: 'rgba(255,240,225,.05)', cx: ['#f0b13a', '#a3402c'], ceu: [[[255, 190, 150, .06], [255, 220, 170, .06]], [[190, 60, 140, .5], [255, 140, 90, .35]], [[30, 18, 84, .82], [170, 50, 130, .5]]], ar: ['#ffd21f', '#ff6f91', '#4fd0c0', '#ffffff'], morro: ['#c97a92', '#a85a80'] },
+  { chao: '#3f3a26', escuro: '#2d2b1c', topo: '#5fae4a', luz: '#c6ff8a', buraco: '#0d3a42', agua: 1, veu: 'rgba(225,255,230,.08)', cx: ['#a87343', '#5d3a1c'], ceu: [[[255, 240, 160, 0], [255, 240, 160, 0]], [[20, 110, 110, .45], [250, 190, 80, .25]], [[6, 24, 62, .84], [10, 90, 90, .5]]], ar: ['#e6ff7a', '#fff6a0'], morro: ['#2f7f63', '#246852'] },
+  { chao: '#4b2a50', escuro: '#371d3e', topo: '#e09a5e', luz: '#ffd98a', buraco: '#150a24', veu: 'rgba(120,90,190,.1)', cx: ['#f0cb58', '#a97a1c'], ceu: [[[30, 16, 80, .15], [90, 40, 110, .1]], [[70, 20, 100, .4], [220, 90, 60, .3]], [[90, 40, 130, .5], [255, 140, 60, .5]]], ar: ['#ffb347', '#ff7a2e', '#ffe28a'], morro: ['#4a3470', '#38275a'] },
 ];
 function mede() {
-  const b = $('fuga').getBoundingClientRect(); W = b.width; H = b.height; if (!W) return; d = Math.min(2.5, devicePixelRatio || 1); cv.width = W * d; cv.height = H * d;
-  S = Math.min(W / 410, H / 400); VW = W / S; if (VW > 780) { S = W / 780; VW = 780; } CH = Math.min(H - 70 * S, Math.max(H * .66, 300 * S)); Arte.limpaSprites(); pintaFundo();
+  const b = $('fuga').getBoundingClientRect(); W = b.width; H = b.height; if (!W) return; d = Math.min([2, 1.5, 1][peso], devicePixelRatio || 1); cv.width = W * d; cv.height = H * d;
+  S = Math.min(W / 410, H / 400); VW = W / S; if (VW > 780) { S = W / 780; VW = 780; } CH = Math.min(H - 70 * S, Math.max(H * .7, 300 * S)); Arte.limpaSprites(); pintaFundo();
 }
 function pintaFundo() {
-  const w = J ? J.f.w : 0; fundo = document.createElement('canvas'); fundo.width = W * d; fundo.height = H * d; const g = fundo.getContext('2d'); g.scale(d, d); Arte.cena(g, W, CH / .8, F.MUNDOS[w].id); g.fillStyle = LUGAR[w].veu; g.fillRect(0, 0, W, H);
+  const w = J ? J.f.w : 0; fundo = document.createElement('canvas'); fundo.width = W * d; fundo.height = H * d; const g = fundo.getContext('2d'); g.scale(d, d); Arte.cena(g, W, CH / .8, F.MUNDOS[w].id, true); g.fillStyle = LUGAR[w].veu; g.fillRect(0, 0, W, H);
   tile = document.createElement('canvas'); const e = S * d; tile.width = Math.round(600 * e); tile.height = Math.round(230 * e); const t = tile.getContext('2d'); t.scale(e, e); t.translate(0, 230); decor(t, w); tile.L = 600;
+  longe = document.createElement('canvas'); longe.width = Math.round(900 * e); longe.height = Math.round(260 * e); const m = longe.getContext('2d'); m.scale(e, e); morros(m, LUGAR[w].morro);
+  const pr = Math.ceil((H + 40) / S - CH / S) + 4; solo = document.createElement('canvas'); solo.width = Math.round(640 * e); solo.height = Math.max(8, Math.round(pr * e)); solo.ex = solo.width / 640; const z = solo.getContext('2d'); z.scale(solo.ex, solo.ex); subsolo(z, w, pr, LUGAR[w]); solo.tinta = c.createPattern(solo, 'repeat');
 }
+function morros(g, k) {                        // o horizonte: duas serras que se repetem sem emenda
+  [[k[0], 120, 46, 2, .4], [k[1], 76, 30, 3, 1.7]].forEach(([cor, h, a, q, f], i) => { g.globalAlpha = i ? .8 : .6; g.fillStyle = cor; g.beginPath(); g.moveTo(0, 260); for (let x = 0; x <= 900; x += 10) { const u = x / 900 * TAU; g.lineTo(x, 260 - h - Math.sin(u * q + f) * a - Math.sin(u * (q + 3) + f * 2) * a * .4); } g.lineTo(900, 260); g.fill(); }); g.globalAlpha = 1;
+}
+function subsolo(g, w, h, L) {                 // o que se vê embaixo da pista: um desenho por lugar, repetido a cada compasso (640)
+  g.fillStyle = L.chao; g.fillRect(0, 0, 640, h); g.fillStyle = L.escuro; g.strokeStyle = L.escuro; g.lineWidth = 4; g.lineCap = 'round';
+  if (w === 0) for (let y = 78, l = 0; y < h; y += 34, l++) for (let x = -40; x < 640; x += 80) { g.beginPath(); g.roundRect(x + (l % 2) * 40 + 4, y + 4, 72, 26, 9); g.fill(); }
+  else if (w === 1) for (let y = 96; y < h + 40; y += 46) { g.beginPath(); for (let x = 0; x <= 640; x += 8) g[x ? 'lineTo' : 'moveTo'](x, y + Math.sin(x / 640 * TAU * 4) * 15); for (let x = 640; x >= 0; x -= 8) g.lineTo(x, y + 17 + Math.sin(x / 640 * TAU * 4) * 15); g.fill(); }
+  else if (w === 2) for (let y = 78; y < h; y += 64) for (let x = 0; x < 640; x += 64) { g.strokeRect(x, y, 64, 64); g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + TAU / 8; g.ellipse(x + 32 + Math.cos(a) * 14, y + 32 + Math.sin(a) * 14, 13, 6, a, 0, TAU); g.closePath(); } g.fill(); for (const [a, b] of [[0, 0], [64, 0], [0, 64], [64, 64]]) { g.beginPath(); g.arc(x + a, y + b, 11, 0, TAU); g.fill(); } }
+  else if (w === 3) for (let i = 0; i < 10; i++) { const x = i * 64 + 20; g.lineWidth = 9 - i % 3 * 2; g.beginPath(); g.moveTo(x, 60); g.bezierCurveTo(x + 24, 100, x - 34, 130, x + (i % 2 ? 26 : -18), h + 10); g.moveTo(x + 2, 104); g.quadraticCurveTo(x + 30, 118, x + 36, 156); g.stroke(); }
+  else for (let y = 78, l = 0; y < h; y += 40, l++) for (let x = 0, q = 0; x < 640; x += 40, q++) { if ((q + l) % 2) { g.fillRect(x, y, 40, 40); continue; } g.beginPath(); for (let i = 0; i < 5; i++) { const a = i * TAU / 5; g.moveTo(x + 20, y + 20); g.arc(x + 20 + Math.cos(a) * 7, y + 20 + Math.sin(a) * 7, 5.5, 0, TAU); } g.fill(); }
+}
+// quanto a batucada bate em cada casa da pista (0 a 1): é a partitura desenhada no chão
+function forca(q) { if (q < 0) return 0; const M = Som._MUSICAS[J.f.w], s = q % 16; return Math.max((+M.bumbo[s] || 0), (+M.caixa[s] || 0) * .8, (+M.harm[s] || 0) * .6) / 9; }
 function decor(t, w) {                         // o que passa devagar atrás da pista
   const r = (x, y, a, b, k) => { t.fillStyle = k; t.fillRect(x, y, a, b); };
   t.globalAlpha = .8;
@@ -96,14 +114,46 @@ function liquid(g, x, b, t, dorme) {            // o vilão
 const X0 = () => VW > 600 ? 170 : J && J.f.chefe ? 112 : 78;
 function desenha(t) {
   c.setTransform(d, 0, 0, d, 0, 0); c.drawImage(fundo, 0, 0, W, H); if (!J) return; const f = J.f, w = f.w, Lg = LUGAR[w];
-  let ty = 0; if (trem > 0 && !calmo()) ty = Math.sin(t / 14) * trem; c.translate(0, ty);
-  const cam = J.x - X0(), b = CH / S; c.scale(S, S);
-  { const tw = tile.L, o = -(((cam * .3) % tw) + tw) % tw; for (let x = o; x < VW; x += tw) c.drawImage(tile, x, b - 230, tw + .6, 230); }
+  const parado = calmo(), tempo = J.x / 160, bate = parado ? 0 : Math.pow(1 - (((tempo % 1) + 1) % 1), 3) * (on && !J.morto && !parada ? 1 : 0);
+  const cam = J.x - X0(), b = CH / S, avanco = ceuV, alvoCeu = f.dia ? 1 - Math.abs(((J.x / 9000) % 2) - 1) : J.passou ? .62 + .38 * Math.min(1, (J.x - f.marco) / (f.fim - f.marco)) : .42 * Math.max(0, J.x / Math.min(f.marco, f.fim));
+  ceuV += (alvoCeu - ceuV) * (parado ? 1 : .05);
+  { // o sol desce e a lua sobe; no São João a noite termina em sol nascendo
+    const noite = w === 4, u = Math.min(W, H) / 390, desce = q => H * (.17 + q * .5), sol = noite ? (avanco > .55 ? desce((1 - avanco) / .45) : 0) : avanco < .62 ? desce(avanco / .62) : 0, lua = noite ? (avanco < .5 ? desce(avanco * 2) : 0) : avanco > .5 ? desce((1 - avanco) * 2) : 0;
+    if (sol) { c.fillStyle = 'rgba(255,240,170,.28)'; c.beginPath(); c.arc(W * .8, sol, 50 * u * (1 + bate * .08), 0, TAU); c.fill(); c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(W * .8, sol, 33 * u, 0, TAU); c.fill(); }
+    if (lua) { c.fillStyle = '#fff4d0'; c.beginPath(); c.arc(W * .27, lua, 25 * u, 0, TAU); c.fill(); c.fillStyle = 'rgba(190,170,190,.4)'; for (const [a, b2, q] of [[-8, -6, 5], [7, 5, 6], [5, -11, 3]]) { c.beginPath(); c.arc(W * .27 + a * u, lua + b2 * u, q * u, 0, TAU); c.fill(); } }
+  }
+  if (!parado && longe && peso < 2) { const q = 900 * S, o = -(((cam * .1 * S) % q) + q) % q; for (let x = o; x < W; x += q) c.drawImage(longe, x, CH - 250 * S, q + .6, 260 * S); }
+  { const [A, B, D] = Lg.ceu, q = avanco < .5 ? [A, B, avanco * 2] : [B, D, avanco * 2 - 1], g = c.createLinearGradient(0, 0, 0, CH); for (const n of [0, 1]) { const m = q[0][n].map((v, i) => v + (q[1][n][i] - v) * q[2]); g.addColorStop(n, `rgba(${m[0] | 0},${m[1] | 0},${m[2] | 0},${(m[3] * (parado ? .6 : 1)).toFixed(3)})`); } c.fillStyle = g; c.fillRect(0, 0, W, CH + 4); }
+  { const y0 = H < 480 ? 58 : 92, vao = 170, o = -(((cam * .16) % vao) + vao) % vao; c.lineWidth = 1.5; for (let x = o - vao; x < W + vao; x += vao) { const n0 = Math.round((x - o) / vao); c.strokeStyle = 'rgba(255,253,247,.6)'; c.beginPath(); c.moveTo(x, y0); c.quadraticCurveTo(x + vao / 2, y0 + 44, x + vao, y0); c.stroke(); for (let i = 0; i < 6; i++) { const q = (i + .5) / 6, bx = x + vao * q, by = y0 + 88 * q * (1 - q), g = parado ? 0 : Math.sin(t / 380 + i + n0) * .16 + bate * (i % 2 ? .3 : -.3); c.save(); c.translate(bx, by); c.rotate(g); c.fillStyle = ['#f7c325', '#e2566a', '#3fb383', '#5f93dc'][i % 4]; c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.lineTo(8, 21); c.lineTo(0, 13); c.lineTo(-8, 21); c.fill(); c.restore(); } } }
+  let ty = 0; if (trem > 0 && !parado) ty = Math.sin(t / 14) * trem; c.translate(0, ty); c.scale(S, S);
+  // quando a frutinha voa alto demais para a tela, a câmera sobe junto
+  { const alvo = Math.max(0, J.y + 46 - (b - 84 / S)); camY += (alvo - camY) * .18; if (camY > .5) c.translate(0, camY); }
+  if (zoom > 1.001) { c.translate(X0(), b); c.scale(zoom, zoom); c.translate(-X0(), -b); }
+  { const tw = tile.L, o = -(((cam * .3) % tw) + tw) % tw, h = 230 * (1 + bate * .018); c.globalAlpha = .92; for (let x = o; x < VW; x += tw) c.drawImage(tile, x, b - h, tw + .6, h); c.globalAlpha = 1; }
+  // o que flutua no ar de cada lugar
+  if (!parado) for (let i = 0; i < 22; i++) { const z = .35 + (i % 5) * .16, x = ((((i * 137 - cam * z * .6 + Math.sin(t / 900 + i) * 14) % (VW + 40)) + VW + 40) % (VW + 40)) - 20, dir = w === 1 || w === 3 || w === 4 ? -1 : 1, y = ((((i * 83 + dir * t * (.012 + z * .02)) % (b - 20)) + b - 20) % (b - 20)); c.globalAlpha = w === 3 || w === 4 ? .35 + .45 * Math.abs(Math.sin(t / 420 + i * 2)) : .55; c.fillStyle = Lg.ar[i % Lg.ar.length]; c.beginPath(); if (w === 2 || w === 0) { c.save(); c.translate(x, y); c.rotate(t / 500 + i); c.fillRect(-3, -2 * z - 1, 6, 3 + z * 2); c.restore(); } else { c.arc(x, y, 1.2 + z * 2.2, 0, TAU); c.fill(); } } c.globalAlpha = 1;
+  if (J.emb > 0 && !parado) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i < 9; i++) { const x = VW - ((t * .9 + i * 211) % (VW + 200)), y = 40 + (i * 97) % (b - 80); c.moveTo(x, y); c.lineTo(x + 70 + i * 6, y); } c.stroke(); }
   // chão
   const i0 = Math.floor(cam / C) - 1, i1 = i0 + Math.ceil(VW / C) + 3, prof = (H + 40) / S - b;
-  c.fillStyle = Lg.buraco; c.fillRect(0, b + 8, VW, prof);
-  if (Lg.agua) { c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = 2.4; for (let x = -((cam * 1 + (calmo() ? 0 : t / 30)) % 30); x < VW; x += 30) { c.beginPath(); c.arc(x, b + 6, 15, .4, Math.PI - .4); c.stroke(); } }
-  for (let i = i0; i < i1; i++) { if (i >= 0 && !f.chao[i]) continue; let j = i; while (j < i1 && (j < 0 || f.chao[j])) j++; const x = i * C - cam, l = (j - i) * C; c.fillStyle = Lg.chao; c.fillRect(x, b, l, prof); c.fillStyle = Lg.topo; c.fillRect(x, b, l, 11); c.fillStyle = INK; c.fillRect(x, b - 1.5, l, 3); c.fillRect(x - 1.5, b, 3, prof); c.fillRect(x + l - 1.5, b, 3, prof); c.fillStyle = 'rgba(255,255,255,.1)'; for (let q = i; q < j; q++) c.fillRect(q * C - cam + (q % 3) * 8 + 4, b + 24 + (q * 7 % 5) * 12, 18, 7); i = j - 1; }
+  c.fillStyle = Lg.buraco; c.fillRect(-20, b + 8, VW + 40, prof);
+  if (Lg.agua) { c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = 2.4; for (let x = -((cam * 1 + (parado ? 0 : t / 30)) % 30); x < VW; x += 30) { c.beginPath(); c.arc(x, b + 6, 15, .4, Math.PI - .4); c.stroke(); } }
+  for (let i = i0; i < i1; i++) {
+    if (i >= 0 && !f.chao[i]) continue; let j = i; while (j < i1 && (j < 0 || f.chao[j])) j++; const x = i * C - cam, l = (j - i) * C;
+    c.save(); c.translate(-cam, b); c.scale(1 / solo.ex, 1 / solo.ex); c.fillStyle = solo.tinta; c.fillRect(i * C * solo.ex, 0, l * solo.ex, prof * solo.ex); c.restore();
+    c.fillStyle = Lg.topo; c.fillRect(x, b, l, 11);
+    for (let q = Math.max(0, i); q < j; q++) {
+      const qx = q * C - cam, dist = J.x / C - q, forte = q % 4 === 0, aceso = dist >= 0 && dist < 5 && !J.morto ? 1 - dist / 5 : 0;
+      // a partitura: barras que acendem quando a música passa por elas
+      const h = forca(q) * 40; if (h) { c.fillStyle = aceso ? Lg.luz : Lg.escuro; c.globalAlpha = aceso ? .35 + aceso * .65 : .8; const e = aceso * 10 * (parado ? 0 : 1); c.beginPath(); c.roundRect(qx + 9, b + 64 - h - e, 22, h + e, 5); c.fill(); c.globalAlpha = 1; }
+      if (forte) { c.fillStyle = aceso ? '#fff' : Lg.luz; c.globalAlpha = aceso ? 1 : .8; c.beginPath(); c.roundRect(qx - 15, b + 2, 30, 7, 3.5); c.fill(); c.globalAlpha = 1;
+        // o anel fecha em cima da marca na hora de pular (nos dois primeiros lugares, até a pessoa pegar o jeito)
+        if (w < 2 && !f.dia && dist < 0 && dist > -7 && J.y < 60 && saltos(f).has(q)) { const z = -dist / 7; c.globalAlpha = 1 - z * .7; c.beginPath(); c.ellipse(qx, b + 5, 17 + z * 44, 6 + z * 15, 0, 0, TAU); cont('#fff', 4); c.globalAlpha = 1; } }
+    }
+    if (bate > .02) { c.fillStyle = `rgba(255,255,255,${(bate * .22).toFixed(3)})`; c.fillRect(x, b, l, 11); }
+    c.fillStyle = INK; c.fillRect(x, b - 1.5, l, 3); c.fillRect(x - 1.5, b, 3, prof); c.fillRect(x + l - 1.5, b, 3, prof); i = j - 1;
+  }
+  // até onde a pessoa já chegou
+  { const m = f.dia ? 0 : melhorDe(k); if (m && m < 100) { const x = f.fim * m / 100 - cam; if (x > -60 && x < VW + 60) { c.setLineDash([7, 7]); c.beginPath(); c.moveTo(x, b); c.lineTo(x, b - 190); cont('rgba(255,253,247,.9)', 3); c.setLineDash([]); c.font = '700 15px Atkinson,sans-serif'; c.textAlign = 'center'; const l = c.measureText('Seu melhor').width + 18; c.fillStyle = INK; c.beginPath(); c.roundRect(x - l / 2, b - 214, l, 25, 8); c.fill(); c.fillStyle = '#ffd21f'; c.fillText('Seu melhor', x, b - 196); } } }
   // marco e chegada
   bandeira(f.marco - cam, b, J.passou); chegada(f, f.fim - cam, b, t);
   const viu = J.fora;
@@ -113,12 +163,17 @@ function desenha(t) {
   const tonto = t < arde, perto = J.ganhou ? (f.chefe ? X0() - 70 : -200) : tonto ? -30 : J.n <= 0 ? X0() - 88 : f.chefe ? X0() - 100 - Math.min(5, J.n) * 13 : -120; liq += (perto - liq) * .06; if (liq > -95) liquid(c, liq, b, t, J.ganhou || tonto);
   for (const p of ardidas) { const q = 1 - p.v; pimenta(X0() + (liq - X0()) * q, b - 90 - Math.sin(q * Math.PI) * 70, t); }
   // frutinha
-  for (const p of rasto) { c.globalAlpha = p.v * .5; c.fillStyle = p.k; c.beginPath(); c.arc(p.x - cam, b - p.y, 15 * p.v, 0, TAU); c.fill(); } c.globalAlpha = 1;
-  if (!J.morto && !(J.inv > 0 && J.batidas && Math.floor(t / 70) % 2 && !calmo())) {
-    const r = 17.5 + J.n * .5, px = X0(), py = b - J.y - (r - F.R) + 1; if (J.emb > 0) { c.fillStyle = 'rgba(255,210,31,.55)'; c.beginPath(); c.arc(px, py, r + 8 + (calmo() ? 0 : Math.sin(t / 50) * 2.5), 0, TAU); c.fill(); cont('#fff', 2.5); }
-    c.save(); c.translate(px, py); const e = calmo() ? 0 : J.chao ? amassa : Math.max(-.16, Math.min(.16, J.vy / 5200)); c.scale(1 - e, 1 + e); if (J.voo) asa(w, t); Arte.veste(c, SV().roupa, r, calmo() ? 0 : t, true); Arte.fruta(c, J.n, 0, 0, r, 0, S * d, { x: .9, y: J.vy > 100 ? -.5 : 0, humor: J.n <= 0 ? 'medo' : 'alegre' }); if (!(J.voo && w === 4)) Arte.veste(c, SV().roupa, r, t);
+  if (rasto.length > 1) { const faixas = J.emb > 0 ? ['#ff5a7a', '#ffd21f', '#3fd6b0'] : [COR[J.n]], l = J.emb > 0 ? 9 : 13; c.lineCap = 'round'; faixas.forEach((k, q) => { c.strokeStyle = k; for (let i = 1; i < rasto.length; i++) { const A = rasto[i - 1], B = rasto[i], o = (q - (faixas.length - 1) / 2) * l; if (B.x - A.x > 60) continue; c.globalAlpha = B.v * (J.emb > 0 ? .85 : .4); c.lineWidth = l * (.3 + B.v * .8); c.beginPath(); c.moveTo(A.x - cam, b - A.y + o); c.lineTo(B.x - cam, b - B.y + o); c.stroke(); } }); c.globalAlpha = 1; }
+  for (const p of aneis) { const abre = p.r + Math.max(0, 1 - p.v) * p.f; c.globalAlpha = Math.min(1, p.v); c.strokeStyle = p.k; c.lineWidth = 5 * p.v + 1; c.beginPath(); c.ellipse(p.x - cam, b - p.y, abre, abre * p.e, 0, 0, TAU); c.stroke(); } c.globalAlpha = 1;
+  if (!J.morto && !(J.inv > 0 && J.batidas && Math.floor(t / 70) % 2 && !parado)) {
+    const r = 17.5 + J.n * .5, px = X0(), py = b - J.y - (r - F.R) + 1;
+    { let y = 0; if (J.temChao(J.x)) { const a = Math.max(.25, 1 - (J.y - F.R) / 220); c.fillStyle = `rgba(20,8,30,${(.28 * a).toFixed(2)})`; c.beginPath(); c.ellipse(px, b + 3, r * a, 4.5 * a, 0, 0, TAU); c.fill(); } }
+    if (J.emb > 0) { c.fillStyle = 'rgba(255,210,31,.55)'; c.beginPath(); c.arc(px, py, r + 8 + bate * 5, 0, TAU); c.fill(); cont('#fff', 2.5); }
+    c.save(); c.translate(px, py); const e = parado ? 0 : J.chao ? amassa - bate * .05 : Math.max(-.2, Math.min(.2, J.vy / 4200)); c.translate(0, J.chao ? r * e * -1 : 0); c.scale(1 - e, 1 + e); if (J.voo) asa(w, t); if (vira && !J.voo) c.rotate(vira); else if (!parado && !J.chao) c.rotate(Math.max(-.22, Math.min(.3, -J.vy / 3200)));
+    Arte.veste(c, SV().roupa, r, parado ? 0 : t, true); Arte.fruta(c, J.n, 0, 0, r, 0, S * d, { x: .9, y: J.vy > 100 ? -.5 : J.vy < -200 ? .5 : 0, humor: J.n <= 0 ? 'medo' : 'alegre' }); if (!(J.voo && w === 4)) Arte.veste(c, SV().roupa, r, t);
     c.restore(); if (J.chao) { c.fillStyle = INK; const q = giro; for (const s of [0, Math.PI]) { c.beginPath(); c.ellipse(px + Math.cos(q + s) * 8, b - (J.y - F.R) + 1 - Math.max(0, Math.sin(q + s)) * 6, 6, 3.4, 0, 0, TAU); c.fill(); } }
   }
+  if (noRitmo > 1 && !J.morto) { const x = X0(), y = b - J.y - 46 - J.n, z = Math.min(1.35, 1 + noRitmo * .02) + bate * .12; c.save(); c.translate(x, y); c.scale(z, z); c.font = '800 19px Sansita,sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.lineJoin = 'round'; c.strokeStyle = INK; c.strokeText('♪ ' + noRitmo, 0, 0); c.fillStyle = noRitmo >= 8 ? '#ffd21f' : '#fff'; c.fillText('♪ ' + noRitmo, 0, 0); c.restore(); }
   for (const p of part) { c.globalAlpha = Math.min(1, p.v * 2.5); c.fillStyle = p.k; c.beginPath(); c.arc(p.x - cam, b - p.y, p.r, 0, TAU); c.fill(); } c.globalAlpha = 1;
   c.textAlign = 'center'; c.lineJoin = 'round'; for (const p of txt) { c.globalAlpha = Math.min(1, p.v * 2.5); c.font = `800 ${p.s}px Sansita,sans-serif`; c.lineWidth = 6; c.strokeStyle = '#fffdf7'; const m = c.measureText(p.t).width / 2 + 8, x = Math.max(m, Math.min(VW - m, p.x - cam)); c.strokeText(p.t, x, b - p.y); c.fillStyle = p.k; c.fillText(p.t, x, b - p.y); } c.globalAlpha = 1;
 }
@@ -129,101 +184,139 @@ function chegada(f, x, b, t) {
   c.fillStyle = '#8a5a34'; c.fillRect(x - 4, b - 150, 8, 150); c.fillRect(x + 92, b - 150, 8, 150); for (let i = 0; i < 5; i++) { c.fillStyle = i % 2 ? '#fff6e6' : '#d6283b'; c.fillRect(x - 12 + i * 24, b - 172, 24.5, 30); c.beginPath(); c.arc(x + i * 24, b - 142, 12, 0, Math.PI); c.fill(); }
 }
 function solta(x, y, k, q, f) { if (calmo()) q = Math.min(4, q); for (let i = 0; i < q && part.length < 150; i++) { const a = Math.random() * TAU, v = (f || 170) * (.3 + Math.random()); part.push({ x, y, vx: Math.cos(a) * v + J.f.v * .5, vy: Math.sin(a) * v + 90, r: 2 + Math.random() * 3.5, v: .4 + Math.random() * .35, k: Array.isArray(k) ? k[i % k.length] : k }); } }
-function fala(t, k, s) { txt = txt.filter(p => p.v < .5); txt.push({ t, x: J.x + 40, y: J.y + 60, v: .95, k: k || '#c81e32', s: s || 24 }); }
+function fala(t, k, s, mais) { txt = txt.filter(p => p.v < .5 && p.t !== t); txt.push({ t, x: J.x + 40, y: J.y + 60 + (mais || 0), v: .95, k: k || '#c81e32', s: s || 24 }); }
 const vibra = m => { if (SV().op.vibra && navigator.vibrate) try { navigator.vibrate(m); } catch (e) {} };
 
 // ---------- dicas que param a corrida até o toque
-const DICAS = [[0, 'o', 150, 'Toque para pular. Pegue a fruta igual a você e cresça!'], [0, '#', 130, 'Segure o dedo para pular mais alto. No ar, toque de novo para o pulo duplo.'], [0, ' ', 90, ''], [2, 'x', 260, 'Fruta diferente faz você encolher. Pegue só a igual!'], [3, 'G', 330, 'O portão faz uma pergunta. Suba na tábua ou vá por baixo?'], [4, 'M', 190, 'Este toldo joga você lá no alto.'], [5, 'B', 210, 'O espremedor é bravo, mas dá para cair em cima dele.'], [10, 'F', 300, 'A sombra mostra onde o coco vai cair. Pule por cima.'], [30, 'P', 260, 'A piranha pula do buraco. Passe por cima bem na hora.'], [40, 'R', 300, 'Barril não dá para pisar. Pule!'], [9, 'p', 230, 'Pegue a pimenta! Ela arde no Liquidificador.'], [14, 'A', 130, 'Hora de voar! Segure o dedo para subir e solte para descer.']];
-function checaDica() { const D = fug().dicas; for (let i = 0; i < DICAS.length; i++) { const [q, t, dist, s] = DICAS[i]; if (D[i] || !s || k < q || !J.chao) continue; const e = J.f.E.find(e => e.t === t && !J.fora.has(e.i)); if (e && J.x > e.x - dist && J.x < e.x - 40) { D[i] = 1; JF.grava(); parada = 1; const a = $('avisoF'); a.textContent = s; const m = document.createElement('small'); m.textContent = 'Toque para continuar'; a.append(m); a.hidden = false; return true; } } return false; }
+const DICAS = [[0, 'o', 150, 'Toque para pular. Pegue a fruta igual a você e cresça!'], [0, '#', 130, 'Segure o dedo para pular mais alto. No ar, toque de novo para o pulo duplo.'], [0, ' ', 90, ''], [2, 'x', 260, 'Fruta diferente faz você encolher. Pegue só a igual!'], [3, 'G', 330, 'O portão faz uma pergunta. Suba na tábua ou vá por baixo?'], [4, 'M', 190, 'Este toldo joga você lá no alto.'], [5, 'B', 210, 'O espremedor é bravo, mas dá para cair em cima dele.'], [10, 'F', 300, 'A sombra mostra onde o coco vai cair. Pule por cima.'], [30, 'P', 260, 'A piranha pula do buraco. Passe por cima bem na hora.'], [40, 'R', 300, 'Barril não dá para pisar. Pule!'], [9, 'p', 230, 'Pegue a pimenta! Ela arde no Liquidificador.'], [14, 'A', 130, 'Hora de voar! Segure o dedo para subir e solte para descer.'], [1, '#', 190, 'O chão toca a música! Pule quando a frutinha pisar na marca clara: você cai na próxima batida.']];
+function checaDica() { const D = fug().dicas; for (let i = 0; i < DICAS.length; i++) { const [q, t, dist, s] = DICAS[i]; if (D[i] || !s || k < q || !J.chao) continue; const e = J.f.E.find(e => e.t === t && !J.fora.has(e.i)); if (e && J.x > e.x - dist && J.x < e.x - 40) { D[i] = 1; JF.grava(); parada = 1; Som.silencia(true); const a = $('avisoF'); a.textContent = s; const m = document.createElement('small'); m.textContent = 'Toque para continuar'; a.append(m); a.hidden = false; return true; } } return false; }
 
 // ---------- laço
+const recorde = () => { const f = fug(); return f.pct || (f.pct = {}); }, melhorDe = n => (fug().est[n] || 0) > 0 ? 100 : recorde()[n] || 0, porcento = () => Math.min(99, Math.floor(J.x / J.f.fim * 100));
+function musicaSegue(vel) { Som.guia(J.x, vel, J.emb > 0 || noRitmo >= 8 ? 3 : noRitmo >= 3 || J.f.chefe && J.passou ? 2 : J.passou || J.x > J.f.fim * .12 || J.f.dia ? 1 : 0, J.voo, J.n <= 0); }
+function renasce(t) {
+  morreEm = 0; J.deNovo(); liq = -120; rasto = []; aneis = []; vira = 0; noRitmo = 0; txt = []; congela = 0; Som.retoma(); barra(); if (quedas >= 6) $('bPula').hidden = false;
+  passouMelhor = J.x > J.f.fim * melhorDe(k) / 100; ceuV = J.passou ? .62 : 0; camY = 0;
+  if (chegou) { txt.push({ t: 'Tentativa ' + J.tentativas, x: J.x + 90, y: 150, v: 1.7, k: INK, s: 24 }, { t: chegou, x: J.x + 90, y: 122, v: 1.7, k: '#b34700', s: 20 }); }
+}
+// Aparelho lento: baixa a nitidez um degrau. Se não ficou mais rápido (economia de bateria a 30 quadros), volta ao que era e não mexe mais.
+function balanca() {
+  const m = soma / medidos; soma = medidos = 0;
+  if (antesDe) { if (m > antesDe * .88) { peso--; pesoFixo = true; mede(); return; } antesDe = 0; }
+  if (m > .023 && peso < 2) { antesDe = m; peso++; mede(); }
+}
 function quadro(t) {
   requestAnimationFrame(quadro); let dt = Math.min(.05, (t - ant) / 1000 || 0); ant = t; if (!J || $('fuga').hidden || !W) return;
+  if (on && !parada && dt > 0 && !pesoFixo) { soma += dt; if (++medidos >= 90) balanca(); }
+  const vel = F.andamento(J.f, J.x) * (SV().op.lento ? .8 : 1);
   if (on && !parada) {
-    if (morreEm) { if (t > morreEm) { morreEm = 0; J.deNovo(); liq = -120; rasto = []; txt = []; barra(); if (quedas >= 6) $('bPula').hidden = false; } }
-    else { sobra += dt * (SV().op.lento ? .8 : 1); let n = 0; while (sobra >= F.DT && n++ < 12 && !parada) { J.passo(); sobra -= F.DT; if (J.ev.length) eventos(t); if (checaDica()) { sobra = 0; break; } } if (n > 12) sobra = 0; }
+    if (morreEm) { if (t > morreEm) renasce(t); }
+    else if (t < congela) { /* a batida para o mundo por um instante */ }
+    else { sobra += dt * vel; let n = 0; while (sobra >= F.DT && n++ < 12 && !parada) { J.passo(); sobra -= F.DT; if (J.ev.length) eventos(t); if (checaDica()) { sobra = 0; break; } } if (n > 12) sobra = 0; if (!J.morto && !J.ganhou && !parada) musicaSegue(J.v * vel); }
     if (fimEm && t > fimEm) { fimEm = 0; J.f.dia ? fimDia() : resultado(); }
-    giro -= dt * 17; amassa += (0 - amassa) * .2; if (!calmo() && !J.morto && (J.emb > 0 || !J.chao)) rasto.push({ x: J.x, y: J.y, v: 1, k: J.emb > 0 ? '#ffd21f' : '#fffdf7' }); perguntas();
+    if (!J.f.dia && !passouMelhor && !J.morto) { const m = melhorDe(k); if (!m || m >= 100) passouMelhor = true; else if (J.x > J.f.fim * m / 100) { passouMelhor = true; fala('Novo recorde!', '#157a4a', 30, 30); Som.canta('fim', 0, J.x); aneis.push({ x: J.x, y: J.y, r: 20, f: 120, e: 1, v: 1, k: '#ffd21f' }); } }
+    giro -= dt * 17; amassa += (0 - amassa) * Math.min(1, dt * 13); if (!J.chao && viraV) { vira += viraV * dt; if (vira >= TAU) { vira = 0; viraV = 0; } } else if (J.chao) { vira = 0; viraV = 0; }
+    if (!calmo() && !J.morto) { rasto.push({ x: J.x, y: J.y, v: 1 }); if (rasto.length > 40) rasto.shift(); } perguntas();
     if (J.f.dia) { const m = metros() + ' m'; if ($('iguF').textContent !== m) $('iguF').textContent = m; }
     $('progF').firstChild.style.width = Math.min(100, J.x / J.f.fim * 100) + '%';
   }
-  for (const p of part) { p.vy -= 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.v -= dt; } part = part.filter(p => p.v > 0); for (const p of txt) { p.y += 36 * dt; p.x += J.v * dt * (J.morto ? 0 : 1); p.v -= dt; } txt = txt.filter(p => p.v > 0); for (const p of rasto) p.v -= dt * 4; rasto = rasto.filter(p => p.v > 0); for (const p of ardidas) p.v -= dt * 2.4; ardidas = ardidas.filter(p => p.v > 0); if (trem > 0) trem = Math.max(0, trem - dt * 26);
-  desenha(t);
+  zoom += ((J.emb > 0 && !calmo() ? 1.06 : 1) - zoom) * Math.min(1, dt * 5);
+  for (const p of part) { p.vy -= 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y < 4 && p.vy < 0) { p.y = 4; p.vy *= -.35; p.vx *= .6; } p.v -= dt; } part = part.filter(p => p.v > 0); for (const p of txt) { p.y += 36 * dt; p.x += J.v * vel * dt * (J.morto || !on || parada ? 0 : 1); p.v -= dt; } txt = txt.filter(p => p.v > 0); for (const p of rasto) p.v -= dt * 3.4; rasto = rasto.filter(p => p.v > 0); for (const p of aneis) p.v -= dt * 2.6; aneis = aneis.filter(p => p.v > 0); for (const p of ardidas) p.v -= dt * 2.4; ardidas = ardidas.filter(p => p.v > 0); if (trem > 0) trem = Math.max(0, trem - dt * 26);
+  // As regras andam em passos fixos; o desenho completa o pedaço que falta, para a pista deslizar sem tremer.
+  const x = J.x, y = J.y; if (on && !parada && !J.morto && !J.ganhou && t >= congela) { J.x += J.v * sobra; if (!J.chao) J.y += J.vy * sobra; } desenha(t); J.x = x; J.y = y;
 }
 function perguntas() { const e = J.f.E.find(e => e.t === 'G' && !J.fora.has(e.i) && e.x > J.x && e.x - J.x < 760), q = $('pergunta'); const i = e ? e.i : -1; if (i === viuPorta) return; viuPorta = i; q.hidden = !e; if (e) q.innerHTML = 'Passe pela fruta <b>' + (e.maior ? 'MAIOR' : 'MENOR') + '</b>'; }
 const COR = ['#5b3a78', '#e3262e', '#6dbb2c', '#ff9626', '#f7dc4a', '#f4606e', '#f59f16', '#ff8a2a', '#f0a322', '#46a03a', '#a9ad31'];
 function eventos(t) {
   const L = J.ev; J.ev = [];
   for (const e of L) switch (e.t) {
-    case 'pulou': Som.toca('pulo', e.dois); amassa = 0; if (e.dois) solta(J.x, J.y - 12, '#fff', 5, 70); break;
-    case 'pousou': amassa = -.2; break;
-    case 'mola': Som.toca('mola'); vibra(15); break;
-    case 'moeda': Som.toca('moeda'); barra(); break;
+    case 'pulou': Som.canta('pulo', e.dois ? 1 : 0, J.x); amassa = 0; viraV = 0; vira = 0;
+      if (e.dois) { solta(J.x, J.y - 12, '#fff', 6, 80); aneis.push({ x: J.x, y: J.y - 14, r: 8, f: 22, e: .4, v: .9, k: '#fff' }); if (!calmo()) viraV = 15; }
+      else {
+        const erro = Math.abs(((J.x + 80) % 160) - 80); solta(J.x - 8, 5, LUGAR[J.f.w].topo, 6, 90);
+        if (erro < 27) { noRitmo++; aneis.push({ x: J.x, y: 0, r: 14, f: 46, e: .3, v: 1, k: LUGAR[J.f.w].luz }); if (noRitmo % 4 === 0) { J.moedas += 2; Som.canta('ritmo', 0, J.x); fala(noRitmo >= 12 ? 'Que balanço!' : 'No ritmo!', '#6a1b9a', 26); barra(); } } else noRitmo = 0;
+      } break;
+    case 'triz': Som.toca('toque'); aneis.push({ x: J.x, y: J.y, r: 18, f: 20, e: 1, v: .8, k: '#fff' }); fala('Por um triz!', '#b34700', 20, 40); barra(); break;
+    case 'pousou': amassa = -.24; solta(J.x, J.y - F.R + 4, LUGAR[J.f.w].topo, 5, 80); break;
+    case 'mola': Som.toca('mola'); vibra(15); vira = 0; viraV = calmo() ? 0 : 8; aneis.push({ x: J.x, y: 18, r: 16, f: 40, e: .35, v: 1, k: '#fff' }); break;
+    case 'moeda': Som.canta('moeda', ++brilho, J.x); solta(e.x, e.y, '#ffd21f', 4, 90); barra(); break;
     case 'quebrou': Som.toca('quebra'); solta(e.x, e.y, LUGAR[J.f.w].cx, 10); trem = Math.max(trem, 3); barra(); break;
     case 'pisou': Som.toca('quebra'); Som.toca('mola'); solta(e.x, e.y, ['#ff7a2e', '#ffe2c4'], 12); fala('Toma!', '#157a4a'); barra(); break;
-    case 'cresceu': Som.toca('cresce', J.n, J.seq); solta(e.x, e.y, [COR[J.n], '#fff'], 14); vibra(10); if (J.seq === 1 || J.n === 10) fala(JF.nomes[J.n] + '!', '#157a4a'); barra(); break;
-    case 'embalo': Som.toca('dia'); fala('No embalo!', '#b34700', 30); vibra([20, 30, 20]); break;
+    case 'cresceu': Som.canta('fruta', (J.seq - 1) % 4, J.x); solta(e.x, e.y, [COR[J.n], '#fff'], 14); aneis.push({ x: e.x, y: e.y, r: 16, f: 34, e: 1, v: 1, k: COR[J.n] }); vibra(10); if (J.seq === 1 || J.n === 10) fala(JF.nomes[J.n] + '!', '#157a4a'); barra(); break;
+    case 'embalo': Som.canta('ritmo', 0, J.x); fala('No embalo!', '#b34700', 30); vibra([20, 30, 20]); break;
     case 'errada': fala('Era diferente!'); break;
     case 'portao': fala(e.certo ? 'Certo!' : 'Era a outra!', e.certo ? '#157a4a' : '#c81e32', 28); if (e.certo) { Som.toca('vende', 2); solta(J.x, J.y, ['#ffd21f', '#fff'], 12); } barra(); break;
-    case 'bateu': Som.toca('bate'); trem = 9; vibra(50); solta(J.x, J.y, COR[J.n + 1] || '#fff', 14); barra(); break;
+    case 'bateu': Som.toca('bate'); trem = 9; congela = t + (calmo() ? 0 : 55); noRitmo = 0; vibra(50); solta(J.x, J.y, COR[J.n + 1] || '#fff', 14); barra(); break;
     case 'pimenta': arde = t + 1500; ardidas.push({ v: 1 }); Som.toca('cresce', 9, 3); Som.toca('liquida'); fala(J.pim >= 5 ? 'Ardeu demais!' : 'Ardeu!', '#c81e32', 30); trem = 6; vibra(30); barra(); break;
     case 'voou': Som.toca('mola'); fala('Segure para subir!', '#157a4a', 26); break;
     case 'desceu': Som.toca('chega'); break;
-    case 'marco': Som.toca('chega'); fala('Ponto salvo!', '#157a4a', 26); JF.grava(); break;
-    case 'morreu': quedas++; Som.toca(e.por === ' ' ? 'vaiembora' : 'liquida'); vibra(90); trem = 12; solta(J.x, Math.max(10, J.y), COR[J.n], 26, 260); fala(e.por === ' ' ? 'Caiu!' : 'Virou vitamina!', '#c81e32', 30); if (J.f.dia) fimEm = t + 1100; else morreEm = t + 850; break;
-    case 'ganhou': Som.toca(J.f.chefe ? 'jaca' : 'dia'); solta(J.x, J.y + 30, ['#ffd21f', '#e2364a', '#1fa36b', '#fff'], 50, 300); fala(J.f.chefe ? 'Tirou da tomada!' : 'Escapou!', '#157a4a', 32); fimEm = t + 1200; break;
+    case 'marco': Som.toca('chega'); fala('Ponto salvo!', '#157a4a', 26); aneis.push({ x: J.x, y: 40, r: 30, f: 420, e: 1, v: 1.2, k: LUGAR[J.f.w].luz }); solta(J.x, 90, ['#1fa36b', '#ffd21f', '#fff'], 20, 220); JF.grava(); break;
+    case 'morreu': quedas++; Som.toca(e.por === ' ' ? 'vaiembora' : 'liquida'); vibra(90); trem = 12; solta(J.x, Math.max(10, J.y), COR[J.n], 26, 260); fala(e.por === ' ' ? 'Caiu!' : 'Virou vitamina!', '#c81e32', 30); Som.silencia(true); aneis.push({ x: J.x, y: Math.max(10, J.y), r: 10, f: 90, e: 1, v: 1, k: '#fff' }); chegou = '';
+      if (J.f.dia) fimEm = t + 1100; else { const P = recorde(), q = porcento(), m = melhorDe(k); morreEm = t + 480; if (q > m) { P[k] = q; chegou = m ? 'Novo recorde: ' + q + '%!' : 'Você chegou a ' + q + '%'; JF.grava(); marcaMelhor(); } else chegou = m === 100 ? 'Você chegou a ' + q + '%' : m - q <= 6 ? (m === q ? 'Empatou com o seu melhor!' : 'Faltou' + (m - q > 1 ? 'ram ' : ' ') + (m - q) + '% para o seu melhor!') : 'Seu melhor: ' + m + '%'; } break;
+    case 'ganhou': $('bPula').hidden = true; Som.silencia(false); Som.canta('fim', 0, J.x); if (J.f.chefe) Som.toca('liquida'); aneis.push({ x: J.x, y: J.y, r: 20, f: 160, e: 1, v: 1, k: '#ffd21f' }); solta(J.x, J.y + 30, ['#ffd21f', '#e2364a', '#1fa36b', '#fff'], 50, 300); fala(J.f.chefe ? 'Tirou da tomada!' : 'Escapou!', '#157a4a', 32); fimEm = t + 1200; break;
   }
 }
 function barra() { $('moF').textContent = J.moedas; if (!J.f.dia) $('iguF').textContent = J.pegos + ' de ' + J.f.iguais; $('piF').textContent = J.pim + ' de 5'; }
+const marcaMelhor = () => { const q = J.f.dia ? 0 : melhorDe(k), m = $('progF').lastChild; m.hidden = !q || q >= 99; m.style.left = q + '%'; };
+function saltos(f) {                            // batidas em que vale pular: tem perigo ou buraco logo depois
+  if (f.saltos) return f.saltos; const S = f.saltos = new Set(); for (let q = 0; q < f.chao.length; q += 4) if (f.chao[q] && (!f.chao[q + 1] || !f.chao[q + 2] || !f.chao[q + 3])) S.add(q);
+  for (const e of f.E) if ('#^FBR'.includes(e.t) && (e.y < 60 || e.t === 'F')) S.add(Math.floor((e.x - 24) / 160) * 4); return S;
+}
 const metros = () => Math.floor(Math.max(0, J.x - 60) / 40);
 
 // ---------- telas
 const some = () => { for (const t of document.querySelectorAll('.tela')) t.hidden = true; $('jogo').hidden = true; $('fuga').hidden = true; };
 function comeca(n) {
   k = n; J = new F.Corrida(k); some(); $('fuga').hidden = false; quedas = 0; morreEm = fimEm = 0; sobra = 0; part = []; txt = []; rasto = []; parada = null; liq = -120; viuPorta = -1; $('pergunta').hidden = true; $('avisoF').hidden = true; $('bPula').hidden = true; on = true;
-  const w = J.f.w, id = F.MUNDOS[w].id; $('nomeF').textContent = J.f.dia ? J.f.nome : (k + 1) + '. ' + J.f.nome; $('fuga').classList.toggle('chefe', J.f.chefe); $('fuga').classList.toggle('dia', !!J.f.dia); ardidas = []; arde = 0; $('pausaF').hidden = true; barra(); mede(); Som.clima(...{ feira: [0, .15], praia: [-2, .148], olinda: [2, .135], amazonia: [-4, .142], saojoao: [3, .125] }[id]);
+  const w = J.f.w, id = F.MUNDOS[w].id; $('nomeF').textContent = J.f.dia ? J.f.nome : (k + 1) + '. ' + J.f.nome; $('fuga').classList.toggle('chefe', J.f.chefe); $('fuga').classList.toggle('dia', !!J.f.dia); ardidas = []; arde = 0; $('pausaF').hidden = true; barra(); mede(); Som.corre(w, J.f.dia ? 0 : J.f.p, J.f.chefe, J.f.marco); camY = 0; ceuV = 0; dedo = null; passouMelhor = false; noRitmo = 0; aneis = []; vira = viraV = 0; zoom = 1; congela = 0; brilho = 0; marcaMelhor();
   document.querySelector('meta[name=theme-color]').content = Arte.CENAS.find(x => x.id === id).ceu[0];
 }
-function pausa() { if (!on || J.ganhou) return; on = false; J.larga(); $('pausaF').hidden = false; $('bVoltaF').focus({ preventScroll: true }); }
+function pausa() { if (!on || J.ganhou) return; on = false; J.larga(); Som.silencia(true); $('pausaF').hidden = false; $('bVoltaF').focus({ preventScroll: true }); }
 function abre() { const f = fug(); if (!f.hist) return historia(); comeca(Math.min(F.TOTAL - 1, f.aberta)); }
 function historia() { some(); $('historia').hidden = false; const v = $('histC'), b = v.getBoundingClientRect(), q = Math.min(2.5, devicePixelRatio || 1); v.width = b.width * q; v.height = b.height * q; const g = v.getContext('2d'); g.scale(q, q); const u = Math.min(b.width / 340, b.height / 190); g.translate(b.width / 2, b.height - 6); g.scale(u, u); liquid(g, -88, 0, 40, false); [[0, 20, 12], [1, 58, 14], [3, 100, 18], [5, 146, 22]].forEach(([n, x, r], i) => Arte.fruta(g, n, x, -r - (i % 2 ? 16 : 0), r, .15, u * q, { x: -.9, y: -.2, humor: 'medo' })); }
-function passa(n, est, moedas) { const f = fug(); f.est[n] = Math.max(f.est[n] || 0, est); if (n >= f.aberta) f.aberta = Math.min(F.TOTAL, n + 1); SV().moedas += moedas; JF.grava(); }
+function passa(n, est, moedas) { const f = fug(); if (est) recorde()[n] = 100; f.est[n] = Math.max(f.est[n] || 0, est); if (n >= f.aberta) f.aberta = Math.min(F.TOTAL, n + 1); SV().moedas += moedas; JF.grava(); }
+// o resultado ignora toques por meio segundo, para quem ainda está pulando não passar direto por ele
+function mostraRes(b) { const r = $('resF'); r.hidden = false; r.style.pointerEvents = 'none'; setTimeout(() => { r.style.pointerEvents = ''; if (!r.hidden) b.focus({ preventScroll: true }); }, 550); }
 function resultado() {
-  on = false; const e = J.estrelas(), prim = k >= fug().aberta; passa(k, e, J.moedas); $('tRes').textContent = J.f.chefe ? (k === 49 ? 'As frutas estão salvas!' : J.f.p === 9 ? F.MUNDOS[J.f.w].nome + ' vencida!' : '') : 'Escapou!';
+  Som.fimCorrida(); on = false; const e = J.estrelas(), perfeita = J.tentativas === 1 && !J.batidas; if (perfeita) (fug().cor || (fug().cor = {}))[k] = 1; const prim = k >= fug().aberta; passa(k, e, J.moedas); $('tRes').textContent = J.f.chefe ? (k === 49 ? 'As frutas estão salvas!' : J.f.p === 9 ? F.MUNDOS[J.f.w].nome + ' vencida!' : '') : 'Escapou!';
   $('resEst').innerHTML = [1, 2, 3].map(i => `<svg viewBox="0 0 24 24" class="${i <= e ? 'sim' : ''}"><path d="M12 2l3 6.7 7.3.8-5.4 4.9 1.5 7.2L12 17.9 5.6 21.6l1.5-7.2L1.700 9.500 9 8.700z"/></svg>`).join(''); $('resEst').setAttribute('aria-label', e + ' de 3 estrelas');
-  const l = [['Chegou ao fim', true], J.f.chefe ? ['Acertou ' + J.pim + ' de 5 pimentas (precisa de 4)', J.pim >= 4] : ['Pegou ' + J.pegos + ' de ' + J.f.iguais + ' frutas iguais (precisa de ' + Math.ceil(J.f.iguais * .7) + ')', J.pegos >= Math.ceil(J.f.iguais * .7)], [J.batidas ? 'Bateu ' + J.batidas + (J.batidas > 1 ? ' vezes' : ' vez') + ' (precisa de nenhuma)' : 'Não bateu em nada', !J.batidas]];
+  const l = [['Chegou ao fim', true], J.f.chefe ? ['Acertou ' + J.pim + ' de 5 pimentas (precisa de 4)', J.pim >= 4] : ['Pegou ' + J.pegos + ' de ' + J.f.iguais + ' frutas iguais (precisa de ' + Math.ceil(J.f.iguais * .7) + ')', J.pegos >= Math.ceil(J.f.iguais * .7)], [J.batidas ? 'Bateu ' + J.batidas + (J.batidas > 1 ? ' vezes' : ' vez') + ' (a estrela pede nenhuma)' : 'Nesta tentativa não bateu em nada', !J.batidas]];
   $('resLista').replaceChildren(...l.map(([t, ok]) => { const p = document.createElement('p'); p.className = ok ? 'ok' : ''; p.textContent = t; return p; }));
   const m = document.createElement('p'); m.className = 'moedas'; m.textContent = '+' + J.moedas + ' moedas'; $('resLista').append(m);
+  if (perfeita) { const p = document.createElement('p'); p.className = 'primeira'; p.textContent = 'De primeira, sem bater em nada!'; $('resLista').append(p); }
   if (J.f.chefe && prim && k < 49) { const p = document.createElement('p'); p.className = 'moedas'; p.textContent = 'O Liquidificador vai atrás de você. Próxima parada: ' + F.MUNDOS[J.f.w + 1].nome + '!'; $('resLista').append(p); } if (k === 49) { const p = document.createElement('p'); p.className = 'moedas'; p.textContent = 'O Liquidificador está fora da tomada. Volte ao mapa para buscar as 150 estrelas.'; $('resLista').append(p); }
   if (!(SV().roupas || []).length && SV().moedas >= 80) { const p = document.createElement('p'); p.className = 'moedas'; p.textContent = 'Você já pode comprar uma roupa na Loja!'; $('resLista').append(p); }
-  $('resEst').hidden = false; $('bMandaF').hidden = true; $('bProx').hidden = k >= 49; $('resF').hidden = false; $('bProx').focus({ preventScroll: true });
+  $('resEst').hidden = false; $('bMandaF').hidden = true; $('bProx').hidden = k >= 49; mostraRes($('bProx').hidden ? $('bDeNovoF') : $('bProx'));
 }
 const diaDe = () => { const f = fug(), h = JF.hoje(); if (!f.dia || f.dia.data !== h) f.dia = { data: h, m: 0 }; return f.dia; };
 function fimDia() {
-  on = false; const D = diaDe(), m = metros(), antes = D.m; if (m > antes) D.m = m; SV().moedas += J.moedas; JF.grava(); $('tRes').textContent = J.ganhou ? 'Completou o percurso!' : 'Corrida do Dia'; $('resEst').hidden = true;
+  Som.fimCorrida(); on = false; const D = diaDe(), m = metros(), antes = D.m; if (m > antes && k === 'd' + D.data) D.m = m; SV().moedas += J.moedas; JF.grava(); $('tRes').textContent = J.ganhou ? 'Completou o percurso!' : 'Corrida do Dia'; $('resEst').hidden = true;
   const g = document.createElement('div'); g.className = 'metros'; g.textContent = m.toLocaleString('pt-BR') + ' metros'; const a = [m > antes ? (antes ? 'Seu melhor de hoje! Antes eram ' + antes + ' metros.' : 'Primeira marca de hoje. Tente ir mais longe!') : 'Seu melhor de hoje é ' + antes + ' metros.', '+' + J.moedas + ' moedas. O percurso muda amanhã.'].map(t => { const p = document.createElement('p'); p.className = 'moedas'; p.textContent = t; return p; });
-  $('resLista').replaceChildren(g, ...a); $('bProx').hidden = true; $('bMandaF').hidden = false; $('resF').hidden = false; $('bDeNovoF').focus({ preventScroll: true });
+  $('resLista').replaceChildren(g, ...a); $('bProx').hidden = true; $('bMandaF').hidden = false; mostraRes($('bDeNovoF'));
 }
 function mandaDia() { const t = `Corri ${metros()} metros na Corrida do Dia do Junta Fruta. O percurso é igual para todo mundo hoje: vai mais longe?`, b = $('bMandaF').firstChild; if (navigator.share) navigator.share({ title: 'Junta Fruta', text: t, url: JF.link }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t + ' ' + JF.link).then(() => { b.textContent = 'Copiado!'; setTimeout(() => { b.textContent = 'Desafiar alguém'; }, 1600); }, () => {}); }
 function mapa() {
-  some(); J = null; on = false; $('mapa').hidden = false; const f = fug(), tot = Object.values(f.est).reduce((a, b) => a + b, 0); $('mapaTot').textContent = tot + ' de 150 estrelas';
+  Som.fimCorrida(); some(); J = null; on = false; $('mapa').hidden = false; const f = fug(), tot = Object.values(f.est).reduce((a, b) => a + b, 0); $('mapaTot').textContent = tot + ' de 150 estrelas';
   const D = diaDe(), bd = document.createElement('button'); bd.className = 'grande corridaDia'; bd.innerHTML = '<b>Corrida do Dia</b><small></small>'; bd.lastChild.textContent = D.m ? 'Seu melhor hoje: ' + D.m + ' metros' : 'Percurso novo todo dia. Até onde você vai?'; bd.onclick = () => comeca('d' + JF.hoje());
   $('mapaLista').replaceChildren(bd, ...F.MUNDOS.map((M, w) => {
     const s = document.createElement('section'), v = document.createElement('canvas'), h = document.createElement('h3'), g = document.createElement('div'); s.className = 'mundo'; v.width = 800; v.height = 200; const q = v.getContext('2d'); q.translate(0, -560); Arte.cena(q, 800, 860, M.id); const est = [...Array(10)].reduce((a, _, i) => a + (f.est[w * 10 + i] || 0), 0); h.textContent = M.nome; const sm = document.createElement('small'); sm.textContent = est + ' de 30 estrelas'; h.append(sm); g.className = 'nos';
-    for (let i = 0; i < 10; i++) { const n = w * 10 + i, b = document.createElement('button'), e = f.est[n] || 0, livre = n <= f.aberta; b.className = 'no' + (n === f.aberta ? ' atual' : '') + (i === 9 ? ' chefe' : ''); b.disabled = !livre; b.innerHTML = `<b>${n + 1}</b><span>${[1, 2, 3].map(x => `<i class="${x <= e ? 'sim' : ''}"></i>`).join('')}</span>`; b.setAttribute('aria-label', `Fase ${n + 1}, ${M.fases[i]}, ${livre ? e + ' estrelas' : 'fechada'}`); b.onclick = () => { Som.toca('toque'); comeca(n); }; g.append(b); }
+    for (let i = 0; i < 10; i++) { const n = w * 10 + i, b = document.createElement('button'), e = f.est[n] || 0, livre = n <= f.aberta; b.className = 'no' + (n === f.aberta ? ' atual' : '') + (i === 9 ? ' chefe' : '') + ((f.cor || {})[n] ? ' ouro' : ''); b.disabled = !livre; b.innerHTML = `<b>${n + 1}</b><span>${[1, 2, 3].map(x => `<i class="${x <= e ? 'sim' : ''}"></i>`).join('')}</span>`; b.setAttribute('aria-label', `Fase ${n + 1}, ${M.fases[i]}, ${livre ? e + ' estrelas' : 'fechada'}${(f.cor || {})[n] ? ', vencida de primeira' : ''}`); if (n === f.aberta && (f.pct || {})[n] && f.pct[n] < 100) { const s = document.createElement('small'); s.textContent = f.pct[n] + '%'; b.append(s); } b.onclick = () => { Som.toca('toque'); comeca(n); }; g.append(b); }
     s.append(v, h, g); return s; }));
   const a = document.querySelector('.no.atual'); if (a) a.scrollIntoView({ block: 'center' });
 }
 
 // ---------- toques
-function aperta() { Som.inicia(); if (!on) return; if (parada) { parada = null; $('avisoF').hidden = true; } if (!morreEm) J.aperta(); }
-cv.addEventListener('pointerdown', e => { e.preventDefault(); aperta(); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (J && on) J.larga(); });
-addEventListener('keydown', e => { if ($('fuga').hidden) return; if (e.key === 'Escape') return on ? pausa() : !$('pausaF').hidden && continua(); if (on && !e.repeat && (e.key === ' ' || e.key === 'ArrowUp')) { e.preventDefault(); aperta(); } });
-addEventListener('keyup', e => { if (J && on && (e.key === ' ' || e.key === 'ArrowUp')) J.larga(); });
-function continua() { $('pausaF').hidden = true; on = true; if (document.activeElement) document.activeElement.blur(); }
-$('bPausaF').onclick = pausa; $('bVoltaF').onclick = continua; $('bRecF').onclick = () => comeca(k); $('bDeNovoF').onclick = () => comeca(k); $('bProx').onclick = () => comeca(k + 1); for (const b of document.querySelectorAll('[data-mapa]')) b.onclick = mapa;
-$('bMandaF').onclick = mandaDia; $('bPula').onclick = () => { passa(k, fug().est[k] || 0, 0); if (k < 49) comeca(k + 1); else mapa(); }; $('bFugir').onclick = abre; $('bFimFuga').onclick = abre; $('bHist').onclick = () => { fug().hist = 1; JF.grava(); comeca(Math.min(49, fug().aberta)); };
+function aperta() { Som.inicia(); if (!on) return; if (parada) { parada = null; $('avisoF').hidden = true; Som.retoma(); } if (!morreEm) J.aperta(); }
+cv.addEventListener('pointerdown', e => { e.preventDefault(); dedo = e.pointerId; aperta(); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (J && on && e.pointerId === dedo) { dedo = null; J.larga(); } });
+addEventListener('keydown', e => { if ($('fuga').hidden) return; if (e.key === 'Escape') return on ? pausa() : !$('pausaF').hidden && continua(); if (on && !e.repeat && (e.key === ' ' || e.key === 'ArrowUp')) { e.preventDefault(); dedo = e.key; aperta(); } });
+addEventListener('keyup', e => { if (J && on && e.key === dedo) { dedo = null; J.larga(); } });
+function continua() { $('pausaF').hidden = true; on = true; Som.retoma(); if (document.activeElement) document.activeElement.blur(); }
+$('bPausaF').onclick = pausa; $('bVoltaF').onclick = continua; $('bRecF').onclick = () => comeca(k); $('bDeNovoF').onclick = () => comeca(J && J.f.dia ? 'd' + JF.hoje() : k); $('bProx').onclick = () => comeca(k + 1); for (const b of document.querySelectorAll('[data-mapa]')) b.onclick = mapa;
+$('bMandaF').onclick = mandaDia; $('bPula').onclick = () => {
+  const b = $('bPula'); if (!J || J.ganhou) return;
+  if (!b.dataset.certeza) { b.dataset.certeza = 1; b.firstChild.textContent = 'Toque de novo para pular'; setTimeout(() => { delete b.dataset.certeza; b.firstChild.textContent = 'Pular esta fase'; }, 3000); return; }
+  passa(k, fug().est[k] || 0, 0); if (k < 49) comeca(k + 1); else mapa(); }; $('bFugir').onclick = abre; $('bFimFuga').onclick = abre; $('bHist').onclick = () => { fug().hist = 1; JF.grava(); comeca(Math.min(49, fug().aberta)); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && on) pausa(); }); addEventListener('resize', () => { if (!$('fuga').hidden) { clearTimeout(mede.t); mede.t = setTimeout(mede, 80); } });
-window.Corre = { rotulo() { const f = fug(); return f.aberta >= 50 ? 'Todas as 50 fases vencidas' : 'Fase ' + (f.aberta + 1) + ': ' + F.MUNDOS[Math.floor(f.aberta / 10)].fases[f.aberta % 10]; }, sai() { on = false; J = null; $('fuga').hidden = true; }, voltar() { if (on) { pausa(); return true; } return false; }, comeca, mapa, pausa, get J() { return J; }, get on() { return on; }, livre() { fug().dicas = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1 }; } };
+window.Corre = { rotulo() { const f = fug(); return f.aberta >= 50 ? 'Todas as 50 fases vencidas' : 'Fase ' + (f.aberta + 1) + ': ' + F.MUNDOS[Math.floor(f.aberta / 10)].fases[f.aberta % 10]; }, sai() { Som.fimCorrida(); on = false; J = null; $('fuga').hidden = true; }, voltar() { if (on) { pausa(); return true; } return false; }, comeca, mapa, pausa, get J() { return J; }, get on() { return on; }, livre() { fug().dicas = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 }; } };
 requestAnimationFrame(quadro);
 })();

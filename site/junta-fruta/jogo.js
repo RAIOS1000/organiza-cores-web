@@ -24,7 +24,7 @@ const CHAVE = 'junta_fruta_v1';
 const NOVO = () => ({ moedas: 0, rec: 0, recCalma: 0, dia: { data: '', pts: 0, vezes: 0 }, seguidos: 0, ultimoDia: '', cenas: ['feira'], cena: 'feira', roupas: [], roupa: '', maior: -1, tut: {}, partidas: 0, salvo: {},
   op: { sons: true, musica: true, vibra: true, numeros: false, grande: false, calmo: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) } });
 let SV = NOVO();
-try { const o = JSON.parse(localStorage.getItem(CHAVE)); if (o) { const n = NOVO(); SV = Object.assign(n, o, { op: Object.assign(n.op, o.op) }); } } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem(CHAVE)); if (o) { const n = NOVO(); SV = Object.assign(n, o, { op: Object.assign(n.op, o.op) }); if (!Arte.CENAS.some(c => c.id === SV.cena)) SV.cena = 'feira'; } } catch (e) {}
 function grava() { try { localStorage.setItem(CHAVE, JSON.stringify(SV)); } catch (e) {} }
 function guardaPartida() { if (P && !P.fim && P.soltas) SV.salvo[P.modo] = P.guarda(); grava(); }
 
@@ -45,7 +45,7 @@ function pintaFundo() {
   const C = Arte.CENAS.find(x => x.id === SV.cena), r = document.documentElement.style;
   r.setProperty('--t1', C.toldo[0]); r.setProperty('--t2', C.toldo[1]);
   document.querySelector('meta[name=theme-color]').content = C.toldo[0]; document.body.style.background = C.ceu[0];
-  const cl = { feira: [0, .19], praia: [-2, .215], olinda: [2, .165], amazonia: [-4, .22], saojoao: [3, .175] }[SV.cena]; Som.clima(cl[0], cl[1]);
+  const cl = { feira: [0, .19], praia: [-2, .215], olinda: [2, .165], amazonia: [-4, .22], saojoao: [3, .175] }[SV.cena] || [0, .19]; Som.clima(cl[0], cl[1]);
 }
 function mede() {
   dpr = Math.min(2.5, devicePixelRatio || 1);
@@ -294,7 +294,7 @@ tela.addEventListener('pointermove', e => { if (!rodando) return; if (mirando ? 
 tela.addEventListener('pointerup', e => { if (!mirando || e.pointerId !== segura) return; mirando = false; if (!rodando) return; mira = xDe(e); P.solta(mira); if (P.soltas % 5 === 0) guardaPartida(); });
 tela.addEventListener('pointercancel', () => { mirando = false; });
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { for (const id of ['album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; return; } if (rodando) pausa(); else if (!$('pausa').hidden) continua(); return; }
+  if (e.key === 'Escape') { for (const id of ['album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; e.stopImmediatePropagation(); return; } if (rodando) pausa(); else if (!$('pausa').hidden) continua(); return; }
   if (!rodando || e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
   if (e.key === 'ArrowLeft') mira = P.limita(mira - 12, P.atual); else if (e.key === 'ArrowRight') mira = P.limita(mira + 12, P.atual); else if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); P.solta(mira); } else if (e.key === '1' || e.key === '2') vende(+e.key - 1);
 });
