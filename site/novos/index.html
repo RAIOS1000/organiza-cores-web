@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Cinco jogos novos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#20356b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jogos novos"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="base.css">
+<style>
+html,body{overflow:auto;height:auto;background:#20356b}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+h1{font:400 40px/.95 Bungee,sans-serif;text-transform:uppercase;margin-bottom:10px}
+main>p{font-size:18px;margin-bottom:20px;text-wrap:pretty}
+article{margin-bottom:26px}
+.jogar{display:block;position:relative;border-radius:16px;overflow:hidden;color:#fff;text-decoration:none;aspect-ratio:3/2;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.jogar img{width:100%;height:100%;object-fit:cover;display:block}
+.jogar h2{position:absolute;left:0;right:0;bottom:0;padding:54px 14px 12px;font:400 27px/1 Bungee,sans-serif;background:linear-gradient(transparent,rgba(9,12,28,.88))}
+.d{margin:12px 2px 4px}
+.nota{display:flex;align-items:center;gap:2px;font-weight:700}.nota span{flex:1}
+.nota button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center}.nota button:focus-visible{outline:3px solid #fff;border-radius:8px}
+.nota svg{width:30px;height:30px;fill:rgba(255,255,255,.2);stroke:#fff;stroke-width:1.6;stroke-linejoin:round}.nota .on svg{fill:#ffd23e;stroke:#ffd23e}
+#manda{width:100%}#ok{min-height:26px;text-align:center;margin-top:12px}
+</style></head><body><main>
+<h1>Cinco jogos novos</h1><p>São protótipos: a jogada principal já funciona, a arte e as fases ainda vão crescer. Jogue cada um e dê sua nota.</p>
+<div id="l"></div><button id="manda">Mandar minhas notas</button><p id="ok" role="status"></p></main>
+<script>
+(function(){var J=[['pipa','Rei da Pipa','Cruze a linha do rival, puxe rápido e corte.'],['capivara','Capivara Lógica','Um quebra-cabeça de pensar, com um desafio por dia.'],['falta','Falta de Craque','Risque a curva da bola e engane o goleiro.'],['grau','Entrega no Grau','Equilibre a bicicleta e salve o lanche.'],['bairro','Pinta o Bairro','Feche áreas e transforme a rua num mural.']];
+var le=function(k){try{return JSON.parse(localStorage.getItem('novos.nota.'+k))||0}catch(e){return 0}},E='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.200 6.700.8-5 4.600 1.400 6.700L12 17.400l-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></svg>',l=document.getElementById('l');
+l.innerHTML=J.map(function(j){return '<article><a class="jogar" href="'+j[0]+'.html"><img src="capa-'+j[0]+'.webp" alt="" width="780" height="520"><h2>'+j[1]+'</h2></a><p class="d">'+j[2]+'</p><div class="nota" data-j="'+j[0]+'"><span>Sua nota</span>'+[1,2,3,4,5].map(function(n){return '<button data-n="'+n+'" aria-label="'+n+' de 5 para '+j[1]+'">'+E+'</button>'}).join('')+'</div></article>'}).join('');
+function pinta(){[].forEach.call(l.querySelectorAll('.nota'),function(d){var v=le(d.dataset.j);[].forEach.call(d.querySelectorAll('button'),function(b){b.className=b.dataset.n<=v?'on':'';b.setAttribute('aria-pressed',b.dataset.n==v)})})}pinta();
+l.addEventListener('click',function(e){var b=e.target.closest('[data-n]');if(!b)return;try{localStorage.setItem('novos.nota.'+b.parentNode.dataset.j,b.dataset.n)}catch(x){}pinta()});
+document.getElementById('manda').onclick=function(){var ok=document.getElementById('ok'),f=J.filter(function(j){return le(j[0])});if(!f.length){ok.textContent='Toque nas estrelas de pelo menos um jogo primeiro.';return}var t='Minhas notas: '+f.map(function(j){return j[1]+' '+le(j[0])+' de 5'}).join(', ')+'.';if(navigator.share)navigator.share({text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){ok.textContent='Notas copiadas. Cole na nossa conversa.'},function(){ok.textContent=t});else ok.textContent=t};
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})})();
+</script></body></html>

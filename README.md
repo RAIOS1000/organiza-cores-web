@@ -11,3 +11,9 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 - `site/pack-rush/`: feito a partir do "Pack Rush 3". Loja de mentira e painel interno ficam escondidos, e os bônus saem na hora, sem anúncio simulado. O `tailwind.css` é gerado; se mudar classes no HTML, gere de novo com tailwindcss 3.4.17.
 - `site/missao-molhada/`: veio do repositório aventura-molhada---jogo (`jogo.html`), agora com recorde guardado.
 - Só com link na vitrine: Mestre do Claude (pgalsom.netlify.app/mestre-claude/), Guardiões do Espaço (site próprio, pede senha) e Uma vela contra Drácula (ondatsu.netlify.app/testar).
+
+## Protótipos dos cinco jogos novos
+
+- `site/novos/`: Rei da Pipa, Capivara Lógica, Falta de Craque, Entrega no Grau e Pinta o Bairro, com uma página para dar notas. Não aparecem na vitrine enquanto são protótipos.
+- `base.js` tem o que os jogos de ação dividem (toque, som, recorde, telas). O Capivara usa `capilogica.js` (regras e dicas) e `capifases.js`, gerado por `node ferramentas/gera-capivaras.cjs`.
+- Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
