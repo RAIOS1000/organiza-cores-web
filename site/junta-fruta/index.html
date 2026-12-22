@@ -48,7 +48,7 @@ var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.
 
 <main id="fuga" hidden>
   <canvas id="pista" aria-label="Corrida das frutas. Toque para pular."></canvas>
-  <header><div class="placaF"><b id="nomeF"></b><span><i class="mo"></i><em id="moF">0</em><i class="ig"></i><em id="iguF"></em><i class="pi"></i><em id="piF"></em></span></div><button class="redondo" id="bPausaF" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div id="progF"><i></i><u hidden></u></div></header>
+  <header><div class="placaF"><b id="nomeF"></b><span><i class="mo"></i><em id="moF">0</em><i class="ig"></i><em id="iguF"></em><i class="pi"></i><em id="piF"></em><em id="ouF" aria-hidden="true"><i></i><i></i><i></i></em></span></div><button class="redondo" id="bPausaF" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div id="progF"><i></i><u hidden></u></div></header>
   <div id="pergunta" role="status" hidden></div><div id="avisoF" role="status" hidden></div>
   <button class="medio" id="bPula" hidden><b>Pular esta fase</b></button>
 </main>
@@ -85,7 +85,7 @@ var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.
   <p class="miudo">O jogo não coleta nenhum dado. Tudo fica guardado só neste aparelho. <a href="privacidade.html">Privacidade</a></p>
   <button class="medio perigo" id="bApaga"><b>Apagar meu progresso</b></button><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
 
-<script src="regras.js"></script><script src="arte.js"></script><script src="som.js"></script><script src="fuga.js"></script><script src="jogo.js"></script><script src="corrida.js"></script>
+<script src="regras.js"></script><script src="arte.js"></script><script src="som.js"></script><script src="fuga.js"></script><script src="cenarios.js"></script><script src="jogo.js"></script><script src="corrida.js"></script>
 <script>if("serviceWorker" in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>

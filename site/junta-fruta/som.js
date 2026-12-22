@@ -132,7 +132,7 @@ function compasso(n, t, dur, nivel, voo) {
     const k = vol(M.caixa[s]) * (vira ? 1.3 : 1); if (k && (nivel > 0 || comp > 1)) { chia(veu, t, .07, k * .4, 1900); nota(veu, t, 230, .05, k * .22, 'triangle', 150); }
     if (vira && nivel > 0) nota(veu, t, 240 - (s - 8) * 14, .09, .2, 'sine', 120);
   }
-  const c = vol(M.chique[s]); if (c) chia(veu, t, .035, c * (voo ? .12 : .2), 8200);
+  const c = vol(M.chique[s]); if (c && (dur > .122 || s % 2 === 0 || nivel > 2)) chia(veu, t, .035, c * (voo ? .12 : .2), 8200);
   if (nivel > 1) { const a = vol(M.sino[s]); if (a) nota(veu, t, hz(b + 36 + altura(ac, s % 8 < 4 ? 4 : 0) % 12), .1, a * .2, 'square', 0, 3400); }
   // baixo
   const g = M.baixo[s]; if (g !== '.') { const f = hz(b - 12 + altura(ac, grau(g))); nota(veu, t, f, dur * (voo ? 5 : 2.6), .6, 'triangle', 0, 900); if (nivel > 0 && !voo) nota(veu, t, f * 2, dur * 1.6, .12, 'sawtooth', 0, 700); }

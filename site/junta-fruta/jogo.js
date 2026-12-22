@@ -22,9 +22,9 @@ const LINK = 'https://vitrine-de-jogos.netlify.app/junta-fruta/';
 // ---------- o que fica guardado no aparelho
 const CHAVE = 'junta_fruta_v1';
 const NOVO = () => ({ moedas: 0, rec: 0, recCalma: 0, dia: { data: '', pts: 0, vezes: 0 }, seguidos: 0, ultimoDia: '', cenas: ['feira'], cena: 'feira', roupas: [], roupa: '', maior: -1, tut: {}, partidas: 0, salvo: {},
-  op: { sons: true, musica: true, vibra: true, numeros: false, grande: false, calmo: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) } });
+  op: { sons: true, musica: true, vibra: true, numeros: false, grande: false, segura: true, calmo: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) } });
 let SV = NOVO();
-try { const o = JSON.parse(localStorage.getItem(CHAVE)); if (o) { const n = NOVO(); SV = Object.assign(n, o, { op: Object.assign(n.op, o.op) }); if (!Arte.CENAS.some(c => c.id === SV.cena)) SV.cena = 'feira'; } } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem(CHAVE)); if (o) { const n = NOVO(); const m = NOVO(); for (const q in m) if (o[q] == null || typeof o[q] !== typeof m[q] || Array.isArray(o[q]) !== Array.isArray(m[q])) delete o[q]; if (o.fuga) for (const q of ['ouro', 'pct']) if (typeof o.fuga[q] !== 'object') delete o.fuga[q]; SV = Object.assign(n, o, { op: Object.assign(m.op, o.op) }); if (!Arte.CENAS.some(c => c.id === SV.cena)) SV.cena = 'feira'; } } catch (e) {}
 function grava() { try { localStorage.setItem(CHAVE, JSON.stringify(SV)); } catch (e) {} }
 function guardaPartida() { if (P && !P.fim && P.soltas) SV.salvo[P.modo] = P.guarda(); grava(); }
 
@@ -261,20 +261,22 @@ function album() {
   const n = SV.maior; $('albumTexto').textContent = n >= ULTIMA ? 'Álbum completo! Agora junte duas jacas.' : 'Você já conhece ' + Math.max(3, n + 1) + ' de 11. Junte frutas para descobrir as outras.';
   $('albumLista').replaceChildren(...FRUTAS.map((f, i) => { const v = i <= n || i < 3, d = document.createElement('div'); d.className = 'carta' + (v ? '' : ' nao'); const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = v ? f[0] : 'Ainda não descoberta'; s.textContent = v ? f[1] : 'Junte duas de ' + (i - 1 <= n || i - 1 < 3 ? NOMES[i - 1].toLowerCase() : 'uma fruta menor') + '.'; t.append(b, s); d.append(Arte.icone(i, 60, v), t); return d; }));
 }
+const plural = (n, um, mais) => fmt(n) + (n === 1 ? um : mais);
+const ouros = () => Object.values((SV.fuga || {}).ouro || {}).reduce((a, v) => a + (v & 1) + (v >> 1 & 1) + (v >> 2 & 1), 0);
 function cenarios() {
   $('cenTexto').textContent = 'Você tem ' + fmt(SV.moedas) + ' moedas. Ganhe mais correndo ou vendendo frutas.';
   $('roupaLista').replaceChildren(...Arte.ROUPAS.map(C => {
-    const tem = SV.roupas.includes(C.id), usa = SV.roupa === C.id, b = document.createElement('button'); b.className = 'cen roupa' + (usa ? ' usa' : ''); const v = document.createElement('canvas'); v.width = v.height = 240; const c = v.getContext('2d'); c.translate(C.tras ? 150 : 120, 160); Arte.veste(c, C.id, 60, 0, true); Arte.fruta(c, 3, 0, 0, 60, 0, 1, { x: .5, y: 0, humor: 'alegre' }); Arte.veste(c, C.id, 60, 0);
-    const n = document.createElement('b'), s = document.createElement('span'); n.textContent = C.nome; s.textContent = usa ? 'Tirar' : tem ? 'Vestir' : SV.moedas >= C.preco ? 'Comprar por ' + fmt(C.preco) : 'Faltam ' + fmt(C.preco - SV.moedas) + ' moedas'; b.append(v, n, s); b.disabled = !tem && SV.moedas < C.preco;
-    b.onclick = () => { if (!tem) { SV.moedas -= C.preco; SV.roupas.push(C.id); Som.toca('dia'); } else Som.toca('toque'); SV.roupa = usa ? '' : C.id; grava(); cenarios(); if (!$('menu').hidden) pintaMonte(); }; return b;
+    const pode = C.ouro ? ouros() >= C.ouro : SV.moedas >= C.preco, tem = SV.roupas.includes(C.id), usa = SV.roupa === C.id, b = document.createElement('button'); b.className = 'cen roupa' + (usa ? ' usa' : ''); const v = document.createElement('canvas'); v.width = v.height = 240; const c = v.getContext('2d'); c.translate(C.tras ? 150 : 120, 160); Arte.veste(c, C.id, 60, 0, true); Arte.fruta(c, 3, 0, 0, 60, 0, 1, { x: .5, y: 0, humor: 'alegre' }); Arte.veste(c, C.id, 60, 0);
+    const n = document.createElement('b'), s = document.createElement('span'); n.textContent = C.nome; s.textContent = usa ? 'Tirar' : tem ? 'Vestir' : pode ? C.ouro ? 'Pegar o prêmio' : 'Comprar por ' + fmt(C.preco) : C.ouro ? 'Ache mais ' + plural(C.ouro - ouros(), ' moeda de ouro', ' moedas de ouro') : (C.preco - SV.moedas === 1 ? 'Falta ' : 'Faltam ') + plural(C.preco - SV.moedas, ' moeda', ' moedas'); b.append(v, n, s); b.disabled = !tem && !pode;
+    b.onclick = () => { if (!tem) { SV.moedas -= C.preco || 0; SV.roupas.push(C.id); Som.toca('dia'); } else Som.toca('toque'); SV.roupa = usa ? '' : C.id; grava(); cenarios(); if (!$('menu').hidden) pintaMonte(); }; return b;
   }));
   $('cenLista').replaceChildren(...Arte.CENAS.map(C => {
     const tem = SV.cenas.includes(C.id), usa = SV.cena === C.id, b = document.createElement('button'); b.className = 'cen' + (usa ? ' usa' : ''); const v = document.createElement('canvas'); v.width = 340; v.height = 224; const c = v.getContext('2d'); c.translate(0, -300); Arte.cena(c, 340, 600, C.id);
-    const n = document.createElement('b'), s = document.createElement('span'); n.textContent = C.nome; s.textContent = usa ? 'Em uso' : tem ? 'Usar' : SV.moedas >= C.preco ? 'Comprar por ' + fmt(C.preco) : 'Faltam ' + fmt(C.preco - SV.moedas) + ' moedas'; b.append(v, n, s); b.disabled = !tem && SV.moedas < C.preco;
+    const n = document.createElement('b'), s = document.createElement('span'); n.textContent = C.nome; s.textContent = usa ? 'Em uso' : tem ? 'Usar' : SV.moedas >= C.preco ? 'Comprar por ' + fmt(C.preco) : (C.preco - SV.moedas === 1 ? 'Falta ' : 'Faltam ') + plural(C.preco - SV.moedas, ' moeda', ' moedas'); b.append(v, n, s); b.disabled = !tem && SV.moedas < C.preco;
     b.onclick = () => { if (!tem) { SV.moedas -= C.preco; SV.cenas.push(C.id); Som.toca('dia'); } else Som.toca('toque'); SV.cena = C.id; grava(); pintaFundo(); cenarios(); }; return b;
   }));
 }
-const OPC = [['sons', 'Sons', ''], ['musica', 'Música', ''], ['vibra', 'Vibração', 'Só em celular Android'], ['numeros', 'Número nas frutas', 'Ajuda quem confunde as cores'], ['grande', 'Letras maiores', ''], ['lento', 'Corrida mais lenta', 'Deixa a Grande Fuga mais fácil'], ['calmo', 'Menos movimento', 'Sem tremor e com menos respingos']];
+const OPC = [['sons', 'Sons', ''], ['musica', 'Música', ''], ['vibra', 'Vibração', 'Só em celular Android'], ['numeros', 'Número nas frutas', 'Ajuda quem confunde as cores'], ['grande', 'Letras maiores', ''], ['segura', 'Pulo automático', 'Segure o dedo e a frutinha pula de novo assim que pousa. Vale da fase 2 em diante'], ['lento', 'Corrida mais lenta', 'Deixa a Grande Fuga mais fácil'], ['calmo', 'Menos movimento', 'Sem tremor e com menos respingos']];
 function aplica() { Som.sons(SV.op.sons); Som.musica(SV.op.musica); document.documentElement.classList.toggle('letras', SV.op.grande); document.body.classList.toggle('parado', SV.op.calmo); }
 function ajustes() {
   $('ajLista').replaceChildren(...OPC.filter(o => o[0] !== 'vibra' || navigator.vibrate).map(([k, n, s]) => { const b = document.createElement('button'); b.className = 'lig'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', SV.op[k]); const t = document.createElement('span'), x = document.createElement('b'); x.textContent = n; t.append(x); if (s) { const m = document.createElement('small'); m.textContent = s; t.append(m); } b.append(t, document.createElement('i'));

@@ -116,3 +116,7 @@ h2{font-family:Sansita;font-weight:800;font-size:1.9rem;line-height:1.05;text-al
 #resLista .primeira::before{display:none}
 @media (max-height:480px){#pergunta{top:calc(var(--sa) + 9px);left:calc(50% + 46px);padding:5px 12px 7px;font-size:.9375rem}#pergunta b{font-size:1.25rem}#avisoF{top:52%}}
 #fuga header{flex-wrap:wrap}.placaF{min-width:0;max-width:calc(100% - 64px)}#nomeF{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.placaF #ouF{display:flex;gap:3px;margin:0}.placaF #ouF i{width:13px;height:13px;background:#e6dccb;border:2px solid #b7a98f}.placaF #ouF i.sim{background:#ffc91f;border-color:#7a4c00}.placaF #ouF i[hidden]{display:none}
+#resLista .ouroL::before{background:#ffc91f;border:2px solid #7a4c00;box-sizing:border-box}
+.placaF em{white-space:nowrap}.placaF i{flex:none}.no u{display:flex;justify-content:center;gap:3px;text-decoration:none;margin-top:3px}.no u i{border-radius:2px;transform:rotate(45deg);width:7px;height:7px}.no u i.sim{background:#d99a00}
+#resF #bProx{position:sticky;bottom:0;z-index:1}
