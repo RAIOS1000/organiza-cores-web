@@ -38,13 +38,13 @@
     <div class="par tres"><button class="medio" data-jogar="dia"><b>Do Dia</b><small id="mDiaS"></small></button>
     <button class="medio" data-jogar="calma"><b>Sem Pressa</b><small>nunca perde</small></button>
     <button class="medio" data-jogar="dois"><b>De Dois</b><small>um por vez</small></button></div>
-    <nav><button data-mapa>Mapa</button><button data-abre="album">Álbum</button><button data-abre="cenarios">Cenários</button><button data-abre="ajustes">Ajustes</button></nav>
+    <nav><button data-mapa>Mapa</button><button data-abre="album">Álbum</button><button data-abre="cenarios">Loja</button><button data-abre="ajustes">Ajustes</button></nav>
   </div>
 </div>
 
 <main id="fuga" hidden>
   <canvas id="pista" aria-label="Corrida das frutas. Toque para pular."></canvas>
-  <header><div class="placaF"><b id="nomeF"></b><span><i class="mo"></i><em id="moF">0</em><i class="ig"></i><em id="iguF"></em></span></div><button class="redondo" id="bPausaF" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div id="progF"><i></i></div></header>
+  <header><div class="placaF"><b id="nomeF"></b><span><i class="mo"></i><em id="moF">0</em><i class="ig"></i><em id="iguF"></em><i class="pi"></i><em id="piF"></em></span></div><button class="redondo" id="bPausaF" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div id="progF"><i></i></div></header>
   <div id="pergunta" role="status" hidden></div><div id="avisoF" role="status" hidden></div>
   <button class="medio" id="bPula" hidden><b>Pular esta fase</b></button>
 </main>
@@ -54,7 +54,7 @@
 <div class="tela veu" id="pausaF" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tPausaF"><h2 id="tPausaF">Pausa</h2>
   <button class="grande" id="bVoltaF"><b>Continuar</b></button><button class="medio" id="bRecF"><b>Começar a fase de novo</b></button><button class="medio" data-abre="ajustes"><b>Ajustes</b></button><button class="medio" data-mapa><b>Mapa das fases</b></button></div></div>
 <div class="tela veu" id="resF" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tRes"><h2 id="tRes"></h2><div id="resEst" role="img"></div><div id="resLista"></div>
-  <button class="grande" id="bProx"><b>Próxima fase</b></button><div class="par"><button class="medio" id="bDeNovoF"><b>De novo</b></button><button class="medio" data-mapa><b>Mapa</b></button></div></div></div>
+  <button class="grande" id="bMandaF" hidden><b>Desafiar alguém</b></button><button class="grande" id="bProx"><b>Próxima fase</b></button><div class="par"><button class="medio" id="bDeNovoF"><b>De novo</b></button><button class="medio" data-mapa><b>Mapa</b></button></div></div></div>
 
 <div class="tela veu" id="pausa" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tPausa">
   <h2 id="tPausa">Pausa</h2><p>O caixote fica guardado do jeito que está.</p>
@@ -74,7 +74,7 @@
   <h2 id="tAlbum">Álbum das frutas</h2><p id="albumTexto"></p><div id="albumLista"></div><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
 
 <div class="tela veu" id="cenarios" hidden><div class="papel alto" role="dialog" aria-modal="true" aria-labelledby="tCen">
-  <h2 id="tCen">Cenários</h2><p id="cenTexto"></p><div id="cenLista"></div><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
+  <h2 id="tCen">Loja</h2><p id="cenTexto"></p><h3>Roupas para a sua fruta</h3><div id="roupaLista" class="loja"></div><h3>Cenários do caixote</h3><div id="cenLista" class="loja"></div><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
 
 <div class="tela veu" id="ajustes" hidden><div class="papel alto" role="dialog" aria-modal="true" aria-labelledby="tAj">
   <h2 id="tAj">Ajustes</h2><div id="ajLista"></div>

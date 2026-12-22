@@ -21,7 +21,7 @@ const LINK = 'https://raios1000.github.io/organiza-cores-web/junta-fruta/';
 
 // ---------- o que fica guardado no aparelho
 const CHAVE = 'junta_fruta_v1';
-const NOVO = () => ({ moedas: 0, rec: 0, recCalma: 0, dia: { data: '', pts: 0, vezes: 0 }, seguidos: 0, ultimoDia: '', cenas: ['feira'], cena: 'feira', maior: -1, tut: {}, partidas: 0, salvo: {},
+const NOVO = () => ({ moedas: 0, rec: 0, recCalma: 0, dia: { data: '', pts: 0, vezes: 0 }, seguidos: 0, ultimoDia: '', cenas: ['feira'], cena: 'feira', roupas: [], roupa: '', maior: -1, tut: {}, partidas: 0, salvo: {},
   op: { sons: true, musica: true, vibra: true, numeros: false, grande: false, calmo: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) } });
 let SV = NOVO();
 try { const o = JSON.parse(localStorage.getItem(CHAVE)); if (o) { const n = NOVO(); SV = Object.assign(n, o, { op: Object.assign(n.op, o.op) }); } } catch (e) {}
@@ -247,7 +247,8 @@ function pintaMonte() {
   const v = $('monte'), b = v.getBoundingClientRect(), d = Math.min(2.5, devicePixelRatio || 1); if (b.height < 30) { v.width = v.height = 1; return; } v.width = b.width * d; v.height = b.height * d; const c = v.getContext('2d'); c.scale(d, d);
   const u = Math.min(b.width / 330, b.height / 215); c.translate(b.width / 2, b.height - 6 * u); c.scale(u, u);
   const f = (n, x, y, r, a, h) => Arte.fruta(c, n, x, y, r, a, d * u, { x: 0, y: -.4, humor: h || 'alegre' });
-  f(9, -98, -62, 56, -.15); f(8, 102, -56, 50, .18); f(10, 0, -86, 80, .04); f(7, -58, -28, 28, -.3); f(5, 56, -26, 26, .2); f(3, 6, -20, 20, 0); f(6, -138, -20, 20, .1, ''); f(1, 32, -11, 11, 0); f(0, -24, -10, 10, 0); f(2, 143, -14, 14, 0); f(4, -104, -14, 14, .3, '');
+  const topo = SV.roupa && !['oculos', 'fone', 'capa'].includes(SV.roupa); if (topo) { c.translate(0, 0); c.scale(.8, .8); }
+  f(9, -98, -62, 56, -.15); f(8, 102, -56, 50, .18); c.save(); c.translate(0, -86); Arte.veste(c, SV.roupa, 80, 0, true); c.restore(); f(10, 0, -86, 80, .04); c.save(); c.translate(0, -86); Arte.veste(c, SV.roupa, 80, 0); c.restore(); f(7, -58, -28, 28, -.3); f(5, 56, -26, 26, .2); f(3, 6, -20, 20, 0); f(6, -138, -20, 20, .1, ''); f(1, 32, -11, 11, 0); f(0, -24, -10, 10, 0); f(2, 143, -14, 14, 0); f(4, -104, -14, 14, .3, '');
 }
 function manda() {
   const t = P.modo === 'dois' ? `Jogamos Junta Fruta: Amarelo ${fmt(P.placar[0])} x ${fmt(P.placar[1])} Azul.` : P.modo === 'dia' ? `Fiz ${fmt(P.pontos)} pontos na Feira do Dia ${diaBonito(P.chave)} do Junta Fruta. As frutas são iguais para todo mundo: faz melhor?` : `Fiz ${fmt(P.pontos)} pontos no Junta Fruta! Minha maior fruta foi ${NOMES[P.maior].toLowerCase()}. Faz melhor?`;
@@ -261,7 +262,12 @@ function album() {
   $('albumLista').replaceChildren(...FRUTAS.map((f, i) => { const v = i <= n || i < 3, d = document.createElement('div'); d.className = 'carta' + (v ? '' : ' nao'); const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = v ? f[0] : 'Ainda não descoberta'; s.textContent = v ? f[1] : 'Junte duas de ' + (i - 1 <= n || i - 1 < 3 ? NOMES[i - 1].toLowerCase() : 'uma fruta menor') + '.'; t.append(b, s); d.append(Arte.icone(i, 60, v), t); return d; }));
 }
 function cenarios() {
-  $('cenTexto').textContent = 'Você tem ' + fmt(SV.moedas) + ' moedas. Ganhe mais vendendo frutas.';
+  $('cenTexto').textContent = 'Você tem ' + fmt(SV.moedas) + ' moedas. Ganhe mais correndo ou vendendo frutas.';
+  $('roupaLista').replaceChildren(...Arte.ROUPAS.map(C => {
+    const tem = SV.roupas.includes(C.id), usa = SV.roupa === C.id, b = document.createElement('button'); b.className = 'cen roupa' + (usa ? ' usa' : ''); const v = document.createElement('canvas'); v.width = v.height = 240; const c = v.getContext('2d'); c.translate(C.tras ? 150 : 120, 160); Arte.veste(c, C.id, 60, 0, true); Arte.fruta(c, 3, 0, 0, 60, 0, 1, { x: .5, y: 0, humor: 'alegre' }); Arte.veste(c, C.id, 60, 0);
+    const n = document.createElement('b'), s = document.createElement('span'); n.textContent = C.nome; s.textContent = usa ? 'Tirar' : tem ? 'Vestir' : SV.moedas >= C.preco ? 'Comprar por ' + fmt(C.preco) : 'Faltam ' + fmt(C.preco - SV.moedas) + ' moedas'; b.append(v, n, s); b.disabled = !tem && SV.moedas < C.preco;
+    b.onclick = () => { if (!tem) { SV.moedas -= C.preco; SV.roupas.push(C.id); Som.toca('dia'); } else Som.toca('toque'); SV.roupa = usa ? '' : C.id; grava(); cenarios(); if (!$('menu').hidden) pintaMonte(); }; return b;
+  }));
   $('cenLista').replaceChildren(...Arte.CENAS.map(C => {
     const tem = SV.cenas.includes(C.id), usa = SV.cena === C.id, b = document.createElement('button'); b.className = 'cen' + (usa ? ' usa' : ''); const v = document.createElement('canvas'); v.width = 340; v.height = 224; const c = v.getContext('2d'); c.translate(0, -300); Arte.cena(c, 340, 600, C.id);
     const n = document.createElement('b'), s = document.createElement('span'); n.textContent = C.nome; s.textContent = usa ? 'Em uso' : tem ? 'Usar' : SV.moedas >= C.preco ? 'Comprar por ' + fmt(C.preco) : 'Faltam ' + fmt(C.preco - SV.moedas) + ' moedas'; b.append(v, n, s); b.disabled = !tem && SV.moedas < C.preco;
@@ -310,5 +316,5 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 aplica(); menu(); addEventListener('load', () => { if (!$('menu').hidden) menu(); }); document.fonts && document.fonts.ready.then(() => { if (!$('menu').hidden) pintaMonte(); }); requestAnimationFrame(quadro);
 // Para o aplicativo Android (botão voltar) e para os testes.
 window.jfVoltar = () => { for (const id of ['album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; return true; } if (window.Corre && Corre.voltar()) return true; if (rodando) { pausa(); return true; } if ($('menu').hidden) { menu(); return true; } return false; };
-window.JF = { get P() { return P; }, get SV() { return SV; }, abreJogo, menu, grava, nomes: NOMES, get esc() { return { esc, ox, oy }; } };
+window.JF = { get P() { return P; }, get SV() { return SV; }, abreJogo, menu, grava, hoje, link: LINK, nomes: NOMES, get esc() { return { esc, ox, oy }; } };
 })();
