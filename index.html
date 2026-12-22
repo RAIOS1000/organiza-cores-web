@@ -2,6 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script id="mudou-de-endereco">/* O jogo mora agora no Netlify. So leva para la se o endereco novo responder; sem internet, o jogo continua aqui. */
+(function(){var N="https://vitrine-de-jogos.netlify.app/organiza-cores/",K="organiza-cores-web-v1",i=new Image();i.onload=function(){var u=N+location.search,h=location.hash;try{var s=K&&localStorage.getItem(K);if(s)h=(h?h+"&":"#")+"progresso="+encodeURIComponent(btoa(unescape(encodeURIComponent(s))))}catch(e){}u+=h;
+var app=navigator.standalone||["standalone","fullscreen","minimal-ui"].some(function(d){return matchMedia("(display-mode:"+d+")").matches});
+if(!app){location.replace(u);return}
+try{if(localStorage.getItem("aviso-mudou:"+K))return}catch(e){}
+function mostra(){var d=document.createElement("div");d.setAttribute("role","status");d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483647;background:#fff;color:#1d1440;border-radius:16px;padding:16px;font:600 17px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45)";d.innerHTML='Este jogo mudou de endere\u00e7o. Aqui ele continua funcionando, mas as novidades saem no novo.<div style="display:flex;gap:10px;margin-top:12px"><a style="flex:1;text-align:center;background:#1e2a5a;color:#fff;padding:12px;border-radius:10px;text-decoration:none">Abrir o novo</a><button style="flex:1;border:0;background:#e8e6f0;color:#1d1440;padding:12px;border-radius:10px;font:inherit">Ficar aqui</button></div>';d.querySelector("a").href=u;d.querySelector("button").onclick=function(){try{localStorage.setItem("aviso-mudou:"+K,"1")}catch(e){}d.remove()};document.body.appendChild(d)}
+if(document.body)mostra();else addEventListener("DOMContentLoaded",mostra)};i.src=N.replace(/(\.app\/).*/,"$1")+"organiza-cores/icon-192.png?t="+Date.now()})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organiza Cores</title>
 <link rel="manifest" href="manifest.webmanifest">
