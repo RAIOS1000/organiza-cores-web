@@ -74,6 +74,14 @@ function Jogo(def) {
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   return G.J = J;
 }
-const K = { W, H, clamp, lerp, rnd, le, grava, som, treme, fx, escreve, Jogo, calmo, icone, acorda, mudo: v => { if (v !== undefined) { mudo = v; grava('mudo', v); } return mudo; } };
+// Desenho feito uma vez e guardado: deixa a cena rica sem pesar no celular.
+function sprite(w, h, f, e = 2) { const s = document.createElement('canvas'); s.width = Math.ceil(w * e); s.height = Math.ceil(h * e); const c = s.getContext('2d'); c.scale(e, e); f(c); s.w = w; s.h = h; return s; }
+const poe = (c, s, x, y, k = 1) => c.drawImage(s, x, y, s.w * k, s.h * k);
+const sorteio = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const degrade = (c, x0, y0, x1, y1, ...cs) => { const g = c.createLinearGradient(x0, y0, x1, y1); cs.forEach((k, i) => g.addColorStop(i / (cs.length - 1), k)); return g; };
+const luz = (r, cor, a = 1) => sprite(r * 2, r * 2, c => { const g = c.createRadialGradient(r, r, 0, r, r, r); g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(.35, `rgba(${cor},${a * .42})`); g.addColorStop(1, `rgba(${cor},0)`); c.fillStyle = g; c.fillRect(0, 0, r * 2, r * 2); }, 1);
+const nuvem = (sem, claro, escuro) => sprite(190, 84, c => { const R = sorteio(sem), b = Array.from({ length: 11 }, (_, i) => [24 + i * 14, 54 - Math.sin(i / 10 * Math.PI) * 22 * (.6 + R() * .6), 12 + Math.sin(i / 10 * Math.PI) * 16 * (.7 + R() * .5)]); c.fillStyle = escuro; b.forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y + 5, r, 0, 7); c.fill(); }); c.fillStyle = claro; b.forEach(([x, y, r]) => { c.beginPath(); c.arc(x - 1, y - 2, r * .88, 0, 7); c.fill(); }); c.globalCompositeOperation = 'destination-out'; c.fillStyle = degrade(c, 0, 56, 0, 80, 'rgba(0,0,0,0)', '#000'); c.fillRect(0, 52, 190, 32); });
+const vinheta = (c, a = .34) => { const g = c.createRadialGradient(W / 2, H * .46, H * .3, W / 2, H * .5, H * .72); g.addColorStop(0, 'rgba(8,8,28,0)'); g.addColorStop(1, `rgba(8,8,28,${a})`); c.fillStyle = g; c.fillRect(-14, -14, W + 28, H + 28); };
+const K = { sprite, poe, sorteio, degrade, luz, nuvem, vinheta, W, H, clamp, lerp, rnd, le, grava, som, treme, fx, escreve, Jogo, calmo, icone, acorda, mudo: v => { if (v !== undefined) { mudo = v; grava('mudo', v); } return mudo; } };
 G.K = K;
 })(window);
