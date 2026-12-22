@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vitrine de jogos grátis</title>
-<meta name="description" content="Cinco jogos grátis que abrem direto no navegador e um jogo de terror em teste para Android.">
+<meta name="description" content="Oito jogos grátis que abrem direto no navegador, um jogo no espaço para convidados e um de terror em teste para Android.">
 <meta name="theme-color" content="#ff7a59">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Vitrine de jogos grátis">
-<meta property="og:description" content="Cinco jogos que abrem direto no navegador, sem instalar nada.">
+<meta property="og:description" content="Oito jogos que abrem direto no navegador, sem instalar nada.">
 <meta property="og:url" content="https://vitrine-de-jogos.netlify.app/">
 <meta property="og:image" content="https://vitrine-de-jogos.netlify.app/img/capa.jpg">
 <meta property="og:image:width" content="1200">
@@ -37,8 +37,9 @@ a{color:inherit}
 .vitrine h1{font-size:clamp(2.7rem,11.5vw,5.6rem);line-height:.95;font-weight:800;letter-spacing:-.03em;max-width:11ch;text-wrap:balance}
 .vitrine p{margin-top:18px;max-width:34ch;font-size:1.25rem;line-height:1.4}
 .ajuda{display:inline-block;margin-top:12px;padding:8px 0;font-weight:600;text-underline-offset:4px}
-.prateleira{list-style:none;padding:0;display:flex;justify-content:center;gap:2%;margin-top:20px;position:relative}
-.prateleira::after{content:"";position:absolute;left:-100vw;right:-100vw;top:var(--alt);height:14px;background:#a8331b}
+.prateleira{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:26px 2%;margin-top:20px;--alt:128px}
+.prateleira li{position:relative}
+.prateleira li::before{content:"";position:absolute;left:-100vw;right:-100vw;top:var(--alt);height:14px;background:#a8331b}
 .prateleira li{flex:0 1 31%;min-width:0}
 .prateleira a{display:block;text-decoration:none;text-align:center;position:relative;z-index:1}
 .boneco{height:var(--alt);display:flex;align-items:flex-end;justify-content:center}
@@ -46,8 +47,7 @@ a{color:inherit}
 .boneco .arco{border-radius:999px 999px 0 0;border:5px solid #3a1c0c;border-bottom:0;height:88%;width:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 50%}
 a:hover .boneco img{animation:pula .45s ease-out}
 .placa{display:inline-block;margin-top:22px;font-weight:700;font-size:1rem;line-height:1.15;text-wrap:balance}
-.prateleira,.prateleira.baixo{--alt:128px}
-.prateleira.baixo li{flex-basis:31%}
+.boneco .disco{border-radius:50%;margin-bottom:0;height:80%}
 .vitrine .fim{height:36px}
 @keyframes chega{from{transform:translateY(-60px) scale(.9,1.1);opacity:0}}
 @keyframes pula{40%{transform:translateY(-14px) scale(.97,1.04)}}
@@ -68,9 +68,16 @@ a:hover .boneco img{animation:pula .45s ease-out}
 #monstrinho{--fundo:#fff1b8;--tinta:#2b2b45;--letra:Baloo;--botao:#0c7566;--botaoTinta:#fff;--sombra:#06493f;--moldura:#0c7566}
 #guardiao{--fundo:#1c0f08;--tinta:#f6e3bd;--letra:Cinzel;--botao:#e8c27a;--botaoTinta:#2a1806;--sombra:#8a6428;--moldura:#5b3a1a}
 #cores{--fundo:#14532f;--tinta:#fff;--letra:Gabarito;--botao:#ffd23f;--botaoTinta:#143a24;--sombra:#a67c00;--moldura:#0a2c19}
+#pack{--fundo:#101a2e;--tinta:#f2f6ff;--letra:Gabarito;--botao:#fbbf24;--botaoTinta:#101a2e;--sombra:#9a6f06;--moldura:#2c3c5c}
+#missao{--fundo:#1a6fd4;--tinta:#fff;--letra:Baloo;--botao:#ffd93d;--botaoTinta:#0b3566;--sombra:#a88a08;--moldura:#0b3566}
+#missao .tela{height:auto;align-self:center;width:min(86vw,400px);border:9px solid var(--moldura);border-radius:26px;margin-bottom:56px}
+#mestre{--fundo:#efe2cb;--tinta:#2b1c0c;--letra:Sansita;--botao:#2b1c0c;--botaoTinta:#fff;--sombra:#8d7450}
+#mestre .chama{border-radius:50%;margin-bottom:56px;overflow:hidden}
+#espaco{--fundo:#26306e;--tinta:#fff;--letra:Baloo;--botao:#6fd3ff;--botaoTinta:#141b48;--sombra:#2f7fa3}
+.chama img{height:auto;width:100%}
+.chama{align-self:end;width:min(56vw,230px);margin-inline:auto}
 #vela{--fundo:#160b14;--tinta:#f3e4cf;--letra:Cinzel;--botao:#ffb84d;--botaoTinta:#2b1205;--sombra:#8f4f12;--moldura:#160b14}
 #vela h2{font-weight:700;font-size:clamp(2.1rem,9vw,3.9rem)}
-#vela .chama{align-self:end;width:min(56vw,230px);margin-inline:auto}
 #guardiao h2{font-weight:700;font-size:clamp(2.1rem,9vw,3.9rem)}
 
 /* convite para testar */
@@ -91,15 +98,14 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
 
 @media(min-width:760px){
   .vitrine{padding-top:64px}
-  .estante{display:flex;margin-top:28px;position:relative}
-  .prateleira,.prateleira.baixo{--alt:210px;margin-top:0;gap:0}
-  .prateleira,.prateleira.baixo{flex:3}
-  .prateleira li,.prateleira.baixo li{flex:1}
+  .prateleira{--alt:190px;margin-top:28px;gap:36px 0}
+  .prateleira li{flex:0 0 20%}
   .placa{font-size:1.125rem}
   .vitrine .fim{height:52px}
   .jogo .miolo{grid-template-columns:1.15fr 1fr;align-items:center;padding-top:72px}
   .jogo .texto{padding-bottom:72px}
   .jogo .tela{width:290px;height:460px;align-self:end}
+  #missao .tela{width:400px;height:auto;align-self:center}
   .jogo.troca .texto{order:2}
   .teste .miolo{grid-template-columns:1.1fr 1fr;align-items:center;gap:56px}
 }
@@ -110,18 +116,20 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
 <header class="vitrine">
   <div class="miolo">
     <h1>Escolha um jogo e comece agora</h1>
-    <p>Cinco abrem direto no navegador, grátis e sem anúncios. O sexto, da vela, está em teste para Android.</p>
+    <p>Oito abrem direto no navegador, grátis e sem anúncios. O do espaço pede senha, e o da vela está em teste para Android.</p>
     <a class="ajuda" href="#teste">Tem celular Android? Ajude a testar</a>
     <nav class="estante" aria-label="Jogos">
       <ul class="prateleira">
         <li><a href="#robo"><span class="boneco" style="--i:0"><img src="img/robo.webp" width="420" height="450" alt=""></span><span class="placa">Robô Programador</span></a></li>
         <li><a href="#fruta"><span class="boneco" style="--i:1"><img src="img/fruta.webp" width="420" height="457" alt=""></span><span class="placa">Junta Fruta</span></a></li>
         <li><a href="#monstrinho"><span class="boneco" style="--i:2"><img src="img/moni.webp" width="410" height="460" alt=""></span><span class="placa">Monstrinho das Emoções</span></a></li>
-      </ul>
-      <ul class="prateleira baixo">
         <li><a href="#guardiao"><span class="boneco" style="--i:3"><img class="arco" src="img/guardiao.webp" width="420" height="544" alt=""></span><span class="placa">Guardião do Tempo</span></a></li>
         <li><a href="#cores"><span class="boneco" style="--i:4"><img src="img/zeca.webp" width="360" height="460" alt=""></span><span class="placa">Organiza Cores</span></a></li>
-        <li><a href="#vela"><span class="boneco" style="--i:5"><img src="img/vela.svg" width="300" height="460" alt=""></span><span class="placa">Uma vela contra Drácula</span></a></li>
+        <li><a href="#pack"><span class="boneco" style="--i:5"><img src="img/pack.webp" width="178" height="233" alt=""></span><span class="placa">Pack Rush</span></a></li>
+        <li><a href="#missao"><span class="boneco" style="--i:6"><img src="img/balao.svg" width="300" height="400" alt=""></span><span class="placa">Missão Molhada</span></a></li>
+        <li><a href="#mestre"><span class="boneco" style="--i:7"><img class="disco" src="img/mestre.webp" width="360" height="360" alt=""></span><span class="placa">Mestre do Claude</span></a></li>
+        <li><a href="#espaco"><span class="boneco" style="--i:8"><img src="img/foguete.svg" width="300" height="440" alt=""></span><span class="placa">Guardiões do Espaço</span></a></li>
+        <li><a href="#vela"><span class="boneco" style="--i:9"><img src="img/vela.svg" width="300" height="460" alt=""></span><span class="placa">Uma vela contra Drácula</span></a></li>
       </ul>
     </nav>
     <div class="fim"></div>
@@ -155,7 +163,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
         <li>Quando receber o link, aceite o convite e instale o jogo pela Play Store.</li>
         <li>Abra o jogo algumas vezes, conte o que achou e deixe instalado por 14 dias.</li>
       </ol>
-      <p class="nota">O convite é para adultos. No iPhone não dá para participar do teste, mas todos os jogos desta página funcionam no navegador.</p>
+      <p class="nota">O convite é para adultos. No iPhone não dá para participar do teste, mas os outros jogos desta página abrem no navegador.</p>
     </div>
   </div>
 </section>
@@ -206,6 +214,50 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
       <a class="botao" href="organiza-cores/">Jogar Organiza Cores</a>
     </div>
     <div class="tela"><img loading="lazy" src="img/t-cores.webp" width="560" height="1120" alt="Fase 48, na Amazônia, com tubos cheios de frutas para separar"></div>
+  </div>
+</section>
+<section class="jogo troca" id="pack" aria-labelledby="h-pack">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-pack">Pack Rush</h2>
+      <p>Arrume a mochila, junte itens iguais para deixá-los mais fortes e veja o Caramelo segurar as ondas de inimigos.</p>
+      <p class="quem">Para quem gosta de estratégia, com 10 ondas. Versão de teste.</p>
+      <a class="botao" href="pack-rush/">Jogar Pack Rush</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-pack.webp" width="560" height="1212" alt="A arena do Caramelo em cima e a mochila com itens embaixo"></div>
+  </div>
+</section>
+<section class="jogo" id="missao" aria-labelledby="h-missao">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-missao">Missão Molhada</h2>
+      <p>Estoure os balões com jatos de água antes que eles escapem voando. Você tem 60 segundos para bater o seu recorde.</p>
+      <p class="quem">Para todas as idades, em partidas de um minuto.</p>
+      <a class="botao" href="missao-molhada/">Jogar Missão Molhada</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-missao.webp" width="740" height="522" alt="Balões com carinha subindo no céu e a mira de água"></div>
+  </div>
+</section>
+<section class="jogo troca" id="mestre" aria-labelledby="h-mestre">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-mestre">Mestre do Claude</h2>
+      <p>Aprenda a usar o Claude jogando, do primeiro pedido até a criação de aplicativos.</p>
+      <p class="quem">Para adultos, do básico ao avançado.</p>
+      <a class="botao" href="https://pgalsom.netlify.app/mestre-claude/">Jogar Mestre do Claude</a>
+    </div>
+    <div class="chama"><img loading="lazy" src="img/mestre.webp" width="360" height="360" alt="Uma bússola dourada"></div>
+  </div>
+</section>
+<section class="jogo" id="espaco" aria-labelledby="h-espaco">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-espaco">Guardiões do Espaço</h2>
+      <p>Aventura em 3D por vários planetas, com herói, nave, carro e chefões. Na Terra dá para se encontrar com quem estiver online.</p>
+      <p class="quem">Só para convidados: o jogo pede uma senha para abrir.</p>
+      <a class="botao" href="https://guardioes-do-espaco.netlify.app/">Abrir Guardiões do Espaço</a>
+    </div>
+    <div class="chama"><img loading="lazy" src="img/foguete.svg" width="300" height="440" alt="Um foguete decolando"></div>
   </div>
 </section>
 <section class="jogo troca" id="vela" aria-labelledby="h-vela">

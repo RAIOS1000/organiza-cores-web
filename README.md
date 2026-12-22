@@ -5,3 +5,9 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 - `site/` é exatamente o que vai para o ar: a vitrine na raiz e um jogo por pasta.
 - `preparar.py` ajusta os jogos para esse endereço. Rode depois de copiar uma versão nova de um jogo para `site/<pasta>/`.
 - Este ramo (`netlify`) é a fonte do site. O ramo `gh-pages` só mantém o endereço antigo, que leva para o novo.
+
+## Jogos que não vieram do endereço antigo
+
+- `site/pack-rush/`: feito a partir do "Pack Rush 3". Loja de mentira e painel interno ficam escondidos, e os bônus saem na hora, sem anúncio simulado. O `tailwind.css` é gerado; se mudar classes no HTML, gere de novo com tailwindcss 3.4.17.
+- `site/missao-molhada/`: veio do repositório aventura-molhada---jogo (`jogo.html`), agora com recorde guardado.
+- Só com link na vitrine: Mestre do Claude (pgalsom.netlify.app/mestre-claude/), Guardiões do Espaço (site próprio, pede senha) e Uma vela contra Drácula (ondatsu.netlify.app/testar).
