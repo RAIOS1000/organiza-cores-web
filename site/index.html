@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vitrine de jogos grátis</title>
-<meta name="description" content="Catorze jogos grátis que abrem direto no navegador, um jogo no espaço para convidados e um de terror em teste para Android.">
+<meta name="description" content="Quinze jogos grátis que abrem direto no navegador, um jogo no espaço para convidados e um de terror em teste para Android.">
 <meta name="theme-color" content="#ff7a59">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Vitrine de jogos grátis">
-<meta property="og:description" content="Catorze jogos que abrem direto no navegador, sem instalar nada.">
+<meta property="og:description" content="Quinze jogos que abrem direto no navegador, sem instalar nada.">
 <meta property="og:url" content="https://vitrine-de-jogos.netlify.app/">
 <meta property="og:image" content="https://vitrine-de-jogos.netlify.app/img/capa.jpg">
 <meta property="og:image:width" content="1200">
@@ -20,6 +20,7 @@
 <link rel="apple-touch-icon" href="robo/icon-180.png">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Grenze;src:url(vitralia/fonts/grenze-600.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url(fonts/gabarito.woff2) format("woff2")}
 @font-face{font-family:Baloo;font-weight:400 800;font-display:swap;src:url(fonts/baloo.woff2) format("woff2")}
 @font-face{font-family:Sansita;font-weight:300 900;font-display:swap;src:url(fonts/sansita.woff2) format("woff2")}
@@ -67,6 +68,7 @@ a:hover .boneco img{animation:pula .45s ease-out}
 .tela img{width:100%;height:100%;object-fit:cover;object-position:top}
 #robo{--fundo:#ffcf3f;--tinta:#1e2a5a;--letra:Baloo;--botao:#1e2a5a;--botaoTinta:#fff;--sombra:#0d1536;--moldura:#1e2a5a}
 #fruta{--fundo:#8ed4f3;--tinta:#2a1238;--letra:Sansita;--botao:#c61d31;--botaoTinta:#fff;--sombra:#7d0d1c;--moldura:#2a1238}
+#vitralia{--fundo:#ffd9b8;--tinta:#2f1a38;--letra:Grenze;--botao:#5a2f4f;--botaoTinta:#fff;--sombra:#2f1a38;--moldura:#231d2c}
 #monstrinho{--fundo:#fff1b8;--tinta:#2b2b45;--letra:Baloo;--botao:#0c7566;--botaoTinta:#fff;--sombra:#06493f;--moldura:#0c7566}
 #guardiao{--fundo:#1c0f08;--tinta:#f6e3bd;--letra:Cinzel;--botao:#e8c27a;--botaoTinta:#2a1806;--sombra:#8a6428;--moldura:#5b3a1a}
 #cores{--fundo:#14532f;--tinta:#fff;--letra:Gabarito;--botao:#ffd23f;--botaoTinta:#143a24;--sombra:#a67c00;--moldura:#0a2c19}
@@ -76,6 +78,7 @@ a:hover .boneco img{animation:pula .45s ease-out}
 #falta{--fundo:#176b38;--tinta:#fff;--letra:Bungee;--botao:#ffe14a;--botaoTinta:#0d3b2a;--sombra:#a08a10;--moldura:#0b3320}
 #grau{--fundo:#ff9d5c;--tinta:#2a1030;--letra:Bungee;--botao:#2a1030;--botaoTinta:#fff;--sombra:#120415;--moldura:#2a1030}
 #bairro{--fundo:#dfe5ef;--tinta:#1b1f33;--letra:Bungee;--botao:#1b1f33;--botaoTinta:#fff;--sombra:#4fdcc0;--moldura:#1b1f33}
+#vitralia h2{font-weight:600}
 :is(#universo,#pipa,#capivara,#falta,#grau,#bairro) h2{font-weight:400;font-size:clamp(2.1rem,9.5vw,3.7rem)}
 #pack{--fundo:#101a2e;--tinta:#f2f6ff;--letra:Gabarito;--botao:#fbbf24;--botaoTinta:#101a2e;--sombra:#9a6f06;--moldura:#2c3c5c}
 #missao{--fundo:#1a6fd4;--tinta:#fff;--letra:Baloo;--botao:#ffd93d;--botaoTinta:#0b3566;--sombra:#a88a08;--moldura:#0b3566}
@@ -126,12 +129,13 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
 <header class="vitrine">
   <div class="miolo">
     <h1>Escolha um jogo e comece agora</h1>
-    <p>Catorze abrem direto no navegador, grátis e sem anúncios. O do espaço pede senha, e o da vela está em teste para Android.</p>
+    <p>Quinze abrem direto no navegador, grátis e sem anúncios. O do espaço pede senha, e o da vela está em teste para Android.</p>
     <a class="ajuda" href="#teste">Tem celular Android? Ajude a testar</a>
     <nav class="estante" aria-label="Jogos">
       <ul class="prateleira">
         <li><a href="#robo"><span class="boneco" style="--i:0"><img src="img/robo.webp" width="420" height="450" alt=""></span><span class="placa">Robô Programador</span></a></li>
         <li><a href="#fruta"><span class="boneco" style="--i:1"><img src="img/fruta.webp" width="420" height="457" alt=""></span><span class="placa">Junta Fruta</span></a></li>
+        <li><a href="#vitralia"><span class="boneco" style="--i:2"><img src="img/vitralia.webp" width="300" height="430" alt=""></span><span class="placa">Vitrália</span></a></li>
         <li><a href="#monstrinho"><span class="boneco" style="--i:2"><img src="img/moni.webp" width="410" height="460" alt=""></span><span class="placa">Monstrinho das Emoções</span></a></li>
         <li><a href="#guardiao"><span class="boneco" style="--i:3"><img class="arco" src="img/guardiao.webp" width="420" height="544" alt=""></span><span class="placa">Guardião do Tempo</span></a></li>
         <li><a href="#cores"><span class="boneco" style="--i:4"><img src="img/zeca.webp" width="360" height="460" alt=""></span><span class="placa">Organiza Cores</span></a></li>
@@ -197,7 +201,18 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
   </div>
 </section>
 
-<section class="jogo" id="monstrinho" aria-labelledby="h-moni">
+<section class="jogo" id="vitralia" aria-labelledby="h-vitralia">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-vitralia">Vitrália</h2>
+      <p>Encaixe blocos de vidro e junte a mesma cor em placas gigantes. Complete uma linha e todas as placas que encostam nela se estilhaçam. Os cacos acendem cinco vitrais.</p>
+      <p class="quem">Para todas as idades. 40 fases, desafio do dia e modo sem fim.</p>
+      <a class="botao" href="vitralia/">Jogar Vitrália</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-vitralia.webp" width="560" height="1034" alt="Placas de vidro coloridas encaixadas numa janela em arco, com uma peça amarela caindo"></div>
+  </div>
+</section>
+<section class="jogo troca" id="monstrinho" aria-labelledby="h-moni">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-moni">Monstrinho das Emoções</h2>
@@ -209,7 +224,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
   </div>
 </section>
 
-<section class="jogo troca" id="guardiao" aria-labelledby="h-guard">
+<section class="jogo" id="guardiao" aria-labelledby="h-guard">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-guard">Guardião do Tempo</h2>
@@ -221,7 +236,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
   </div>
 </section>
 
-<section class="jogo" id="cores" aria-labelledby="h-cores">
+<section class="jogo troca" id="cores" aria-labelledby="h-cores">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-cores">Organiza Cores</h2>
@@ -232,7 +247,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="tela"><img loading="lazy" src="img/t-cores.webp" width="560" height="1120" alt="Fase 48, na Amazônia, com tubos cheios de frutas para separar"></div>
   </div>
 </section>
-<section class="jogo troca" id="universo" aria-labelledby="h-universo">
+<section class="jogo" id="universo" aria-labelledby="h-universo">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-universo">Universo com Defeito</h2>
@@ -243,7 +258,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="tela"><img loading="lazy" src="img/t-universo.webp" width="560" height="1034" alt="A tela de abertura, com a vovó de garfo na mão atrás da família"></div>
   </div>
 </section>
-<section class="jogo" id="pipa" aria-labelledby="h-pipa">
+<section class="jogo troca" id="pipa" aria-labelledby="h-pipa">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-pipa">Rei da Pipa</h2>
@@ -254,7 +269,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="tela"><img loading="lazy" src="img/t-pipa.webp" width="560" height="1034" alt="Duas pipas se cruzam no céu do fim da tarde, sobre a cidade"></div>
   </div>
 </section>
-<section class="jogo troca" id="capivara" aria-labelledby="h-capivara">
+<section class="jogo" id="capivara" aria-labelledby="h-capivara">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-capivara">Capivara Lógica</h2>
@@ -265,7 +280,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="tela"><img loading="lazy" src="img/t-capivara.webp" width="560" height="1034" alt="Tabuleiro colorido da fase 10 com cinco capivaras no lugar"></div>
   </div>
 </section>
-<section class="jogo" id="falta" aria-labelledby="h-falta">
+<section class="jogo troca" id="falta" aria-labelledby="h-falta">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-falta">Falta de Craque</h2>
@@ -276,7 +291,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="tela"><img loading="lazy" src="img/t-falta.webp" width="560" height="1034" alt="O camisa 10 cobra a falta e a bola faz a curva por fora da barreira"></div>
   </div>
 </section>
-<section class="jogo troca" id="grau" aria-labelledby="h-grau">
+<section class="jogo" id="grau" aria-labelledby="h-grau">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-grau">Entrega no Grau</h2>
@@ -287,7 +302,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="tela"><img loading="lazy" src="img/t-grau.webp" width="560" height="1034" alt="O entregador empina a bicicleta levando uma sopa na caixa"></div>
   </div>
 </section>
-<section class="jogo" id="bairro" aria-labelledby="h-bairro">
+<section class="jogo troca" id="bairro" aria-labelledby="h-bairro">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-bairro">Pinta o Bairro</h2>
@@ -298,7 +313,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="tela"><img loading="lazy" src="img/t-bairro.webp" width="560" height="1034" alt="O pintor deixa um rastro de tinta entre murais vermelhos e roxos"></div>
   </div>
 </section>
-<section class="jogo troca" id="pack" aria-labelledby="h-pack">
+<section class="jogo" id="pack" aria-labelledby="h-pack">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-pack">Pack Rush</h2>
@@ -309,7 +324,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="tela"><img loading="lazy" src="img/t-pack.webp" width="560" height="1212" alt="O Caramelo defendendo o balcão em cima e a mochila com itens embaixo"></div>
   </div>
 </section>
-<section class="jogo" id="missao" aria-labelledby="h-missao">
+<section class="jogo troca" id="missao" aria-labelledby="h-missao">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-missao">Missão Molhada</h2>
@@ -320,7 +335,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="tela"><img loading="lazy" src="img/t-missao.webp" width="740" height="522" alt="Balões com carinha subindo no céu e a mira de água"></div>
   </div>
 </section>
-<section class="jogo troca" id="mestre" aria-labelledby="h-mestre">
+<section class="jogo" id="mestre" aria-labelledby="h-mestre">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-mestre">Mestre do Claude</h2>
@@ -331,7 +346,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="chama"><img loading="lazy" src="img/mestre.webp" width="360" height="360" alt="Uma bússola dourada"></div>
   </div>
 </section>
-<section class="jogo" id="espaco" aria-labelledby="h-espaco">
+<section class="jogo troca" id="espaco" aria-labelledby="h-espaco">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-espaco">Guardiões do Espaço</h2>
@@ -342,7 +357,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="chama"><img loading="lazy" src="img/foguete.svg" width="300" height="440" alt="Um foguete decolando"></div>
   </div>
 </section>
-<section class="jogo troca" id="vela" aria-labelledby="h-vela">
+<section class="jogo" id="vela" aria-labelledby="h-vela">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-vela">Uma vela contra Drácula</h2>

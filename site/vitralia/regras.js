@@ -2,7 +2,7 @@
 (function (G) {
 'use strict';
 const L = 8, A = 15, TOPO = 2;           // 8 colunas, 15 linhas (as 2 de cima ficam no arco da janela)
-const PEDRA = 6, GROSSO = 10;            // 1 a 5 = cores; 6 = pedra; 11 a 15 = vidro grosso (precisa de dois golpes)
+const PEDRA = 6, GROSSO = 10, FAISCA = 20;            // 1 a 5 = cores; 6 = pedra; 11 a 15 = vidro grosso (precisa de dois golpes); 21 a 25 = vidro com faísca (explode em volta)
 const FOLGA = 4;                         // peças sem quebrar que o embalo aguenta
 const LUZ_CHEIA = 45;                    // vidros quebrados para encher o prisma
 // Conjunto próprio de peças: de 2 a 5 vidros.
@@ -27,30 +27,32 @@ GIROS.prisma = [0, 0, 0, 0].map(() => [[0, 0]]);
 
 function sorteio(s) { let a = s >>> 0; const f = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.estado = () => a >>> 0; return f; }
 function embaralha(v, r) { v = v.slice(); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; }
-const cor = v => v > GROSSO ? 0 : v < PEDRA ? v : 0;   // só vidro comum tem cor que funde
+const cor = v => v > FAISCA ? v - FAISCA : v < PEDRA ? v : 0;   // só vidro comum tem cor que funde
 
 class Partida {
   // op: cores, semente, sobe (nova linha a cada N peças), mapa (linhas de texto, de baixo para cima no fim), fila (peças iniciais fixas), calma
   constructor(op) {
-    this.op = Object.assign({ cores: 3, semente: 1, sobe: 0, mapa: [], calma: false, grandes: false }, op);
+    this.op = Object.assign({ cores: 3, semente: 1, sobe: 0, mapa: [], calma: false, grandes: false, faisca: 0, sujeira: 0 }, op);
     this.r = sorteio(this.op.semente); this.rs = sorteio(this.op.semente ^ 0x5bd1e995);
     this.g = Array.from({ length: A }, () => new Array(L).fill(0));
     const m = this.op.mapa; m.forEach((t, i) => { [...t].forEach((ch, x) => { this.g[A - m.length + i][x] = le(ch); }); });
     this.assenta([]);
-    this.saco = []; this.sacoC = []; this.fila = (this.op.fila || []).map(([f, c]) => ({ f, c }));
+    this.saco = []; this.sacoC = []; this.fila = (this.op.fila || []).map(([f, c, s]) => ({ f, c, s }));
     this.luz = 0; this.prismas = this.op.prismas || 0; this.pontos = 0; this.pecas = 0; this.quebrados = 0; this.porCor = [0, 0, 0, 0, 0, 0]; this.pedras = 0;
-    this.linhas = 0; this.maiorPlaca = 0; this.maiorCascata = 0; this.cascatas = 0; this.embalo = 0; this.maiorEmbalo = 0; this.folga = 0; this.fim = false; this.trocou = false; this.cairam = 0;
+    this.linhas = 0; this.maiorPlaca = 0; this.maiorCascata = 0; this.sorteadas = 0; this.cascatas = 0; this.embalo = 0; this.maiorEmbalo = 0; this.folga = 0; this.fim = false; this.trocou = false; this.cairam = 0;
     this.prox = this.tira(); this.nova();
   }
   tira() {
     if (this.fila.length) return this.fila.shift();
     if (!this.saco.length) this.saco = embaralha(this.op.grandes ? SACO2 : SACO, this.r);
     if (!this.sacoC.length) { const v = []; for (let i = 1; i <= this.op.cores; i++) v.push(i, i); this.sacoC = embaralha(v, this.r); }
-    return { f: this.saco.pop(), c: this.sacoC.pop() };
+    const p = { f: this.saco.pop(), c: this.sacoC.pop() }; this.sorteadas++;
+    if (this.op.faisca && this.sorteadas % this.op.faisca === 0) p.s = 1 + Math.floor(this.r() * FORMAS[p.f].length); // casa da peça que leva a faísca
+    return p;
   }
   poe(p) {
     const cs = GIROS[p.f][0], larg = Math.max(...cs.map(c => c[0])) + 1, alt = Math.max(...cs.map(c => c[1])) + 1;
-    this.at = { f: p.f, c: p.c, r: 0, x: Math.floor((L - larg) / 2), y: Math.max(0, TOPO - alt) };
+    this.at = { f: p.f, c: p.c, s: p.s || 0, r: 0, x: Math.floor((L - larg) / 2), y: Math.max(0, TOPO - alt) };
     while (this.bate(this.at) && this.at.y > 0) this.at.y--;
     if (this.bate(this.at)) { this.at = null; this.fim = true; return false; }
     return true;
@@ -69,17 +71,17 @@ class Partida {
   }
   desce() { if (!this.at) return false; const n = { ...this.at, y: this.at.y + 1 }; if (this.bate(n)) return false; this.at = n; return true; }
   pouso() { const n = { ...this.at }; while (!this.bate({ ...n, y: n.y + 1 })) n.y++; return n; }
-  troca() { if (!this.at || this.trocou || this.at.f === 'prisma') return false; const a = { f: this.at.f, c: this.at.c }, b = this.prox; const y = this.at; if (!this.poe(b)) { this.fim = false; this.at = y; return false; } this.prox = a; this.trocou = true; return true; }
+  troca() { if (!this.at || this.trocou || this.at.f === 'prisma') return false; const a = { f: this.at.f, c: this.at.c, s: this.at.s }, b = this.prox; const y = this.at; if (!this.poe(b)) { this.fim = false; this.at = y; return false; } this.prox = a; this.trocou = true; return true; }
   usaPrisma() {
-    if (!this.at || !this.prismas || this.at.f === 'prisma') return false;
-    this.guardada = { f: this.at.f, c: this.at.c }; const v = this.at;
-    if (!this.poe({ f: 'prisma', c: 0 })) { this.fim = false; this.at = v; return false; }
+    if (!this.at || !this.prismas || this.at.f === 'prisma' || this.g.every(l => l.every(v => !v))) return false;
+    this.guardada = { f: this.at.f, c: this.at.c, s: this.at.s }; const v = this.at;
+    if (!this.poe({ f: 'prisma', c: 0 })) { this.fim = false; this.at = v; this.guardada = null; return false; }
     this.prismas--; return true;
   }
   // O que o prisma vai quebrar se cair onde está.
   alvoPrisma() {
     const p = this.pouso(), v = p.y + 1 < A ? this.g[p.y + 1][p.x] : (this.g[p.y][p.x - 1] || this.g[p.y][p.x + 1] || 0);
-    if (!v) return []; const igual = w => v === PEDRA ? w === PEDRA : w && w !== PEDRA && w % GROSSO === v % GROSSO;
+    if (!v) return []; const base = w => w === PEDRA ? w : w % GROSSO, igual = w => w && base(w) === base(v);
     const s = []; for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) if (igual(this.g[y][x])) s.push([x, y]);
     return s;
   }
@@ -89,11 +91,12 @@ class Partida {
     if (p.f === 'prisma') {
       const al = this.alvoPrisma(); this.at = p;
       const q = this.quebra(al); k = 1; const pts = q.saiu.length * 10; this.pontos += pts; this.conta(q);
-      passos.push({ t: 'prisma', em: [p.x, p.y], ...q, pts, k: 1 });
+      if (al.length) passos.push({ t: 'prisma', em: [p.x, p.y], ...q, pts, k: 1 }); else { this.prismas++; passos.push({ t: 'devolve' }); }
+      k = this.acendeFaiscas(passos, q, k);
       this.assenta(passos); this.pecas--;
     } else {
-      this.celulas(p).forEach(([x, y]) => { if (y >= 0) this.g[y][x] = p.c; });
-      passos.push({ t: 'fixa', cs: this.celulas(p), c: p.c });
+      this.celulas(p).forEach(([x, y], i) => { if (y >= 0) this.g[y][x] = i + 1 === p.s ? p.c + FAISCA : p.c; });
+      passos.push({ t: 'fixa', cs: this.celulas(p), c: p.c, s: p.s });
     }
     this.at = null; k = this.rodaLinhas(passos, k);
     if (p.f !== 'prisma' && !k && this.embalo && --this.folga < 0) { this.embalo = 0; this.folga = 0; passos.push({ t: 'esfriou' }); }
@@ -118,14 +121,25 @@ class Partida {
       const cs = []; alvo.forEach(id => { const c = pl.lista[id].cs; cs.push(...c); base += c.length * c.length; });
       const q = this.quebra(cs), mult = Math.min(5, 1 + (this.embalo - 1) * .5), pts = Math.round((q.saiu.length * 5 + base * 2) * ls.length * mult);
       this.pontos += pts; this.linhas += ls.length; this.maiorPlaca = Math.max(this.maiorPlaca, maior); this.maiorCascata = Math.max(this.maiorCascata, k); this.conta(q);
-      passos.push({ t: 'quebra', linhas: ls, ...q, pts, k, maior, embalo: this.embalo, mult }); this.assenta(passos);
+      passos.push({ t: 'quebra', linhas: ls, ...q, pts, k, maior, embalo: this.embalo, mult }); k = this.acendeFaiscas(passos, q, k); this.assenta(passos);
     }
     return k;
   }
-  conta(q) { q.saiu.forEach(([, , v]) => { this.quebrados++; if (v === PEDRA) this.pedras++; else this.porCor[v]++; }); this.luz += q.saiu.length; }
+  // Cada faísca que se quebra explode: leva as placas que encostam nas 8 casas em volta, e outras faíscas continuam a cadeia.
+  acendeFaiscas(passos, q, k) {
+    for (;;) {
+      const fs = q.saiu.filter(s => s[2] > FAISCA); if (!fs.length) return k;
+      const pl = this.placas(), alvo = new Set(); fs.forEach(([x, y]) => { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const l = pl.de[y + j]; if (l && l[x + i] >= 0) alvo.add(l[x + i]); } });
+      if (!alvo.size) return k; const cs = []; let maior = 0; alvo.forEach(id => { const p = pl.lista[id]; cs.push(...p.cs); if (p.cor) maior = Math.max(maior, p.cs.length); });
+      k++; this.cascatas++; this.embalo++; this.folga = FOLGA; this.maiorEmbalo = Math.max(this.maiorEmbalo, this.embalo); this.maiorCascata = Math.max(this.maiorCascata, k); this.maiorPlaca = Math.max(this.maiorPlaca, maior);
+      q = this.quebra(cs); const mult = Math.min(5, 1 + (this.embalo - 1) * .5), pts = Math.round((q.saiu.length * 15 + q.trinca.length * 5) * mult); this.pontos += pts; this.conta(q);
+      passos.push({ t: 'quebra', linhas: [], de: fs.map(f => [f[0], f[1]]), ...q, pts, k, maior, embalo: this.embalo, mult });
+    }
+  }
+  conta(q) { q.saiu.forEach(([, , v]) => { this.quebrados++; if (v === PEDRA) this.pedras++; else this.porCor[cor(v)]++; }); this.luz += q.saiu.length; }
   quebra(cs) {
     const saiu = [], trinca = [];
-    cs.forEach(([x, y]) => { const v = this.g[y][x]; if (v > GROSSO) { this.g[y][x] = v - GROSSO; trinca.push([x, y, v]); } else { this.g[y][x] = 0; saiu.push([x, y, v]); } });
+    cs.forEach(([x, y]) => { const v = this.g[y][x]; if (v > GROSSO && v < FAISCA) { this.g[y][x] = v - GROSSO; trinca.push([x, y, v]); } else { this.g[y][x] = 0; saiu.push([x, y, v]); } });
     return { saiu, trinca };
   }
   // Placas: vidros vizinhos da mesma cor são uma peça só. Pedra e vidro grosso ficam sozinhos.
@@ -135,8 +149,8 @@ class Partida {
       const v = this.g[y][x]; if (!v || de[y][x] >= 0) continue;
       const id = lista.length, cs = [], c = cor(v); de[y][x] = id; const f = [[x, y]];
       while (f.length) { const [a, b] = f.pop(); cs.push([a, b]); if (!c) continue;
-        for (const [i, j] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (i >= 0 && i < L && j >= 0 && j < A && de[j][i] < 0 && this.g[j][i] === v) { de[j][i] = id; f.push([i, j]); } }
-      lista.push({ v, cor: c, cs });
+        for (const [i, j] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (i >= 0 && i < L && j >= 0 && j < A && de[j][i] < 0 && cor(this.g[j][i]) === c) { de[j][i] = id; f.push([i, j]); } }
+      lista.push({ v: c || v, cor: c, cs, vs: cs.map(([a, b]) => this.g[b][a]) });
     }
     return { de, lista };
   }
@@ -151,12 +165,13 @@ class Partida {
       let n = 0; ok.forEach((o, i) => { if (!o) { q[i]++; n++; } }); if (!n) break; mexeu = true;
     }
     if (!mexeu) return; this.g = this.g.map(l => l.map(() => 0));
-    lista.forEach((p, i) => p.cs.forEach(([x, y]) => { this.g[y + q[i]][x] = p.v; }));
-    passos.push({ t: 'cai', placas: lista.map((p, i) => ({ v: p.v, cs: p.cs, d: q[i] })) });
+    lista.forEach((p, i) => p.cs.forEach(([x, y], n) => { this.g[y + q[i]][x] = p.vs[n]; }));
+    passos.push({ t: 'cai', placas: lista.map((p, i) => ({ v: p.v, vs: p.vs, cs: p.cs, d: q[i] })) });
   }
   sobeLinha(passos) {
     const b = Math.floor(this.rs() * L), l = []; let c = 1 + Math.floor(this.rs() * this.op.cores);
     for (let x = 0; x < L; x++) { if (x && this.rs() < .45) c = 1 + Math.floor(this.rs() * this.op.cores); l.push(x === b ? 0 : c); }
+    if (this.op.sujeira && this.rs() < .7) { const i = l.map((v, x) => v ? x : -1).filter(x => x >= 0), x = i[Math.floor(this.rs() * i.length)]; l[x] = this.rs() < .5 ? PEDRA : l[x] + GROSSO; }
     const perdeu = this.g[0].some(v => v); this.g.shift(); this.g.push(l); if (perdeu) this.fim = true; passos.push({ t: 'sobe', linha: l }); this.assenta(passos);
   }
   // Fotografia da partida, para continuar depois.
@@ -181,7 +196,7 @@ fase('pedra', 4, { vel: 1000, mapa: ['#......#', 'mm#..#aa'], dica: 'pedra' });
 fase('vidro', 70, { vel: 950, prismas: 1, dica: 'prisma' });
 fase('placa', 12, { vel: 900, chefe: 1 });
 // Mundo 2: a baleia. Quatro cores.
-fase('vidro', 70, { cores: 4, vel: 950 });
+fase('vidro', 90, { cores: 4, vel: 950, faisca: 4, fila: [['trio', 4, 2], ['quadro', 3], ['canto', 2]], mapa: ['aa......', 'aam...rr', 'ammm..rr', 'vvv...mm'], dica: 'faisca' });
 fase('cor', 22, { cores: 4, c: 2, vel: 900 });
 fase('linha', 10, { cores: 4, vel: 850, mapa: ['aa.vv.rr', 'a.vv.rr.'] });
 fase('pedra', 6, { cores: 4, vel: 850, mapa: ['#..a...#', 'a#.vv.#m', '#aa.rr.#', 'vv#.m#aa'] });
@@ -216,15 +231,16 @@ fase('linha', 22, { cores: 5, vel: 600, grandes: 1 });
 fase('vidro', 180, { cores: 5, vel: 600, sobe: 8, mapa: ['RR.XX.VV', 'AAMM.XVV'] });
 fase('placa', 11, { cores: 5, vel: 600, grandes: 1 });
 fase('vidro', 250, { cores: 5, vel: 520, sobe: 8, grandes: 1, chefe: 1 });
-F.forEach((f, i) => { f.i = i; f.mapa = f.mapa || []; f.semente = 7001 + i * 97; if (f.meta === 'pedra') f.n = f.mapa.join('').split('#').length - 1; });
+F.forEach((f, i) => { f.i = i; if (i > 8 && !f.faisca) f.faisca = 5; if (i > 23 && f.sobe) f.sujeira = 1; if (i > 8 && f.meta === 'vidro') f.n = Math.round(f.n * 1.15 / 10) * 10; f.mapa = f.mapa || []; f.semente = 7001 + i * 97; if (f.meta === 'pedra') f.n = f.mapa.join('').split('#').length - 1; });
 // Peças para 3 e 2 estrelas; gerado por ferramentas/testa-vitralia.cjs
-const PAR = [[8,20],[13,26],[21,36],[25,40],[13,32],[7,19],[29,46],[38,62],[29,46],[34,51],[49,71],[10,22],[29,46],[28,44],[46,75],[39,58],[25,40],[38,57],[54,79],[14,27],[46,75],[34,71],[41,60],[45,66],[31,48],[45,66],[55,85],[16,33],[76,113],[28,60],[48,70],[54,79],[54,79],[60,95],[21,41],[49,100],[104,162],[49,71],[55,90],[68,98]];
+const PAR = [[8,20],[14,27],[20,34],[22,37],[13,32],[7,19],[28,44],[38,62],[29,46],[33,50],[49,78],[10,22],[18,40],[29,46],[42,70],[42,62],[27,43],[37,55],[54,89],[13,26],[48,78],[23,51],[48,70],[52,76],[35,53],[46,68],[55,85],[14,27],[76,111],[26,56],[54,79],[62,90],[48,70],[60,95],[22,37],[54,111],[107,169],[59,86],[62,98],[80,114]];
 function feito(p, f) { return f.meta === 'vidro' ? p.quebrados : f.meta === 'cor' ? p.porCor[f.c] : f.meta === 'placa' ? p.maiorPlaca : f.meta === 'embalo' ? p.maiorEmbalo : f.meta === 'pedra' ? p.pedras : p.linhas; }
 function estrelas(i, pecas) { const [a, b] = PAR[i] || [30, 50]; return pecas <= a ? 3 : pecas <= b ? 2 : 1; }
 // Velocidade do modo sem fim: ms por linha conforme as peças jogadas.
 const nivel = pecas => 1 + Math.floor(pecas / 20);
 const velocidade = n => Math.max(95, Math.round(900 * Math.pow(.86, n - 1)));
+const regrasDoNivel = n => ({ cores: coresDoNivel(n), faisca: n < 2 ? 0 : 5, sobe: n >= 5 ? 12 : 0, sujeira: n >= 7 ? 1 : 0 });
 const coresDoNivel = n => n < 3 ? 3 : n < 7 ? 4 : 5;
-G.Regras = { L, A, TOPO, PEDRA, GROSSO, LUZ_CHEIA, FOLGA, GIROS, SACO, Partida, FASES: F, PAR, feito, estrelas, nivel, velocidade, coresDoNivel, sorteio, cor };
+G.Regras = { L, A, TOPO, PEDRA, GROSSO, FAISCA, LUZ_CHEIA, FOLGA, GIROS, SACO, Partida, FASES: F, PAR, feito, estrelas, nivel, velocidade, coresDoNivel, regrasDoNivel, sorteio, cor };
 if (typeof module !== 'undefined') module.exports = G.Regras;
 })(typeof window !== 'undefined' ? window : globalThis);
