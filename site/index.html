@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vitrine de jogos grátis</title>
-<meta name="description" content="Cinco jogos grátis que abrem direto no navegador, sem instalar nada. Escolha um e jogue agora.">
+<meta name="description" content="Cinco jogos grátis que abrem direto no navegador e um jogo de terror em teste para Android.">
 <meta name="theme-color" content="#ff7a59">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Vitrine de jogos grátis">
 <meta property="og:description" content="Cinco jogos que abrem direto no navegador, sem instalar nada.">
-<meta property="og:url" content="https://raios1000.github.io/organiza-cores-web/jogos/">
-<meta property="og:image" content="https://raios1000.github.io/organiza-cores-web/jogos/img/capa.jpg">
+<meta property="og:url" content="https://vitrine-de-jogos.netlify.app/">
+<meta property="og:image" content="https://vitrine-de-jogos.netlify.app/img/capa.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://raios1000.github.io/organiza-cores-web/jogos/">
-<link rel="icon" href="../robo/icon-192.png">
-<link rel="apple-touch-icon" href="../robo/icon-180.png">
+<link rel="canonical" href="https://vitrine-de-jogos.netlify.app/">
+<link rel="icon" href="robo/icon-192.png">
+<link rel="apple-touch-icon" href="robo/icon-180.png">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url(fonts/gabarito.woff2) format("woff2")}
@@ -47,7 +47,7 @@ a{color:inherit}
 a:hover .boneco img{animation:pula .45s ease-out}
 .placa{display:inline-block;margin-top:22px;font-weight:700;font-size:1rem;line-height:1.15;text-wrap:balance}
 .prateleira,.prateleira.baixo{--alt:128px}
-.prateleira.baixo li{flex-basis:44%}
+.prateleira.baixo li{flex-basis:31%}
 .vitrine .fim{height:36px}
 @keyframes chega{from{transform:translateY(-60px) scale(.9,1.1);opacity:0}}
 @keyframes pula{40%{transform:translateY(-14px) scale(.97,1.04)}}
@@ -68,6 +68,9 @@ a:hover .boneco img{animation:pula .45s ease-out}
 #monstrinho{--fundo:#fff1b8;--tinta:#2b2b45;--letra:Baloo;--botao:#0c7566;--botaoTinta:#fff;--sombra:#06493f;--moldura:#0c7566}
 #guardiao{--fundo:#1c0f08;--tinta:#f6e3bd;--letra:Cinzel;--botao:#e8c27a;--botaoTinta:#2a1806;--sombra:#8a6428;--moldura:#5b3a1a}
 #cores{--fundo:#14532f;--tinta:#fff;--letra:Gabarito;--botao:#ffd23f;--botaoTinta:#143a24;--sombra:#a67c00;--moldura:#0a2c19}
+#vela{--fundo:#160b14;--tinta:#f3e4cf;--letra:Cinzel;--botao:#ffb84d;--botaoTinta:#2b1205;--sombra:#8f4f12;--moldura:#160b14}
+#vela h2{font-weight:700;font-size:clamp(2.1rem,9vw,3.9rem)}
+#vela .chama{align-self:end;width:min(56vw,230px);margin-inline:auto}
 #guardiao h2{font-weight:700;font-size:clamp(2.1rem,9vw,3.9rem)}
 
 /* convite para testar */
@@ -90,7 +93,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
   .vitrine{padding-top:64px}
   .estante{display:flex;margin-top:28px;position:relative}
   .prateleira,.prateleira.baixo{--alt:210px;margin-top:0;gap:0}
-  .prateleira{flex:3}.prateleira.baixo{flex:2}
+  .prateleira,.prateleira.baixo{flex:3}
   .prateleira li,.prateleira.baixo li{flex:1}
   .placa{font-size:1.125rem}
   .vitrine .fim{height:52px}
@@ -107,7 +110,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
 <header class="vitrine">
   <div class="miolo">
     <h1>Escolha um jogo e comece agora</h1>
-    <p>São cinco, todos grátis e sem anúncios. Abrem direto no navegador, sem instalar nada.</p>
+    <p>Cinco abrem direto no navegador, grátis e sem anúncios. O sexto, da vela, está em teste para Android.</p>
     <a class="ajuda" href="#teste">Tem celular Android? Ajude a testar</a>
     <nav class="estante" aria-label="Jogos">
       <ul class="prateleira">
@@ -118,6 +121,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
       <ul class="prateleira baixo">
         <li><a href="#guardiao"><span class="boneco" style="--i:3"><img class="arco" src="img/guardiao.webp" width="420" height="544" alt=""></span><span class="placa">Guardião do Tempo</span></a></li>
         <li><a href="#cores"><span class="boneco" style="--i:4"><img src="img/zeca.webp" width="360" height="460" alt=""></span><span class="placa">Organiza Cores</span></a></li>
+        <li><a href="#vela"><span class="boneco" style="--i:5"><img src="img/vela.svg" width="300" height="460" alt=""></span><span class="placa">Uma vela contra Drácula</span></a></li>
       </ul>
     </nav>
     <div class="fim"></div>
@@ -131,7 +135,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
       <h2 id="h-robo">Robô Programador</h2>
       <p>Monte a fila de comandos, aperte Play e veja se o robô chega até a bateria. A criança aprende a pensar como quem programa, uma fase de cada vez.</p>
       <p class="quem">De 5 a 12 anos, com 100 fases.</p>
-      <a class="botao" href="../robo/">Jogar Robô Programador</a>
+      <a class="botao" href="robo/">Jogar Robô Programador</a>
     </div>
     <div class="tela"><img src="img/t-robo.webp" width="560" height="1120" alt="Tabuleiro da fase 34, com o robô, caixas no caminho e as peças de comando embaixo"></div>
   </div>
@@ -163,7 +167,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
       <p>O Liquidificador acordou com sede. Corra da feira até a festa de São João, pule os obstáculos e pegue frutas iguais para crescer.</p>
       <p>Para uma partida mais calma, junte as frutas no caixote.</p>
       <p class="quem">Para todas as idades, com 50 fases de corrida.</p>
-      <a class="botao" href="../junta-fruta/">Jogar Junta Fruta</a>
+      <a class="botao" href="junta-fruta/">Jogar Junta Fruta</a>
     </div>
     <div class="tela"><img loading="lazy" src="img/t-fruta.webp" width="560" height="905" alt="Uma jabuticaba foge do Liquidificador pelas ladeiras coloridas de Olinda"></div>
   </div>
@@ -175,7 +179,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
       <h2 id="h-moni">Monstrinho das Emoções</h2>
       <p>Moni sente alegria, tristeza, raiva, medo, surpresa e nojo. A criança descobre o que ele está sentindo e ajuda a trazer o arco-íris de volta.</p>
       <p class="quem">Até 6 anos. O Moni fala, então não precisa saber ler.</p>
-      <a class="botao" href="../monstrinho/?liberar=1">Jogar Monstrinho das Emoções</a>
+      <a class="botao" href="monstrinho/?liberar=1">Jogar Monstrinho das Emoções</a>
     </div>
     <div class="tela"><img loading="lazy" src="img/t-moni.webp" width="560" height="1120" alt="Moni sorrindo e a pergunta: como o Moni está se sentindo? Feliz ou triste"></div>
   </div>
@@ -187,7 +191,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
       <h2 id="h-guard">Guardião do Tempo</h2>
       <p>Atravesse portais para o Egito, a Grécia e Roma, e a China. Lute contra as Sombras, resolva enigmas de história e enfrente a Esfinge, o Minotauro e o Dragão de Jade.</p>
       <p class="quem">A partir de 10 anos. Aventura em 3D, com combate sem sangue.</p>
-      <a class="botao" href="../guardiao/">Jogar Guardião do Tempo</a>
+      <a class="botao" href="guardiao/">Jogar Guardião do Tempo</a>
     </div>
     <div class="tela"><img loading="lazy" src="img/t-guardiao.webp" width="560" height="996" alt="O guardião luta em um templo egípcio visto de cima"></div>
   </div>
@@ -199,9 +203,20 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
       <h2 id="h-cores">Organiza Cores</h2>
       <p>Separe as bolinhas até cada tubo ficar com uma cor só. O papagaio Zeca viaja pelo Brasil com você e monta o carro da festa pelo caminho.</p>
       <p class="quem">Para quem gosta de quebra-cabeça sem pressa, com 100 fases.</p>
-      <a class="botao" href="../">Jogar Organiza Cores</a>
+      <a class="botao" href="organiza-cores/">Jogar Organiza Cores</a>
     </div>
     <div class="tela"><img loading="lazy" src="img/t-cores.webp" width="560" height="1120" alt="Fase 48, na Amazônia, com tubos cheios de frutas para separar"></div>
+  </div>
+</section>
+<section class="jogo troca" id="vela" aria-labelledby="h-vela">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-vela">Uma vela contra Drácula</h2>
+      <p>Você é a vela, e cada erro derrete um pedaço seu. Atravesse 12 capítulos e 60 fases que seguem o Drácula de Bram Stoker.</p>
+      <p class="quem">Terror, a partir de 13 anos. Em teste na Play Store, só para Android.</p>
+      <a class="botao" href="https://ondatsu.netlify.app/testar">Entrar no teste da vela</a>
+    </div>
+    <div class="chama"><img loading="lazy" src="img/vela.svg" width="300" height="460" alt="Uma vela acesa derretendo no escuro"></div>
   </div>
 </section>
 </main>
@@ -209,13 +224,13 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
 <footer>
   <div class="miolo">
     <p>Gostou de algum? Mande a página para quem também vai gostar.</p>
-    <a class="botao" id="mandar" href="https://wa.me/?text=Olha%20estes%20jogos%20gr%C3%A1tis%2C%20abrem%20direto%20no%20celular%3A%20https%3A%2F%2Fraios1000.github.io%2Forganiza-cores-web%2Fjogos%2F">Mandar para um amigo</a>
+    <a class="botao" id="mandar" href="https://wa.me/?text=Olha%20estes%20jogos%20gr%C3%A1tis%2C%20abrem%20direto%20no%20celular%3A%20https%3A%2F%2Fvitrine-de-jogos.netlify.app%2F">Mandar para um amigo</a>
     <ul aria-label="Privacidade de cada jogo">
-      <li><a href="../robo/privacidade.html">Privacidade do Robô</a></li>
-      <li><a href="../junta-fruta/privacidade.html">Do Junta Fruta</a></li>
-      <li><a href="../monstrinho/privacidade.html">Do Monstrinho</a></li>
-      <li><a href="../guardiao/privacidade.html">Do Guardião</a></li>
-      <li><a href="../privacidade.html">Do Organiza Cores</a></li>
+      <li><a href="robo/privacidade.html">Privacidade do Robô</a></li>
+      <li><a href="junta-fruta/privacidade.html">Do Junta Fruta</a></li>
+      <li><a href="monstrinho/privacidade.html">Do Monstrinho</a></li>
+      <li><a href="guardiao/privacidade.html">Do Guardião</a></li>
+      <li><a href="organiza-cores/privacidade.html">Do Organiza Cores</a></li>
     </ul>
   </div>
 </footer>
@@ -230,7 +245,7 @@ if (GRUPO) {
 }
 if (navigator.share) document.getElementById('mandar').addEventListener('click', e => {
   e.preventDefault();
-  navigator.share({ title: 'Vitrine de jogos grátis', text: 'Olha estes jogos grátis, abrem direto no celular:', url: 'https://raios1000.github.io/organiza-cores-web/jogos/' }).catch(() => {});
+  navigator.share({ title: 'Vitrine de jogos grátis', text: 'Olha estes jogos grátis, abrem direto no celular:', url: 'https://vitrine-de-jogos.netlify.app/' }).catch(() => {});
 });
 </script>
 </body>

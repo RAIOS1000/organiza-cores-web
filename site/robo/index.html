@@ -2,6 +2,10 @@
 <html lang="pt-BR" translate="no">
 <head>
 <meta charset="utf-8">
+<script id="recebe-progresso">(function(){var K="robo.v1",m=/[#&]progresso=([^&]+)/.exec(location.hash);if(!m)return;
+try{var v=decodeURIComponent(escape(atob(decodeURIComponent(m[1]))));JSON.parse(v);var a=localStorage.getItem(K),M="mudanca:"+K,doAntigo=/^https:\/\/raios1000\.github\.io(\/|$)/.test(document.referrer);
+if(localStorage.getItem(M)!==v&&a!==v){if((a===null&&doAntigo)||confirm("Trazer para c\u00e1 o progresso do endere\u00e7o antigo? Ele substitui o que houver aqui."))localStorage.setItem(K,v);localStorage.setItem(M,v)}}catch(e){}
+var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.replaceState(null,"",location.pathname+location.search+h)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffcf3f">
 <meta name="google" content="notranslate">
@@ -569,7 +573,7 @@ const I18N = {
   'O Robô Programador não coleta nenhum dado de quem joga: não pede nome, e-mail, idade nem localização, e não tem cadastro nem login.',
   'As estrelas, as roupas do robô e os ajustes ficam guardados só neste aparelho. Eles são apagados ao desinstalar o jogo ou ao usar "Começar tudo de novo".',
   'O jogo não mostra anúncios, não usa rastreamento e não envia nada para servidores. A única conexão é com a loja de aplicativos do aparelho, para confirmar a compra dos mundos 2 a 10. O pagamento é todo feito pela loja: o jogo não recebe nome, cartão nem dado de pagamento.',
-  'Política completa: raios1000.github.io/organiza-cores-web/robo/privacidade.html',
+  'Política completa: vitrine-de-jogos.netlify.app/robo/privacidade.html',
    'Quando um adulto manda uma fase criada no jogo, o link leva só o desenho do tabuleiro, sem nome nem dado de ninguém.'],
   footSet: v => `Robô Programador, versão ${v}. Feito para crianças de 5 a 12 anos. Sem anúncios e sem coleta de dados. Fonte Baloo 2 (SIL Open Font License).`,
   adults: 'Pergunta para adultos', resetQ: 'Isto apaga todas as estrelas.', gateQ: (a, b) => `Quanto é ${a} × ${b}?`, cancel: 'Cancelar',
@@ -621,7 +625,7 @@ const I18N = {
   'Robot Coder collects no data from players: it does not ask for name, email, age or location, and there is no sign-up or login.',
   'Stars, robot outfits and settings are saved only on this device. They are erased when the game is uninstalled or with "Start over".',
   'The game shows no ads, uses no tracking and sends nothing to servers. The only connection is to the device\'s app store, to confirm the purchase of worlds 2 to 10. Payment is handled entirely by the store: the game never receives names, cards or payment data.',
-  'Full policy (in Portuguese): raios1000.github.io/organiza-cores-web/robo/privacidade.html',
+  'Full policy (in Portuguese): vitrine-de-jogos.netlify.app/robo/privacidade.html',
    'When an adult sends a level made in the game, the link carries only the board drawing, with no name or personal data.'],
   footSet: v => `Robot Coder, version ${v}. Made for kids aged 5 to 12. No ads and no data collection. Font Baloo 2 (SIL Open Font License).`,
   adults: 'Question for grown-ups', resetQ: 'This erases all stars.', gateQ: (a, b) => `What is ${a} × ${b}?`, cancel: 'Cancel',
@@ -674,7 +678,7 @@ const I18N = {
   'Robot Programador no recoge ningún dato de quien juega: no pide nombre, correo, edad ni ubicación, y no tiene registro ni inicio de sesión.',
   'Las estrellas, la ropa del robot y los ajustes se guardan solo en este aparato. Se borran al desinstalar el juego o con "Empezar de nuevo".',
   'El juego no muestra anuncios, no usa rastreo y no envía nada a servidores. La única conexión es con la tienda de aplicaciones del aparato, para confirmar la compra de los mundos 2 a 10. El pago lo hace todo la tienda: el juego no recibe nombre, tarjeta ni datos de pago.',
-  'Política completa (en portugués): raios1000.github.io/organiza-cores-web/robo/privacidade.html',
+  'Política completa (en portugués): vitrine-de-jogos.netlify.app/robo/privacidade.html',
    'Cuando un adulto envía un nivel creado en el juego, el enlace lleva solo el dibujo del tablero, sin nombre ni datos de nadie.'],
   footSet: v => `Robot Programador, versión ${v}. Hecho para niños de 5 a 12 años. Sin anuncios y sin recogida de datos. Fuente Baloo 2 (SIL Open Font License).`,
   adults: 'Pregunta para adultos', resetQ: 'Esto borra todas las estrellas.', gateQ: (a, b) => `¿Cuánto es ${a} × ${b}?`, cancel: 'Cancelar',
@@ -1274,7 +1278,7 @@ $('goCriar').onclick = () => { beep(660); showCriar(); };
 
 // ---------- Criar a própria fase ----------
 // A fase vira um código curto que cabe no link: só o desenho do tabuleiro, sem nome nem dado de ninguém.
-const LADO = 6, CASA = '.#B', LINK = 'https://raios1000.github.io/organiza-cores-web/robo/#fase=';
+const LADO = 6, CASA = '.#B', LINK = 'https://vitrine-de-jogos.netlify.app/robo/#fase=';
 const novoRasc = () => ({m: Array(LADO * LADO).fill(0), r: 18, e: 23, d: 0});
 function cifra(f, cm, best){ // tudo num número só, com um dígito de conferência
  let n = 1n; const poe = (v, base) => { n = n * BigInt(base) + BigInt(v); };

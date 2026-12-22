@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script id="recebe-progresso">(function(){var K="junta_fruta_v1",m=/[#&]progresso=([^&]+)/.exec(location.hash);if(!m)return;
+try{var v=decodeURIComponent(escape(atob(decodeURIComponent(m[1]))));JSON.parse(v);var a=localStorage.getItem(K),M="mudanca:"+K,doAntigo=/^https:\/\/raios1000\.github\.io(\/|$)/.test(document.referrer);
+if(localStorage.getItem(M)!==v&&a!==v){if((a===null&&doAntigo)||confirm("Trazer para c\u00e1 o progresso do endere\u00e7o antigo? Ele substitui o que houver aqui."))localStorage.setItem(K,v);localStorage.setItem(M,v)}}catch(e){}
+var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.replaceState(null,"",location.pathname+location.search+h)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#d6283b">
 <meta name="description" content="Solte as frutas no caixote, junte as iguais e atenda os fregueses da feira. Passatempo para todas as idades.">

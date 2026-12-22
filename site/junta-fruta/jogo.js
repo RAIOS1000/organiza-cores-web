@@ -17,7 +17,7 @@ const FRUTAS = [
 const NOMES = FRUTAS.map(f => f[0]);
 const FALAS = ['Que beleza!', 'Tá docinha!', 'Ô, coisa boa!', 'Vixe, que linda!', 'Volto amanhã!', 'É dessa mesmo!', 'Que cheiro bom!', 'Aí sim!'];
 const CORES = ['#5b3a78', '#e3262e', '#6dbb2c', '#ff9626', '#f7dc4a', '#f4606e', '#f59f16', '#ff8a2a', '#f0a322', '#46a03a', '#a9ad31'];
-const LINK = 'https://raios1000.github.io/organiza-cores-web/junta-fruta/';
+const LINK = 'https://vitrine-de-jogos.netlify.app/junta-fruta/';
 
 // ---------- o que fica guardado no aparelho
 const CHAVE = 'junta_fruta_v1';
