@@ -8,7 +8,7 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 
 ## Jogos que não vieram do endereço antigo
 
-- `site/pack-rush/`: feito a partir do "Pack Rush 3". Loja de mentira e painel interno ficam escondidos, e os bônus saem na hora, sem anúncio simulado. O `tailwind.css` é gerado; se mudar classes no HTML, gere de novo com tailwindcss 3.4.17.
+- `site/pack-rush/`: versão 4, refeita em 22/12/2026. `regras.js` tem as regras sem tela (equilíbrio no `V` e nas tabelas do começo), `desenho.js` a arena, `textos.js` português e inglês, `jogo.js` as telas. Testes em `ferramentas/pack-rush/`: `node sim.cjs <regras.js>` joga partidas inteiras e mostra a dificuldade. Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
 - `site/missao-molhada/`: veio do repositório aventura-molhada---jogo (`jogo.html`), agora com recorde guardado.
 - Só com link na vitrine: Mestre do Claude (pgalsom.netlify.app/mestre-claude/), Guardiões do Espaço (site próprio, pede senha) e Uma vela contra Drácula (ondatsu.netlify.app/testar).
 

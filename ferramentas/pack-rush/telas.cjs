@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const RAIZ=path.resolve(process.argv[2]||__dirname+'/../../site/pack-rush');
+const srv=http.createServer((q,r)=>{let f=path.join(RAIZ,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'}[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0);
+(async()=>{const b=await chromium.launch();const U='http://localhost:'+srv.address().port+'/';
+await Promise.all([[390,664],[375,553],[390,844],[320,568],[412,915],[768,1024]].map(async([w,h])=>{const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,hasTouch:true,isMobile:true});const p=await c.newPage();p.on('pageerror',e=>console.log('ERRO',w,h,e.message));p.on('console',m=>m.type()=='error'&&console.log('console',m.text()));
+await p.goto(U);await p.waitForTimeout(500);const O=__dirname+'/../s_'+w+'x'+h;await p.screenshot({path:O+'_1.png'});
+const med=()=>p.evaluate(()=>{const r=s=>{const e=document.querySelector(s).getBoundingClientRect();return e.height?s+' '+Math.round(e.top)+'-'+Math.round(e.bottom):''};return [r('#arena'),r('#poderes'),r('#info'),r('#mochila'),r('#loja'),r('#acoes'),'alt '+innerHeight].join('  ')});console.log(w,h,await med());
+// monta uma partida adiantada
+await p.evaluate(()=>{const S=__pack.S();S.tut=9;const q=S.p;q.onda=6;q.moedas=140;S.gemas=22;const g=(i,f,n)=>q.grade[i]={f,n};q.grade.fill(null);g(6,'cafe',3);g(7,'cristal',3);g(8,'escudo',2);g(11,'chinelo',4);g(12,'cafe',2);g(13,'cristal',2);g(17,'cafe',2);g(2,'chinelo',1);q.carga={bomba:18,gelo:7,barreira:12};q.loja=R.sorteiaLoja(q);__pack.tudo()});await p.waitForTimeout(150);await p.screenshot({path:O+'_2.png'});
+await p.click('#b-comeca');await p.waitForTimeout(7500);await p.screenshot({path:O+'_3.png'});console.log(w,h,await med());
+if(w==390&&h==664){await p.waitForFunction(()=>!document.querySelector('#capa').hidden,null,{timeout:60000});await p.waitForTimeout(700);await p.screenshot({path:O+'_4.png'})}
+await c.close()}));await b.close();srv.close()})()
