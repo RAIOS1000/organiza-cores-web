@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vitrine de jogos grátis</title>
-<meta name="description" content="Oito jogos grátis que abrem direto no navegador, um jogo no espaço para convidados e um de terror em teste para Android.">
+<meta name="description" content="Catorze jogos grátis que abrem direto no navegador, um jogo no espaço para convidados e um de terror em teste para Android.">
 <meta name="theme-color" content="#ff7a59">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Vitrine de jogos grátis">
-<meta property="og:description" content="Oito jogos que abrem direto no navegador, sem instalar nada.">
+<meta property="og:description" content="Catorze jogos que abrem direto no navegador, sem instalar nada.">
 <meta property="og:url" content="https://vitrine-de-jogos.netlify.app/">
 <meta property="og:image" content="https://vitrine-de-jogos.netlify.app/img/capa.jpg">
 <meta property="og:image:width" content="1200">
@@ -24,6 +24,8 @@
 @font-face{font-family:Baloo;font-weight:400 800;font-display:swap;src:url(fonts/baloo.woff2) format("woff2")}
 @font-face{font-family:Sansita;font-weight:300 900;font-display:swap;src:url(fonts/sansita.woff2) format("woff2")}
 @font-face{font-family:Cinzel;font-weight:400 900;font-display:swap;src:url(fonts/cinzel.woff2) format("woff2")}
+@font-face{font-family:Bungee;font-display:swap;src:url(fonts/bungee.woff2) format("woff2")}
+@font-face{font-family:Bowlby;font-display:swap;src:url(fonts/bowlby.woff2) format("woff2")}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font:400 1.125rem/1.5 Gabarito,system-ui,sans-serif;color:#1d1440;background:#ff7a59}
@@ -43,7 +45,7 @@ a{color:inherit}
 .prateleira li{flex:0 1 31%;min-width:0}
 .prateleira a{display:block;text-decoration:none;text-align:center;position:relative;z-index:1}
 .boneco{height:var(--alt);display:flex;align-items:flex-end;justify-content:center}
-.boneco img{max-height:88%;width:auto;max-width:92%;object-fit:contain;transform-origin:50% 100%;animation:chega .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*90ms)}
+.boneco img{max-height:88%;width:auto;max-width:92%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:chega .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*50ms)}
 .boneco .arco{border-radius:999px 999px 0 0;border:5px solid #3a1c0c;border-bottom:0;height:88%;width:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 50%}
 a:hover .boneco img{animation:pula .45s ease-out}
 .placa{display:inline-block;margin-top:22px;font-weight:700;font-size:1rem;line-height:1.15;text-wrap:balance}
@@ -68,6 +70,13 @@ a:hover .boneco img{animation:pula .45s ease-out}
 #monstrinho{--fundo:#fff1b8;--tinta:#2b2b45;--letra:Baloo;--botao:#0c7566;--botaoTinta:#fff;--sombra:#06493f;--moldura:#0c7566}
 #guardiao{--fundo:#1c0f08;--tinta:#f6e3bd;--letra:Cinzel;--botao:#e8c27a;--botaoTinta:#2a1806;--sombra:#8a6428;--moldura:#5b3a1a}
 #cores{--fundo:#14532f;--tinta:#fff;--letra:Gabarito;--botao:#ffd23f;--botaoTinta:#143a24;--sombra:#a67c00;--moldura:#0a2c19}
+#universo{--fundo:#8fc6ae;--tinta:#17332e;--letra:Bowlby;--botao:#17332e;--botaoTinta:#fff;--sombra:#0a1a17;--moldura:#17332e}
+#pipa{--fundo:#4a2f9c;--tinta:#fff;--letra:Bungee;--botao:#ffd23e;--botaoTinta:#241352;--sombra:#a37d00;--moldura:#241352}
+#capivara{--fundo:#ffc978;--tinta:#3b210f;--letra:Bungee;--botao:#0f5a5c;--botaoTinta:#fff;--sombra:#06383a;--moldura:#0f5a5c}
+#falta{--fundo:#176b38;--tinta:#fff;--letra:Bungee;--botao:#ffe14a;--botaoTinta:#0d3b2a;--sombra:#a08a10;--moldura:#0b3320}
+#grau{--fundo:#ff9d5c;--tinta:#2a1030;--letra:Bungee;--botao:#2a1030;--botaoTinta:#fff;--sombra:#120415;--moldura:#2a1030}
+#bairro{--fundo:#dfe5ef;--tinta:#1b1f33;--letra:Bungee;--botao:#1b1f33;--botaoTinta:#fff;--sombra:#4fdcc0;--moldura:#1b1f33}
+:is(#universo,#pipa,#capivara,#falta,#grau,#bairro) h2{font-weight:400;font-size:clamp(2.1rem,9.5vw,3.7rem)}
 #pack{--fundo:#101a2e;--tinta:#f2f6ff;--letra:Gabarito;--botao:#fbbf24;--botaoTinta:#101a2e;--sombra:#9a6f06;--moldura:#2c3c5c}
 #missao{--fundo:#1a6fd4;--tinta:#fff;--letra:Baloo;--botao:#ffd93d;--botaoTinta:#0b3566;--sombra:#a88a08;--moldura:#0b3566}
 #missao .tela{height:auto;align-self:center;width:min(86vw,400px);border:9px solid var(--moldura);border-radius:26px;margin-bottom:56px}
@@ -109,6 +118,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
   .jogo.troca .texto{order:2}
   .teste .miolo{grid-template-columns:1.1fr 1fr;align-items:center;gap:56px}
 }
+@media(min-width:1000px){.prateleira{--alt:150px}.prateleira li{flex:0 0 12.5%}.placa{font-size:1rem;padding:0 6px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.boneco img,a:hover .boneco img{animation:none}}
 </style>
 </head>
@@ -116,7 +126,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
 <header class="vitrine">
   <div class="miolo">
     <h1>Escolha um jogo e comece agora</h1>
-    <p>Oito abrem direto no navegador, grátis e sem anúncios. O do espaço pede senha, e o da vela está em teste para Android.</p>
+    <p>Catorze abrem direto no navegador, grátis e sem anúncios. O do espaço pede senha, e o da vela está em teste para Android.</p>
     <a class="ajuda" href="#teste">Tem celular Android? Ajude a testar</a>
     <nav class="estante" aria-label="Jogos">
       <ul class="prateleira">
@@ -125,11 +135,17 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
         <li><a href="#monstrinho"><span class="boneco" style="--i:2"><img src="img/moni.webp" width="410" height="460" alt=""></span><span class="placa">Monstrinho das Emoções</span></a></li>
         <li><a href="#guardiao"><span class="boneco" style="--i:3"><img class="arco" src="img/guardiao.webp" width="420" height="544" alt=""></span><span class="placa">Guardião do Tempo</span></a></li>
         <li><a href="#cores"><span class="boneco" style="--i:4"><img src="img/zeca.webp" width="360" height="460" alt=""></span><span class="placa">Organiza Cores</span></a></li>
-        <li><a href="#pack"><span class="boneco" style="--i:5"><img src="img/pack.webp" width="178" height="233" alt=""></span><span class="placa">Pack Rush</span></a></li>
-        <li><a href="#missao"><span class="boneco" style="--i:6"><img src="img/balao.svg" width="300" height="400" alt=""></span><span class="placa">Missão Molhada</span></a></li>
-        <li><a href="#mestre"><span class="boneco" style="--i:7"><img class="disco" src="img/mestre.webp" width="360" height="360" alt=""></span><span class="placa">Mestre do Claude</span></a></li>
-        <li><a href="#espaco"><span class="boneco" style="--i:8"><img src="img/foguete.svg" width="300" height="440" alt=""></span><span class="placa">Guardiões do Espaço</span></a></li>
-        <li><a href="#vela"><span class="boneco" style="--i:9"><img src="img/vela.svg" width="300" height="460" alt=""></span><span class="placa">Uma vela contra Drácula</span></a></li>
+        <li><a href="#universo"><span class="boneco" style="--i:5"><img src="img/constante.svg" width="300" height="300" alt=""></span><span class="placa">Universo com Defeito</span></a></li>
+        <li><a href="#pipa"><span class="boneco" style="--i:6"><img src="img/pipa.webp" width="222" height="440" alt=""></span><span class="placa">Rei da Pipa</span></a></li>
+        <li><a href="#capivara"><span class="boneco" style="--i:7"><img src="img/capivara.webp" width="185" height="209" alt=""></span><span class="placa">Capivara Lógica</span></a></li>
+        <li><a href="#falta"><span class="boneco" style="--i:8"><img src="img/falta.webp" width="191" height="440" alt=""></span><span class="placa">Falta de Craque</span></a></li>
+        <li><a href="#grau"><span class="boneco" style="--i:9"><img src="img/grau.webp" width="420" height="385" alt=""></span><span class="placa">Entrega no Grau</span></a></li>
+        <li><a href="#bairro"><span class="boneco" style="--i:10"><img src="img/bairro.webp" width="227" height="440" alt=""></span><span class="placa">Pinta o Bairro</span></a></li>
+        <li><a href="#pack"><span class="boneco" style="--i:11"><img src="img/pack.webp" width="178" height="233" alt=""></span><span class="placa">Pack Rush</span></a></li>
+        <li><a href="#missao"><span class="boneco" style="--i:12"><img src="img/balao.svg" width="300" height="400" alt=""></span><span class="placa">Missão Molhada</span></a></li>
+        <li><a href="#mestre"><span class="boneco" style="--i:13"><img class="disco" src="img/mestre.webp" width="360" height="360" alt=""></span><span class="placa">Mestre do Claude</span></a></li>
+        <li><a href="#espaco"><span class="boneco" style="--i:14"><img src="img/foguete.svg" width="300" height="440" alt=""></span><span class="placa">Guardiões do Espaço</span></a></li>
+        <li><a href="#vela"><span class="boneco" style="--i:15"><img src="img/vela.svg" width="300" height="460" alt=""></span><span class="placa">Uma vela contra Drácula</span></a></li>
       </ul>
     </nav>
     <div class="fim"></div>
@@ -214,6 +230,72 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
       <a class="botao" href="organiza-cores/">Jogar Organiza Cores</a>
     </div>
     <div class="tela"><img loading="lazy" src="img/t-cores.webp" width="560" height="1120" alt="Fase 48, na Amazônia, com tubos cheios de frutas para separar"></div>
+  </div>
+</section>
+<section class="jogo troca" id="universo" aria-labelledby="h-universo">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-universo">Universo com Defeito</h2>
+      <p>As leis do mundo quebraram e você é o novo estagiário. Ajuste a máquina, ligue e veja o que acontece: a bola some no céu ou a vovó acaba comendo gente por falta de uma vírgula.</p>
+      <p class="quem">A partir de 9 anos. Usa dez matérias da escola, com 30 chamados.</p>
+      <a class="botao" href="universo/">Jogar Universo com Defeito</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-universo.webp" width="560" height="1034" alt="A tela de abertura, com a vovó de garfo na mão atrás da família"></div>
+  </div>
+</section>
+<section class="jogo" id="pipa" aria-labelledby="h-pipa">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-pipa">Rei da Pipa</h2>
+      <p>Cruze a linha do rival, puxe mais rápido que ele e corte. Depois corra para pegar a pipa que cai.</p>
+      <p class="quem">Versão de teste, em partidas de um minuto.</p>
+      <a class="botao" href="novos/pipa.html">Jogar Rei da Pipa</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-pipa.webp" width="560" height="1034" alt="Duas pipas se cruzam no céu do fim da tarde, sobre a cidade"></div>
+  </div>
+</section>
+<section class="jogo troca" id="capivara" aria-labelledby="h-capivara">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-capivara">Capivara Lógica</h2>
+      <p>Ponha uma capivara em cada linha, coluna e cor, sem deixar nenhuma encostar na outra.</p>
+      <p class="quem">Versão de teste para quem gosta de pensar, com 20 fases e um desafio novo por dia.</p>
+      <a class="botao" href="novos/capivara.html">Jogar Capivara Lógica</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-capivara.webp" width="560" height="1034" alt="Tabuleiro colorido da fase 10 com cinco capivaras no lugar"></div>
+  </div>
+</section>
+<section class="jogo" id="falta" aria-labelledby="h-falta">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-falta">Falta de Craque</h2>
+      <p>Risque com o dedo a curva da bola, passe pela barreira e engane o goleiro.</p>
+      <p class="quem">Versão de teste. Três erros encerram a partida.</p>
+      <a class="botao" href="novos/falta.html">Jogar Falta de Craque</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-falta.webp" width="560" height="1034" alt="O camisa 10 cobra a falta e a bola faz a curva por fora da barreira"></div>
+  </div>
+</section>
+<section class="jogo troca" id="grau" aria-labelledby="h-grau">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-grau">Entrega no Grau</h2>
+      <p>Empine a bicicleta nos buracos, abaixe nos varais e entregue o lanche inteiro.</p>
+      <p class="quem">Versão de teste. A partida dura enquanto o lanche aguentar.</p>
+      <a class="botao" href="novos/grau.html">Jogar Entrega no Grau</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-grau.webp" width="560" height="1034" alt="O entregador empina a bicicleta levando uma sopa na caixa"></div>
+  </div>
+</section>
+<section class="jogo" id="bairro" aria-labelledby="h-bairro">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-bairro">Pinta o Bairro</h2>
+      <p>Dê a volta, feche o caminho e tudo que ficar dentro vira mural. Quem pintar mais vence.</p>
+      <p class="quem">Versão de teste, em partidas de dois minutos contra os rivais.</p>
+      <a class="botao" href="novos/bairro.html">Jogar Pinta o Bairro</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-bairro.webp" width="560" height="1034" alt="O pintor deixa um rastro de tinta entre murais vermelhos e roxos"></div>
   </div>
 </section>
 <section class="jogo troca" id="pack" aria-labelledby="h-pack">

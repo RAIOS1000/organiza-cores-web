@@ -14,12 +14,12 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 
 ## Protótipos dos cinco jogos novos
 
-- `site/novos/`: Rei da Pipa, Capivara Lógica, Falta de Craque, Entrega no Grau e Pinta o Bairro, com uma página para dar notas. Não aparecem na vitrine enquanto são protótipos.
+- `site/novos/`: Rei da Pipa, Capivara Lógica, Falta de Craque, Entrega no Grau e Pinta o Bairro, com uma página para dar notas. Aparecem na vitrine desde 22/12/2026, marcados como versão de teste.
 - `base.js` tem o que os jogos de ação dividem (toque, som, recorde, telas). O Capivara usa `capilogica.js` (regras e dicas) e `capifases.js`, gerado por `node ferramentas/gera-capivaras.cjs`.
 - Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
 
 ## Universo com Defeito
 
-- `site/universo/`: jogo com conhecimentos escolares (10 setores, 30 chamados, álbum de desastres e Plantão sem fim). Ainda sem cartão na vitrine.
+- `site/universo/`: jogo com conhecimentos escolares (10 setores, 30 chamados, álbum de desastres e Plantão sem fim). Está na vitrine desde 22/12/2026.
 - `mundo.js` tem as contas e todos os textos, `cenas.js` os desenhos e `jogo.js` as telas. Depois de mexer nas regras, rode `node ferramentas/testa-universo.cjs`: confere se todo chamado tem solução.
 - Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
