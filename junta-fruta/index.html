@@ -33,13 +33,28 @@
   <h1><span>Junta</span><span>Fruta</span></h1>
   <canvas id="monte" aria-hidden="true"></canvas>
   <div class="acoes">
-    <button class="grande" data-jogar="feira"><b id="mFeira">Jogar</b><small id="mFeiraS"></small></button>
-    <button class="medio" data-jogar="dia"><b>Feira do Dia</b><small id="mDiaS"></small></button>
-    <div class="par"><button class="medio" data-jogar="calma"><b>Sem Pressa</b><small>nunca perde</small></button>
-    <button class="medio" data-jogar="dois"><b>De Dois</b><small>um de cada vez</small></button></div>
-    <nav><button data-abre="album">Álbum</button><button data-abre="cenarios">Cenários</button><button data-abre="ajustes">Ajustes</button></nav>
+    <button class="grande" id="bFugir"><b>A Grande Fuga</b><small id="mFuga"></small></button>
+    <button class="grande caixote" data-jogar="feira"><b id="mFeira">Caixote</b><small id="mFeiraS"></small></button>
+    <div class="par tres"><button class="medio" data-jogar="dia"><b>Do Dia</b><small id="mDiaS"></small></button>
+    <button class="medio" data-jogar="calma"><b>Sem Pressa</b><small>nunca perde</small></button>
+    <button class="medio" data-jogar="dois"><b>De Dois</b><small>um por vez</small></button></div>
+    <nav><button data-mapa>Mapa</button><button data-abre="album">Álbum</button><button data-abre="cenarios">Cenários</button><button data-abre="ajustes">Ajustes</button></nav>
   </div>
 </div>
+
+<main id="fuga" hidden>
+  <canvas id="pista" aria-label="Corrida das frutas. Toque para pular."></canvas>
+  <header><div class="placaF"><b id="nomeF"></b><span><i class="mo"></i><em id="moF">0</em><i class="ig"></i><em id="iguF"></em></span></div><button class="redondo" id="bPausaF" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div id="progF"><i></i></div></header>
+  <div id="pergunta" role="status" hidden></div><div id="avisoF" role="status" hidden></div>
+  <button class="medio" id="bPula" hidden><b>Pular esta fase</b></button>
+</main>
+<div class="tela" id="mapa" hidden><header><button class="medio" data-menu><b>Início</b></button><div><h2>A Grande Fuga</h2><p id="mapaTot"></p></div></header><div id="mapaLista"></div></div>
+<div class="tela veu" id="historia" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tHist"><h2 id="tHist">Fujam, frutas!</h2><canvas id="histC" aria-hidden="true"></canvas>
+  <p>O <b>Liquidificador</b> acordou com sede e quer transformar todo mundo em vitamina.</p><p>Corra da feira até a festa de São João e tire o fio dele da tomada!</p><button class="grande" id="bHist"><b>Fugir!</b></button></div></div>
+<div class="tela veu" id="pausaF" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tPausaF"><h2 id="tPausaF">Pausa</h2>
+  <button class="grande" id="bVoltaF"><b>Continuar</b></button><button class="medio" id="bRecF"><b>Começar a fase de novo</b></button><button class="medio" data-abre="ajustes"><b>Ajustes</b></button><button class="medio" data-mapa><b>Mapa das fases</b></button></div></div>
+<div class="tela veu" id="resF" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tRes"><h2 id="tRes"></h2><div id="resEst" role="img"></div><div id="resLista"></div>
+  <button class="grande" id="bProx"><b>Próxima fase</b></button><div class="par"><button class="medio" id="bDeNovoF"><b>De novo</b></button><button class="medio" data-mapa><b>Mapa</b></button></div></div></div>
 
 <div class="tela veu" id="pausa" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tPausa">
   <h2 id="tPausa">Pausa</h2><p>O caixote fica guardado do jeito que está.</p>
@@ -52,7 +67,7 @@
 <div class="tela veu" id="fim" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tFim">
   <h2 id="tFim">Fim de feira!</h2><div id="fimPontos"></div><p id="fimTexto"></p><div id="fimDados"></div>
   <button class="grande" id="bDeNovo"><b>Jogar de novo</b></button>
-  <div class="par"><button class="medio" id="bManda"><b>Mandar</b></button><button class="medio" data-menu><b>Início</b></button></div>
+  <button class="medio" id="bFimFuga"><b>Correr na Grande Fuga</b></button><div class="par"><button class="medio" id="bManda"><b>Mandar</b></button><button class="medio" data-menu><b>Início</b></button></div>
 </div></div>
 
 <div class="tela veu" id="album" hidden><div class="papel alto" role="dialog" aria-modal="true" aria-labelledby="tAlbum">
@@ -66,7 +81,7 @@
   <p class="miudo">O jogo não coleta nenhum dado. Tudo fica guardado só neste aparelho. <a href="privacidade.html">Privacidade</a></p>
   <button class="medio perigo" id="bApaga"><b>Apagar meu progresso</b></button><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
 
-<script src="regras.js"></script><script src="arte.js"></script><script src="som.js"></script><script src="jogo.js"></script>
+<script src="regras.js"></script><script src="arte.js"></script><script src="som.js"></script><script src="fuga.js"></script><script src="jogo.js"></script><script src="corrida.js"></script>
 <script>if("serviceWorker" in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>

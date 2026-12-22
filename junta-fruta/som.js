@@ -36,6 +36,13 @@ const S = {
   jaca: t => { nota(sai, t, 160, .6, .6, 'sine', 40); chia(sai, t, .28, .5, 900);[0, 4, 7, 12, 16, 19, 24].forEach((d, i) => nota(sai, t + .15 + i * .07, hz(67 + d), .5, .18, 'triangle')); },
   sacode: t => { for (let i = 0; i < 7; i++) chia(sai, t + i * .055, .05, .35, 2600 + (i % 2) * 900); },
   fim: t => [72, 69, 65, 60].forEach((m, i) => nota(sai, t + i * .17, hz(m), .4, .2, 'triangle')),
+  pulo: (t, dois) => nota(sai, t, dois ? 420 : 300, .14, .16, 'triangle', dois ? 900 : 640),
+  mola: t => nota(sai, t, 220, .28, .22, 'triangle', 1100),
+  moeda: t => { nota(sai, t, hz(88), .06, .1, 'square', 0, 4000); nota(sai, t + .05, hz(93), .14, .1, 'square', 0, 4000); },
+  cresce: (t, n, s) => [0, 4, 7].forEach((d, i) => nota(sai, t + i * .045, hz(67 + Math.min(12, n) + d + Math.min(6, s)), .16, .22, 'triangle')),
+  quebra: t => { chia(sai, t, .12, .5, 1400); nota(sai, t, 180, .1, .3, 'sine', 70); },
+  bate: t => { nota(sai, t, 240, .22, .3, 'sawtooth', 80, 1200); chia(sai, t, .08, .3, 900); },
+  liquida: t => { nota(sai, t, 90, .7, .34, 'sawtooth', 320, 1600); chia(sai, t, .3, .5, 2400); },
   toque: t => nota(sai, t, 700, .05, .1, 'sine', 900),
 };
 function toca(q, a, b) { if (!ctx || !ligS || ctx.state !== 'running') return; S[q](ctx.currentTime + .005, a, b); }
