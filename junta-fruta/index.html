@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#d6283b">
+<meta name="description" content="Solte as frutas no caixote, junte as iguais e atenda os fregueses da feira. Passatempo para todas as idades.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Junta Fruta">
+<title>Junta Fruta</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="fundo" aria-hidden="true"></canvas>
+<main id="jogo" hidden>
+  <header id="toldo">
+    <div class="placa" id="placaPontos"><small id="rotPontos">Pontos</small><b id="pontos">0</b></div>
+    <div class="placa lado" id="placaRec"><small id="rotRec">Recorde</small><b id="recorde">0</b></div>
+    <button class="redondo" id="bPausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+  </header>
+  <section id="fregueses" aria-label="Fregueses">
+    <button class="freg" id="freg0"></button><button class="freg" id="freg1"></button>
+  </section>
+  <div id="palco"><canvas id="tela" aria-label="Caixote de frutas"></canvas><div id="dica" role="status" hidden></div><div id="faixa" role="status" hidden></div></div>
+  <footer id="barra">
+    <button class="poder" id="bSacode"><svg viewBox="0 0 24 24"><path d="M3 8l2 4-2 4M21 8l-2 4 2 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="6" width="8" height="12" rx="1.6"/></svg><span>Sacudir</span><i id="nSacode">1</i></button>
+    <div id="prox"><small>Próxima</small><span id="proxima"></span></div>
+    <button class="poder" id="bColher"><svg viewBox="0 0 24 24"><path d="M12 21V9M12 3l-5 6h10z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tirar</span><i id="nColher">1</i></button>
+  </footer>
+</main>
+
+<div class="tela" id="menu">
+  <h1><span>Junta</span><span>Fruta</span></h1>
+  <canvas id="monte" aria-hidden="true"></canvas>
+  <div class="acoes">
+    <button class="grande" data-jogar="feira"><b id="mFeira">Jogar</b><small id="mFeiraS"></small></button>
+    <button class="medio" data-jogar="dia"><b>Feira do Dia</b><small id="mDiaS"></small></button>
+    <div class="par"><button class="medio" data-jogar="calma"><b>Sem Pressa</b><small>nunca perde</small></button>
+    <button class="medio" data-jogar="dois"><b>De Dois</b><small>um de cada vez</small></button></div>
+    <nav><button data-abre="album">Álbum</button><button data-abre="cenarios">Cenários</button><button data-abre="ajustes">Ajustes</button></nav>
+  </div>
+</div>
+
+<div class="tela veu" id="pausa" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tPausa">
+  <h2 id="tPausa">Pausa</h2><p>O caixote fica guardado do jeito que está.</p>
+  <button class="grande" id="bVolta"><b>Continuar</b></button>
+  <button class="medio" id="bRecomeca"><b>Começar de novo</b></button>
+  <button class="medio" data-abre="ajustes"><b>Ajustes</b></button>
+  <button class="medio" data-menu><b>Ir para o início</b></button>
+</div></div>
+
+<div class="tela veu" id="fim" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tFim">
+  <h2 id="tFim">Fim de feira!</h2><div id="fimPontos"></div><p id="fimTexto"></p><div id="fimDados"></div>
+  <button class="grande" id="bDeNovo"><b>Jogar de novo</b></button>
+  <div class="par"><button class="medio" id="bManda"><b>Mandar</b></button><button class="medio" data-menu><b>Início</b></button></div>
+</div></div>
+
+<div class="tela veu" id="album" hidden><div class="papel alto" role="dialog" aria-modal="true" aria-labelledby="tAlbum">
+  <h2 id="tAlbum">Álbum das frutas</h2><p id="albumTexto"></p><div id="albumLista"></div><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
+
+<div class="tela veu" id="cenarios" hidden><div class="papel alto" role="dialog" aria-modal="true" aria-labelledby="tCen">
+  <h2 id="tCen">Cenários</h2><p id="cenTexto"></p><div id="cenLista"></div><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
+
+<div class="tela veu" id="ajustes" hidden><div class="papel alto" role="dialog" aria-modal="true" aria-labelledby="tAj">
+  <h2 id="tAj">Ajustes</h2><div id="ajLista"></div>
+  <p class="miudo">O jogo não coleta nenhum dado. Tudo fica guardado só neste aparelho. <a href="privacidade.html">Privacidade</a></p>
+  <button class="medio perigo" id="bApaga"><b>Apagar meu progresso</b></button><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
+
+<script src="regras.js"></script><script src="arte.js"></script><script src="som.js"></script><script src="jogo.js"></script>
+<script>if("serviceWorker" in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
