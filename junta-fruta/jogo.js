@@ -134,6 +134,7 @@ function eventos(agora) {
       if (e.combo >= 3) escreve(e.combo >= 6 ? 'Que feirão!' : e.combo >= 4 ? 'Eita, sequência!' : 'Sequência!', W / 2, 60, 26, '#157a4a');
       if (e.n >= 6) { tremor = Math.max(tremor, e.n - 3); vibra(e.n * 5); } else vibra(8);
       if (!SV.tut.junta) { SV.tut.junta = 1; dicaSome(); }
+      if (e.n === 5 && !SV.tut.fuga && P.modo !== 'dia') { SV.tut.fuga = 1; if (e.n > SV.maior) SV.maior = e.n; faixa('A goiaba quer fugir!', 'Corra com ela na Grande Fuga, na tela de início', 2600); grava(); }
       if (e.n > SV.maior) { const estreia = SV.maior >= 2; SV.maior = e.n; if (estreia && e.n >= 4) faixa(e.n === ULTIMA ? 'A jaca chegou!' : 'Nova fruta: ' + NOMES[e.n].toLowerCase() + '!', e.n === ULTIMA ? 'Agora tente juntar duas' : '', 1900, e.n !== ULTIMA); grava(); }
       if (e.n === ULTIMA) Som.toca('jaca');
     } else if (e.t === 'vendeu') {
@@ -239,8 +240,8 @@ function mostraFim() {
 }
 function menu() {
   if (P && rodando) guardaPartida(); rodando = false; P = null; for (const t of document.querySelectorAll('.tela')) t.hidden = true; $('jogo').hidden = true; $('menu').hidden = false;
-  $('mFeira').textContent = SV.salvo.feira ? 'Continuar' : 'Jogar'; $('mFeiraS').textContent = SV.salvo.feira ? fmt(SV.salvo.feira.pontos) + ' pontos no caixote' : SV.rec ? 'Recorde: ' + fmt(SV.rec) : ''; $('mFeiraS').hidden = !$('mFeiraS').textContent;
-  $('mDiaS').textContent = SV.dia.data === hoje() && SV.dia.pts ? 'Seu melhor hoje: ' + fmt(SV.dia.pts) : 'as mesmas frutas para todo mundo'; pintaMonte();
+  if (window.Corre) { Corre.sai(); $('mFuga').textContent = Corre.rotulo(); } pintaFundo(); $('mFeiraS').textContent = SV.salvo.feira ? 'Continuar com ' + fmt(SV.salvo.feira.pontos) + ' pontos' : SV.rec ? 'Recorde: ' + fmt(SV.rec) : 'Junte as frutas iguais'; $('mFeiraS').hidden = !$('mFeiraS').textContent;
+  $('mDiaS').textContent = SV.dia.data === hoje() && SV.dia.pts ? 'Hoje: ' + fmt(SV.dia.pts) : 'igual para todos'; pintaMonte();
 }
 function pintaMonte() {
   const v = $('monte'), b = v.getBoundingClientRect(), d = Math.min(2.5, devicePixelRatio || 1); if (b.height < 30) { v.width = v.height = 1; return; } v.width = b.width * d; v.height = b.height * d; const c = v.getContext('2d'); c.scale(d, d);
@@ -267,7 +268,7 @@ function cenarios() {
     b.onclick = () => { if (!tem) { SV.moedas -= C.preco; SV.cenas.push(C.id); Som.toca('dia'); } else Som.toca('toque'); SV.cena = C.id; grava(); pintaFundo(); cenarios(); }; return b;
   }));
 }
-const OPC = [['sons', 'Sons', ''], ['musica', 'Música', ''], ['vibra', 'Vibração', 'Só em celular Android'], ['numeros', 'Número nas frutas', 'Ajuda quem confunde as cores'], ['grande', 'Letras maiores', ''], ['calmo', 'Menos movimento', 'Sem tremor e com menos respingos']];
+const OPC = [['sons', 'Sons', ''], ['musica', 'Música', ''], ['vibra', 'Vibração', 'Só em celular Android'], ['numeros', 'Número nas frutas', 'Ajuda quem confunde as cores'], ['grande', 'Letras maiores', ''], ['lento', 'Corrida mais lenta', 'Deixa a Grande Fuga mais fácil'], ['calmo', 'Menos movimento', 'Sem tremor e com menos respingos']];
 function aplica() { Som.sons(SV.op.sons); Som.musica(SV.op.musica); document.documentElement.classList.toggle('letras', SV.op.grande); document.body.classList.toggle('parado', SV.op.calmo); }
 function ajustes() {
   $('ajLista').replaceChildren(...OPC.filter(o => o[0] !== 'vibra' || navigator.vibrate).map(([k, n, s]) => { const b = document.createElement('button'); b.className = 'lig'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', SV.op[k]); const t = document.createElement('span'), x = document.createElement('b'); x.textContent = n; t.append(x); if (s) { const m = document.createElement('small'); m.textContent = s; t.append(m); } b.append(t, document.createElement('i'));
@@ -306,8 +307,8 @@ addEventListener('pagehide', () => { if (P && !P.fim) guardaPartida(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('gesturestart', e => e.preventDefault());
 
-aplica(); pintaFundo(); menu(); document.fonts && document.fonts.ready.then(() => { if (!$('menu').hidden) pintaMonte(); }); requestAnimationFrame(quadro);
+aplica(); menu(); addEventListener('load', () => { if (!$('menu').hidden) menu(); }); document.fonts && document.fonts.ready.then(() => { if (!$('menu').hidden) pintaMonte(); }); requestAnimationFrame(quadro);
 // Para o aplicativo Android (botão voltar) e para os testes.
-window.jfVoltar = () => { for (const id of ['album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; return true; } if (rodando) { pausa(); return true; } if ($('menu').hidden) { menu(); return true; } return false; };
-window.JF = { get P() { return P; }, get SV() { return SV; }, abreJogo, menu, get esc() { return { esc, ox, oy }; } };
+window.jfVoltar = () => { for (const id of ['album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; return true; } if (window.Corre && Corre.voltar()) return true; if (rodando) { pausa(); return true; } if ($('menu').hidden) { menu(); return true; } return false; };
+window.JF = { get P() { return P; }, get SV() { return SV; }, abreJogo, menu, grava, nomes: NOMES, get esc() { return { esc, ox, oy }; } };
 })();

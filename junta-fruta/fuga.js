@@ -1,0 +1,195 @@
+// A Grande Fuga: regras da corrida e as 50 fases. Sem nada de tela aqui, para o jogador automático conferir.
+// Tudo o que se mexe depende só de quanto a frutinha já andou: a fase é sempre igual e dá para aprender.
+(function (G) {
+'use strict';
+const C = 40, R = 15, GRAV = 2300, PULO = 760, PULO2 = 660, MOLA = 1010, DT = 1 / 120, INV = 1.1, EMBALO = 3.5, TOPO = 10;
+
+/* Trechos, de cima para baixo; a última linha é o chão ("=" chão, " " buraco).
+   # caixote   - tábua (só por cima)   ^ espinho   o fruta igual   x fruta diferente   c moeda   M mola
+   B bicho (dá para pisar)   R rolando   P pula do buraco   F cai do alto   V sobe e desce   m tábua que se mexe   G portão */
+const T = {
+  reta:    ['   c c c  ', '==========',],
+  igual1:  ['    o   ', '========'],
+  caixa1:  ['      c     ', '     o      ', '      #     ', '============'],
+  espinho1:['     o     ', '           ', '     ^     ', '==========='],
+  buraco1: ['     c     ', '    c c    ', '           ', '=====  ===='],
+  buraco2: ['     o      ', '            ', '            ', '====   ====='],
+  escolha1:['      o      ', '             ', '             ', '      x      ', '============='],
+  escolha2:['      x      ', '             ', '             ', '      o      ', '============='],
+  caixa2:  ['       o       ', '               ', '       #       ', '      ##       ', '==============='],
+  espinho2:['      c      ', '             ', '     ^^      ', '============='],
+  tabua1:  ['       o      ', '     ----     ', '              ', '      ^^      ', '=============='],
+  portao1: ['                 ', '                 ', '      ------     ', '           G     ', '================='],
+  mola1:   ['       o        ', '      c c       ', '                ', '                ', '    M           ', '================'],
+  mola2:   ['        o         ', '       c          ', '                  ', '        #         ', '     M  #         ', '=================='],
+  bicho1:  ['        c     ', '              ', '       B      ', '=============='],
+  bicho2:  ['        o        ', '                 ', '       B   B     ', '================='],
+  ritmo1:  ['     c    c    ', '               ', '    ^    ^     ', '==============='],
+  ritmo2:  ['      o     c      ', '                   ', '    ^    #    ^    ', '==================='],
+  salto2:  ['      o       ', '     c c      ', '              ', '              ', '====    ======'],
+  ilhas1:  ['       o    c      ', '                   ', '      --   --      ', '                   ', '====           ===='],
+  coco1:   ['      F        ', '               ', '               ', '===============',],
+  coco2:   ['      F     F      ', '                   ', '   c     o         ', '===================',],
+  ponte1:  ['     x    o     ', '                ', '   ---------    ', '     ^    ^     ', '================'],
+  cobre1:  ['     ####     ', '              ', '       o      ', '==============',],
+  tunel1:  ['      #####      ', '      #####      ', '                 ', '   c  c o c      ', '================='],
+  escada1: ['         o        ', '         #        ', '       ###   c    ', '     #####        ', '=================='],
+  escada2: ['        x         ', '                  ', '     --   --      ', '   --       -- o  ', '      ^^^^        ', '=================='],
+  pipa1:   ['               ', '               ', '               ', '       V       ', '===============',],
+  pipa2:   ['               ', '               ', '     o         ', '     V     V   ', '===============',],
+  piranha1:['     o      ', '            ', '            ', '     P      ', '====   ====='],
+  piranha2:['     c     o     ', '                 ', '                 ', '     P     P     ', '====   ===   ===='],
+  bote1:   ['       o        ', '                ', '                ', '      mmm       ', '====        ===='],
+  bote2:   ['       c     o        ', '                      ', '                      ', '      mmm  mmm        ', '====             ====='],
+  rola1:   ['       o      ', '              ', '       R      ', '=============='],
+  rola2:   ['       c     o     ', '                   ', '       R     R     ', '==================='],
+  rapido1: ['     o    x       ', '                  ', '    #   ^    #    ', '=========  ======='],
+  misto1:  ['       o      c      ', '                     ', '     #     B     ^   ', '====================='],
+  misto2:  ['      c      o      ', '     ---            ', '                    ', '      ^^    P       ', '===========   ======'],
+  misto3:  ['        F     o     ', '                    ', '                    ', '    R          ^    ', '===================='],
+  decide1: ['     o     x     o     ', '                       ', '                       ', '     x     o     x     ', '======================='],
+  portao2: ['                    ', '                    ', '      ------        ', '    ^      G        ', '===================='],
+};
+const MUNDOS = [
+  { id: 'feira', nome: 'Feira', v: [215, 250], n: [9, 16], novos: [['igual1', 'caixa1'], ['buraco1', 'espinho1'], ['escolha1', 'buraco2'], ['portao1', 'caixa2'], ['mola1'], ['bicho1', 'escolha2'], ['tabua1', 'espinho2'], ['salto2', 'mola2'], ['ritmo1', 'bicho2'], []],
+    fases: ['Fora do caixote', 'Olha o buraco', 'Igual ou diferente', 'O portão pergunta', 'Toldo que pula', 'Espremedor à solta', 'Corredor das bancas', 'Salto duplo', 'Hora do movimento', 'O Liquidificador'] },
+  { id: 'praia', nome: 'Praia', v: [240, 268], n: [12, 18], novos: [['coco1'], ['ilhas1'], ['cobre1'], ['coco2'], ['ponte1'], ['ritmo2'], ['decide1'], ['portao2'], ['misto1'], []],
+    fases: ['Coco na cabeça', 'Pranchas', 'Embaixo do quiosque', 'Chuva de coco', 'O píer', 'Areia quente', 'Decida logo', 'Placa enganosa', 'Domingo de sol', 'Vitamina de praia'] },
+  { id: 'olinda', nome: 'Olinda', v: [252, 282], n: [13, 19], novos: [['escada1'], ['pipa1'], ['tunel1'], ['escada2'], ['pipa2'], [], ['misto2'], [], ['rapido1'], []],
+    fases: ['Ladeira acima', 'Pipa no caminho', 'Beco estreito', 'De telhado em telhado', 'Duas pipas', 'Passo de frevo', 'Janelas abertas', 'Ladeira abaixo', 'Bloco na rua', 'O Liquidificador volta'] },
+  { id: 'amazonia', nome: 'Amazônia', v: [262, 296], n: [14, 20], novos: [['piranha1'], ['bote1'], [], ['piranha2'], ['bote2'], [], [], [], [], []],
+    fases: ['Boca do rio', 'Vitória-régia', 'Mata fechada', 'Cardume', 'Travessia', 'Igarapé', 'Cheia do rio', 'Banzeiro', 'Encontro das águas', 'Tempestade no copo'] },
+  { id: 'saojoao', nome: 'São João', v: [280, 325], n: [15, 22], novos: [['rola1'], ['misto3'], ['rola2'], [], [], [], [], [], [], []],
+    fases: ['Barril ladeira abaixo', 'Pula a fogueira', 'Quadrilha', 'Correio elegante', 'Balancê', 'Olha a chuva', 'É mentira', 'Caminho da roça', 'Grande roda', 'Tirar da tomada'] },
+];
+const TOTAL = 50;
+function dado(s) { return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+const cache = {};
+function fase(k) {
+  if (cache[k]) return cache[k];
+  const w = Math.floor(k / 10), p = k % 10, M = MUNDOS[w], u = dado(k * 7919 + 17 + (REFAZ[k] || 0) * 101);
+  const v = Math.round(M.v[0] + (M.v[1] - M.v[0]) * p / 9), n = Math.round(M.n[0] + (M.n[1] - M.n[0]) * p / 9);
+  const velhos = [], novos = M.novos[p];
+  for (let i = 0; i < w; i++) for (const l of MUNDOS[i].novos) velhos.push(...l);
+  const desteMundo = []; for (let i = 0; i < p; i++) desteMundo.push(...M.novos[i]);
+  const lista = []; let ant = '';
+  const tira = l => l[Math.floor(u() * l.length)];
+  for (let i = 0; i < n; i++) {
+    let c = novos.length && (i < novos.length || u() < .3) ? (i < novos.length ? novos[i] : tira(novos)) : null, g = 0;
+    while (!c || c === ant) { const a = u(); c = desteMundo.length && a < .62 ? tira(desteMundo) : velhos.length ? tira(w > 1 ? velhos.slice(6) : velhos.slice(2)) : tira(desteMundo.length ? desteMundo : novos); if (++g > 20) break; }
+    lista.push(c); ant = c;
+  }
+  const chao = [], E = [], plano = q => { for (let i = 0; i < q; i++) chao.push(1); }; let marco = 0;
+  plano(12);
+  lista.forEach((nome, i) => {
+    if (i === Math.ceil(n / 2)) { plano(3); marco = chao.length * C; plano(6); }
+    const L = T[nome], x0 = chao.length, alt = L.length - 2;
+    for (const ch of L[L.length - 1]) chao.push(ch === '=' ? 1 : 0);
+    for (let r = 0; r <= alt; r++) for (let i2 = 0; i2 < L[r].length; i2++) {
+      const ch = L[r][i2]; if (ch === ' ') continue;
+      const lin = alt - r, e = { t: ch, x: (x0 + i2) * C + C / 2, y: lin * C + C / 2 };
+      if (ch === 'V') e.f = u() < .5 ? 1 : -1;
+      if (ch === 'x') e.d = 1 + Math.floor(u() * 3);
+      if (ch === 'G') { const a = Math.floor(u() * 9), dif = w < 1 ? 3 : w < 3 ? 2 : 1; let b = a + (u() < .5 ? -1 : 1) * (dif + Math.floor(u() * 2)); if (b < 0) b = a + dif; if (b > TOPO) b = a - dif; e.cima = a; e.baixo = b; e.maior = u() < .5; e.certo = (a > b) === e.maior ? 1 : 0; }
+      E.push(e);
+    }
+    plano(w < 2 ? 3 : 2);
+  });
+  plano(8); const fim = chao.length * C; plano(20);
+  E.sort((a, b) => a.x - b.x); E.forEach((e, i) => { e.i = i; });
+  return cache[k] = { k, w, p, v, chao, E, marco, fim, chefe: p === 9, iguais: E.filter(e => e.t === 'o').length, nome: M.fases[p], lista };
+}
+const REFAZ = {};                             // fases que precisaram de outro sorteio (conferido pelo jogador automático)
+
+function lugar(e, px, v) {                    // onde está o que se mexe quando a frutinha está em px
+  const d = e.x - px;
+  switch (e.t) {
+    case 'B': return [e.x + Math.max(-60, Math.min(560, d)) * 55 / v, 17];
+    case 'R': return [e.x + Math.max(-60, Math.min(560, d)) * 170 / v, 18];
+    case 'P': return [e.x, -45 + 175 * Math.abs(Math.sin(Math.PI * d / 330))];
+    case 'V': return [e.x, 66 + 56 * Math.sin(e.f * Math.PI / 2 + d / v * 3.1)];
+    case 'F': { const q = Math.max(0, (190 - d) / v); return [e.x, Math.max(16, 250 - 1500 * q * q)]; }
+    case 'm': return [e.x, 40 + 26 * Math.sin(d / v * 2.6 + .6)];
+  }
+  return [e.x, e.y];
+}
+
+class Corrida {
+  constructor(k) { this.f = fase(k); this.ev = []; this.tentativas = 1; this.guarda = null; this.zera(); }
+  zera() { Object.assign(this, { x: 60, y: R, vy: 0, chao: true, ar: 0, pulos: 1, preso: false, buf: 0, n: 1, inv: 0, emb: 0, seq: 0, fora: new Set(), pegos: 0, moedas: 0, batidas: 0, t: 0, passou: false, morto: false, ganhou: false }); }
+  deNovo() {                                  // volta do marco, ou do começo
+    this.tentativas++; const g = this.guarda; this.zera();
+    if (g) { Object.assign(this, g, { fora: new Set(g.fora) }); this.batidas = g.batidas; this.inv = .8; }
+  }
+  copia() { const c = Object.create(Corrida.prototype); Object.assign(c, this); c.fora = new Set(this.fora); c.ev = []; return c; }
+  temChao(x) { return !!(this.f.chao[Math.floor((x - 9) / C)] || this.f.chao[Math.floor((x + 9) / C)]); }
+  aperta() { this.buf = .12; this.preso = true; }
+  larga() { this.preso = false; if (this.vy > 0 && this.corta) { this.vy *= .45; this.corta = false; } }
+  _bate(por) {
+    if (this.inv > 0 || this.emb > 0) return;
+    this.seq = 0;
+    if (this.n <= 0) { this.morto = true; this.ev.push({ t: 'morreu', por }); return; }
+    this.n--; this.batidas++; this.inv = INV; this.ev.push({ t: 'bateu', por });
+  }
+  passo() {
+    if (this.morto || this.ganhou) return;
+    const f = this.f; this.t += DT; this.x += f.v * DT;
+    if (this.inv > 0) this.inv -= DT; if (this.emb > 0) this.emb -= DT;
+    if (this.buf > 0) {
+      this.buf -= DT;
+      if (this.chao || this.ar < .09) { this.vy = PULO; this.pulos = 1; this.chao = false; this.ar = 1; this.buf = 0; this.corta = true; this.ev.push({ t: 'pulou' }); }
+      else if (this.pulos > 0) { this.vy = PULO2; this.pulos--; this.buf = 0; this.corta = true; this.ev.push({ t: 'pulou', dois: 1 }); }
+      if (!this.buf && !this.preso) { this.vy *= .6; this.corta = false; }
+    }
+    const ya = this.y; this.vy = Math.max(-980, this.vy - GRAV * DT); this.y += this.vy * DT;
+    let piso = false; const x = this.x;
+    if (this.temChao(x) && this.y < R && this.y > R - 14 && this.vy <= 0) { this.y = R; piso = true; }
+    const E = f.E; let i = this.de || 0; while (i < E.length && E[i].x < x - 140) i++; this.de = i;
+    for (; i < E.length && E[i].x < x + 330; i++) {
+      const e = E[i]; if (this.fora.has(e.i)) continue;
+      const [ex, ey] = lugar(e, x, f.v), dx = Math.abs(ex - x), dy = this.y - ey;
+      switch (e.t) {
+        case '#':
+          if (dx > 20 + R - 5) break;
+          if (this.vy <= 0 && ya - R >= ey + 20 - 11 && this.y - R <= ey + 20) { this.y = ey + 20 + R; piso = true; break; }
+          if (Math.abs(dy) < 20 + R - 4 && dx < 20 + R - 7) {
+            this.fora.add(e.i);
+            if (this.vy > 0 && ya + R <= ey - 20 + 12) { this.vy = -60; this.moedas++; this.ev.push({ t: 'quebrou', x: ex, y: ey, moeda: 1 }); }
+            else { this.ev.push({ t: 'quebrou', x: ex, y: ey }); this._bate('#'); }
+          } break;
+        case '-': case 'm': { const top = ey + (e.t === 'm' ? 8 : 20); if (dx <= 20 + 9 && this.vy <= 60 && ya - R >= top - 12 && this.y - R <= top + (piso ? 0 : 2)) { this.y = top + R; piso = true; } break; }
+        case 'M': if (dx < 28 && this.y - R < 22 && this.vy <= 0) { this.vy = MOLA; this.pulos = 1; this.chao = false; this.ar = 1; piso = false; this.corta = false; this.ev.push({ t: 'mola', x: ex }); return this._resto(false); } break;
+        case '^': if (dx < 11 + R - 5 && this.y - R < 24) this._some(e, ex, ey, '^'); break;
+        case 'F': if (dx < 14 + R - 6 && Math.abs(dy) < 15 + R - 5) this._some(e, ex, ey, 'F'); break;
+        case 'R': case 'V': case 'P': if (Math.hypot(dx, dy) < 17 + R - 6) this._some(e, ex, ey, e.t); break;
+        case 'B': if (dx < 17 + R - 4 && Math.abs(dy) < 15 + R - 2) {
+          if (this.vy < 0 && this.y > ey + 8) { this.fora.add(e.i); this.vy = 600; this.pulos = 1; this.ar = 1; this.corta = false; this.moedas += 2; piso = false; this.ev.push({ t: 'pisou', x: ex, y: ey }); return this._resto(false); }
+          this._some(e, ex, ey, 'B');
+        } break;
+        case 'o': if (Math.hypot(dx, dy) < 38) {
+          this.fora.add(e.i); this.pegos++; this.seq++; if (this.n < TOPO) this.n++;
+          this.ev.push({ t: 'cresceu', x: ex, y: ey, seq: this.seq });
+          if (this.seq % 4 === 0) { this.emb = EMBALO; this.ev.push({ t: 'embalo' }); }
+        } break;
+        case 'x': if (Math.hypot(dx, dy) < 24) { this.fora.add(e.i); this.ev.push({ t: 'errada', x: ex, y: ey }); this._bate('x'); } break;
+        case 'c': if (Math.hypot(dx, dy) < 34) { this.fora.add(e.i); this.moedas++; this.ev.push({ t: 'moeda', x: ex, y: ey }); } break;
+        case 'G': if (x >= ex) { this.fora.add(e.i); const certo = (this.y > 84 ? 1 : 0) === e.certo; this.ev.push({ t: 'portao', certo, x: ex }); if (certo) this.moedas += 3; else this._bate('G'); } break;
+      }
+      if (this.morto) return;
+    }
+    this._resto(piso);
+  }
+  _some(e, x, y, por) { if (this.inv > 0) return; if (this.emb > 0) { this.fora.add(e.i); this.moedas++; this.ev.push({ t: 'quebrou', x, y }); return; } this._bate(por); }
+  _resto(piso) {
+    const f = this.f;
+    if (piso) { if (!this.chao && this.vy < -300) this.ev.push({ t: 'pousou' }); this.vy = 0; this.chao = true; this.ar = 0; this.pulos = 1; } else { if (this.chao) this.chao = false; this.ar += DT; }
+    if (this.y < -110) { this.morto = true; this.ev.push({ t: 'morreu', por: ' ' }); return; }
+    if (!this.passou && this.x >= f.marco) { this.passou = true; this.n = Math.max(1, this.n); const g = {}; for (const c of ['x', 'n', 'pegos', 'moedas', 'batidas', 't', 'passou']) g[c] = this[c]; g.fora = [...this.fora]; this.guarda = g; this.ev.push({ t: 'marco' }); }
+    if (this.x >= f.fim) { this.ganhou = true; this.ev.push({ t: 'ganhou' }); }
+  }
+  estrelas() { return 1 + (this.pegos >= Math.ceil(this.f.iguais * .7) ? 1 : 0) + (this.batidas === 0 ? 1 : 0); }
+}
+const F = { C, R, DT, TOPO, EMBALO, MUNDOS, TOTAL, REFAZ, T, fase, lugar, Corrida, cache };
+if (typeof module !== 'undefined') module.exports = F; else G.Fuga = F;
+})(this);
