@@ -82,7 +82,6 @@ a:hover .boneco img{animation:pula .45s ease-out}
 :is(#universo,#pipa,#capivara,#falta,#grau,#bairro) h2{font-weight:400;font-size:clamp(2.1rem,9.5vw,3.7rem)}
 #pack{--fundo:#101a2e;--tinta:#f2f6ff;--letra:Gabarito;--botao:#fbbf24;--botaoTinta:#101a2e;--sombra:#9a6f06;--moldura:#2c3c5c}
 #missao{--fundo:#1a6fd4;--tinta:#fff;--letra:Baloo;--botao:#ffd93d;--botaoTinta:#0b3566;--sombra:#a88a08;--moldura:#0b3566}
-#missao .tela{height:auto;align-self:center;width:min(86vw,400px);border:9px solid var(--moldura);border-radius:26px;margin-bottom:56px}
 #mestre{--fundo:#efe2cb;--tinta:#2b1c0c;--letra:Sansita;--botao:#2b1c0c;--botaoTinta:#fff;--sombra:#8d7450}
 #mestre .chama{border-radius:50%;margin-bottom:56px;overflow:hidden}
 #espaco{--fundo:#26306e;--tinta:#fff;--letra:Baloo;--botao:#6fd3ff;--botaoTinta:#141b48;--sombra:#2f7fa3}
@@ -117,7 +116,6 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
   .jogo .miolo{grid-template-columns:1.15fr 1fr;align-items:center;padding-top:72px}
   .jogo .texto{padding-bottom:72px}
   .jogo .tela{width:290px;height:460px;align-self:end}
-  #missao .tela{width:400px;height:auto;align-self:center}
   .jogo.troca .texto{order:2}
   .teste .miolo{grid-template-columns:1.1fr 1fr;align-items:center;gap:56px}
 }
@@ -146,7 +144,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
         <li><a href="#grau"><span class="boneco" style="--i:9"><img src="img/grau.webp" width="420" height="385" alt=""></span><span class="placa">Entrega no Grau</span></a></li>
         <li><a href="#bairro"><span class="boneco" style="--i:10"><img src="img/bairro.webp" width="227" height="440" alt=""></span><span class="placa">Pinta o Bairro</span></a></li>
         <li><a href="#pack"><span class="boneco" style="--i:11"><img src="img/pack.webp" width="178" height="233" alt=""></span><span class="placa">Pack Rush</span></a></li>
-        <li><a href="#missao"><span class="boneco" style="--i:12"><img src="img/balao.svg" width="300" height="400" alt=""></span><span class="placa">Missão Molhada</span></a></li>
+        <li><a href="#missao"><span class="boneco" style="--i:12"><img src="img/missao.webp" width="360" height="440" alt=""></span><span class="placa">Missão Molhada</span></a></li>
         <li><a href="#mestre"><span class="boneco" style="--i:13"><img class="disco" src="img/mestre.webp" width="360" height="360" alt=""></span><span class="placa">Mestre do Claude</span></a></li>
         <li><a href="#espaco"><span class="boneco" style="--i:14"><img src="img/foguete.svg" width="300" height="440" alt=""></span><span class="placa">Guardiões do Espaço</span></a></li>
         <li><a href="#vela"><span class="boneco" style="--i:15"><img src="img/vela.svg" width="300" height="460" alt=""></span><span class="placa">Uma vela contra Drácula</span></a></li>
@@ -328,11 +326,11 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
   <div class="miolo">
     <div class="texto">
       <h2 id="h-missao">Missão Molhada</h2>
-      <p>Estoure os balões com jatos de água antes que eles escapem voando. Você tem 60 segundos para bater o seu recorde.</p>
-      <p class="quem">Para todas as idades, em partidas de um minuto.</p>
+      <p>O Solão tomou café demais e a vizinhança está torrando. Estoure os balões d'água em cima da turma e refresque todo mundo antes que o tempo acabe.</p>
+      <p class="quem">Para todas as idades: 30 fases, 5 chefões e um modo de 60 segundos.</p>
       <a class="botao" href="missao-molhada/">Jogar Missão Molhada</a>
     </div>
-    <div class="tela"><img loading="lazy" src="img/t-missao.webp" width="740" height="522" alt="Balões com carinha subindo no céu e a mira de água"></div>
+    <div class="tela"><img loading="lazy" src="img/t-missao.webp" width="560" height="1212" alt="Jato de água estourando balões em cima dos bichos com calor"></div>
   </div>
 </section>
 <section class="jogo" id="mestre" aria-labelledby="h-mestre">

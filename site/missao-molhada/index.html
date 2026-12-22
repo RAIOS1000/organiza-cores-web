@@ -2,215 +2,79 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Missão Molhada</title>
-<meta name="description" content="Estoure os balões com água antes que o tempo acabe.">
-<meta name="theme-color" content="#87CEEB">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#87CEEB;min-height:100vh;min-height:100dvh;padding:max(8px,env(safe-area-inset-top)) 10px 10px;-webkit-tap-highlight-color:transparent}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#g{display:flex;align-items:center;justify-content:center;padding:.75rem 0}
-canvas{border-radius:16px;display:block;width:100%;max-width:680px;height:auto;cursor:none;touch-action:none}
-</style>
+<meta name="description" content="O Solão tomou café demais e não quer dormir. Estoure os balões d'água e refresque a turma em 30 fases.">
+<meta name="theme-color" content="#1f9bf0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Missão Molhada">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/chango.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<h2 class="sr-only">Jogo Missão Molhada — estoure balões com a pistola d'água antes do tempo acabar</h2>
-<div style="text-align:center;padding:.8rem 0"><a href="../" style="font:600 16px/1.2 system-ui,sans-serif;color:#0d4f9c;text-decoration:none;background:#E3F2FD;padding:.7rem 1.1rem;border-radius:999px;display:inline-block">← Ver todos os jogos</a></div>
-<div id="g"><canvas id="c"></canvas></div>
-<script>
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
-const W=680,H=480;cv.width=W;cv.height=H;
+<div id="palco">
+  <canvas id="c" aria-label="Área do jogo. Toque nos balões para estourar."></canvas>
+  <button id="bpausa" class="redondo" aria-label="Pausar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
 
-const rnd=(a,b)=>a+Math.random()*(b-a);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-function rR(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();}
+  <section id="inicio" class="tela" hidden>
+    <div class="cantos"><a class="sair" href="../">Todos os jogos</a><button class="redondo" data-vai="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+    <h1 class="logo" aria-label="Missão Molhada"><svg viewBox="0 0 390 190" aria-hidden="true"><defs><clipPath id="agua"><path id="onda" d="M0 0"/></clipPath></defs><g id="letras"></g></svg></h1>
+    <div class="rodape">
+      <button class="botao grande" id="bjogar">Jogar</button>
+      <div class="dupla"><button class="botao azul" id="bminuto">60 segundos<small id="recmin"></small></button><button class="botao azul" data-vai="armas">Armas d'água<small id="qarmas"></small></button></div>
+    </div>
+  </section>
 
-const PAL=[['#FF6B6B','#C0392B'],['#FFD93D','#E67E22'],['#6BCB77','#27AE60'],['#4D96FF','#2980B9'],['#FF6FC8','#A01A7D'],['#C77DFF','#6C3483'],['#FF9A3C','#D35400'],['#26C6DA','#00838F']];
+  <section id="mapa" class="tela cheia" hidden>
+    <header><button class="redondo" data-vai="inicio" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Fases</h2><p class="placar"><svg viewBox="0 0 24 24" class="est" aria-hidden="true"><use href="#e"/></svg><span id="totest"></span></p></header>
+    <div id="lugares"></div>
+  </section>
 
-let AC;
-function snd(t){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const n=AC.currentTime;if(t==='pop'){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(480,n);o.frequency.exponentialRampToValueAtTime(65,n+.2);g.gain.setValueAtTime(.5,n);g.gain.exponentialRampToValueAtTime(.001,n+.22);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+.22);}else{const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=160;f.type='bandpass';f.frequency.value=680;f.Q.value=.8;g.gain.setValueAtTime(.17,n);g.gain.exponentialRampToValueAtTime(.001,n+.11);o.connect(f);f.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+.11);}}catch(e){}}
+  <section id="armas" class="tela cheia azulao" hidden>
+    <header><button class="redondo" data-vai="inicio" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Armas d'água</h2><p class="placar"><svg viewBox="0 0 24 24" class="est" aria-hidden="true"><use href="#e"/></svg><span id="totest2"></span></p></header>
+    <div id="vitrine"></div>
+  </section>
 
-class Balloon{
-  constructor(){const c=pick(PAL);this.x=rnd(55,W-55);this.y=H+rnd(30,65);this.r=rnd(26,44);this.vy=-rnd(.55,1.3);this.vx=rnd(-.15,.15);this.c1=c[0];this.c2=c[1];this.ph=rnd(0,Math.PI*2);this.ws=rnd(.022,.05);this.hit=false;this.a=1;this.sc=1;this.pts=Math.round(8+(44-this.r)*1.35);}
-  upd(){if(this.hit){this.a-=.07;this.sc+=.09;return;}this.ph+=this.ws;this.x+=this.vx+Math.sin(this.ph)*.5;this.y+=this.vy;}
-  drw(){
-    ctx.save();ctx.globalAlpha=Math.max(0,this.a);ctx.translate(this.x,this.y);ctx.scale(this.sc,this.sc);
-    if(!this.hit){ctx.beginPath();ctx.strokeStyle='rgba(70,70,70,.45)';ctx.lineWidth=1.5;ctx.moveTo(0,this.r+3);ctx.bezierCurveTo(9,this.r+20,-9,this.r+38,2,this.r+54);ctx.stroke();}
-    const g=ctx.createRadialGradient(-this.r*.28,-this.r*.32,this.r*.04,0,0,this.r*1.1);
-    g.addColorStop(0,'rgba(255,255,255,.88)');g.addColorStop(.3,this.c1);g.addColorStop(1,this.c2);
-    ctx.beginPath();ctx.ellipse(0,0,this.r,this.r*1.18,0,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
-    ctx.beginPath();ctx.ellipse(-this.r*.2,-this.r*.3,this.r*.17,this.r*.1,-.4,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.4)';ctx.fill();
-    ctx.beginPath();ctx.arc(0,this.r*1.12,4,0,Math.PI*2);ctx.fillStyle=this.c2;ctx.fill();
-    if(this.r>33&&!this.hit){
-      ctx.fillStyle='white';ctx.beginPath();ctx.arc(-7,-5,3.8,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(7,-5,3.8,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#222';ctx.beginPath();ctx.arc(-6.5,-5,2.1,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(7.5,-5,2.1,0,Math.PI*2);ctx.fill();
-      ctx.beginPath();ctx.arc(0,3,8.5,.25,Math.PI-.25);ctx.strokeStyle='#333';ctx.lineWidth=2.5;ctx.stroke();
-    }
-    ctx.restore();
-  }
-  test(px,py){return((px-this.x)/this.r)**2+((py-this.y)/(this.r*1.18))**2<=1;}
-  dead(){return this.y<-120||this.a<=0;}
-}
+  <section id="ajustes" class="tela veu" hidden><div class="cartao">
+    <h2>Ajustes</h2>
+    <label class="chave">Som<input type="checkbox" id="asom"></label>
+    <label class="chave">Música<input type="checkbox" id="amusica"></label>
+    <label class="chave" id="lvibra">Vibração<input type="checkbox" id="avibra"></label>
+    <label class="chave">Menos tremor e brilho<input type="checkbox" id="acalma"></label>
+    <button class="botao" id="bfechaaj">Pronto</button>
+    <div class="mini"><button id="bapaga">Apagar progresso</button><a href="privacidade.html">Privacidade</a></div>
+  </div></section>
 
-class Spark{
-  constructor(x,y,c){this.x=x;this.y=y;this.c=c;this.vx=rnd(-7,7);this.vy=rnd(-9,-1);this.r=rnd(3,8);this.a=1;}
-  upd(){this.x+=this.vx;this.y+=this.vy;this.vy+=.25;this.a-=.026;this.vx*=.97;}
-  drw(){ctx.save();ctx.globalAlpha=Math.max(0,this.a);ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=this.c;ctx.fill();ctx.restore();}
-}
+  <section id="carta" class="tela veu" hidden><div class="cartao">
+    <canvas id="cartac" width="480" height="320" aria-hidden="true"></canvas>
+    <h2 id="cartat"></h2><p id="cartap"></p>
+    <button class="botao" id="bcarta">Vamos!</button>
+  </div></section>
 
-class Pop{
-  constructor(x,y,n){this.x=x;this.y=y;this.n=n;this.a=1;this.vy=-2;}
-  upd(){this.y+=this.vy;this.vy*=.91;this.a-=.019;}
-  drw(){ctx.save();ctx.globalAlpha=Math.max(0,this.a);ctx.textAlign='center';const sz=19+Math.min(this.n,22);ctx.font=`bold ${sz}px sans-serif`;ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=4;ctx.strokeText(`+${this.n}`,this.x,this.y);ctx.fillStyle='#FFD93D';ctx.fillText(`+${this.n}`,this.x,this.y);ctx.textAlign='left';ctx.restore();}
-}
+  <section id="pausa" class="tela veu" hidden><div class="cartao">
+    <h2>Pausa</h2>
+    <button class="botao" id="bvolta">Continuar</button>
+    <button class="botao azul" id="bdenovo">Começar de novo</button>
+    <button class="botao azul" id="bsai">Sair da fase</button>
+    <div class="mini"><button id="psom" aria-pressed="true">Som</button><button id="pmus" aria-pressed="true">Música</button></div>
+  </div></section>
 
-let gs='start',score=0,best=(()=>{try{return +localStorage.getItem('missao-molhada-recorde')||0}catch(e){return 0}})(),tl=60,newRec=false;
-let balls=[],sparks=[],pops=[];
-let shot=null,spawnC=0,frame=0,clk=null;
-const M={x:W/2,y:H/2};
-
-function spawnRate(){return Math.max(30,105-Math.floor((60-tl)*1.4));}
-
-function doShoot(px,py){
-  if(gs!=='play')return;
-  snd('squirt');
-  shot={x1:W/2,y1:H+10,x2:px,y2:py,life:14,max:14};
-  let hit=false;
-  for(let i=balls.length-1;i>=0;i--){
-    const b=balls[i];
-    if(!b.hit&&b.test(px,py)){
-      b.hit=true;hit=true;score+=b.pts;
-      pops.push(new Pop(b.x,b.y-b.r-10,b.pts));
-      const cs=[b.c1,b.c2,'#87CEEB','#4D96FF','white'];
-      for(let j=0;j<20;j++)sparks.push(new Spark(b.x,b.y,pick(cs)));
-      snd('pop');break;
-    }
-  }
-  if(!hit)for(let j=0;j<5;j++)sparks.push(new Spark(px,py,'#4D96FF'));
-}
-
-function startGame(){
-  gs='play';score=0;tl=60;frame=0;spawnC=0;newRec=false;
-  balls=[];sparks=[];pops=[];shot=null;
-  if(clk)clearInterval(clk);
-  clk=setInterval(()=>{tl--;if(tl<=0){clearInterval(clk);newRec=score>best;if(newRec){best=score;try{localStorage.setItem('missao-molhada-recorde',best)}catch(e){}}gs='over';balls=[];}},1000);
-}
-
-const CDS=[{x:65,y:48,s:1},{x:255,y:30,s:1.28},{x:470,y:58,s:.9},{x:608,y:26,s:1.08}];
-
-function drawBg(){
-  const sk=ctx.createLinearGradient(0,0,0,H);
-  sk.addColorStop(0,'#1E88E5');sk.addColorStop(.65,'#64B5F6');sk.addColorStop(1,'#B3E5FC');
-  ctx.fillStyle=sk;ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.fillStyle='#FFD93D';ctx.beginPath();ctx.arc(W-68,62,34,0,Math.PI*2);ctx.fill();ctx.restore();
-  for(let i=0;i<8;i++){const a=i*Math.PI/4+frame*.005;ctx.save();ctx.strokeStyle='rgba(255,215,0,.3)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W-68+Math.cos(a)*38,62+Math.sin(a)*38);ctx.lineTo(W-68+Math.cos(a)*56,62+Math.sin(a)*56);ctx.stroke();ctx.restore();}
-  CDS.forEach(c=>{ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.s,c.s);ctx.fillStyle='rgba(255,255,255,.88)';ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.arc(27,-5,26,0,Math.PI*2);ctx.arc(57,0,17,0,Math.PI*2);ctx.arc(12,8,15,0,Math.PI*2);ctx.arc(41,8,15,0,Math.PI*2);ctx.fill();ctx.restore();});
-  const gn=ctx.createLinearGradient(0,H-82,0,H);gn.addColorStop(0,'#66BB6A');gn.addColorStop(1,'#2E7D32');ctx.fillStyle=gn;ctx.fillRect(0,H-82,W,82);
-  ctx.fillStyle='#81C784';for(let i=5;i<W-5;i+=16){ctx.beginPath();ctx.moveTo(i,H-82);ctx.lineTo(i+5,H-95);ctx.lineTo(i+10,H-82);ctx.closePath();ctx.fill();}
-}
-
-function drawCursor(x,y){
-  ctx.save();ctx.translate(x,y);
-  ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.strokeStyle='rgba(30,144,255,.92)';ctx.lineWidth=3;ctx.stroke();
-  ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fillStyle='#1E90FF';ctx.fill();
-  ctx.beginPath();ctx.moveTo(-32,0);ctx.lineTo(-22,0);ctx.moveTo(22,0);ctx.lineTo(32,0);ctx.moveTo(0,-32);ctx.lineTo(0,-22);ctx.moveTo(0,22);ctx.lineTo(0,32);
-  ctx.strokeStyle='rgba(30,144,255,.88)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
-}
-
-function drawWater(x1,y1,x2,y2,a){
-  ctx.save();ctx.globalAlpha=a;
-  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle='rgba(100,200,255,.3)';ctx.lineWidth=14;ctx.lineCap='round';ctx.stroke();
-  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle='rgba(30,144,255,.85)';ctx.lineWidth=5;ctx.setLineDash([18,8]);ctx.stroke();ctx.setLineDash([]);
-  const dx=x2-x1,dy=y2-y1;
-  for(let i=1;i<=4;i++){ctx.beginPath();ctx.arc(x1+dx*i/5,y1+dy*i/5,3,0,Math.PI*2);ctx.fillStyle='rgba(135,200,255,.7)';ctx.fill();}
-  ctx.restore();
-}
-
-function drawHUD(){
-  ctx.fillStyle='rgba(0,0,0,.2)';rR(10,8,W-20,44,10);ctx.fill();
-  ctx.fillStyle='#FFD93D';ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=3;
-  ctx.font='bold 24px sans-serif';ctx.textAlign='left';
-  ctx.strokeText(`\u2B50 ${score}`,22,40);ctx.fillText(`\u2B50 ${score}`,22,40);
-  const bx=(W-196)/2,by=16,bw=196,bh=20;
-  ctx.fillStyle='rgba(0,0,0,.28)';rR(bx,by,bw,bh,7);ctx.fill();
-  const pct=tl/60;ctx.fillStyle=pct>.4?'#6BCB77':pct>.2?'#FFD93D':'#FF6B6B';
-  if(pct>0){rR(bx,by,bw*pct,bh,7);ctx.fill();}
-  ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 13px sans-serif';ctx.fillText(`${tl}s`,W/2,by+bh-4);
-  if(best>0){ctx.fillStyle='rgba(255,255,255,.9)';ctx.textAlign='right';ctx.font='14px sans-serif';ctx.fillText(`\uD83C\uDFC6 ${best}`,W-22,40);}
-  ctx.textAlign='left';
-}
-
-function txt(t,x,y,fill,stroke,font,align){
-  ctx.textAlign=align||'left';if(font)ctx.font=font;
-  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=4;ctx.strokeText(t,x,y);}
-  ctx.fillStyle=fill;ctx.fillText(t,x,y);ctx.textAlign='left';
-}
-
-function drawStart(){
-  ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.fillStyle='rgba(255,255,255,.97)';rR(W/2-210,H/2-172,420,348,18);ctx.fill();ctx.restore();
-  ctx.textAlign='center';
-  ctx.font='54px serif';ctx.fillStyle='#4D96FF';ctx.fillText('\uD83D\uDCA6',W/2,H/2-115);
-  txt('Missão Molhada!',W/2,H/2-68,'#1A6FD4',null,'bold 32px sans-serif','center');
-  txt('Estoure os balões antes que',W/2,H/2-24,'#555',null,'18px sans-serif','center');
-  txt('eles escapem voando!',W/2,H/2+4,'#555',null,'18px sans-serif','center');
-  txt('Toque nos balões para atirar água',W/2,H/2+32,'#888',null,'15px sans-serif','center');
-  if(best>0)txt(`Recorde: ${best} pts`,W/2,H/2+60,'#E67E22',null,'bold 18px sans-serif','center');
-  ctx.fillStyle='#4D96FF';rR(W/2-112,H/2+80,224,56,14);ctx.fill();
-  txt('Jogar!',W/2,H/2+116,'white',null,'bold 26px sans-serif','center');
-  ctx.textAlign='left';
-}
-
-function drawOver(){
-  ctx.fillStyle='rgba(0,0,0,.46)';ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.fillStyle='rgba(255,255,255,.97)';rR(W/2-210,H/2-175,420,354,18);ctx.fill();ctx.restore();
-  ctx.textAlign='center';
-  ctx.font='50px serif';ctx.fillText('\u23F0',W/2,H/2-118);
-  txt('Acabou o Tempo!',W/2,H/2-70,'#E74C3C',null,'bold 34px sans-serif','center');
-  txt('Você fez:',W/2,H/2-26,'#555',null,'20px sans-serif','center');
-  txt(`${score}`,W/2,H/2+46,'#1A6FD4',null,'bold 64px sans-serif','center');
-  txt('pontos',W/2,H/2+74,'#777',null,'18px sans-serif','center');
-  if(newRec&&score>0)txt('Novo Recorde! \uD83C\uDFC6',W/2,H/2+108,'#E67E22',null,'bold 20px sans-serif','center');
-  else if(best>0)txt(`Recorde: ${best} pts`,W/2,H/2+108,'#999',null,'17px sans-serif','center');
-  ctx.fillStyle='#6BCB77';rR(W/2-112,H/2+124,224,56,14);ctx.fill();
-  txt('Jogar de Novo',W/2,H/2+160,'white',null,'bold 24px sans-serif','center');
-  ctx.textAlign='left';
-}
-
-function loop(){
-  requestAnimationFrame(loop);drawBg();
-  if(gs==='start'){drawStart();return;}
-  if(gs==='play'){
-    spawnC++;
-    if(spawnC>=spawnRate()){spawnC=0;balls.push(new Balloon());if(tl<25&&Math.random()<.35)balls.push(new Balloon());}
-    balls.forEach(b=>b.upd());sparks.forEach(s=>s.upd());pops.forEach(p=>p.upd());
-    if(shot)shot.life--;
-    balls=balls.filter(b=>!b.dead());sparks=sparks.filter(s=>s.a>0);pops=pops.filter(p=>p.a>0);
-    if(shot&&shot.life<=0)shot=null;
-    balls.forEach(b=>b.drw());
-    if(shot)drawWater(shot.x1,shot.y1,shot.x2,shot.y2,shot.life/shot.max);
-    sparks.forEach(s=>s.drw());pops.forEach(p=>p.drw());
-    drawHUD();drawCursor(M.x,M.y);frame++;
-  }
-  if(gs==='over'){
-    sparks.forEach(s=>{s.upd();s.drw();});sparks=sparks.filter(s=>s.a>0);
-    pops.forEach(p=>{p.upd();p.drw();});pops=pops.filter(p=>p.a>0);
-    drawOver();
-  }
-}
-
-function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)};}
-cv.addEventListener('mousemove',e=>{const p=pos(e);M.x=p.x;M.y=p.y;});
-cv.addEventListener('click',e=>{
-  const{x,y}=pos(e);
-  if(gs==='start'&&y>H/2+80&&y<H/2+136&&Math.abs(x-W/2)<112)startGame();
-  else if(gs==='over'&&y>H/2+124&&y<H/2+180&&Math.abs(x-W/2)<112)startGame();
-  else doShoot(x,y);
-});
-cv.addEventListener('touchstart',e=>{e.preventDefault();const{x,y}=pos(e.touches[0]);M.x=x;M.y=y;if(gs==='start'&&y>H/2+80&&y<H/2+136&&Math.abs(x-W/2)<112)startGame();else if(gs==='over'&&y>H/2+124&&y<H/2+180&&Math.abs(x-W/2)<112)startGame();else doShoot(x,y);},{passive:false});
-cv.addEventListener('touchmove',e=>{e.preventDefault();const p=pos(e.touches[0]);M.x=p.x;M.y=p.y;},{passive:false});
-loop();
-</script>
+  <section id="fim" class="tela veu" hidden><div class="cartao">
+    <div id="estrelas" role="img"></div>
+    <h2 id="fimt"></h2><p id="fimp"></p>
+    <p class="pontos"><b id="fimn"></b><span id="fimr"></span></p>
+    <button class="botao" id="bfim"></button>
+    <div class="dupla"><button class="botao azul" id="bfim2">De novo</button><button class="botao azul" id="bfim3">Fases</button></div>
+  </div></section>
+  <p id="avisa" role="status" aria-live="polite"></p>
+</div>
+<div id="gira" aria-hidden="true"><p>Vire o celular em pé para jogar.</p></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="e" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></symbol></svg>
+<script src="arte.js"></script><script src="cenas.js"></script><script src="fases.js"></script><script src="som.js"></script><script src="motor.js"></script><script src="jogo.js"></script>
 </body>
 </html>
