@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
+<title>Vitrália</title>
+<meta name="description" content="Encaixe blocos de vidro, junte cores em placas gigantes e estilhace tudo para acender cinco vitrais. 40 fases, desafio do dia e modo sem fim.">
+<meta name="theme-color" content="#3b2140">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vitrália"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="luz" aria-hidden="true"></canvas>
+
+<main class="cena" id="menu">
+  <h1>Vitrália</h1>
+  <button id="janelaBt" aria-label="Ver os vitrais"><canvas id="janela"></canvas></button>
+  <div class="acoes">
+    <button class="principal" id="bJogar"><b></b><small></small></button>
+    <button class="linha" id="bMeio" hidden></button>
+    <div class="modos">
+      <button data-modo="fim"><b>Sem fim</b><small id="sFim"></small></button>
+      <button data-modo="dia"><b>Do dia</b><small id="sDia"></small></button>
+      <button data-modo="calma"><b>Sem pressa</b><small>nunca perde</small></button>
+    </div>
+    <nav><button data-ir="mapa">Vitrais</button><button data-painel="regras">Como jogar</button><button data-painel="ajustes">Ajustes</button></nav>
+  </div>
+</main>
+
+<main class="cena" id="mapa" hidden>
+  <header><button class="redondo" data-ir="menu" aria-label="Voltar ao início"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mapaNome"></h2><span id="mapaTot"></span></header>
+  <div class="vitrine"><button class="seta" id="mAnt" aria-label="Vitral anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><canvas id="mapaC"></canvas><button class="seta" id="mProx" aria-label="Próximo vitral"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <p id="mapaTxt"></p>
+  <div id="fases"></div>
+</main>
+
+<main class="cena" id="jogo" hidden>
+  <canvas id="tela" aria-label="Janela onde os vidros caem"></canvas>
+  <header id="alto"><canvas id="mini" aria-hidden="true"></canvas><div id="meta"><b id="metaT"></b><div id="barra"><i></i></div><span id="metaN"></span></div><button class="redondo" id="bPausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button></header>
+  <div id="dica" role="status" hidden></div>
+  <footer id="baixo">
+    <button class="lado" id="bTroca" aria-label="Trocar pela próxima peça"><canvas id="prox"></canvas><span>Trocar</span></button>
+    <div id="meio"><b id="pontos">0</b><div id="embalo" aria-live="off"><span></span><em><i></i><i></i><i></i><i></i></em></div></div>
+    <button class="lado" id="bPrisma" aria-label="Usar o prisma"><canvas id="prisma"></canvas><span>Prisma</span><u id="nPrisma"></u></button>
+  </footer>
+</main>
+
+<main class="cena" id="fim" hidden><canvas id="fimC"></canvas><div id="fimP" role="dialog" aria-labelledby="fimT"><h2 id="fimT"></h2><div id="fimE" role="img"></div><p id="fimX"></p><div class="acoes" id="fimB"></div></div></main>
+
+<div id="veu" hidden><div id="painel" role="dialog" aria-modal="true" aria-labelledby="pT"></div></div>
+<noscript>Ligue o JavaScript para jogar.</noscript>
+<script src="regras.js"></script><script src="vitrais.js"></script><script src="som.js"></script><script src="jogo.js"></script>
+</body>
+</html>
