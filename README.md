@@ -23,3 +23,10 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 - `site/universo/`: jogo com conhecimentos escolares (10 setores, 30 chamados, álbum de desastres e Plantão sem fim). Está na vitrine desde 22/12/2026.
 - `mundo.js` tem as contas e todos os textos, `cenas.js` os desenhos e `jogo.js` as telas. Depois de mexer nas regras, rode `node ferramentas/testa-universo.cjs`: confere se todo chamado tem solução.
 - Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
+
+## Vitrália
+
+- `site/vitralia/`: blocos de vidro que caem e formam placas; linha completa estilhaça as placas inteiras (40 fases, sem fim, do dia, sem pressa). Na vitrine desde 22/12/2026.
+- `regras.js` tem as regras e as fases, `vitrais.js` os cinco vitrais, `som.js` a música e `jogo.js` as telas.
+- Depois de mexer nas regras ou fases: `node ferramentas/testa-vitralia.cjs 12 par` (robôs jogam tudo e sugerem a tabela PAR das estrelas). Tela: `node ferramentas/tela-vitralia.cjs 0,1,4`.
+- Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.

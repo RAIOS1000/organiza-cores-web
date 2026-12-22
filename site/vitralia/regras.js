@@ -89,9 +89,9 @@ class Partida {
   fixa() {
     const passos = [], p = this.at; let k = 0; this.pecas++;
     if (p.f === 'prisma') {
-      const al = this.alvoPrisma(); this.at = p;
+      const al = this.alvoPrisma(), pl = this.placas(); let maior = 0; al.forEach(([x, y]) => { const q = pl.lista[pl.de[y][x]]; if (q.cor) maior = Math.max(maior, q.cs.length); }); this.maiorPlaca = Math.max(this.maiorPlaca, maior);
       const q = this.quebra(al); k = 1; const pts = q.saiu.length * 10; this.pontos += pts; this.conta(q);
-      if (al.length) passos.push({ t: 'prisma', em: [p.x, p.y], ...q, pts, k: 1 }); else { this.prismas++; passos.push({ t: 'devolve' }); }
+      if (al.length) passos.push({ t: 'prisma', em: [p.x, p.y], ...q, pts, k: 1, maior }); else { this.prismas++; passos.push({ t: 'devolve' }); }
       k = this.acendeFaiscas(passos, q, k);
       this.assenta(passos); this.pecas--;
     } else {
