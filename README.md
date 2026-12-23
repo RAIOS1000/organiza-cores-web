@@ -18,6 +18,13 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 - `base.js` tem o que os jogos de ação dividem (toque, som, recorde, telas). O Capivara usa `capilogica.js` (regras e dicas) e `capifases.js`, gerado por `node ferramentas/gera-capivaras.cjs`.
 - Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
 
+## Mais cinco jogos (segundo lote)
+
+- `site/mais-cinco/`: Rastro do Curupira, Tatu Guloso, Mico no Cipó, Elevador do Zé e Grande Prêmio da Tampinha, com uma página para dar notas. Na vitrine desde 23/12/2026, marcados como versão de teste.
+- `base.js` tem o que os cinco dividem (toque, som, recorde, telas, resolução que se adapta ao celular). Cada jogo é um `.html` e um `.js`. O progresso fica no navegador com o prefixo `mais5.`.
+- Os robôs que mediram a dificuldade estão na pasta de arquivos do projeto, em `mais-cinco-jogos/testes/`.
+- Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
+
 ## Universo com Defeito
 
 - `site/universo/`: jogo com conhecimentos escolares (10 setores, 30 chamados, álbum de desastres e Plantão sem fim). Está na vitrine desde 22/12/2026.
