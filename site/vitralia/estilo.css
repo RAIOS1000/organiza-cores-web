@@ -109,3 +109,10 @@ nav button{min-height:44px;padding:0 12px;font-weight:800;color:var(--tinta)}
 #painel p{margin:0 0 8px}
 @media(max-height:620px){#painel{padding:14px 16px 12px}#painel h2{font-size:28px;margin-bottom:6px}#painel dl{gap:5px;font-size:16px;line-height:1.2}#painel dt{font-size:17px}#painel .acoes{margin-top:8px}#painel .principal{min-height:46px}#menu h1{font-size:48px}.modos button{min-height:50px;padding:6px 4px}.principal{min-height:52px;padding:7px}.acoes{gap:7px}#fases button{height:50px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:360px){#mapa h2{font-size:24px}}
+/* celular deitado: vitral de um lado, texto e botões do outro */
+@media(orientation:landscape) and (max-height:520px){
+#mapa{max-width:900px;display:grid;grid-template:auto auto 1fr auto/1fr 1.25fr;column-gap:24px;align-items:center}
+#mapa header{grid-area:1/2}#mapa .vitrine{grid-area:1/1/5/2;height:100%;padding:0}#contas{grid-area:2/2;justify-content:center;margin:0}#mapaTxt{grid-area:3/2;justify-self:center;margin:0}#fases{grid-area:4/2}
+#fim{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;justify-items:center;column-gap:24px}#fimC{height:100%;max-width:100%;min-width:0;width:auto}
+}

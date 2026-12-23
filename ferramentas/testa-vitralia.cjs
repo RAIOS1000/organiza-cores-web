@@ -29,6 +29,7 @@ const med = v => v.slice().sort((a, b) => a - b)[Math.floor(v.length / 2)], pct 
 if (require.main === module) {
   const par = [], r = R.sorteio(5);
   R.FASES.forEach((f, i) => {
+    if (new R.Partida(f).g.some(l => l.every(v => v))) throw Error('fase ' + (i + 1) + ' começa com linha cheia');
     const res = []; for (const erro of [2, 14]) { const ok = []; let per = 0; for (let j = 0; j < N; j++) { const p = joga(new R.Partida({ ...f, semente: f.semente + j * 1013 }), f, erro, 260, r); if (R.feito(p, f) >= f.n) ok.push(p.pecas); else per++; } res.push({ ok, per }); }
     const [b, m] = res, a = pct(b.ok, .6), c = Math.max(a + 6, pct(m.ok.length ? m.ok : b.ok, .6)); par.push([a, c]);
     console.log(String(i + 1).padStart(2), f.meta.padEnd(8), String(f.n).padStart(3), 'bom', med(b.ok), 'perde', b.per + '/' + N, '| médio', m.ok.length ? med(m.ok) : '-', 'perde', m.per + '/' + N);
