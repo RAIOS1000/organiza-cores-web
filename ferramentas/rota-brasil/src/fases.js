@@ -5,7 +5,7 @@
 export const REGIOES = {
   centroOeste: {
     nome: 'Centro-Oeste', musica: 'viola',
-    cores: { ceu: 0xf7d9a0, chao: 0xd8b257, chao2: 0xb9a548, mato: 0x7fa343, terra: 0xb4532f, calcada: 0xe9d6b0, asfalto: 0x5b5660, zebraA: 0xfff4dc, zebraB: 0xd2452e, sol: 0xfff0cf, sombra: 0xa9b6d8 },
+    cores: { ceu: 0xdcebf0, ceuAlto: 0x2f8fdc, chao: 0xcdb765, chao2: 0x9db154, mato: 0x86b545, terra: 0xb4532f, calcada: 0xe9d6b0, asfalto: 0x5b5660, zebraA: 0xfff4dc, zebraB: 0xd2452e, sol: 0xfff0cf, sombra: 0xb8a58a },
   },
 };
 
@@ -60,6 +60,7 @@ export const FASES = [
     especiais: [{ s: .232, lado: -.75 }, { s: .522, lado: .78 }, { s: .762, lado: .7 }],
     faixasTurbo: [{ s: .067, lado: 0 }, { s: .517, lado: -.35 }],
     lombadas: [{ s: .297 }, { s: .827 }],
+    faixasPedestre: [.115, .31, .6, .965],
     rampas: [],
     caixas: [{ s: .162, lado: -.5, n: 3 }, { s: .372, lado: -.55, n: 3 }, { s: .587, lado: -.5, n: 4 }, { s: .682, lado: -.5, n: 3 }],
     carrinhos: [{ s: .447, de: -.8, ate: .8, tempo: 7 }],
