@@ -1,272 +1,113 @@
+// Telas, dedo e laço do jogo. As regras ficam em regras.js e o desenho em desenho.js.
 (() => {
-  'use strict';
-  const $ = (s) => document.querySelector(s), CH = 'pack_rush_v4';
-  let S = { p: null, treinos: { escudo: 0, apito: 0, moedas: 0, faro: 0 }, gemas: 0, melhor: 0, som: true, musica: true, lang: 'pt', vel: 1, fase: 0, v: 5, comprou: false, bombou: false, vistos: [] };
-  let g = null, pausado = false, sel = -1, certeza = -1, arrasto = null, tamanho = 56, sobra = 0, ultimo = 0, passou = {}, faixaT = 0, toques = 0, medir = true;
-  const T = () => TX[S.lang];
+  const $ = (q) => document.querySelector(q), CHAVE = 'pack_rush_acao', el = $('#jogo'), capa = $('#capa'), faixa = $('#faixa');
+  const lang = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en', T = TX[lang]; document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+  const S = Object.assign({ fase: 1, est: {}, ouro: 0, m: {}, rec: 0, som: true, mus: true, novos: {}, itens: {} }, le());
+  function le() { try { const o = JSON.parse(localStorage.getItem(CHAVE)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function salva() { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* sem espaço ou modo privado */ } }
+  let modo = 'inicio', g = null, H = 640, ultimo = 0, tempo = 0, lento = 0, seguro = null, tFaixa = 0, teclas = {}, volta = 0;
+  const hud = { topo: 0, pe: 0, chefe: '' };
+  const zerou = () => S.est[R.FASES] > 0, podeMelhorar = () => Object.keys(R.MELHORAS).some((k) => { const v = R.MELHORAS[k][S.m[k] || 0]; return v && v <= S.ouro; });
 
-  // responde ao soltar o dedo: logo depois de arrastar, o navegador às vezes engole o "click"
-  function aperta(el, f) {
-    let d = null; el.addEventListener('pointerdown', (e) => { d = [e.clientX, e.clientY]; });
-    el.addEventListener('pointerup', (e) => { const a = d; d = null; if (a && !el.disabled && Math.hypot(e.clientX - a[0], e.clientY - a[1]) < 24) f(); });
-    el.addEventListener('pointercancel', () => { d = null; }); el.addEventListener('click', (e) => { if (e.detail === 0) f(); });
-  }
+  function mede() { H = Arte.mede(); const e = getComputedStyle($('#mede')); hud.topo = parseFloat(e.paddingTop) || 0; hud.pe = parseFloat(e.paddingBottom) || 0; if (g) { g.H = H; g.p.y = Math.min(g.p.y, H - 46); if (g.p.ay) g.p.ay = Math.min(g.p.ay, H - 46); } }
+  // vale ao soltar o dedo em cima do botão; o "click" do iPhone às vezes se perde logo depois de um arrasto
+  function aperta(b, f) { let id = null; b.addEventListener('pointerdown', (e) => { id = e.pointerId; }); b.addEventListener('pointerup', (e) => { if (e.pointerId !== id) return; id = null; const r = b.getBoundingClientRect(); if (e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12) { volta = performance.now(); f(); } }); b.addEventListener('click', () => { if (performance.now() - volta > 500) { volta = performance.now(); f(); } }); }
+  function mostra(html, classe) { capa.className = classe || ''; capa.innerHTML = html; capa.hidden = false; $('#b-pausa').hidden = true; capa.scrollTop = 0; }
+  const liga = (id, f) => { const b = $('#' + id); if (b) aperta(b, () => { Som.toca('pega'); f(); }); };
+  function avisoFaixa(a, b, seg, cor) { faixa.innerHTML = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}`; faixa.style.setProperty('--cor', cor || 'var(--sol)'); faixa.hidden = false; faixa.style.animation = 'none'; void faixa.offsetWidth; faixa.style.animation = ''; tFaixa = seg; }
+  const svgE = (on) => `<svg viewBox="0 0 24 24" class="${on ? 'on' : ''}"><path d="M12 2l3.100 6.500 7 .900-5.100 4.900 1.300 7L12 17.900 5.700 21.300l1.300-7L1.900 9.400l7-.900z"/></svg>`;
+  const MOEDA = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc531" stroke="#8a5a00" stroke-width="2"/></svg>';
 
-  /* ---------- guardar ---------- */
-  function guarda() { try { localStorage.setItem(CH, JSON.stringify(S)); } catch (e) { /* sem espaço */ } }
-  function abre() {
-    try { const d = JSON.parse(localStorage.getItem(CH) || 'null'); if (d && d.v === 5) S = Object.assign(S, d);
-      // da versão 4 ficam gemas, treinos, recorde e opções; a partida recomeça com o novo começo
-      else if (d) { for (const k of ['treinos', 'gemas', 'melhor', 'som', 'musica', 'lang']) if (d[k] !== undefined) S[k] = d[k]; } else { const v = JSON.parse(localStorage.getItem('pack_rush_cpf_v1') || 'null'); if (v) { S.melhor = Math.max(0, +v.bestWave || 0); if (v.lang === 'en') S.lang = 'en'; } } } catch (e) { /* começa do zero */ }
-    const p = S.p; if (!p || !Array.isArray(p.grade) || p.grade.length !== 25 || !Array.isArray(p.aberto) || !(p.onda > 0)) S.p = R.novaPartida(S.treinos, S.fase < 1);
+  function inicio() {
+    modo = 'inicio'; g = null; faixa.hidden = true; Arte.limpa(); Som.luta(false);
+    const novo = !S.est[1];
+    if (novo) { mostra(`<h1>Pack<br>Rush</h1><div class="ensina"><i class="mao"></i><p><b>${T.arrasta}</b><br>${T.sozinho}</p></div><button id="b-jogar" class="grande">${T.jogar}</button>`, 'abre'); liga('b-jogar', () => comeca(1)); return; }
+    mostra(`<h1>Pack<br>Rush</h1><div class="menu"><button id="b-jogar" class="grande">${T.jogar}<small>${T.fase} ${S.fase}</small></button>${zerou() ? `<button id="b-semfim" class="outro sol">${T.semfim}<small>${T.recorde}: ${S.rec}</small></button>` : ''}<div class="dupla"><button id="b-fases" class="outro">${T.fases}</button><button id="b-melhora" class="outro">${T.melhorias}${podeMelhorar() ? '<i class="ponto"></i>' : ''}</button></div></div>`, 'abre');
+    liga('b-jogar', () => comeca(S.fase)); liga('b-semfim', () => comeca(1, true)); liga('b-fases', fases); liga('b-melhora', () => melhorias(inicio));
   }
-  // o que já apareceu para este jogador: 1 mochila, 2 loja e moedas, 3 bomba, 4 gelo e cadeados, 5 tudo
-  const fase = () => S.fase;
-
-  /* ---------- tela ---------- */
-  const P = () => S.p;
-  function poe(el, v) { v = String(v); if (el.textContent !== v) el.textContent = v; }
-  function aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('on'), 2300); }
-  function cabeca() {
-    const p = P(); poe($('#t-onda'), T().onda); poe($('#n-onda'), p.onda); poe($('#n-moedas'), p.moedas); poe($('#n-gemas'), S.gemas); poe($('#b-vel'), S.vel + 'x'); $('#b-vel').classList.toggle('dois', S.vel === 2);
-    $('.saldo').hidden = $('#b-vel').hidden = fase() < 2; $('#b-treino').hidden = fase() < 5; poe($('#t-balcao'), T().balcao);
-    $('#aviso-treino').hidden = !Object.keys(R.TREINOS).some((k) => S.gemas >= R.TREINOS[k][S.treinos[k]]);
-    $('#b-vel').ariaLabel = S.lang === 'pt' ? 'Velocidade' : 'Speed'; $('#b-pausa').ariaLabel = T().pausa; $('#b-treino').ariaLabel = T().treino;
+  function fases() {
+    let h = ''; for (let i = 1; i <= R.FASES; i++) { const a = i <= S.fase, e = S.est[i] || 0; h += `<button data-f="${i}" ${a ? '' : 'disabled'} class="${R.chefeDe(i) ? 'chefe' : ''}"><b>${i}</b><span>${[1, 2, 3].map((k) => svgE(k <= e)).join('')}</span></button>`; }
+    mostra(`<div class="quadro"><h2>${T.fases}</h2><div class="grade">${h}</div><button id="b-volta" class="outro">${T.inicio}</button></div>`);
+    capa.querySelectorAll('[data-f]').forEach((b) => { if (!b.disabled) aperta(b, () => comeca(+b.dataset.f)); }); liga('b-volta', inicio);
   }
-  function poderes() {
-    document.querySelectorAll('#poderes button').forEach((b) => { const k = b.dataset.p; b.hidden = fase() < { bomba: 3, gelo: 4, barreira: 5 }[k]; const v = Math.min(1, P().carga[k] / R.PODERES[k]); b.classList.toggle('pronto', v >= 1); b.firstChild.style.transform = 'scaleX(' + v + ')'; poe(b.querySelector('span'), T()[k]); });
+  function melhorias(depois) {
+    const l = Object.keys(R.MELHORAS).map((k) => { const n = S.m[k] || 0, v = R.MELHORAS[k][n]; return `<div class="melhora"><b>${T.m[k][0]}</b><span>${T.m[k][1]}</span><em>${R.MELHORAS[k].map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</em><button data-k="${k}" ${!v || v > S.ouro ? 'disabled' : ''}>${v ? MOEDA + v : T.maximo}</button></div>`; }).join('');
+    mostra(`<div class="quadro"><h2>${T.melhorias}</h2><p class="saldo">${MOEDA}${S.ouro}</p>${l}<button id="b-volta" class="outro">${T.fechar}</button></div>`);
+    capa.querySelectorAll('[data-k]').forEach((b) => { if (!b.disabled) aperta(b, () => { const k = b.dataset.k, v = R.MELHORAS[k][S.m[k] || 0]; if (!v || v > S.ouro) return; S.ouro -= v; S.m[k] = (S.m[k] || 0) + 1; salva(); Som.toca('compra'); melhorias(depois); }); });
+    liga('b-volta', depois);
   }
-  function grade(pulo) {
-    const p = P(), el = $('#grade'), b = R.bonus(p, S.treinos).b, preco = R.precoBolso(p), vem = arrasto && arrasto.moveu ? arrasto.de : sel;
-    while (el.children.length < 25) { const d = document.createElement('div'); d.className = 'bolso'; d.dataset.i = el.children.length; el.appendChild(d); }
-    for (let i = 0; i < 25; i++) {
-      const d = el.children[i], x = p.grade[i]; let c = 'bolso', h = '';
-      if (!p.aberto[i]) {
-        const abre2 = !g && fase() >= 4 && R.podeAbrir(p, i); c += (fase() < 4 ? ' some' : '') + ' fechado' + (abre2 ? ' abre' : '') + (certeza === i ? ' certeza' : '');
-        h = '<svg><use href="#i-cadeado"/></svg>' + (abre2 ? '<span>' + preco + '</span>' : '');
-      } else if (x) {
-        c += ' n' + x.n; const cor = [b[i].vel > 1 && '--cafe', b[i].dano > 1 && '--escudo', R.VIZ[i].some((v) => p.grade[v] && p.grade[v].f === 'cristal') && '--cristal'].filter(Boolean);
-        h = '<img src="' + Arte.src(x.f) + '" alt="' + T().nomes[x.f][x.n - 1] + '" draggable="false"><span class="n">' + x.n + '</span>' + (cor.length && fase() >= 4 ? '<span class="bons">' + cor.map((k) => '<i style="background:var(' + k + ')"></i>').join('') + '</span>' : '');
-        if (vem === i) c += arrasto && arrasto.moveu ? ' saiu' : ' escolhido'; else if (vem >= 0 && R.junta(p.grade[vem], x)) c += ' par';
-      }
-      if (arrasto && arrasto.moveu && arrasto.para === i) c += ' alvo';
-      if (d.h !== h) { d.innerHTML = h; d.h = h; }
-      if (pulo === i) { d.className = c; void d.offsetWidth; c += ' pulo'; }
-      if (d.className !== c) d.className = c;
-    }
+  function comeca(f, semFim) {
+    capa.hidden = true; $('#b-pausa').hidden = false; Arte.limpa(); mede(); seguro = null; lento = 0; g = R.nova(f, H, S.m, ouve, semFim); modo = 'joga'; Som.luta(true); ultimo = 0;
+    const n = !semFim && R.NOVO[f]; faixa.hidden = true;
+    if (f === 1 && !semFim && !S.est[1]) avisoFaixa(T.arrasta, T.sozinho, 4.5);
+    else if (n && !S.est[f]) avisoFaixa(T.novo[n][0], T.novo[n][1], 3.4);
+    else avisoFaixa(semFim ? T.semfim : `${T.fase} ${f}`, '', 1.6);
   }
-  function loja() {
-    const p = P(), el = $('#loja'); el.innerHTML = '';
-    p.loja.forEach((o, k) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'oferta';
-      if (o.vendido) { b.className += ' foi'; b.disabled = true; b.textContent = T().comprado; } else {
-        if (p.moedas < o.preco) b.className += ' caro'; else if (p.grade.some((x) => x && x.f === o.f && x.n === o.n && x.n < 5)) b.className += ' serve';
-        b.innerHTML = '<img src="' + Arte.src(o.f) + '" alt=""><span>' + T().nomes[o.f][o.n - 1] + '<br><small>' + T().verbo[o.f] + '</small>' + (o.n > 1 ? '<i class="n' + o.n + '">' + o.n + '</i>' : '') + '</span><b><svg><use href="#i-moeda"/></svg>' + o.preco + '</b>';
-        aperta(b, () => compra(k));
-      }
-      el.appendChild(b);
-    });
-    $('#b-troca').innerHTML = '<span>' + T().trocar + '</span><svg><use href="#i-moeda"/></svg><b>' + R.precoTroca(p) + '</b>'; poe($('#b-comeca'), T().comeca(p.onda));
+  function pausa() { if (modo !== 'joga') return; modo = 'pausa'; seguro = null; telaPausa(); }
+  function telaPausa() {
+    mostra(`<div class="quadro"><h2>${T.pausa}</h2><button id="b-segue" class="grande">${T.continuar}</button><div class="dupla"><button id="b-som" class="outro">${T.som}<small>${S.som ? T.sim : T.nao}</small></button><button id="b-mus" class="outro">${T.musica}<small>${S.mus ? T.sim : T.nao}</small></button></div><div class="dupla"><button id="b-re" class="outro">${T.recomecar}</button><button id="b-ini" class="outro">${T.inicio}</button></div></div>`);
+    liga('b-segue', () => { capa.hidden = true; $('#b-pausa').hidden = false; modo = 'joga'; ultimo = 0; g.p.inv = Math.max(g.p.inv, 0.8); }); liga('b-re', () => { guardaOuro(); comeca(g.semFim ? 1 : g.f, g.semFim); }); liga('b-ini', () => { guardaOuro(); inicio(); });
+    liga('b-som', () => { S.som = !S.som; Som.opcoes(S.som, S.mus); salva(); telaPausa(); }); liga('b-mus', () => { S.mus = !S.mus; Som.opcoes(S.som, S.mus); salva(); telaPausa(); });
   }
-  function info() {
-    const el = $('#info'), t = $('#t-info'), b = $('#b-info'), p = P(); let c = '', h, bt = '', tut = tutor();
-    if (arrasto && arrasto.moveu && !g) { c = 'vender' + (arrasto.vende ? ' sobre' : ''); h = T().solte(R.valorVenda(p.grade[arrasto.de])); }
-    else if (tut) { c = 'tutor'; h = T().tut[tut]; bt = tut === 'vizinho' ? T().entendi : T().pular; }
-    else if (sel >= 0 && p.grade[sel]) { const x = p.grade[sel]; h = '<em>' + T().nomes[x.f][x.n - 1] + ' ' + x.n + '.</em> ' + T().faz[x.f](x.n); bt = T().vender(R.valorVenda(x)); }
-    else { const r = R.bonus(p, S.treinos); h = T().resumo(r.poder, r.escudo); }
-    el.className = c; if (t.innerHTML !== h) t.innerHTML = h; b.hidden = !bt; b.textContent = bt; b.className = tut ? 'pular' : '';
-    document.querySelectorAll('.realce').forEach((e) => e.classList.remove('realce'));
-    if (tut === 'compra') $('#loja').querySelectorAll('.oferta:not(.caro):not(.foi)').forEach((e) => e.classList.add('realce')); if (tut === 'comeca') $('#b-comeca').classList.add('realce'); if (tut === 'bomba') $('#poderes button').classList.add('realce');
-  }
-  function tudo(pulo) { cabeca(); grade(pulo); if (!g) loja(); info(); poderes(); }
-  function ajusta() {
-    const luta = !!g, a = $('#app'); document.body.classList.toggle('luta', luta); $('#poderes').hidden = !luta || fase() < 3; $('#mochila').hidden = fase() < 1; $('#loja').style.visibility = fase() < 2 ? 'hidden' : ''; $('#b-troca').hidden = fase() < 2; $('#acoes').classList.toggle('um', fase() < 2); $('#escudo').hidden = !luta;
-    // a mochila ocupa o que sobra; é o mesmo tamanho nas duas telas para nada pular de lugar
-    const alt = a.clientHeight, larg = a.clientWidth, baixo = alt < 600, fixo = baixo ? 38 + 42 + 66 + 48 + 68 + 5 * 5 + 18 + 20 + 25 : 42 + 48 + 76 + 54 + 92 + 7 * 5 + 18 + 20 + 25;
-    const cs = getComputedStyle(a), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    tamanho = Math.max(34, Math.floor(Math.min((larg - 20 - 18 - 20) / 5, (alt - pad - fixo) / 5, 74))); const largo = Math.floor(Math.min((larg - 20 - 18 - 20) / 5, tamanho * 1.4)); const tres = fase() < 4; $('#mochila').classList.toggle('tres', tres);
-    // enquanto não há cadeados aparecem só os 12 bolsos abertos, no mesmo tamanho de mochila
-    $('#mochila').style.setProperty('--c', (tres ? Math.floor((tamanho * 5 + 5) / 4) : tamanho) + 'px'); $('#mochila').style.setProperty('--l', (tres ? Math.floor((largo * 5 + 10) / 3) : largo) + 'px'); Arte.mede();
-  }
-
-  /* ---------- tutorial ---------- */
-  const casa = (f) => P().grade.findIndex((x) => x && x.f === f);
-  // um recado por vez, só enquanto ainda faz falta
-  function tutor() {
-    const p = P(), f = fase();
-    if (g) return !S.tocou && f < 2 ? 'toca' : f === 3 && !S.bombou && g.tempo > 6 ? 'bomba' : '';
-    if (f === 1) return p.grade.some((x, i) => x && p.grade.some((y, j) => j > i && R.junta(x, y))) ? 'junta' : 'comeca';
-    if (f === 2) return S.comprou || !p.loja.some((o) => !o.vendido && o.preco <= p.moedas) ? 'comeca' : 'compra';
-    return f >= 4 && !S.viuVizinho && sel < 0 && $('#capa').hidden ? 'vizinho' : '';
-  }
-  function mao(tempo) {
-    const m = $('#mao'), t = tutor(); let de = -1, para = -1;
-    if (!arrasto && $('#capa').hidden) {
-      if (t === 'junta') { const c = P().grade.map((x, i) => (x && x.f === 'cafe' ? i : -1)).filter((i) => i >= 0); [de, para] = [c[1], c[0]]; }
-    }
-    if (!(de >= 0 && para >= 0)) { m.hidden = true; return; }
-    m.hidden = false; const a = $('#grade').children[de].getBoundingClientRect(), b = $('#grade').children[para].getBoundingClientRect(), k = (tempo % 1.8) / 1.8, u = k < 0.2 ? 0 : k > 0.75 ? 1 : (k - 0.2) / 0.55, q = u * u * (3 - 2 * u);
-    m.style.transform = `translate(${a.left + a.width * 0.42 + (b.left - a.left) * q}px,${a.top + a.height * 0.42 + (b.top - a.top) * q}px)`; m.style.opacity = k > 0.9 ? (1 - k) * 10 : 1;
-  }
-
-  /* ---------- mochila ---------- */
-  function mexe(de, para) {
-    const p = P(), a = p.grade[de], b = p.grade[para]; if (a && b && a.f === b.f && a.n === b.n && a.n === R.NMAX) aviso(T().maximo);
-    const r = R.move(p, de, para); sel = -1; if (!r) { grade(); info(); return; }
-    if (r === 'juntou') { const x = p.grade[para]; Som.toca('junta', x.n); if (navigator.vibrate) navigator.vibrate(18); aviso(T().nomes[x.f][x.n - 1] + ', ' + T().nivel + ' ' + x.n + '!'); } else Som.toca('solta');
-    mudou(para);
-  }
-  function mudou(pulo) { if (g) R.recalcula(g); else guarda(); tudo(pulo); }
-  function vende(i) { const p = P(), x = p.grade[i]; if (!x || g) return; if (p.grade.filter(Boolean).length < 2) { aviso(T().vazia); sel = -1; tudo(); return; } p.moedas += R.valorVenda(x); p.grade[i] = null; sel = -1; Som.toca('compra'); mudou(); }
-  function compra(k) { const r = R.compra(P(), k); if (r.erro) { Som.toca('nao'); aviso(r.erro === 'cheia' ? T().cheia : T().semMoedas); return; } Som.toca('compra'); certeza = -1; S.comprou = true; mudou(r.lugar); }
-  function abreBolso(i) {
-    const p = P(); if (g) return; if (!R.podeAbrir(p, i)) { aviso(T().vizinho); return; }
-    const v = R.precoBolso(p); if (p.moedas < v) { Som.toca('nao'); aviso(T().semMoedas); certeza = -1; grade(); return; }
-    if (certeza !== i) { certeza = i; Som.toca('pega'); aviso(T().certeza(v)); grade(); return; }
-    p.moedas -= v; p.aberto[i] = true; certeza = -1; Som.toca('junta', 2); mudou(i);
-  }
-  const sobre = (X, Y) => { const e = document.elementFromPoint(X, Y), c = e && e.closest('.bolso'); return c ? +c.dataset.i : e && e.closest('#info') ? -2 : -1; };
-  function dedos() {
-    const el = $('#grade'), f = $('#fantasma');
-    const larga = () => { arrasto = null; f.hidden = true; };
-    el.addEventListener('pointerdown', (e) => {
-      if (arrasto || (e.button && e.pointerType === 'mouse')) return; const i = sobre(e.clientX, e.clientY); if (i < 0) return;
-      arrasto = { id: e.pointerId, de: i, x: e.clientX, y: e.clientY, moveu: false, para: -1, tem: P().aberto[i] && !!P().grade[i] };
-      try { el.setPointerCapture(e.pointerId); } catch (x) { /* segue sem captura */ }
-    });
-    el.addEventListener('pointermove', (e) => {
-      const a = arrasto; if (!a || a.id !== e.pointerId || !a.tem) return;
-      if (!a.moveu) { if (Math.hypot(e.clientX - a.x, e.clientY - a.y) < 8) return; a.moveu = true; sel = -1; certeza = -1; f.innerHTML = '<img src="' + Arte.src(P().grade[a.de].f) + '" alt="">'; f.hidden = false; Som.toca('pega'); a.muda = true; }
-      f.style.transform = `translate(${e.clientX - 35}px,${e.clientY - (e.pointerType === 'mouse' ? 35 : 58)}px)`;
-      const o = sobre(e.clientX, e.clientY), para = o >= 0 && P().aberto[o] && o !== a.de ? o : -1, vd = o === -2 && !g;
-      if (para !== a.para || vd !== a.vende || a.muda) { a.para = para; a.vende = vd; a.muda = false; grade(); info(); }
-    });
-    el.addEventListener('pointerup', (e) => {
-      const a = arrasto; if (!a || a.id !== e.pointerId) return; larga();
-      if (a.moveu) { if (a.vende) vende(a.de); else if (a.para >= 0) mexe(a.de, a.para); else { grade(); info(); } return; }
-      const i = a.de; if (Math.hypot(e.clientX - a.x, e.clientY - a.y) > 14) return;
-      if (!P().aberto[i]) { sel = -1; abreBolso(i); info(); return; } certeza = -1;
-      if (sel >= 0 && sel !== i && (!P().grade[i] || R.junta(P().grade[sel], P().grade[i]))) { mexe(sel, i); return; }
-      sel = sel === i || !P().grade[i] ? -1 : i; if (sel >= 0) Som.toca('pega'); grade(); info();
-    });
-    // toque cancelado pelo celular (ligação, gesto): nada é movido nem vendido
-    const cancela = (e) => { if (arrasto && arrasto.id === e.pointerId) { larga(); grade(); info(); } };
-    el.addEventListener('pointercancel', cancela); el.addEventListener('lostpointercapture', cancela);
-  }
-
-  /* ---------- onda ---------- */
-  const COR = { papel: '#fffdf4', sino: '#ffc531', pasta: '#4f7bd0', envelope: '#f0b873', carimbo: '#e0364d', dragao: '#36b37a' };
-  function faixa(t, s) { const f = $('#faixa'); f.hidden = true; void f.offsetWidth; f.textContent = t; if (s) { const m = document.createElement('small'); m.textContent = s; f.appendChild(m); } f.hidden = false; faixaT = 2.6; }
-  const pulou = {};
-  // a arma que atira dá um pulinho na mochila: é o que liga a mochila à luta
-  function pulinho(i) { const t = performance.now(), e = $('#grade').children[i]; if (i === undefined || !e || t - (pulou[i] || 0) < 220) return; pulou[i] = t; const m = e.querySelector('img'); if (m && m.animate) m.animate([{ transform: 'translateY(-16%) scale(1.22)' }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }); }
-  function evento(k, d, i) {
-    pulinho(i);
-    if (k === 'dano') { if (d.fator === 0.5) Arte.numero(d.b.x, d.b.y - d.b.d.r, d.d, '#a9b6d6'); else Arte.numero(d.b.x, d.b.y - d.b.d.r, d.d, d.fator === 2 ? '#7fe0ff' : d.crit ? '#ffc531' : '#fff', d.crit || d.fator === 2); Som.toca('bate'); }
-    else if (k === 'morreu') { Arte.fagulha(d.x, d.y, COR[d.tipo], d.d.chefe ? 60 : 12, d.d.chefe ? 1.8 : 1); Arte.numero(d.x, d.y, '+' + d.d.ouro, '#ffc531', true); Som.toca('morre'); if (d.d.chefe) { Arte.treme(0.6); Som.toca('bomba'); } }
-    else if (k === 'tiro') { Arte.ataca(); Som.toca('tiro'); } else if (k === 'raio') { Arte.raio(d.x, d.y, d.crit); Som.toca('raio'); } else if (k === 'onda') { Arte.anel('#4ce08a'); Som.toca('onda'); }
-    else if (k === 'bateu') { passou[d.b.tipo] = (passou[d.b.tipo] || 0) + d.b.d.bate; Arte.fagulha(d.b.x, R.LINHA, d.barrou ? '#6fe59b' : '#ff4f64', 16); if (!d.barrou) { Arte.treme(0.35); Arte.numero(d.b.x, R.LINHA - 12, '-' + d.b.d.bate, '#ff8a96', true); Som.toca('dano'); if (navigator.vibrate) navigator.vibrate(40); } }
-    else if (k === 'carregou') { Som.toca('pronto'); if (!S.vistos.includes(k)) { S.vistos.push(k); aviso(d === 'gelo' ? T().carregouM(T()[d]) : T().carregou(T()[d])); } }
-    else if (k === 'chefe') { Som.toca('chefe'); faixa(...T().chega[d]); Arte.treme(0.3); }
-    else if (k === 'venceu') setTimeout(venceu, 650); else if (k === 'perdeu') setTimeout(perdeu, 550);
-  }
-  function comeca() {
-    if (g || !$('#capa').hidden) return; const p = P(); if (!p.grade.some(Boolean)) { aviso(T().vazia); return; }
-    sel = certeza = -1; guarda(); passou = {}; Arte.limpa();
-    g = R.novaBatalha(p, S.treinos, evento); g.acabou = false; sobra = 0; pausado = false; Som.luta(true); ajusta(); tudo();
-    const novo = ['sino', 'pasta', 'envelope'].find((k) => g.lista.includes(k) && !S.vistos.includes(k)); if (novo) { S.vistos.push(novo); faixa(...T().chega[novo]); } else if (fase() >= 1) faixa(T().onda + ' ' + p.onda);
-  }
-  function encerra() { g = null; Som.luta(false); $('#faixa').hidden = true; Arte.limpa(); arrasto = null; $('#fantasma').hidden = true; sel = -1; }
+  function guardaOuro() { if (g && !g.pago) { g.pago = true; S.ouro += g.ouro; if (g.semFim && g.pontos > S.rec) { S.rec = g.pontos; g.recorde = true; } salva(); } }
   function venceu() {
-    if (!g || g.acabou || g.fim !== 'venceu') return; const p = P(), o = p.onda, ouro = R.premioOnda(o), gem = R.gemasOnda(o);
-    p.moedas += ouro; S.gemas += gem; S.melhor = Math.max(S.melhor, o); p.ganho = { ouro: ouro + g.ganhou, gem }; const nov = S.fase < 5 && o === S.fase + 1 ? o : 0; if (nov) { S.fase = nov; if (nov === 1) p.grade[p.grade[8] ? 7 : 8] = R.item('cafe'); if (nov === 2) R.guarda(p, R.item('chinelo')); if (nov === 3) p.carga.bomba = R.PODERES.bomba; if (nov === 4) p.carga.gelo = R.PODERES.gelo; if (nov === 5) p.carga.barreira = R.PODERES.barreira; }
-    p.nov = nov; p.premios = R.sorteiaPremios(p); encerra(); guarda(); Som.toca('vence'); ajusta(); tudo(); telaPremio();
-  }
-  function telaPremio() {
-    const p = P(), o = p.onda, fim = o === R.ULTIMA, n = p.ganho || { ouro: 0, gem: 0 };
-    if (p.nov) { telaNovidade(p, o, n); return; }
-    quadro(`<h2>${fim ? T().fimT : T().venceu(o)}</h2>${fim ? '<p>' + T().fimP + '</p>' : ''}<div class="ganhos"><span><svg><use href="#i-moeda"/></svg>+${n.ouro}</span><span><svg><use href="#i-gema"/></svg>+${n.gem}</span></div>${fim ? '' : '<p>' + T().escolha + '</p>'}` + p.premios.map((x, i) => {
-      const t = x.t === 'item' ? T().p.item(T().nomes[x.f][x.n - 1], x.n) : T().p[x.t](x.q), im = x.t === 'item' ? `<img src="${Arte.src(x.f)}" alt="">` : `<svg style="color:${x.t === 'reforco' ? '#4ce08a' : '#ff8a3d'}"><use href="#i-${{ moedas: 'moeda', reforco: 'barreira', poderes: 'bomba', bolso: 'bolso' }[x.t]}"/></svg>`;
-      return `<button class="premio" type="button" data-k="${i}">${im}<span><b>${t[0]}</b>${t[1]}</span></button>`;
-    }).join(''));
-    // meio segundo de trava: quem estava tocando na arena não escolhe sem querer
-    const abriu = performance.now();
-    document.querySelectorAll('.premio').forEach((b) => { b.onclick = () => { if (performance.now() - abriu < 500 || !p.premios) return; const i = R.aplicaPremio(p, p.premios[+b.dataset.k]); proxima(i); }; });
-  }
-  function proxima(i) { const p = P(); p.premios = null; p.nov = 0; p.onda++; p.extra = p.onda > R.ULTIMA; p.trocas = 0; p.loja = R.sorteiaLoja(p); fecha(); Som.toca('junta', 3); guarda(); ajusta(); tudo(i); }
-  const FIG = { 1: '<img src="img/coffee.png" alt="">', 2: '<img src="img/slipper.png" alt="">', 3: '<svg style="color:#ff8a3d"><use href="#i-bomba"/></svg>', 4: '<svg style="color:#6fd6ff"><use href="#i-gelo"/></svg>', 5: '<svg style="color:#5fe39a"><use href="#i-barreira"/></svg>' };
-  // nas primeiras ondas não há escolha: chega uma novidade só, explicada
-  function telaNovidade(p, o, n) {
-    const x = T().nov[p.nov];
-    quadro(`<h2>${T().venceu(o)}</h2>${p.nov > 1 ? `<div class="ganhos"><span><svg><use href="#i-moeda"/></svg>+${n.ouro}</span></div>` : ''}<div class="novo">${FIG[p.nov]}<b>${x[0]}</b></div><p>${x[1]}</p><button class="grande" id="q-segue" type="button">${T().vamos}</button>`);
-    const abriu = performance.now(); $('#q-segue').onclick = () => { if (performance.now() - abriu > 500) proxima(); };
-  }
-  function historia() {
-    const x = T().historia; quadro(`<h2>${x[0]}</h2><div class="cena"><img src="img/caramelo.png" alt=""><canvas id="q-cena" width="420" height="200"></canvas></div><p>${x[1]}</p><p><b>${x[2]}</b></p><button class="grande" id="q-segue" type="button">${x[3]}</button>`);
-    Arte.fila($('#q-cena')); $('#q-segue').onclick = () => { fecha(); comeca(); };
+    modo = 'fim'; const e = R.estrelas(g), f = g.f, prim = !S.est[f]; g.ouro += prim ? 20 : 5; guardaOuro(); S.est[f] = Math.max(S.est[f] || 0, e); S.fase = Math.max(S.fase, Math.min(R.FASES, f + 1)); salva();
+    const ok = [true, g.apanhou === 0, g.mortos >= g.total * 0.85], fim = f === R.FASES;
+    mostra(`<div class="quadro"><h2>${fim ? T.zerou : T.venceu[f % 3]}</h2>${fim && prim ? `<p>${T.zerouTxt}</p>` : ''}<div class="estrelas">${ok.map((o, i) => `<div style="--i:${i}">${svgE(o)}<span>${T.estrelas[i]}</span></div>`).join('')}</div><p class="saldo">${MOEDA}+${g.ouro}</p>${fim ? `<button id="b-semfim" class="grande">${T.semfim}</button>` : `<button id="b-prox" class="grande">${T.proxima}</button>`}<div class="dupla"><button id="b-melhora" class="outro">${T.melhorias}${podeMelhorar() ? '<i class="ponto"></i>' : ''}</button><button id="b-ini" class="outro">${T.inicio}</button></div></div>`);
+    liga('b-prox', () => comeca(f + 1)); liga('b-semfim', () => comeca(1, true)); liga('b-melhora', () => melhorias(inicio)); liga('b-ini', inicio);
   }
   function perdeu() {
-    if (!g || g.acabou || g.fim !== 'perdeu') return; const p = P(), falta = g.lista.length - g.nasceu + g.bichos.length, pior = Object.keys(passou).sort((a, b) => passou[b] - passou[a])[0] || 'papel'; Som.toca('perde');
-    const vale = p.chance && fase() >= 3; let h = `<h2>${p.extra && !vale ? T().fimExtra : T().perdeu}</h2><p>${T().perto(falta)} ${T().dica[pior]}</p>`; const extra = p.extra;
-    if (vale) h += `<button class="grande" id="q-chance" type="button">${T().chance}</button><p>${T().chanceD}</p>`;
-    h += extra ? `<p>${T().chegou(p.onda, Math.max(S.melhor, p.onda - 1))}</p><button class="${vale ? 'outro' : 'grande'}" id="q-novo" type="button">${T().novo}</button>` : `<button class="outro" id="q-denovo" type="button">${T().denovo}</button><p>${T().mantem}</p>`;
-    quadro(h);
-    if (vale) $('#q-chance').onclick = () => { fecha(); R.segundaChance(g); Arte.treme(0.5); Arte.anel('#ffc531'); Som.toca('bomba'); ultimo = 0; };
-    if (extra) $('#q-novo').onclick = nova; else $('#q-denovo').onclick = () => { fecha(); encerra(); p.loja = R.sorteiaLoja(p); p.trocas = 0; guarda(); ajusta(); tudo(); if (fase() < 1) comeca(); };
-    g.acabouTela = true;
-  }
-  function nova() { fecha(); encerra(); S.p = R.novaPartida(S.treinos, fase() < 1); guarda(); ajusta(); tudo(); }
-
-  /* ---------- quadros ---------- */
-  function quadro(h) { $('#quadro').innerHTML = h; $('#capa').hidden = false; $('#capa').scrollTop = 0; $('#mao').hidden = true; }
-  function fecha() { $('#capa').hidden = true; $('#quadro').innerHTML = ''; pausado = false; ultimo = 0; }
-  const livre = () => $('#capa').hidden && !(g && g.fim);
-  function pausa() {
-    if (!livre() && !pausado) return; pausado = true;
-    if (arrasto) { arrasto = null; $('#fantasma').hidden = true; grade(); }
-    quadro(`<h2>${T().pausa}</h2><button class="grande" id="q-vai" type="button">${T().continuar}</button><div class="linha"><button class="outro" id="q-som" type="button">${T().som}: ${S.som ? T().sim : T().nao}</button><button class="outro" id="q-mus" type="button">${T().musica}: ${S.musica ? T().simF : T().naoF}</button><button class="outro" id="q-ajuda" type="button">${T().ajuda}</button><button class="outro" id="q-lang" type="button">${T().idioma}</button></div><button class="outro" id="q-novo" type="button">${T().novo}</button><a class="outro" href="../">${T().outros}</a><p>${T().recorde(S.melhor)}</p>`);
-    $('#q-vai').onclick = fecha; const liga = (k) => () => { S[k] = !S[k]; Som.opcoes(S.som, S.musica); Som.acorda(); salvaOp(); pausa(); }; $('#q-som').onclick = liga('som'); $('#q-mus').onclick = liga('musica');
-    $('#q-lang').onclick = () => { S.lang = S.lang === 'pt' ? 'en' : 'pt'; document.documentElement.lang = S.lang === 'pt' ? 'pt-BR' : 'en'; salvaOp(); tudo(); pausa(); };
-    $('#q-ajuda').onclick = () => { const ic = ['coffee', 'coffee', 'badge', 'gem', 'slipper'].map((k) => `<img src="img/${k}.png" alt="">`).concat('<svg style="color:#ff8a3d"><use href="#i-bomba"/></svg>'); quadro(`<h2>${T().ajuda}</h2><div class="como">${T().como.map((t, i) => ic[i] + '<span>' + t + '</span>').join('')}</div><button class="grande" id="q-vai" type="button">${T().fechar}</button>`); $('#q-vai').onclick = pausa; };
-    let certo = false; $('#q-novo').onclick = (e) => { if (!certo) { certo = true; e.target.textContent = T().novoCert; e.target.style.background = '#8f1024'; return; } nova(); };
-  }
-  // durante a onda guarda só as opções; a partida salva é a de antes da onda começar
-  function salvaOp() { if (!g) { guarda(); return; } try { const d = JSON.parse(localStorage.getItem(CH) || '{}'); for (const k of ['som', 'musica', 'lang', 'vel', 'vistos', 'tocou', 'bombou', 'fase']) d[k] = S[k]; localStorage.setItem(CH, JSON.stringify(d)); } catch (e) { /* nada */ } }
-  function treino() {
-    if (!livre() && !$('.treino')) return; if (g) pausado = true;
-    quadro(`<h2>${T().treino}</h2><div class="ganhos"><span><svg><use href="#i-gema"/></svg>${S.gemas}</span></div>` + Object.keys(R.TREINOS).map((k) => { const n = S.treinos[k], v = R.TREINOS[k][n]; return `<div class="treino"><b>${T().tr[k][0]}</b><div>${T().tr[k][1]}<div class="pts">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div><button type="button" data-k="${k}" ${v === undefined || S.gemas < v || g ? 'disabled' : ''}>${v === undefined ? T().cheio : v + '<svg><use href="#i-gema"/></svg>'}</button></div>`; }).join('') + `<p>${T().treinoP}</p><button class="grande" id="q-vai" type="button">${T().fechar}</button>`);
-    $('#q-vai').onclick = fecha; document.querySelectorAll('.treino button').forEach((b) => { b.onclick = () => { const k = b.dataset.k, v = R.TREINOS[k][S.treinos[k]]; if (S.gemas < v) return; S.gemas -= v; S.treinos[k]++; Som.toca('junta', 3); guarda(); tudo(); treino(); }; });
+    modo = 'fim'; const sf = g.semFim, f = g.f, p = Math.floor(R.andou(g) * 100), v = g.chefe ? Math.max(1, Math.ceil(g.chefe.vida / g.chefe.max * 100)) : 0; guardaOuro();
+    const txt = sf ? `${T.setor(f)}<br><b class="num">${g.pontos}</b> ${T.pontos}${g.recorde ? `<br><b>${T.novoRec}</b>` : `<br>${T.recorde}: ${S.rec}`}` : v ? T.chefeFalta(v) : p > 75 ? T.quase(100 - p) : T.faltou(p);
+    mostra(`<div class="quadro"><h2>${T.perdeu}</h2><p>${txt}</p><p class="saldo">${MOEDA}+${g.ouro}</p><button id="b-re" class="grande">${T.de_novo}</button><div class="dupla"><button id="b-melhora" class="outro">${T.melhorias}${podeMelhorar() ? '<i class="ponto"></i>' : ''}</button><button id="b-ini" class="outro">${T.inicio}</button></div></div>`);
+    liga('b-re', () => comeca(sf ? 1 : f, sf)); liga('b-melhora', () => melhorias(inicio)); liga('b-ini', inicio);
   }
 
-  /* ---------- laço ---------- */
-  function hud() {
-    const v = Math.max(0, g.vida / g.max); $('#vida').style.transform = 'scaleX(' + v + ')'; $('.barra').classList.toggle('pouco', v < 0.35); poe($('#n-vida'), Math.ceil(g.vida) + ' / ' + g.max); poe($('#n-faltam'), T().faltam(g.lista.length - g.nasceu + g.bichos.length)); poe($('#n-moedas'), P().moedas); poderes();
+  const CORPO = { papel: '#fffdf4', aviao: '#fffdf4', sino: '#ffc531', pasta: '#4f7bd0', envelope: '#f0b873', gaveta: '#a9bfcf', carimbo: '#c98343', dragao: '#fffdf4' }, treme = (n) => { if (navigator.vibrate) try { navigator.vibrate(n); } catch (e) { /* sem vibração */ } };
+  function ouve(k, a) {
+    const p = g && g.p;
+    if (k === 'tiro') Som.toca('tiro'); else if (k === 'chinelada') Som.toca('raio');
+    else if (k === 'acertou') { Som.toca('bate'); if (Math.random() < 0.4) Arte.fagulha(a.x, a.y, '#ffd27a', 1, 0.6); }
+    else if (k === 'morreu') { const c = a.D.chefe; Som.toca(c ? 'bomba' : 'morre'); Arte.fagulha(a.x, a.y, CORPO[a.tipo], c ? 70 : 7 + a.r / 3, c ? 2.2 : 1); Arte.anel(a.x, a.y, '#fff7e8', c ? 260 : a.r * 1.7); if (a.r > 19) { Arte.treme(c ? 0.8 : 0.14); lento = c ? 0.9 : 0.04; } if (g.combo > 0 && g.combo % 10 === 0) Arte.letra(a.x, a.y - 16, 'x' + Math.min(5, 1 + g.combo / 10), '#7fe0ff', 20); }
+    else if (k === 'apanhou') { Som.toca('dano'); Arte.treme(0.45); Arte.clarao(); lento = 0.35; Arte.fagulha(p.x, p.y, '#7a4422', 22, 1.2); treme(60); }
+    else if (k === 'escudoQuebrou') { Som.toca('gelo'); Arte.anel(p.x, p.y, '#7bffb0', 130); Arte.treme(0.2); treme(30); }
+    else if (k === 'perdeu') { Som.toca('perde'); Arte.fagulha(p.x, p.y, '#7a4422', 40, 1.8); Arte.fagulha(p.x, p.y, '#e2563f', 24, 1.6); Arte.anel(p.x, p.y, '#ff5b6b', 200); lento = 1; fimEm = 1.1; }
+    else if (k === 'venceu') { Som.toca('vence'); fimEm = 0.35; }
+    else if (k === 'moeda') Som.toca('moeda', g.rush);
+    else if (k === 'pegou') { Som.toca(a.k === 'cafe' ? 'junta' : 'pronto', 2); Arte.anel(p.x, p.y, Arte.COR[a.k], 70); Arte.letra(p.x, p.y - 52, T.item[a.k], '#fff7e8', 18); }
+    else if (k === 'rush') { Som.toca('bomba'); Arte.treme(0.3); Arte.anel(p.x, p.y, '#ffc531', 300); avisoFaixa(T.rush, T.rushTxt, 1.6); treme(40); }
+    else if (k === 'fimRush') Som.toca('apito');
+    else if (k === 'chefe') { hud.chefe = T.chefe[a]; Som.toca('chefe'); Arte.treme(0.3); avisoFaixa(T.chefe[a], T.chefeTxt[a], 2.8, '#ff7b8a'); }
+    else if (k === 'mira') Som.toca('apito'); else if (k === 'caiu') { Som.toca('bomba'); Arte.treme(0.5); Arte.anel(a.x, a.y + 30, '#ffd0d6', 120); treme(30); }
+    else if (k === 'atirou') Som.toca('onda'); else if (k === 'subiu') avisoFaixa(T.subiu(a), '', 1.5);
   }
-  function quadroTempo(ms) {
-    requestAnimationFrame(quadroTempo); const t = ms / 1000, dt = ultimo ? Math.min(0.1, t - ultimo) : 0; ultimo = t;
-    if (medir) { medir = false; ajusta(); }
-    if (g) {
-      if (!pausado && !g.fim) { sobra += dt * S.vel; let n = 0; while (sobra >= 1 / 60 && n++ < 14) { R.passo(g, 1 / 60); sobra -= 1 / 60; } if (n >= 14) sobra = 0; }
-      if (faixaT > 0 && !pausado && (faixaT -= dt) <= 0) $('#faixa').hidden = true; if (S.fase === 3 && !S.bombou && g.tempo > 6 && !g.dica) { g.dica = true; info(); } hud(); Arte.luta(g, pausado ? 0 : dt, pausado ? 0 : t);
-    } else Arte.espera(lista(), dt, t);
-    mao(t);
-  }
-  let lc = [0, null]; const lista = () => { if (lc[0] !== P().onda) lc = [P().onda, R.listaDaOnda(P().onda)]; return lc[1]; };
 
-  /* ---------- começo ---------- */
-  abre(); document.documentElement.lang = S.lang === 'pt' ? 'pt-BR' : 'en'; Som.opcoes(S.som, S.musica); Arte.liga($('#tela')); dedos(); ajusta(); tudo(); if (P().premios) telaPremio(); else if (fase() < 1) historia();
-  aperta($('#b-comeca'), comeca); $('#b-pausa').onclick = pausa; $('#b-treino').onclick = treino; $('#b-vel').onclick = () => { S.vel = S.vel === 1 ? 2 : 1; salvaOp(); cabeca(); };
-  aperta($('#b-troca'), () => { const p = P(), v = R.precoTroca(p); if (p.moedas < v) { Som.toca('nao'); aviso(T().semMoedas); return; } p.moedas -= v; p.trocas++; p.loja = R.sorteiaLoja(p); Som.toca('pega'); mudou(); });
-  $('#b-info').onclick = () => { if (tutor() === 'vizinho') { S.viuVizinho = true; guarda(); info(); } else if (tutor()) { S.fase = Math.max(S.fase, 5); if (g) salvaOp(); ajusta(); if (!g) guarda(); tudo(); } else vende(sel); };
-  document.querySelectorAll('#poderes button').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!g || pausado || g.fim) return; const k = b.dataset.p; if (!R.usaPoder(g, k)) { aviso(T().soLuta); return; } Som.toca(k); if (k === 'bomba') { if (!S.bombou) { S.bombou = true; info(); } Arte.treme(0.6); Arte.fagulha(180, 100, '#ff8a3d', 50, 2.2); } if (k === 'barreira') Arte.anel('#6fe59b'); poderes(); }));
-  $('#tela').addEventListener('pointerdown', (e) => { if (!g || pausado || g.fim) return; const r = $('#tela').getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top; if (g.apito > 0) return; Arte.toque(X, Y); Som.toca('apito'); R.apita(g, ...Arte.mundo(X, Y)); if (!S.tocou && ++toques > 5) { S.tocou = true; info(); } });
-  for (const k of ['pointerdown', 'pointerup', 'touchend', 'click']) window.addEventListener(k, Som.acorda, { passive: true });
-  // o Safari ignora o "sem zoom" da página: segura a pinça e o duplo toque aqui
+  let fimEm = 0;
+  function quadro(agora) {
+    requestAnimationFrame(quadro); if (document.hidden) return; const real = ultimo ? Math.min(0.05, (agora - ultimo) / 1000) : 0.016; ultimo = agora; tempo += real;
+    if (tFaixa > 0 && modo !== 'pausa' && (tFaixa -= real) <= 0) faixa.hidden = true;
+    if (modo === 'inicio') { Arte.abertura(real, tempo, S.fase, $('#jogo').clientHeight * (S.est[1] ? 0.5 : 0.52)); return; }
+    if (modo === 'pausa') { Arte.jogo(g, 0, tempo, hud); return; }
+    let dt = real; if (lento > 0) { lento -= real; dt *= 0.22; }
+    if (modo === 'joga' && !g.fim) {
+      const v = 330 * dt, dx = (teclas.ArrowRight || teclas.d ? v : 0) - (teclas.ArrowLeft || teclas.a ? v : 0), dy = (teclas.ArrowDown || teclas.s ? v : 0) - (teclas.ArrowUp || teclas.w ? v : 0); if (dx || dy) R.move(g, dx, dy);
+      const n = Math.max(1, Math.ceil(dt / 0.0168)); for (let i = 0; i < n && !g.fim; i++) R.passo(g, dt / n);
+    } else if (modo === 'joga' && (fimEm -= real) <= 0) { Arte.jogo(g, dt, tempo, hud); if (g.fim === 'venceu') venceu(); else perdeu(); return; }
+    Arte.jogo(g, dt, tempo, hud);
+  }
+
+  // o dedo pode ficar em qualquer lugar: o carrinho repete o movimento dele
+  el.addEventListener('pointerdown', (e) => { if (modo !== 'joga') return; seguro = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { el.setPointerCapture(e.pointerId); } catch (_) { /* segue sem captura */ } });
+  el.addEventListener('pointermove', (e) => { if (!seguro || e.pointerId !== seguro.id || modo !== 'joga' || g.fim) return; const k = 1.25 / Arte.escala(); R.move(g, (e.clientX - seguro.x) * k, (e.clientY - seguro.y) * k); seguro.x = e.clientX; seguro.y = e.clientY; });
+  for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, (e) => { if (seguro && e.pointerId === seguro.id) seguro = null; });
+  addEventListener('keydown', (e) => { teclas[e.key] = true; if (e.key === 'Escape' || e.key === 'p') pausa(); }); addEventListener('keyup', (e) => { teclas[e.key] = false; }); addEventListener('blur', () => { teclas = {}; });
+  aperta($('#b-pausa'), pausa);
+  for (const k of ['pointerdown', 'pointerup', 'touchend', 'keydown']) document.addEventListener(k, Som.acorda, { passive: true });
   for (const k of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu']) document.addEventListener(k, (e) => e.preventDefault(), { passive: false });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { Som.dorme(); if (g && livre()) pausa(); } else { ultimo = 0; Som.acorda(); } });
-  window.addEventListener('resize', () => { medir = true; }); window.addEventListener('pageshow', () => { medir = true; });
-  if (window.ResizeObserver) new ResizeObserver(() => { medir = true; }).observe($('#arena'));
+  el.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { Som.dorme(); pausa(); } else { ultimo = 0; Som.acorda(); } });
+  addEventListener('resize', mede); addEventListener('orientationchange', () => setTimeout(mede, 200));
+  Arte.liga($('#tela')); Som.opcoes(S.som, S.mus); mede(); inicio(); requestAnimationFrame(quadro);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-  window.__pack = { S: () => S, g: () => g, tudo };
-  requestAnimationFrame(quadroTempo);
+  if (/[?&]teste/.test(location.search)) window.__pr = { S, comeca, estado: () => ({ modo, g, H }), inicio };
 })();

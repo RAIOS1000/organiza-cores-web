@@ -8,7 +8,7 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 
 ## Jogos que não vieram do endereço antigo
 
-- `site/pack-rush/`: versão 5: na primeira partida cada onda apresenta uma novidade só (`S.fase` em `jogo.js`). `regras.js` tem as regras sem tela (equilíbrio no `V` e nas tabelas do começo), `desenho.js` a arena, `textos.js` português e inglês, `jogo.js` as telas. Testes em `ferramentas/pack-rush/`: `node sim.cjs <regras.js>` joga partidas inteiras e mostra a dificuldade. Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
+- `site/pack-rush/`: versão 6, jogo de ação (a versão da mochila está no histórico). `regras.js` tem as regras sem tela (equilíbrio em `V`, `TIPOS` e `SEMENTE`), `desenho.js` a arena, `textos.js` português e inglês, `jogo.js` as telas e o dedo. Testes em `ferramentas/pack-rush/`: `robo.cjs` joga todas as fases, `F=7 node semente.cjs` escolhe a semente de uma fase, `PARTE=1 PORTA=8121 node ver.cjs` testa por toque (partes 1 a 3). Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
 - `site/missao-molhada/`: refeito do zero em 22/12/2026 (versão 2, em pé, 30 fases). `motor.js` tem as regras, `fases.js` as fases, `jogo.js` as telas, `arte.js` e `cenas.js` os desenhos, `som.js` a música. Depois de mexer nas fases, rode `node ferramentas/robo-molhada.cjs 14` para medir a dificuldade. Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`. `?livre=1` abre todas as fases.
 - Só com link na vitrine: Mestre do Claude (pgalsom.netlify.app/mestre-claude/), Guardiões do Espaço (site próprio, pede senha) e Uma vela contra Drácula (ondatsu.netlify.app/testar).
 

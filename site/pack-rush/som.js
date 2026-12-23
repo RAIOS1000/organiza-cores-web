@@ -30,7 +30,7 @@ const Som = (() => {
     s.connect(f); f.connect(g); g.connect(saida || geral); s.start(t); s.stop(t + dur);
   }
   const sons = {
-    tiro: () => tom(420, 240, 0.06, 'triangle', 0.05), raio: () => tom(1300, 700, 0.09, 'sine', 0.05), onda: () => tom(170, 90, 0.16, 'sine', 0.12),
+    tiro: () => tom(420, 240, 0.05, 'triangle', 0.028), moeda: (n) => tom(660 * Math.pow(2, (n % 30) / 24), 0, 0.09, 'triangle', 0.07), raio: () => tom(1300, 700, 0.09, 'sine', 0.05), onda: () => tom(170, 90, 0.16, 'sine', 0.12),
     bate: () => chia(0.05, 1800, 0.09), morre: () => { chia(0.14, 900, 0.16); tom(300, 520, 0.09, 'triangle', 0.07); },
     apito: () => { tom(1500, 1750, 0.09, 'square', 0.03); }, pega: () => tom(330, 400, 0.06, 'sine', 0.1), solta: () => tom(300, 220, 0.07, 'sine', 0.1),
     compra: () => { tom(880, 0, 0.07, 'square', 0.04); tom(1320, 0, 0.14, 'square', 0.04, null, c && c.currentTime + 0.07); }, nao: () => tom(190, 140, 0.14, 'square', 0.05),
@@ -56,7 +56,7 @@ const Som = (() => {
     }
   }
   return {
-    acorda, dorme, toca: (n, x) => { if (!ligado || !c) return; const t = performance.now(), min = { tiro: 70, bate: 60, raio: 90, morre: 45, onda: 120 }[n] || 0; if (t - (ult[n] || 0) < min) return; ult[n] = t; sons[n](x); },
+    acorda, dorme, toca: (n, x) => { if (!ligado || !c) return; const t = performance.now(), min = { tiro: 150, moeda: 45, bate: 80, raio: 90, morre: 45, onda: 120 }[n] || 0; if (t - (ult[n] || 0) < min) return; ult[n] = t; sons[n](x); },
     opcoes: (s, m) => { ligado = s; comMusica = m; }, luta: (v) => { luta = v; }, estado: () => c && c.state
   };
 })();

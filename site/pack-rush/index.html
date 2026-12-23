@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Pack Rush</title>
-<meta name="description" content="Arrume a mochila do Caramelo, junte itens iguais e segure as ondas de papelada.">
+<meta name="description" content="Pilote o carrinho de café do Caramelo, desvie e acabe com a papelada.">
 <meta name="theme-color" content="#1b1633">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,44 +16,13 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-moeda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc531" stroke="#8a5a00" stroke-width="2"/><path d="M12 6.5l1.7 3.5 3.8.5-2.8 2.6.7 3.9-3.4-1.9L8.600 17l.7-3.900L6.500 10.500l3.800-.5z" fill="#8a5a00"/></symbol>
-  <symbol id="i-gema" viewBox="0 0 24 24"><path d="M7 3h10l5 7-10 12L2 10z" fill="#58d6ff" stroke="#0b5a80" stroke-width="2" stroke-linejoin="round"/><path d="M2 10h20M9 10l3 11 3-11-3-6z" fill="none" stroke="#0b5a80" stroke-width="1.500"/></symbol>
-  <symbol id="i-bomba" viewBox="0 0 24 24"><circle cx="10.500" cy="14.500" r="7.500" fill="currentColor"/><path d="M15 9l3-3.500c1.500-1.500 3 0 3.500-1.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
-  <symbol id="i-gelo" viewBox="0 0 24 24"><path d="M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9 3.500l3 3 3-3M9 20.500l3-3 3 3M3.500 11l4-1-1-4M20.500 13l-4 1 1 4M20.500 11l-4-1 1-4M3.500 13l4 1-1 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-barreira" viewBox="0 0 24 24"><path d="M12 2l8.500 3v6.500c0 5-3.500 8.500-8.500 10.500-5-2-8.500-5.500-8.500-10.500V5z" fill="currentColor"/></symbol>
-  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></symbol>
-  <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="4.500" y="10" width="15" height="11" rx="2.500" fill="currentColor"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2.500"/></symbol>
-  <symbol id="i-bolso" viewBox="0 0 24 24"><path d="M4 5h16v10c0 4-3.500 6-8 6s-8-2-8-6z" fill="#e0813a" stroke="#5a2a0c" stroke-width="2"/><path d="M12 9v7M8.500 12.500h7" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></symbol>
-</svg>
-
 <div id="app">
-  <header>
-    <div class="onda"><span id="t-onda"></span><b id="n-onda">1</b></div>
-    <div class="saldo"><svg><use href="#i-moeda"/></svg><b id="n-moedas">0</b></div>
-    <button id="b-treino" class="saldo" type="button"><svg><use href="#i-gema"/></svg><b id="n-gemas">0</b><i id="aviso-treino" hidden></i></button>
-    <button id="b-vel" class="quadrado" type="button">1x</button>
-    <button id="b-pausa" class="quadrado" type="button"><svg><use href="#i-pausa"/></svg></button>
-  </header>
-  <div id="arena">
-    <canvas id="tela"></canvas>
-    <div id="escudo" hidden><div class="barra"><i id="vida"></i><span id="t-balcao"></span><b id="n-vida"></b></div><span id="n-faltam"></span></div>
-    <div id="faixa" hidden></div>
-  </div>
-  <div id="poderes" hidden>
-    <button type="button" data-p="bomba"><i></i><svg><use href="#i-bomba"/></svg><span></span></button>
-    <button type="button" data-p="gelo"><i></i><svg><use href="#i-gelo"/></svg><span></span></button>
-    <button type="button" data-p="barreira"><i></i><svg><use href="#i-barreira"/></svg><span></span></button>
-  </div>
-  <div id="info"><p id="t-info"></p><button id="b-info" type="button" hidden></button></div>
-  <div id="mochila"><div id="grade"></div></div>
-  <div id="loja"></div>
-  <div id="acoes"><button id="b-troca" type="button"></button><button id="b-comeca" type="button"></button></div>
+  <div id="mede"></div>
+  <div id="jogo"><canvas id="tela"></canvas></div>
+  <button id="b-pausa" type="button" aria-label="Pausa" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" style="fill:none;stroke:#fff7e8;stroke-width:5;stroke-linecap:round"/></svg></button>
+  <div id="faixa" role="status" hidden></div>
+  <div id="capa" hidden></div>
 </div>
-<div id="fantasma" hidden></div>
-<div id="mao" hidden><svg viewBox="0 0 48 48"><path d="M17 26V9a4 4 0 018 0v12l12 3c3 .800 4 3 3.500 6L39 38c-.600 4-3 6-7 6h-7c-3 0-5-1-7-4l-8-11c-2-3 1.500-6 4.500-4z" fill="#fff" stroke="#1b1633" stroke-width="3" stroke-linejoin="round"/></svg></div>
-<div id="aviso" role="status"></div>
-<div id="capa" hidden><div id="quadro" role="dialog" aria-modal="true"></div></div>
 <script src="regras.js"></script>
 <script src="textos.js"></script>
 <script src="som.js"></script>

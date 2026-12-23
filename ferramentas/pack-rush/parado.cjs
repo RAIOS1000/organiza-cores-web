@@ -1,0 +1,2 @@
+const R=require(require('path').join(__dirname,'../../site/pack-rush/regras.js'));let s='';for(let f=1;f<=10;f++){const g=R.nova(f,620,{});while(!g.fim&&g.t<200)R.passo(g,1/60);s+=` f${f}:${g.fim} ${Math.round(g.t)}s`}console.log('parado no meio',s);
+s='';for(let f=1;f<=10;f++){const g=R.nova(f,620,{});while(!g.fim&&g.t<200){R.move(g,Math.sin(g.t*1.6)*4.2,0);R.passo(g,1/60)}s+=` f${f}:${g.fim} ${Math.round(g.t)}s`}console.log('vai e vem cego',s)

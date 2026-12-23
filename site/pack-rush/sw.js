@@ -1,5 +1,5 @@
 // Guarda o jogo para abrir sem internet. Rede primeiro, para pegar a versão mais nova.
-const CACHE = 'pack-rush-v5';
+const CACHE = 'pack-rush-v6';
 const FILES = ['./', 'index.html', 'estilo.css', 'regras.js', 'textos.js', 'som.js', 'desenho.js', 'jogo.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/bungee.woff2', 'fonts/gabarito.woff2', 'img/caramelo.png', 'img/coffee.png', 'img/slipper.png', 'img/badge.png', 'img/gem.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('pack-rush-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

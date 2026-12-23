@@ -1,0 +1,12 @@
+// Robôs que jogam a versão de ação. habilidade: quanto do perigo enxergam e a velocidade do dedo
+const R=require(process.argv[2]||require('path').join(__dirname,'../../site/pack-rush/regras.js')),N=+process.argv[3]||24,H=+process.argv[4]||620;
+const PERFIL={iniciante:{ve:.45,v:210,cada:.28},comum:{ve:.8,v:330,cada:.16},craque:{ve:1,v:560,cada:.08}};
+function joga(f,q,m,semFim){const g=R.nova(f,H,m,null,semFim);let ax=180,ay=H-120,prox=0;const dt=1/60;
+ while(!g.fim&&g.t<500){if(g.t>prox){prox=g.t+q.cada;const p=g.p;let melhor=1e9;const per=[...g.balas.map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,r:b.r+10})),...g.ini.map(e=>({x:e.x,y:e.y,vx:e.foi?e.vx:0,vy:e.foi?e.vy:75,r:e.r+12}))].filter(b=>Math.hypot(b.x-p.x,b.y-p.y)<230&&Math.random()<q.ve);
+  const alvo=g.itens.filter(i=>i.y>H*.35).sort((a,b)=>(a.k==='moeda')-(b.k==='moeda')||Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0],ini=g.ini.filter(e=>e.y<p.y-60).sort((a,b)=>b.y-a.y)[0];
+  for(const dx of[-90,-50,-25,0,25,50,90])for(const dy of[-45,0,45]){const x=Math.max(18,Math.min(342,p.x+dx)),y=Math.max(H*.45,Math.min(H-50,p.y+dy));let c=Math.abs(y-(H-120))*.02;for(const b of per)for(const s of[.1,.25,.45]){const d=Math.hypot(b.x+b.vx*s-x,b.y+b.vy*s-y);if(d<b.r+22)c+=(b.r+22-d)*3}for(const a of g.areas)if(Math.abs(a.x-x)<66)c+=300;c+=alvo?Math.hypot(alvo.x-x,alvo.y-y)*.06:ini?Math.abs(ini.x-x)*.06:0;if(c<melhor){melhor=c;ax=x;ay=y}}}
+  const p=g.p,dx=ax-p.x,dy=ay-p.y,d=Math.hypot(dx,dy),k=d?Math.min(1,q.v*dt/d):0;R.move(g,dx*k,dy*k);R.passo(g,dt)}return g}
+
+const f=+process.env.F,out=[];const cego=()=>{let v=0;for(const w of[1.6,1.1,2.2]){const g=R.nova(f,H,{});while(!g.fim&&g.t<200){R.move(g,Math.sin(g.t*w)*2.6*w,0);R.passo(g,1/60)}v+=g.fim==='venceu'}return v};
+const fim=Date.now()+50000;for(let s=1;s<60&&Date.now()<fim;s++){R.SEMENTE[f]=s;let a=0,b=0,ga=0;for(let i=0;i<14;i++){const g=joga(f,PERFIL.iniciante,{});a+=g.fim==='venceu';ga+=g.apanhou;b+=joga(f,PERFIL.comum,{}).fim==='venceu'}out.push([s,Math.round(a/.14),Math.round(b/.14),(ga/14).toFixed(1),cego()])}
+const alvo=[0,100,97,93,88,75,82,75,72,68,60][f];out.sort((x,y)=>(Math.abs(x[1]-alvo)+x[4]*(f>2?12:0)+Math.max(0,85-x[2]))-(Math.abs(y[1]-alvo)+y[4]*(f>2?12:0)+Math.max(0,85-y[2])));console.log('f'+f,out.length,'semente/inic/comum/golpes/cego',out.slice(0,3).map(o=>o.join('/')).join('  '));
