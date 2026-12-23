@@ -1,0 +1,82 @@
+// AS FASES SÃO DADOS. Para corrigir um texto ou acrescentar uma cidade, mexa só neste arquivo.
+// Coordenadas da pista em metros do jogo: x cresce para leste, z cresce para o sul.
+// "marcos" usa os desenhos de mundo.js; "figurinhas" usa os desenhos de figuras.js.
+
+export const REGIOES = {
+  centroOeste: {
+    nome: 'Centro-Oeste', musica: 'viola',
+    cores: { ceu: 0xf7d9a0, chao: 0xd8b257, chao2: 0xb9a548, mato: 0x7fa343, terra: 0xb4532f, calcada: 0xe9d6b0, asfalto: 0x5b5660, zebraA: 0xfff4dc, zebraB: 0xd2452e, sol: 0xfff0cf, sombra: 0xa9b6d8 },
+  },
+};
+
+export const FASES = [
+  {
+    id: 'goiania', numero: 1, nome: 'Goiânia', uf: 'GO', estado: 'Goiás', regiao: 'centroOeste', tutorial: true,
+    voltas: 3, rivais: 0.95,
+    cartao: [
+      'Goiânia nasceu planejada. A pedra fundamental foi lançada em 24 de outubro de 1933, para a cidade ser a nova capital no lugar da cidade de Goiás.',
+      'O Iphan protege 22 prédios e monumentos art déco daqui, um estilo cheio de degraus e linhas retas. A Torre do Relógio, que você vai ver na largada, é um deles.',
+      'É uma das capitais mais arborizadas do Brasil: no Censo 2022, quase 9 em cada 10 moradores tinham árvores na calçada da própria rua.',
+    ],
+    dicaTesouro: 'Dizem que o tesouro toca música atrás dos ipês, na curva do lago.',
+    pista: {
+      largura: 15,
+      pontos: [[0, -10], [0, -70], [0, -125], [14, -172], [58, -200], [104, -188], [130, -148], [124, -100], [100, -58], [106, -10], [142, 28], [156, 74], [132, 116], [86, 126], [36, 134], [-22, 136], [-76, 128], [-128, 134], [-174, 112], [-188, 66], [-166, 22], [-118, 4], [-74, 26], [-38, 66], [-10, 74], [0, 40]],
+    },
+    atalhos: [
+      { nome: 'Feira', largura: 9, piso: 'pedra', pontos: [[3, -106], [10, -132], [30, -149], [58, -150], [92, -147], [116, -138], [127, -122]] },
+      { nome: 'Trilha do tesouro', largura: 8, piso: 'terra', pontos: [[-172, 116], [-200, 122], [-222, 100], [-218, 72], [-190, 58]] },
+    ],
+    lago: { x: -122, z: 68, rx: 36, rz: 27, mureta: true },
+    zonas: [ // pintura do chão
+      { tipo: 'mato', x: -130, z: 70, r: 95 }, { tipo: 'mato', x: 60, z: 60, r: 62 }, { tipo: 'mato', x: 175, z: 60, r: 50 },
+      { tipo: 'praca', x: -4, z: 104, r: 26 }, { tipo: 'praca', x: 66, z: -165, r: 34 },
+      { tipo: 'cidade', x: -55, z: -80, r: 75 }, { tipo: 'cidade', x: 45, z: -80, r: 52 }, { tipo: 'cidade', x: 38, z: -10, r: 46 }, { tipo: 'cidade', x: -34, z: 0, r: 44 }, { tipo: 'cidade', x: 175, z: -120, r: 55 },
+    ],
+    marcos: [
+      { tipo: 'torreRelogio', x: -15, z: 14 },
+      { tipo: 'palacio', x: -2, z: 108, rot: 0 },
+      { tipo: 'coreto', x: 26, z: 92 }, { tipo: 'coreto', x: -30, z: 100 },
+      { tipo: 'teatro', x: -26, z: -48, rot: 90 },
+      { tipo: 'estacao', x: 66, z: -174, rot: 180 },
+      { tipo: 'trampolim', x: -122, z: 50 },
+    ],
+    portico: { s: 0 },
+    predios: { semente: 7, n: 120, cores: [0xf3dfb6, 0xe8b98f, 0xb9d6c2, 0xf0c9b4, 0xd9cbe0, 0xf6e7c8, 0xc8d9e6] },
+    ruaArborizada: { passo: 15, especies: ['ipe', 'mangueira', 'ipeRosa', 'mangueira'] },
+    bosques: [
+      { especie: 'ipe', x: -206, z: 92, r: 17, n: 15 }, { especie: 'buriti', x: -122, z: 68, r: 48, n: 20 }, { especie: 'mangueira', x: 62, z: 62, r: 50, n: 38 },
+      { especie: 'mangueira', x: 190, z: 70, r: 45, n: 26 }, { especie: 'cerrado', x: -190, z: -40, r: 80, n: 45 }, { especie: 'cerrado', x: 60, z: 185, r: 90, n: 40 }, { especie: 'cerrado', x: -110, z: 180, r: 70, n: 30 },
+    ],
+    barracas: [[34, -156], [46, -144.5], [57, -156], [70, -143.5], [80, -153.5], [96, -140.5], [40, -161], [88, -155], [104, -147]],
+    // s = posição na volta (0 a 1), lado = -1 (esquerda) a 1 (direita)
+    item: { tipo: 'pequi', nome: 'pequi', plural: 'pequis' },
+    itens: [
+      { s: .02, lado: -.5, n: 5 }, { s: .047, lado: .5, n: 5 }, { s: .127, lado: .55, n: 6, curva: 1 }, { s: .197, lado: .5, n: 5 }, { s: .262, lado: -.5, n: 5 }, { s: .337, lado: .4, n: 5 },
+      { s: .402, lado: .6, n: 6 }, { s: .482, lado: -.4, n: 5 }, { s: .552, lado: .5, n: 5 }, { s: .627, lado: .55, n: 6 }, { s: .707, lado: .6, n: 5 }, { s: .782, lado: 0, n: 5 }, { s: .862, lado: -.45, n: 5 }, { s: .917, lado: -.5, n: 4 },
+    ],
+    itensAtalho: [[0, .3, 4], [0, .62, 4], [1, .3, 3], [1, .7, 3]],
+    especial: { tipo: 'pamonha', nome: 'pamonha' },
+    especiais: [{ s: .232, lado: -.75 }, { s: .522, lado: .78 }, { s: .762, lado: .7 }],
+    faixasTurbo: [{ s: .067, lado: 0 }, { s: .517, lado: -.35 }],
+    lombadas: [{ s: .297 }, { s: .827 }],
+    rampas: [],
+    caixas: [{ s: .162, lado: -.5, n: 3 }, { s: .372, lado: -.55, n: 3 }, { s: .587, lado: -.5, n: 4 }, { s: .682, lado: -.5, n: 3 }],
+    carrinhos: [{ s: .447, de: -.8, ate: .8, tempo: 7 }],
+    tesouro: { x: -219, z: 86, tipo: 'viola', nome: 'Viola caipira' },
+    perguntas: [
+      { p: 'Goiânia foi construída para substituir qual capital de Goiás?', o: ['Cidade de Goiás', 'Anápolis', 'Brasília'], c: 0, e: 'A antiga capital era a cidade de Goiás, que já se chamou Vila Boa.' },
+      { p: 'Qual estilo aparece na Torre do Relógio e em outros prédios históricos de Goiânia?', o: ['Barroco', 'Art déco', 'Gótico'], c: 1, e: 'São 22 prédios e monumentos art déco protegidos pelo Iphan.' },
+      { p: 'Por que se come o pequi roendo, sem morder o caroço?', o: ['Porque ele é muito duro', 'Porque ele mancha os dentes', 'Porque há espinhos finos embaixo da polpa'], c: 2, e: 'Os espinhos ficam logo abaixo da polpa amarela. É só roer com calma.' },
+      { p: 'A pamonha é cozida enrolada em quê?', o: ['Na palha do milho', 'Na folha de bananeira', 'No papel-alumínio'], c: 0, e: 'Ela é feita de milho verde ralado e cozida na palha do próprio milho.' },
+    ],
+    figurinhas: [
+      { id: 'pequi', tipo: 'Comida', nome: 'Pequi', t: 'Fruto típico do Cerrado. Embaixo da polpa amarela há espinhos finos, por isso se come roendo, sem morder o caroço.' },
+      { id: 'pamonha', tipo: 'Comida', nome: 'Pamonha', t: 'Feita de milho verde ralado e cozida na palha do próprio milho, doce ou salgada. É patrimônio cultural imaterial de Goiás.' },
+      { id: 'sertanejo', tipo: 'Música', nome: 'Música sertaneja', t: 'Goiânia é conhecida como a capital do sertanejo e foi berço de muitas duplas.' },
+      { id: 'torre', tipo: 'Monumento', nome: 'Torre do Relógio', t: 'Fica na Avenida Goiás e foi inaugurada em 1942. Dá para ver as horas pelos quatro lados.' },
+      { id: 'ipe', tipo: 'Natureza', nome: 'Ipê', t: 'Floresce em plena seca. Nessa época ele perde parte das folhas, o que ajuda a economizar água.' },
+      { id: 'viola', tipo: 'Tesouro', nome: 'Viola caipira', tesouro: true, t: 'Tem dez cordas, organizadas em cinco pares. Descende das violas trazidas de Portugal.' },
+    ],
+  },
+];

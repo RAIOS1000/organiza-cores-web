@@ -30,3 +30,9 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 - `regras.js` tem as regras e as fases, `sacro.js` os doze vitrais sacros (desenho, texto, leitura e música), `vitrais.js` a oficina que monta e acende, `som.js` a música e `jogo.js` as telas.
 - Depois de mexer nas regras ou fases: `node ferramentas/testa-vitralia.cjs 12 par` (robôs jogam tudo e sugerem a tabela PAR das estrelas). Tela: `node ferramentas/tela-vitralia.cjs 0,1,4`.
 - Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
+
+## Rota Brasil
+
+- `site/rota-brasil/index.html`: jogo de corrida pelas capitais, um arquivo só (também abre direto do computador). Etapa 1: só Goiânia. Ainda sem item na vitrine.
+- O código fica em `ferramentas/rota-brasil/`. As cidades são dados em `src/fases.js`. Para gerar: `npm i && node build.mjs`, depois copie `dist/index.html` para `site/rota-brasil/` e aumente o número em `CACHE` no `sw.js`.
+- Testes: `node uso.cjs` (teclado, toque, salvamento) e, para medir a dificuldade, `npx esbuild src/robo-teste.js --bundle --format=iife --outfile=/tmp/dedo.js && node mede.cjs normal` (robôs que dirigem com atraso de reação).

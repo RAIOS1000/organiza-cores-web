@@ -1,0 +1,73 @@
+// Som todo gerado na hora: nenhuma gravação, nenhuma melodia existente.
+let ac, mestre, gMus, gFx, ruido, motor, derr, vento; const buf = {};
+export const op = { som: true, musica: true };
+const hz = (n) => 440 * 2 ** ((n - 69) / 12);
+export function acorda() {
+  if (!ac) {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    ac = new A(); mestre = ac.createGain(); const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; mestre.connect(comp).connect(ac.destination);
+    gMus = ac.createGain(); gFx = ac.createGain(); gMus.connect(mestre); gFx.connect(mestre);
+    ruido = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; aplica();
+  }
+  if (ac.state !== 'running') ac.resume().catch(() => {});
+}
+export function aplica() { if (!ac) return; mestre.gain.value = op.som ? .85 : 0; gMus.gain.value = op.musica ? .5 : 0; gFx.gain.value = .8; }
+export function dorme(s) { if (!ac) return; if (s) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); }
+function env(g, t, a, v, d) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
+function tom(f, t, d, v, tipo = 'triangle', para = 0, saida = gFx) { const o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (para) o.frequency.exponentialRampToValueAtTime(para, t + d); env(g, t, .006, v, d); o.connect(g).connect(saida); o.start(t); o.stop(t + d + .05); }
+function chiado(t, d, v, f, q = 1, tipo = 'bandpass', para = 0, saida = gFx) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; b.type = tipo; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (para) b.frequency.exponentialRampToValueAtTime(para, t + d); env(g, t, .008, v, d); s.connect(b).connect(g).connect(saida); s.start(t, Math.random()); s.stop(t + d + .05); }
+// corda dedilhada (Karplus-Strong), em par levemente desafinado como na viola
+function corda(n) { if (buf[n]) return buf[n]; const sr = ac.sampleRate, L = Math.floor(sr * 1.3), b = ac.createBuffer(1, L, sr), d = b.getChannelData(0); for (const [ce, am] of [[0, .55], [5, .45]]) { const P = Math.round(sr / (hz(n) * 2 ** (ce / 1200))), l = new Float32Array(P); let y = 0; for (let i = 0; i < P; i++) { y = .45 * y + .55 * (Math.random() * 2 - 1); l[i] = y; } let k = 0; for (let i = 0; i < L; i++) { const j = (k + 1) % P, v = l[k]; d[i] += v * am; l[k] = (v * .5 + l[j] * .5) * .9965; k = j; } } return buf[n] = b; }
+function viola(n, t, v) { const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = corda(n); f.type = 'peaking'; f.frequency.value = 2400; f.gain.value = 5; g.gain.value = v; s.connect(f).connect(g).connect(gMus); s.start(t); }
+function sanfona(n, t, d, v) { const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; f.frequency.value = 1900; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .035); g.gain.setValueAtTime(v, t + d * .75); g.gain.linearRampToValueAtTime(.0001, t + d); for (const c of [-7, 7]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(n); o.detune.value = c; o.connect(f); o.start(t); o.stop(t + d + .02); } f.connect(g).connect(gMus); }
+
+// ---- música: "Estrada Goiana", composta para o jogo. Graus da escala maior; - segura, . pausa ----
+const MUSICAS = {
+  viola: { tom: 57, bpm: 132, acordes: 'A A E E E E A A D D A A E E A A'.split(' '),
+    a: ['5 5 6 5 8 - 5 -', '3 - 5 - 3 2 1 -', '2 2 3 2 5 - 2 -', '0 - 2 - 5 - - .', '2 3 4 3 2 - 4 -', '5 4 3 2 4 - 2 -', '3 - 5 - 8 - 5 -', '8 - - . 5 6 7 .', '8 8 9 8 6 - 8 -', '6 - 4 - 6 5 4 -', '5 5 6 5 3 - 5 -', '10 - 8 - 5 - - .', '9 - 8 7 6 - 5 -', '4 5 4 3 2 - 4 -', '3 - 2 - 1 - - .', '1 . 1 . 8 - - .'],
+    b: ['3 . 5 . 8 . 10 .', '9 8 7 8 5 - - .', '7 . 5 . 2 . 5 .', '6 5 4 5 2 - - .', '4 . 5 . 7 . 9 .', '8 7 6 7 5 - - .', '8 5 6 5 3 5 6 7', '8 - - - . . 5 .', '6 . 8 . 11 . 10 .', '9 8 6 8 4 - - .', '8 5 6 5 10 - 8 -', '5 6 5 3 1 - - .', '2 3 4 5 7 - 5 -', '9 - 7 - 5 - 4 -', '3 5 8 5 6 5 3 2', '1 - . . 1 . . .'] },
+};
+const ESC = [0, 2, 4, 5, 7, 9, 11], grau = (g) => { const k = g - 1, o = Math.floor(k / 7); return o * 12 + ESC[k - o * 7]; };
+const TRI = { A: [1, 3, 5], E: [5, 7, 2, 4], D: [4, 6, 1] }, RAIZ = { A: 0, E: -5, D: -7 };
+let mus = null;
+export function toca(nome) { if (mus && mus.nome === nome) return; mus = { nome, m: MUSICAS[nome], i: 0, t: 0, rapido: 1, baixo: 1 }; }
+export function paraMusica() { mus = null; }
+export function ritmo(v) { if (mus) mus.rapido = v; }
+export function quadro() { // agenda um pouco à frente
+  if (!ac || !mus || ac.state !== 'running') return; const c = mus.m; if (mus.t < ac.currentTime) mus.t = ac.currentTime + .06;
+  while (mus.t < ac.currentTime + .22) { nota(c, mus.i, mus.t, 30 / (c.bpm * mus.rapido)); mus.t += 30 / (c.bpm * mus.rapido) * (mus.i % 2 ? .96 : 1.04); mus.i++; }
+}
+function nota(c, i, t, d) {
+  const passo = i % 8, comp = Math.floor(i / 8), bar = comp % 16, parte = Math.floor(comp / 16) % 4, ac0 = c.acordes[bar], tri = TRI[ac0], mel = (parte === 1 || parte === 3 ? c.b : c.a)[bar].split(' '), x = mel[passo];
+  let dur = 1; while (passo + dur < 8 && mel[passo + dur] === '-') dur++;
+  if (x !== '-' && x !== '.') { const g = +x; let g2 = g - 2; if (!tri.includes(((g2 - 1) % 7 + 7) % 7 + 1) && passo % 2 === 0) { g2 = g - 3; if (!tri.includes(((g2 - 1) % 7 + 7) % 7 + 1)) g2 = g - 2; }
+    const n = c.tom + 12 + grau(g), n2 = c.tom + 12 + grau(g2); if (parte === 2) { sanfona(n, t, d * dur * .95, .05); sanfona(n2, t, d * dur * .95, .038); } else { viola(n, t, .5); viola(n2, t + .008, .36); } }
+  const R = c.tom - 12 + RAIZ[ac0]; if (passo % 4 === 0) tom(hz(R + (passo === 4 ? (ac0 === 'A' ? -5 : 7) : 0)), t, d * 1.7, .42, 'triangle', 0, gMus); if (passo === 7) tom(hz(R + 4), t, d * .8, .2, 'triangle', 0, gMus);
+  if (passo % 4 === 2 || passo === 5) tri.slice(0, 3).forEach((g, k) => { if (parte === 2 || passo === 5) viola(c.tom + grau(g) + (g > 4 ? 0 : 12), t + k * .012, .15); else sanfona(c.tom + grau(g) + (g > 4 ? 0 : 12), t, d * .7, .02); });
+  chiado(t, .035, passo % 2 ? .05 : .025, 7500, .8, 'highpass', 0, gMus); if (passo % 4 === 0) tom(120, t, .13, .4, 'sine', 48, gMus); if (passo === 2 || passo === 6) { chiado(t, .07, .16, 1500, 1.4, 'bandpass', 0, gMus); chiado(t + .012, .06, .1, 1900, 1.4, 'bandpass', 0, gMus); } if (bar % 4 === 3 && passo === 7) chiado(t, .06, .14, 1700, 1.4, 'bandpass', 0, gMus);
+}
+// ---- efeitos ----
+export const fx = {
+  moeda(k = 0) { if (!ac) return; const t = ac.currentTime, b = 988 * 2 ** ((k % 8) / 12); tom(b, t, .09, .1, 'square'); tom(b * 1.5, t + .05, .16, .09, 'square'); },
+  especial() { if (!ac) return; const t = ac.currentTime;[72, 76, 79, 84].forEach((n, i) => tom(hz(n), t + i * .06, .2, .14, 'square')); },
+  turbo() { if (!ac) return; const t = ac.currentTime; chiado(t, .8, .5, 500, .8, 'bandpass', 3200); tom(90, t, .5, .3, 'sawtooth', 240); },
+  impulso(n = 1) { if (!ac) return; chiado(ac.currentTime, .25 + n * .1, .28, 900, .8, 'bandpass', 2600); },
+  nivel(n) { if (!ac) return; tom(hz(71 + n * 5), ac.currentTime, .14, .12, 'square'); },
+  bate(f = 10) { if (!ac) return; const t = ac.currentTime, v = Math.min(.5, .12 + f / 60); tom(150, t, .18, v, 'sine', 50); chiado(t, .14, v, 600, .7); },
+  caixa() { if (!ac) return; const t = ac.currentTime; for (let i = 0; i < 4; i++) chiado(t + i * .03, .07, .3, 700 + i * 380, 2.2); },
+  pousa() { if (!ac) return; const t = ac.currentTime; tom(95, t, .16, .32, 'sine', 45); chiado(t, .1, .12, 420); },
+  conta() { if (ac) tom(523, ac.currentTime, .22, .24, 'square'); }, ja() { if (!ac) return; tom(1046, ac.currentTime, .6, .26, 'square'); fx.torcida(1.6); },
+  toque() { if (ac) tom(660, ac.currentTime, .06, .1, 'triangle', 880); },
+  certo() { if (!ac) return; const t = ac.currentTime;[76, 80, 83, 88].forEach((n, i) => tom(hz(n), t + i * .09, .3, .16)); }, errado() { if (!ac) return; const t = ac.currentTime; tom(hz(63), t, .22, .16); tom(hz(58), t + .16, .35, .16); },
+  tesouro() { if (!ac) return; const t = ac.currentTime;[69, 73, 76, 81, 85, 88].forEach((n, i) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = corda(n); g.gain.value = .7; s.connect(g).connect(gFx); s.start(t + i * .09); }); },
+  pista(v) { if (!ac) return; const t = ac.currentTime;[81, 85].forEach((n, i) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = corda(n); g.gain.value = .5 * v; s.connect(g).connect(gFx); s.start(t + i * .12); }); },
+  vitoria() { if (!ac) return; const t = ac.currentTime;[[69, 0], [73, .14], [76, .28], [81, .42], [76, .62], [81, .76]].forEach(([n, d]) => { tom(hz(n), t + d, .34, .15, 'square'); tom(hz(n - 5), t + d, .34, .09, 'square'); }); fx.torcida(3); },
+  torcida(d = 1.5) { if (!ac) return; const t = ac.currentTime; for (let i = 0; i < 3; i++) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; f.type = 'bandpass'; f.frequency.value = 700 + i * 550; f.Q.value = 1.6; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.13, t + .25); g.gain.linearRampToValueAtTime(.08, t + d * .6); g.gain.linearRampToValueAtTime(.0001, t + d); s.connect(f).connect(g).connect(gFx); s.start(t, i * .3); s.stop(t + d); } for (let i = 0; i < 4; i++) tom(1500 + Math.random() * 700, t + .1 + Math.random() * d * .5, .22, .03, 'sine', 2600); },
+};
+export function carro(v, forte, derrapa, terra) { // sons contínuos do carrinho; v de 0 a 1.4, -1 desliga
+  if (!ac) return; if (!motor) { motor = { a: ac.createOscillator(), b: ac.createOscillator(), f: ac.createBiquadFilter(), g: ac.createGain() }; motor.a.type = 'sawtooth'; motor.b.type = 'square'; motor.f.type = 'lowpass'; motor.g.gain.value = 0; motor.a.connect(motor.f); motor.b.connect(motor.f); motor.f.connect(motor.g).connect(gFx); motor.a.start(); motor.b.start();
+    const c = (tipo, f, q) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; s.loop = true; b.type = tipo; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(gFx); s.start(); return { g, b }; }; derr = c('bandpass', 1250, 5); vento = c('lowpass', 480, .6); }
+  const t = ac.currentTime, w = Math.max(0, v), marcha = w * 3.4 % 1, f = 52 + w * 62 + marcha * 26 + (forte ? 26 : 0);
+  motor.a.frequency.setTargetAtTime(f, t, .05); motor.b.frequency.setTargetAtTime(f * .502, t, .05); motor.f.frequency.setTargetAtTime(260 + w * 620 + (forte ? 500 : 0), t, .06); motor.g.gain.setTargetAtTime(v < 0 ? 0 : .055 + w * .035, t, .08);
+  derr.g.gain.setTargetAtTime(derrapa ? .2 : 0, t, .05); derr.b.frequency.setTargetAtTime(1050 + w * 350, t, .1); vento.g.gain.setTargetAtTime(terra ? .3 * w : 0, t, .06);
+}
