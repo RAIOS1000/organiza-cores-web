@@ -37,9 +37,16 @@ nav button{min-height:44px;padding:0 12px;font-weight:800;color:var(--tinta)}
 #mapaTot{font-weight:800;color:var(--tinta);white-space:nowrap}
 .redondo{width:46px;height:46px;border-radius:50%;background:rgba(18,8,30,.5);flex:none}
 .vitrine{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 0;gap:6px}
-#mapaC{flex:0 1 auto;min-width:0;max-height:100%;max-width:calc(100% - 64px);aspect-ratio:600/860;filter:drop-shadow(0 10px 18px rgba(10,4,20,.5))}
-.seta{width:46px;height:60px;flex:none;position:relative;z-index:1}#mAnt{margin-right:-20px}#mProx{margin-left:-20px}.seta:disabled{opacity:.2}
-#mapaTxt{text-align:center;min-height:1.35em;margin-bottom:8px}
+#mapaV{flex:1;min-width:0;height:100%;position:relative}
+#mapaC{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;filter:drop-shadow(0 10px 18px rgba(10,4,20,.5))}
+.seta{width:46px;height:60px;flex:none;position:relative;z-index:1}#mAnt{margin-right:-14px}#mProx{margin-left:-14px}.seta:disabled{opacity:.2}
+#contas{display:flex;gap:7px;margin-bottom:9px}#contas i{width:10px;height:10px;transform:rotate(45deg);background:rgba(255,255,255,.22)}#contas i.on{background:var(--tinta)}#contas i.aqui{outline:2px solid var(--claro);outline-offset:2px}
+#mapaTxt{text-align:center;min-height:1.35em;margin-bottom:12px;max-width:440px;text-wrap:pretty}
+#mapaTxt small,#fimX small{font-size:16px;font-weight:800;color:var(--tinta);margin-top:5px}
+#obra{position:absolute;inset:0;z-index:4;background:var(--pb);display:grid;place-items:center;padding:calc(var(--topo) + 10px) 10px calc(var(--pe) + 10px)}
+#obraC{width:min(100%,calc((100dvh - var(--topo) - var(--pe) - 20px)*.6977));aspect-ratio:600/860}
+#obraF{position:absolute;right:14px;bottom:calc(var(--pe) + 14px);background:var(--chumbo)}
+#fim.obra #fimT{font-size:32px}#fim.obra #fimE .est i{width:24px;height:24px}
 #fases{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:100%}
 #fases button{height:62px;border-radius:12px;background:rgba(18,8,30,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #fases b{font-size:23px;line-height:1}

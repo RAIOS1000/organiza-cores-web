@@ -186,7 +186,7 @@ function le(ch) { const b = LETRAS[ch.toLowerCase()] || 0; return b && b < PEDRA
 // Metas: vidro (quebrar N), cor (N de uma cor), placa (uma placa com N vidros), embalo (N quebras sem deixar esfriar), pedra (todas), linha (N linhas)
 const F = [];
 const fase = (meta, n, o) => F.push(Object.assign({ meta, n, cores: 3, vel: 900 }, o));
-// Mundo 1: ipê ao amanhecer. Ensina tudo.
+// Fases 1 a 8. Ensina tudo. (Cada vitral tem 4 fases.)
 fase('linha', 2, { vel: 1300, fila: [['trio', 3], ['par', 2], ['canto', 1], ['quadro', 3]], mapa: ['rrr...aa'], dica: 'mover' });
 fase('vidro', 50, { vel: 1200, fila: [['trio', 2], ['quadro', 1], ['canto', 3]], mapa: ['rrr...mm', 'rrrr.mmm', 'rrrr.mmm', 'rrr...mm'], dica: 'placa' });
 fase('vidro', 45, { vel: 1100, dica: 'girar' });
@@ -195,7 +195,7 @@ fase('embalo', 3, { vel: 1000, fila: [['trio', 1], ['par', 2], ['trio', 3]], map
 fase('pedra', 4, { vel: 1000, mapa: ['#......#', 'mm#..#aa'], dica: 'pedra' });
 fase('vidro', 70, { vel: 950, prismas: 1, dica: 'prisma' });
 fase('placa', 12, { vel: 900, chefe: 1 });
-// Mundo 2: a baleia. Quatro cores.
+// Fases 9 a 16. Quatro cores.
 fase('vidro', 90, { cores: 4, vel: 950, faisca: 4, fila: [['trio', 4, 2], ['quadro', 3], ['canto', 2]], mapa: ['aa......', 'aam...rr', 'ammm..rr', 'vvv...mm'], dica: 'faisca' });
 fase('cor', 22, { cores: 4, c: 2, vel: 900 });
 fase('linha', 10, { cores: 4, vel: 850, mapa: ['aa.vv.rr', 'a.vv.rr.'] });
@@ -204,7 +204,7 @@ fase('embalo', 3, { cores: 3, vel: 900 });
 fase('vidro', 80, { cores: 4, vel: 850, sobe: 9, dica: 'mare' });
 fase('placa', 11, { cores: 4, vel: 850 });
 fase('vidro', 120, { cores: 4, vel: 800, sobe: 8, chefe: 1 });
-// Mundo 3: a arara. Vidro grosso e peças de cinco.
+// Fases 17 a 24. Vidro grosso e peças de cinco.
 fase('vidro', 70, { cores: 4, vel: 850, mapa: ['RR.VV.MM', 'RRAA.VMM'], dica: 'grosso' });
 fase('cor', 26, { cores: 4, c: 4, vel: 800, grandes: 1 });
 fase('linha', 14, { cores: 4, vel: 800, grandes: 1, mapa: ['A..RR..A', 'AA.RR.AA', 'VV.MM.VV'] });
@@ -213,7 +213,7 @@ fase('placa', 12, { cores: 4, vel: 800, grandes: 1 });
 fase('embalo', 4, { cores: 4, vel: 800 });
 fase('vidro', 130, { cores: 4, vel: 750, grandes: 1, mapa: ['M......M', 'MM.VV.MM', 'RR.VV.AA'] });
 fase('vidro', 160, { cores: 4, vel: 700, sobe: 9, grandes: 1, chefe: 1 });
-// Mundo 4: o lobo e a lua. Cinco cores.
+// Fases 25 a 32. Cinco cores.
 fase('vidro', 80, { cores: 5, vel: 800 });
 fase('cor', 24, { cores: 5, c: 5, vel: 750 });
 fase('placa', 10, { cores: 5, vel: 750 });
@@ -222,7 +222,7 @@ fase('linha', 18, { cores: 4, vel: 700, sobe: 9 });
 fase('embalo', 4, { cores: 4, vel: 700, grandes: 1 });
 fase('vidro', 140, { cores: 5, vel: 700, mapa: ['X.AA.V.R', 'XX.AAVRR'] });
 fase('vidro', 180, { cores: 5, vel: 650, sobe: 9, chefe: 1 });
-// Mundo 5: o beija-flor na rosácea. Tudo junto.
+// Fases 33 a 40. Tudo junto.
 fase('cor', 30, { cores: 5, c: 3, vel: 700, grandes: 1 });
 fase('placa', 13, { cores: 4, vel: 650, grandes: 1 });
 fase('pedra', 12, { cores: 4, vel: 700, mapa: ['#..#..#.', 'r#.aa.v#', '#mm.rr.#', 'aa#.vv#.', '#.rr.mm#', 'v#aa.r.a', '.mm#vv.#', '#vvv.rr#'] });
@@ -231,9 +231,18 @@ fase('linha', 22, { cores: 5, vel: 600, grandes: 1 });
 fase('vidro', 180, { cores: 5, vel: 600, sobe: 8, mapa: ['RR.XX.VV', 'AAMM.XVV'] });
 fase('placa', 11, { cores: 5, vel: 600, grandes: 1 });
 fase('vidro', 250, { cores: 5, vel: 520, sobe: 8, grandes: 1, chefe: 1 });
+// Fases 41 a 48: Santo Antônio e Santa Teresinha. Misturam tudo o que veio antes, com um respiro logo depois da fase 40.
+fase('linha', 16, { cores: 4, vel: 750, grandes: 1, mapa: ['RR..VV.M', 'AAR.VMMM'] });
+fase('cor', 34, { cores: 5, c: 1, vel: 650, grandes: 1 });
+fase('pedra', 12, { cores: 4, vel: 650, mapa: ['#......#', 'a#.vm.#r', 'r.#a.#mv', '#mv.r#.a', 'v#r.#m.#', 'm.#va.#r', '#ar#.v#m', 'r#mv.a.#'] });
+fase('vidro', 200, { cores: 5, vel: 560, sobe: 8, grandes: 1 });
+fase('embalo', 5, { cores: 4, vel: 620, sobe: 10 });
+fase('placa', 12, { cores: 4, vel: 600, grandes: 1, mapa: ['R......R', 'RR.AA.RR'] });
+fase('linha', 24, { cores: 5, vel: 560, sobe: 9, grandes: 1 });
+fase('vidro', 260, { cores: 5, vel: 500, sobe: 8, grandes: 1, mapa: ['RR.MM.AA', 'RVV.MXXA'], chefe: 1 });
 F.forEach((f, i) => { f.i = i; if (i > 8 && !f.faisca) f.faisca = 5; if (i > 23 && f.sobe) f.sujeira = 1; if (i > 8 && f.meta === 'vidro') f.n = Math.round(f.n * 1.15 / 10) * 10; f.mapa = f.mapa || []; f.semente = 7001 + i * 97; if (f.meta === 'pedra') f.n = f.mapa.join('').split('#').length - 1; });
 // Peças para 3 e 2 estrelas; gerado por ferramentas/testa-vitralia.cjs
-const PAR = [[8,20],[14,27],[20,34],[22,37],[13,32],[7,19],[28,44],[38,62],[29,46],[33,50],[49,78],[10,22],[18,40],[29,46],[42,70],[42,62],[27,43],[37,55],[54,89],[13,26],[48,78],[23,51],[48,70],[52,76],[35,53],[46,68],[55,85],[14,27],[76,111],[26,56],[54,79],[62,90],[48,70],[60,95],[22,37],[54,111],[107,169],[59,86],[62,98],[80,114]];
+const PAR = [[8,20],[14,27],[20,34],[22,37],[13,32],[7,19],[28,44],[38,62],[29,46],[33,50],[49,78],[10,22],[18,40],[29,46],[42,70],[42,62],[27,43],[37,55],[54,89],[13,26],[48,78],[23,51],[48,70],[52,76],[35,53],[46,68],[55,85],[14,27],[76,111],[26,56],[54,79],[62,90],[48,70],[60,95],[22,37],[54,111],[107,169],[59,86],[62,98],[80,114],[66,100],[58,86],[18,36],[66,96],[50,104],[48,78],[112,176],[82,116]];
 function feito(p, f) { return f.meta === 'vidro' ? p.quebrados : f.meta === 'cor' ? p.porCor[f.c] : f.meta === 'placa' ? p.maiorPlaca : f.meta === 'embalo' ? p.maiorEmbalo : f.meta === 'pedra' ? p.pedras : p.linhas; }
 function estrelas(i, pecas) { const [a, b] = PAR[i] || [30, 50]; return pecas <= a ? 3 : pecas <= b ? 2 : 1; }
 // Velocidade do modo sem fim: ms por linha conforme as peças jogadas.

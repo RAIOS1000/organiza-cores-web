@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
 <title>Vitrália</title>
-<meta name="description" content="Encaixe blocos de vidro, junte cores em placas gigantes e estilhace tudo para acender cinco vitrais. 40 fases, desafio do dia e modo sem fim.">
+<meta name="description" content="Encaixe blocos de vidro, junte cores em placas gigantes e estilhace tudo para acender doze vitrais da vida de Jesus, de Nossa Senhora e dos santos. 48 fases, desafio do dia e modo sem fim.">
 <meta name="theme-color" content="#3b2140">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vitrália"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -29,7 +29,8 @@
 
 <main class="cena" id="mapa" hidden>
   <header><button class="redondo" data-ir="menu" aria-label="Voltar ao início"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mapaNome"></h2><span id="mapaTot"></span></header>
-  <div class="vitrine"><button class="seta" id="mAnt" aria-label="Vitral anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><canvas id="mapaC"></canvas><button class="seta" id="mProx" aria-label="Próximo vitral"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="vitrine"><button class="seta" id="mAnt" aria-label="Vitral anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="mapaV"><canvas id="mapaC"></canvas></button><button class="seta" id="mProx" aria-label="Próximo vitral"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div id="contas" aria-hidden="true"></div>
   <p id="mapaTxt"></p>
   <div id="fases"></div>
 </main>
@@ -47,8 +48,9 @@
 
 <main class="cena" id="fim" hidden><canvas id="fimC"></canvas><div id="fimP" role="dialog" aria-labelledby="fimT"><h2 id="fimT"></h2><div id="fimE" role="img"></div><p id="fimX"></p><div class="acoes" id="fimB"></div></div></main>
 
+<div id="obra" hidden><canvas id="obraC"></canvas><button class="redondo" id="obraF" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="veu" hidden><div id="painel" role="dialog" aria-modal="true" aria-labelledby="pT"></div></div>
 <noscript>Ligue o JavaScript para jogar.</noscript>
-<script src="regras.js"></script><script src="vitrais.js"></script><script src="som.js"></script><script src="jogo.js"></script>
+<script src="regras.js"></script><script src="sacro.js"></script><script src="vitrais.js"></script><script src="som.js"></script><script src="jogo.js"></script>
 </body>
 </html>

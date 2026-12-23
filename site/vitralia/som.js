@@ -24,17 +24,38 @@ function vidro(dest, t, m, vol, dur, molhado) {
 }
 function tom(dest, t, f, f2, dur, vol, tipo) { const o = ctx.createOscillator(), a = ctx.createGain(); o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(vol, t + .005); a.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(a); a.connect(dest); o.start(t); o.stop(t + dur + .02); }
 function chia(dest, t, dur, vol, freq, q) { const s = ctx.createBufferSource(), a = ctx.createGain(), f = ctx.createBiquadFilter(); s.buffer = ruido; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || .7; a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(a); a.connect(dest); s.start(t, Math.random() * .2); s.stop(t + dur); }
-// Cinco músicas: acordes (graus em semitons), andamento e desenho do dedilhado.
+// Músicas próprias (0 a 4): acordes (graus em semitons), andamento e desenho do dedilhado.
 const MUS = [
   { base: 60, bpm: 92, ac: [[0, 4, 7, 11], [9, 12, 16, 19], [5, 9, 12, 16], [7, 11, 14, 17]], des: [0, 2, 1, 3, 2, 1, 3, 2] },
   { base: 57, bpm: 84, ac: [[0, 3, 7, 10], [8, 12, 15, 19], [3, 7, 10, 14], [10, 14, 17, 20]], des: [0, 1, 2, 3, 3, 2, 1, 2] },
   { base: 62, bpm: 100, ac: [[0, 4, 7, 9], [2, 5, 9, 12], [7, 11, 14, 16], [0, 4, 7, 11]], des: [0, 3, 1, 2, 0, 3, 2, 1] },
   { base: 58, bpm: 76, ac: [[0, 3, 7, 14], [5, 8, 12, 15], [8, 12, 15, 19], [7, 11, 14, 17]], des: [0, 2, 3, 2, 1, 2, 3, 1] },
   { base: 60, bpm: 104, ac: [[0, 4, 7, 14], [4, 7, 11, 14], [5, 9, 12, 16], [7, 12, 14, 19]], des: [0, 1, 3, 2, 3, 1, 2, 3] },
+  // Melodias sacras de domínio público (5 a 9). "|X" troca o acorde; "F4.3" é a nota fá 4 durante 3 passos; "-.2" é pausa.
+  { base: 58, passo: .155, arp: 2, pulso: 6, tom: 'Noite Feliz, Gruber, 1818', mel: '|Bb F4.3 G4.1 F4.2 D4.6 F4.3 G4.1 F4.2 D4.6 |F C5.4 C5.2 A4.6 |Bb B4.4 B4.2 F4.6 |Eb G4.4 G4.2 B4.3 A4.1 G4.2 |Bb F4.3 G4.1 F4.2 D4.6 |Eb G4.4 G4.2 B4.3 A4.1 G4.2 |Bb F4.3 G4.1 F4.2 D4.6 |F C5.4 C5.2 E5.3 C5.1 A4.2 |Bb B4.6 D5.6 |F B4.3 F4.1 D4.2 F4.3 E4.1 C4.2 |Bb B3.12', bem: 'BE' },
+  { base: 57, passo: .2, arp: 2, pulso: 4, tom: 'Ó fronte ensanguentada, Hassler, 1601', mel: '|Am -.12 E4.4 |Am A4.4 |C G4.4 |Dm F4.4 |Am E4.4 |Dm D4.8 |Am E4.4 |E B4.4 |Am C5.4 C5.4 |E B4.4 B4.4 |Am A4.12 E4.4 |F A4.4 |C G4.4 |Dm F4.4 |Am E4.4 |Dm D4.8 |C E4.4 |G B4.4 |Am C5.4 |F C5.4 |E B4.4 B4.4 |Am A4.12 -.4 |F -.16 |C -.16 |Dm -.16 |E -.16' },
+  { base: 55, passo: .245, arp: 3, pulso: 3, tom: 'Jesus, alegria dos homens, Bach, 1723', mel: '|G -.1 G4.1 A4.1 B4.1 D5.1 C5.1 |C C5.1 E5.1 D5.1 |G D5.1 G5.1 F#5.1 G5.1 D5.1 B4.1 G4.1 A4.1 B4.1 |C C5.1 D5.1 E5.1 |G D5.1 C5.1 B4.1 |Am A4.1 B4.1 G4.1 |D F#4.1 G4.1 A4.1 D4.1 F#4.1 A4.1 C5.1 B4.1 A4.1 |G B4.1 G4.1 A4.1 B4.1 D5.1 C5.1 |C C5.1 E5.1 D5.1 |G D5.1 G5.1 F#5.1 |Em G5.1 D5.1 B4.1 G4.1 A4.1 B4.1 |C E5.1 D5.1 C5.1 |G B4.1 A4.1 G4.1 |D D4.1 G4.1 F#4.1 |G G4.9' },
+  { base: 62, passo: .24, arp: 1, pulso: 2, tom: 'Hino à alegria, Beethoven, 1824', mel: '|D F#4.2 F#4.2 G4.2 A4.2 |A A4.2 G4.2 F#4.2 E4.2 |D D4.2 D4.2 E4.2 F#4.2 |A F#4.3 E4.1 E4.4 |D F#4.2 F#4.2 G4.2 A4.2 |A A4.2 G4.2 F#4.2 E4.2 |D D4.2 D4.2 E4.2 F#4.2 |A E4.3 D4.1 |D D4.4 |A E4.2 E4.2 |D F#4.2 D4.2 |A E4.2 F#4.1 G4.1 |D F#4.2 D4.2 |A E4.2 F#4.1 G4.1 |Bm F#4.2 E4.2 |Em D4.2 E4.2 |A A3.4 |D F#4.2 F#4.2 G4.2 A4.2 |A A4.2 G4.2 F#4.2 E4.2 |D D4.2 D4.2 E4.2 F#4.2 |A E4.3 D4.1 |D D4.4' },
+  { base: 55, passo: .23, arp: 2, pulso: 0, tom: 'Veni Creator Spiritus, canto gregoriano', mel: '|G G4.2 A4.2 G4.1 F4.1 G4.2 |Am A4.1 G4.1 |C C5.2 D5.2 C5.6 |C C5.2 |G G4.2 |Am A4.2 C5.2 |G D5.1 C5.1 D5.2 |C E5.2 |G D5.6 |Am C5.2 D5.1 E5.1 |C C5.1 B4.1 |Am A4.1 G4.1 |C C5.1 D5.1 G4.2 |F A4.2 |C C5.6 |G B4.1 C5.1 |Am A4.2 |C G4.1 F4.1 |F A4.2 C5.2 |C G4.2 |F F4.2 |G G4.8 -.4' },
 ];
 const MEL = [[4, -1, -1, 5, -1, -1, 3, -1], [5, -1, 4, -1, -1, 3, -1, -1], [6, -1, -1, -1, 5, -1, 4, -1], [4, -1, 5, -1, 6, -1, -1, -1]];
-function acorde() { const M = MUS[mundo], a = M.ac[Math.floor(passo / 16) % 4]; return a.map(n => M.base + n); }
+const NOTA = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+for (const M of MUS) if (M.mel) { // prepara a melodia: nota e acorde de cada passo
+  M.n = []; M.c = []; let ac = null, ini = 0; for (const x of M.mel.split(' ')) { if (x[0] === '|') { const r = NOTA[x[1]] + (x[2] === 'b' ? -1 : x[2] === '#' ? 1 : 0), m = x.endsWith('m'), b = 48 + r + (r < 7 ? 12 : 0); ac = [b, b + (m ? 3 : 4), b + 7, b + 12]; ini = M.c.length; continue; }
+    const [n, d] = x.split('.'); if (n !== '-') M.n[M.c.length] = [NOTA[n[0]] - (M.bem && M.bem.includes(n[0]) ? 1 : 0) + (n[1] === '#' ? 1 : 0) + 12 * (+n.slice(-1) + 1), +d]; for (let i = 0; i < +d; i++) M.c.push([ac, M.c.length - ini]); }
+}
+const passoS = M => M.passo || 60 / M.bpm / 4;
+function canta(t, M) { // toca um passo de uma melodia pronta
+  const s = passo % M.c.length, volta = Math.floor(passo / M.c.length) % 2, [a, k] = M.c[s], n = M.n[s]; let d = 1; while (s + d < M.c.length && M.c[s + d][0] === a) d++;
+  if (n) { const q = n[1] * M.passo; vidro(mus, t, n[0] + 12, .3, Math.max(.9, q * 1.5), true); if (volta) vidro(mus, t, n[0] + 24, .06, .8, true); if (n[1] > 1) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = hz(n[0]); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.075, t + Math.min(.12, q * .4)); g.gain.linearRampToValueAtTime(.0001, t + q); o.connect(g); g.connect(mus); g.connect(eco); o.start(t); o.stop(t + q + .05); } }
+  if (k === 0) { tom(mus, t, hz(a[0] - 12), 0, Math.min(2.2, d * M.passo + .4), .3); a.slice(0, 3).forEach(m => { const o = ctx.createOscillator(), g = ctx.createGain(), l = d * M.passo; o.type = 'triangle'; o.frequency.value = hz(m); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.04, t + l * .3); g.gain.linearRampToValueAtTime(.0001, t + l * 1.05); o.connect(g); g.connect(mus); g.connect(eco); o.start(t); o.stop(t + l * 1.1); }); }
+  if (k % M.arp === 0 && (k || !n)) vidro(mus, t, a[[0, 2, 1, 3, 2, 1][(k / M.arp) % 6]] + 12, .07, .7, true);
+  if (M.pulso) { if (forca > .35 && s % M.pulso === M.pulso - 1) chia(mus, t, .05, .12 * forca, 7200, 1.2); if (forca > .6 && s % M.pulso === 0) tom(mus, t, 110, 46, .16, .4 * forca); }
+  if (forca > .75) vidro(mus, t + M.passo / 2, a[s % 4] + 24, .035, .3);
+}
+function acorde() { if (MUS[mundo].mel) return MUS[mundo].c[passo % MUS[mundo].c.length][0]; const M = MUS[mundo], a = M.ac[Math.floor(passo / 16) % 4]; return a.map(n => M.base + n); }
 function nota16(t) {
+  if (MUS[mundo].mel) { canta(t, MUS[mundo]); return; }
   const M = MUS[mundo], c = Math.floor(passo / 16), s = passo % 16, a = M.ac[c % 4].map(n => M.base + n);
   if (s % 2 === 0) { const n = a[M.des[s / 2]]; vidro(mus, t, n + 12, .16 + (s % 8 === 0 ? .05 : 0), .9, true); }
   if (s === 0) { tom(mus, t, hz(a[0] - 24), 0, 1.5, .34); a.slice(0, 3).forEach(n => { const o = ctx.createOscillator(), g = ctx.createGain(), d = 60 / M.bpm * 4; o.type = 'triangle'; o.frequency.value = hz(n); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.05, t + d * .4); g.gain.linearRampToValueAtTime(.0001, t + d * 1.05); o.connect(g); g.connect(mus); g.connect(eco); o.start(t); o.stop(t + d * 1.1); }); }
@@ -44,7 +65,7 @@ function nota16(t) {
   if (forca > .6 && s % 8 === 0) tom(mus, t, 110, 46, .16, .5 * forca);
   if (forca > .75 && s % 2) vidro(mus, t, a[(s >> 1) % 4] + 24, .06, .3);
 }
-function agenda() { if (!ctx || ctx.state !== 'running') return; const d = 60 / MUS[mundo].bpm / 4; if (prox < ctx.currentTime) prox = ctx.currentTime + .06; while (prox < ctx.currentTime + .22) { nota16(prox); prox += d; passo++; } }
+function agenda() { if (!ctx || ctx.state !== 'running') return; const d = passoS(MUS[mundo]); if (prox < ctx.currentTime) prox = ctx.currentTime + .06; while (prox < ctx.currentTime + .22) { nota16(prox); prox += d; passo++; } }
 function liga() { if (!relogio) { relogio = setInterval(agenda, 60); if (ctx) prox = ctx.currentTime + .1; } }
 function desliga() { clearInterval(relogio); relogio = 0; }
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
@@ -70,12 +91,12 @@ const S = {
   toque: t => vidro(sai, t, 88, .08, .12),
 };
 function toca(q, a, b) { if (!ctx || !ligS || ctx.state !== 'running') return; S[q](ctx.currentTime + .004, a, b); }
-G.Som = { inicia, toca, S,
+G.Som = { MUS, inicia, toca, S,
   ajusta(s, m) { ligS = s; ligM = m; if (m && tocando) liga(); else desliga(); },
   musica(m, on) { if (m !== mundo) { mundo = m; passo = 0; } tocando = on !== false; if (tocando && ligM) liga(); else desliga(); },
   forca(v) { forca += (v - forca) * .3; },
   dorme() { desliga(); if (ctx) ctx.suspend().catch(() => {}); }, acorda() { if (!ctx) return; ctx.resume().catch(() => {}); if (tocando && ligM) liga(); },
   // Para medir a música sem ouvir: renderiza segundos em memória.
-  async mede(m, seg, f) { const g = [ctx, sai, mus, eco, ruido, mundo, passo, forca]; const o = new OfflineAudioContext(1, 44100 * seg, 44100); arma(o); mundo = m; passo = 0; forca = f || 0; const d = 60 / MUS[m].bpm / 4; for (let t = .05; t < seg - .2; t += d) { nota16(t); passo++; } const r = o.startRendering(); [ctx, sai, mus, eco, ruido, mundo, passo, forca] = g; return (await r).getChannelData(0); },
+  async mede(m, seg, f) { const g = [ctx, sai, mus, eco, ruido, mundo, passo, forca]; const o = new OfflineAudioContext(1, 44100 * seg, 44100); arma(o); mundo = m; passo = 0; forca = f || 0; const d = passoS(MUS[m]); for (let t = .05; t < seg - .2; t += d) { nota16(t); passo++; } const r = o.startRendering(); [ctx, sai, mus, eco, ruido, mundo, passo, forca] = g; return (await r).getChannelData(0); },
   async medeS(q, a, b) { const g = [ctx, sai, mus, eco, ruido]; const o = new OfflineAudioContext(1, 44100 * 2, 44100); arma(o); S[q](.01, a, b); const r = o.startRendering(); [ctx, sai, mus, eco, ruido] = g; return (await r).getChannelData(0); } };
 })(window);
