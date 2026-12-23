@@ -52,7 +52,7 @@ function arma(P) {
   P.pomba = (x, y, e, g) => P.tr(x, y, g || 0, e, () => { // pomba de frente, descendo
     P.v('#ffffff', 'M-10 -18C-40 -58 -92 -66 -128 -50C-118 -40 -112 -34 -104 -30C-110 -28 -112 -26 -114 -22C-100 -14 -90 -12 -82 -10C-86 -6 -86 -4 -86 0C-60 12 -30 10 -12 2Z', 5); P.v('#ffffff', 'M10 -18C40 -58 92 -66 128 -50C118 -40 112 -34 104 -30C110 -28 112 -26 114 -22C100 -14 90 -12 82 -10C86 -6 86 -4 86 0C60 12 30 10 12 2Z', 5);
     P.t('M-24 -20C-50 -40 -80 -46 -104 -30M-22 -10C-44 -20 -66 -20 -82 -10M24 -20C50 -40 80 -46 104 -30M22 -10C44 -20 66 -20 82 -10', 2.2, '#7f8fc0');
-    P.v('#e8f0ff', 'M-13 -22L-26 -62L-9 -54L0 -68L9 -54L26 -62L13 -22Z', 4.5); P.v('#ffffff', 'M0 -30C16 -26 20 -4 14 14C12 26 8 34 0 40C-8 34 -12 26 -14 14C-20 -4 -16 -26 0 -30Z', 5); P.v(OURO, 'M-4 36L0 52L4 36Z', 3); P.s('M-6 22A2.4 2.4 0 1 0 -6.1 22ZM6 22A2.4 2.4 0 1 0 5.9 22Z', '#231d2c'); });
+    P.v('#e8f0ff', 'M-13 -22L-26 -62L-9 -54L0 -68L9 -54L26 -62L13 -22Z', 4.5); P.v('#ffffff', 'M0 -30C16 -26 20 -4 14 14C12 26 8 34 0 40C-8 34 -12 26 -14 14C-20 -4 -16 -26 0 -30Z', 5); P.v(OURO, 'M12 26L29 34L11 38Z', 3); P.v('#ffffff', 'M-11 22C-10 10 14 8 16 24C17 38 4 46 -5 42C-11 38 -12 30 -11 22Z', 4.5); P.s('M9 25A3 3 0 1 0 8.9 25Z', '#231d2c'); });
   P.ovelha = (x, y, e, vira) => P.tr(x, y, 0, [e * (vira ? -1 : 1), e], () => { P.v('#4a3a40', 'M-26 24H-16V56H-26ZM20 24H30V56H20Z', 3.5); const p = new Path2D(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, b = a + TAU / 10, u = [Math.cos(a) * 44, Math.sin(a) * 28], m = [Math.cos((a + b) / 2) * 60, Math.sin((a + b) / 2) * 40], w = [Math.cos(b) * 44, Math.sin(b) * 28]; if (!i) p.moveTo(...u); p.quadraticCurveTo(...m, ...w); } P.v('#fffaf0', p, 4.5); P.t('M-22 -8C-16 -14 -8 -10 -10 -4M4 -12C10 -18 18 -12 14 -6M-6 8C0 2 8 6 6 12M18 6C24 0 32 6 28 12M-32 8C-28 4 -22 6 -22 10', 2, '#b9a994'); P.v('#f2dcc0', 'M-40 -26C-50 -30 -66 -20 -68 -6C-68 4 -58 8 -50 4C-42 0 -36 -10 -34 -20Z', 4); P.v('#f2dcc0', 'M-38 -24C-32 -30 -22 -28 -20 -20C-28 -16 -34 -16 -38 -24Z', 3.5); P.s('M-54 -12A2.6 2.6 0 1 0 -54.1 -12Z', '#231d2c'); P.t('M-66 -1L-60 1', 1.6); });
   P.chama = (x, y, e) => P.tr(x, y, 0, e, () => { P.v('#e8502a', 'M0 18C-15 14 -17 -4 -6 -16C-6 -8 -2 -8 0 -30C12 -18 18 -2 14 8C12 14 6 18 0 18Z', 3.6); P.s('M0 14C-7 10 -7 0 -1 -10C5 -2 9 6 5 11C4 13 2 14 0 14Z', '#ffd84a'); });
   // Moldura gótica: losangos e flores correndo por dentro do arco
@@ -78,7 +78,7 @@ function busto(P, x, y, r, g, a, b, o) {
   if (o.chapeu) P.tr(x, y, g, r / 40, () => { P.v('#f0cf86', 'M-30 -34C-28 -78 28 -78 30 -34Z', 9); P.v('#e8bd68', 'M-66 -30C-40 -46 40 -46 66 -30C40 -20 -40 -20 -66 -30Z', 9); });
 }
 const CENAS = [
-  { nome: 'O nascimento de Jesus', curto: 'Natividade', ceu: ['#fff1cf', '#ffd9a0', '#f2b184'], parede: ['#24346e', '#131a40'], tinta: '#ffd98a', mus: 5,
+  { nome: 'O nascimento de Jesus', curto: 'Natividade', rostos: [[[262,710,45]],[[168,518,66]],[[432,514,64]]], ceu: ['#fff1cf', '#ffd9a0', '#f2b184'], parede: ['#24346e', '#131a40'], tinta: '#ffd98a', mus: 5,
     texto: 'Maria deu à luz em Belém e deitou o menino numa manjedoura, porque não havia lugar para eles na hospedaria.', fonte: 'Lucas 2, 1-20', festa: 'Natal, 25 de dezembro',
     pinta(P) {
       P.fundo(6, 9, azul(P.r)); P.gloria(300, 150, 16, [44, 118, 205], (i, j) => j ? (i % 2 ? '#2f56c8' : '#1b358f') : (i % 2 ? '#ffd257' : '#f39a3a')); P.v('#ffe9a0', 'M282 190L300 262L318 190Z', 4); P.estrela('#fff3c0', 300, 150, 66, 8, .4, 5);
@@ -97,7 +97,7 @@ const CENAS = [
       P.aureola(262, 708, 44, 1); P.v('#fff8ea', 'M284 728C300 702 350 700 390 716C402 724 398 740 384 744C346 752 306 750 286 746Z'); P.t('M316 708C310 720 312 734 318 748M342 705C336 720 338 734 344 748M368 708C362 720 364 734 368 746', 2.4, '#b48a5a'); P.rosto(264, 714, 23, -8, { crianca: 1, olhos: 'fecha', curto: 1, cabelo: '#8a5a30' });
       P.mao(238, 668, 62, .82, 'aberta'); P.moldura(['#b81f3a', '#1f46b0', OURO]);
     } },
-  { nome: 'O batismo no Jordão', curto: 'Batismo', ceu: ['#e9fbff', '#bfe9f5', '#8fcbe8'], parede: ['#16566a', '#0c2f44'], tinta: '#a6ecf5', mus: 1,
+  { nome: 'O batismo no Jordão', curto: 'Batismo', rostos: [[[150,352,58]],[[330,424,74]],[[300,140,70]]], ceu: ['#e9fbff', '#bfe9f5', '#8fcbe8'], parede: ['#16566a', '#0c2f44'], tinta: '#a6ecf5', mus: 1,
     texto: 'João batizou Jesus no rio Jordão. O céu se abriu e o Espírito desceu como uma pomba: "Este é o meu Filho amado".', fonte: 'Mateus 3, 13-17', festa: 'Batismo do Senhor, em janeiro',
     pinta(P) {
       P.fundo(6, 9, (x, y) => mi(mi('#2f63d0', '#7fc6ee', Math.min(1, y / 520)), P.r() < .5 ? '#ffffff' : '#142a7c', P.r() * .22)); P.gloria(300, 132, 20, [0, 84, 158], (i, j) => i % 2 ? '#ffe08a' : j ? '#f7b23a' : '#fff3c0'); P.v('#fff0b0', 'M284 170L236 400H364L316 170Z', 4); P.l('M300 180V396', 3.5);
@@ -111,11 +111,11 @@ const CENAS = [
       P.v('#fff3dc', 'M250 318C258 296 296 292 308 310C296 334 266 338 250 318Z', 4); P.t('M262 314L272 326M276 306L280 326M290 306L288 324', 1.8); P.v('#9fe3f5', 'M290 326C292 340 298 350 306 362H342C334 344 322 330 306 318Z', 4); P.t('M300 328C304 340 310 350 316 358', 2, '#ffffff');
       // Jesus
       P.aureola(330, 420, 72, 1); P.v('#e2ab7c', 'M256 548C262 508 300 500 330 500C360 500 398 508 404 548L396 690H264Z'); P.v('#ffffff', 'M262 640C300 660 360 660 400 640L416 770H244Z'); P.dobra('M286 664C278 700 276 740 280 766M330 668V766M374 664C382 700 384 740 380 766'); P.t('M330 530V640M300 566Q330 578 360 566M306 606Q330 612 354 606', 2, 'rgba(120,50,30,.55)');
-      P.v('#e2ab7c', 'M262 526C234 540 222 590 232 622C240 640 262 640 278 630L326 604L316 574L270 594C268 576 272 556 280 540Z', 5); P.v('#e2ab7c', 'M398 526C426 540 438 590 428 622C420 640 398 640 382 630L334 604L344 574L390 594C392 576 388 556 380 540Z', 5); P.mao(330, 586, 0, .95, 'posta'); P.rosto(330, 424, 42, 0, { ...JESUS, olhos: 'baixo' });
+      P.v('#e2ab7c', 'M270 520C248 528 236 578 240 606C244 626 262 628 280 620L326 598L318 572L276 588C274 570 278 550 286 534C284 522 278 517 270 520Z', 5); P.v('#e2ab7c', 'M390 520C412 528 424 578 420 606C416 626 398 628 380 620L334 598L342 572L384 588C386 570 382 550 374 534C376 522 382 517 390 520Z', 5); P.mao(330, 586, 0, .95, 'posta'); P.rosto(330, 424, 42, 0, { ...JESUS, olhos: 'baixo' });
       agua(690, 0, 0, 1); agua(762, 0, 0, 2); agua(820, 0, 0, 3); for (const [x, y, k, c] of [[130, 742, 1, '#ff9a4a'], [470, 748, -1, '#ffd257'], [300, 790, 1, '#ff7a5a']]) P.tr(x, y, 0, [k, 1], () => { P.v(c, 'M-34 0C-16 -20 14 -18 28 0C14 18 -16 20 -34 0ZM24 0L46 -14V14Z', 4); P.s('M-20 -3A2.6 2.6 0 1 0 -20.1 -3Z', '#231d2c'); });
       P.pomba(300, 140, .92); P.moldura(['#1f6fb0', '#e8e2c8', '#d3203b', OURO]);
     } },
-  { nome: 'O Bom Pastor', curto: 'Bom Pastor', ceu: ['#fff6cf', '#ffe08a', '#f3b765'], parede: ['#3f5a24', '#1c3018'], tinta: '#ffe39a', mus: 7,
+  { nome: 'O Bom Pastor', curto: 'Bom Pastor', rostos: [[[300,250,80]]], ceu: ['#fff6cf', '#ffe08a', '#f3b765'], parede: ['#3f5a24', '#1c3018'], tinta: '#ffe39a', mus: 7,
     texto: '"Eu sou o bom pastor. O bom pastor dá a vida por suas ovelhas." Ele deixa as noventa e nove para buscar a que se perdeu.', fonte: 'João 10, 11 e Lucas 15, 3-7', festa: '4º domingo da Páscoa',
     pinta(P) {
       P.fundo(6, 9, (x, y) => mi(mi('#2b62d6', '#8fd0f0', Math.min(1, y / 560)), P.r() < .5 ? '#ffffff' : '#1c3a9c', P.r() * .25)); P.gloria(300, 250, 18, [0, 96, 176], (i, j) => j ? (i % 2 ? '#ffd257' : '#f39a3a') : (i % 2 ? '#fff0b8' : '#ffe08a'));
@@ -135,7 +135,7 @@ const CENAS = [
       P.rosto(300, 252, 44, 0, { ...JESUS, olhos: 'frente' });
       P.ovelha(112, 730, .92, 0); P.ovelha(494, 736, .86, 1); P.moldura(['#2f7d3c', '#f2ead0', '#cf2740', OURO]);
     } },
-  { nome: 'A Última Ceia', curto: 'Santa Ceia', ceu: ['#ffe9c4', '#ffc98a', '#d98a68'], parede: ['#5a1f34', '#2a1024'], tinta: '#ffcf8a', mus: 3,
+  { nome: 'A Última Ceia', curto: 'Santa Ceia', rostos: [[[300,290,74]]], ceu: ['#ffe9c4', '#ffc98a', '#d98a68'], parede: ['#5a1f34', '#2a1024'], tinta: '#ffcf8a', mus: 3,
     texto: 'Jesus partiu o pão e deu aos discípulos: "Isto é o meu corpo, que é dado por vós. Fazei isto em memória de mim". Depois, deu-lhes o cálice.', fonte: 'Lucas 22, 14-20', festa: 'Quinta-feira Santa',
     pinta(P) {
       P.losangos((x, y, i, j) => (i + j) % 3 ? mi('#8e1c36', '#5a1230', P.r()) : mi('#2c49b4', '#1b2f86', P.r()));
@@ -157,7 +157,7 @@ const CENAS = [
       P.v('#4fa84a', 'M300 716C270 700 232 712 224 736C250 734 252 750 270 748C284 746 296 734 300 716ZM300 716C330 700 368 712 376 736C350 734 348 750 330 748C316 746 304 734 300 716Z', 4); for (let j = 0; j < 4; j++) for (let i = 0; i < 4 - j; i++) P.bola((i + j) % 2 ? '#8c46cc' : '#6b2fa8', 300 + (i - (3 - j) / 2) * 23, 744 + j * 19, 12);
       P.moldura(['#a01f3c', '#d9a23a', '#fff1cf', '#2a5fd0']);
     } },
-  { nome: 'Jesus na cruz', curto: 'Crucificação', ceu: ['#f3dcef', '#c79ac9', '#7d5a94'], parede: ['#3a1c4a', '#180c26'], tinta: '#e8b8ea', mus: 6,
+  { nome: 'Jesus na cruz', curto: 'Crucificação', rostos: [[[300,262,62]],[[142,538,58]],[[458,534,56]]], ceu: ['#f3dcef', '#c79ac9', '#7d5a94'], parede: ['#3a1c4a', '#180c26'], tinta: '#e8b8ea', mus: 6,
     texto: 'Junto à cruz estavam sua mãe e o discípulo amado. "Mulher, eis o teu filho." E a ele: "Eis a tua mãe".', fonte: 'João 19, 25-30', festa: 'Sexta-feira Santa',
     pinta(P) {
       P.fundo(6, 9, (x, y) => mi(mi('#2a2272', '#8a3f9a', Math.min(1, y / 620)), P.r() < .5 ? '#c85a8a' : '#141048', P.r() * .4)); P.gloria(300, 250, 20, [0, 110, 196], (i, j) => j ? (i % 2 ? '#a8284a' : '#7a1c4a') : (i % 2 ? '#ffd257' : '#f39a3a'));
@@ -168,14 +168,14 @@ const CENAS = [
       P.aureola(300, 256, 60, 1); const c = '#e6b48a'; P.v(c, 'M262 306C220 280 170 262 128 240L136 218C190 226 250 244 284 280ZM338 306C380 280 430 262 472 240L464 218C410 226 350 244 316 280Z', 5); P.t('M150 232C190 244 226 260 256 282M450 232C410 244 374 260 344 282', 2, 'rgba(120,50,30,.5)');
       P.v(c, 'M256 300C274 284 326 284 344 300C350 350 340 390 334 430L338 460H262L266 430C260 390 250 350 256 300Z'); P.t('M300 316V430M268 338Q284 352 298 338M302 338Q316 352 332 338M278 366Q288 372 296 366M304 366Q312 372 322 366M280 386Q290 392 297 386M303 386Q310 392 320 386', 2, 'rgba(120,50,30,.55)'); P.t('M274 372L268 384', 5, '#c81428');
       P.v(c, 'M266 470L272 560C272 600 284 640 288 664H314C318 640 330 600 330 560L334 470Z'); P.t('M300 500C296 550 300 600 300 652M282 560Q290 568 298 560M304 562Q314 568 322 560', 2.2, 'rgba(120,50,30,.6)'); P.v('#ffffff', 'M256 440C280 452 320 452 344 440L350 512C320 530 280 528 252 508Z'); P.v('#f0ecff', 'M340 446C364 456 372 490 362 540C350 520 340 500 332 480Z', 4.5); P.dobra('M272 454C268 474 268 494 270 512M300 456V522M326 454C332 474 332 494 330 514');
-      P.v(c, 'M286 656H314L318 694C312 706 290 706 284 694Z', 4.5); P.bola('#c81428', 300, 680, 5); for (const [x, g] of [[122, -74], [478, 74]]) P.mao(x, 226, g, .8, 'aberta', c, 1);
+      P.v(c, 'M296 650H322C328 668 328 686 324 700C318 710 302 708 298 698Z', 4.5); P.t('M306 698V704M312 698V705M318 696V703', 1.4); P.v(c, 'M282 650H308C312 668 310 688 304 702C296 712 280 710 275 700C273 684 279 668 282 650Z', 4.5); P.t('M281 698V704M287 700V707M293 700V707M299 698V704', 1.4); P.bola('#c81428', 294, 676, 4.6); for (const [x, g] of [[122, -74], [478, 74]]) P.mao(x, 226, g, .8, 'aberta', c, 1);
       P.rosto(296, 268, 32, 14, { ...JESUS, pele: c, olhos: 'fecha' }); P.tr(296, 268, 14, .8, () => { P.t('M-36 -30C-20 -44 20 -44 36 -30M-37 -24C-16 -34 16 -34 37 -24', 6, '#4a5a24'); P.t('M-28 -36L-34 -46M-14 -40L-18 -52M0 -42V-54M14 -40L20 -52M28 -36L36 -46M-22 -28L-16 -20M8 -31L12 -22', 2.6, '#3a4418'); });
       // Maria e João
       P.v('#2a5fd0', 'M66 830C60 720 70 610 116 580C150 566 184 580 196 620L212 830Z'); P.v('#8e2a5a', 'M128 610C156 640 166 730 164 830H116C120 740 116 670 128 610Z'); P.dobra('M92 620C82 690 82 760 88 822M186 630C194 700 196 760 194 822'); P.aureola(142, 536, 56); veu(P, 142, 540, 29, 10, '#2a5fd0', '#fff3dc', { olhos: 'fecha', vira: .7, idade: 1 }); P.v('#2a5fd0', 'M82 640C96 612 128 640 158 654L150 690C120 690 92 676 82 640Z', 5); P.mao(168, 660, 18, .85, 'posta');
       P.v('#2f8f5a', 'M534 830C540 720 530 610 484 580C450 566 416 580 404 620L388 830Z'); P.v('#cf2740', 'M534 830C540 720 530 610 484 580C462 572 444 574 430 580C480 640 480 740 452 830Z'); P.dobra('M500 620C514 690 514 760 510 822M414 640C408 700 408 760 412 822M470 610C496 690 490 770 480 822'); P.aureola(458, 532, 54); P.rosto(458, 536, 29, -10, { cabelo: '#8a5a30', olhos: 'fecha', vira: -.7 }); P.v('#cf2740', 'M518 640C504 612 472 640 442 654L450 690C480 690 508 676 518 640Z', 5); P.mao(434, 662, -18, .85, 'posta');
       P.moldura(['#5a2a86', '#a8284a', OURO, '#f3dcef']);
     } },
-  { nome: 'A Ressurreição', curto: 'Ressurreição', ceu: ['#fff7d6', '#ffdf9a', '#ffb27a'], parede: ['#24508a', '#122a56'], tinta: '#fff0b0', mus: 8,
+  { nome: 'A Ressurreição', curto: 'Ressurreição', rostos: [[[300,210,78]]], ceu: ['#fff7d6', '#ffdf9a', '#ffb27a'], parede: ['#24508a', '#122a56'], tinta: '#fff0b0', mus: 8,
     texto: '"Por que procurais entre os mortos aquele que está vivo? Não está aqui, ressuscitou!" É a Páscoa, a maior festa da fé.', fonte: 'Lucas 24, 1-12', festa: 'Domingo de Páscoa',
     pinta(P) {
       P.fundo(6, 9, (x, y) => mi(mi('#1f49b8', '#f2925a', Math.max(0, Math.min(1, (y - 300) / 380))), P.r() < .5 ? '#ffffff' : '#7a2a6a', P.r() * .22)); P.tr(300, 352, 0, [.8, 1.16], () => P.gloria(0, 0, 24, [0, 120, 196, 262], (i, j) => [i % 2 ? '#fffbe6' : '#fff0b0', i % 2 ? '#ffd84a' : '#ffe99a', i % 2 ? '#f39a3a' : '#ffc23a'][j]));
@@ -194,7 +194,7 @@ const CENAS = [
       P.rosto(300, 212, 42, 0, { ...JESUS, olhos: 'frente' });
       P.moldura([OURO, '#fff7dc', '#d3203b', '#2456d6']);
     } },
-  { nome: 'Pentecostes', curto: 'Pentecostes', ceu: ['#ffeccb', '#ffb98a', '#e87a5a'], parede: ['#7a1f2a', '#3a0f22'], tinta: '#ffc07a', mus: 9,
+  { nome: 'Pentecostes', curto: 'Pentecostes', rostos: [[[300,466,72]],[[300,164,70]]], ceu: ['#ffeccb', '#ffb98a', '#e87a5a'], parede: ['#7a1f2a', '#3a0f22'], tinta: '#ffc07a', mus: 9,
     texto: 'Reunidos com Maria, os apóstolos viram línguas de fogo pousarem sobre cada um e ficaram cheios do Espírito Santo. Nasce a Igreja.', fonte: 'Atos 1, 14 e 2, 1-4', festa: '50 dias depois da Páscoa',
     pinta(P) {
       P.fundo(6, 9, (x, y) => mi(mi('#c22b3a', '#6a1c50', Math.min(1, y / 640)), P.r() < .5 ? '#ff7a4a' : '#3a1048', P.r() * .4)); P.gloria(300, 158, 22, [0, 70, 132, 190], (i, j) => [i % 2 ? '#fffbe6' : '#fff0b0', i % 2 ? '#ffd84a' : '#ffe99a', i % 2 ? '#f39a3a' : '#e8602a'][j]);
@@ -209,7 +209,7 @@ const CENAS = [
       fr.forEach(([x, y, r, a, b, h, br], i) => { P.v(a, `M${x - 62} 836C${x - 66} 770 ${x - 60} 720 ${x - 20} 706H${x + 20}C${x + 60} 720 ${x + 66} 770 ${x + 62} 836Z`); P.chama(x, y - r * 2.15, .9); busto(P, x, y, r, x < 300 ? 8 : -8, a, b, { cabelo: h, barba: br && h, curto: i % 2 === 0, longa: i === 0, olhos: 'baixo', vira: x < 300 ? .9 : -.9, idade: i === 0 }); P.mao(x + (x < 300 ? 14 : -14), 792, x < 300 ? 12 : -12, .9, 'posta'); });
       P.moldura(['#d3203b', '#f39a3a', '#fff3d0', '#ffe58a']);
     } },
-  { nome: 'Nossa Senhora Aparecida', curto: 'Aparecida', ceu: ['#eaf3ff', '#bcd8ff', '#8fb2ee'], parede: ['#1c3a86', '#0e1c4c'], tinta: '#a9c8ff', mus: 0,
+  { nome: 'Nossa Senhora Aparecida', curto: 'Aparecida', rostos: [[[300,250,70]]], ceu: ['#eaf3ff', '#bcd8ff', '#8fb2ee'], parede: ['#1c3a86', '#0e1c4c'], tinta: '#a9c8ff', mus: 0,
     texto: 'Em 1717, no rio Paraíba do Sul, três pescadores tiraram da rede primeiro o corpo, depois a cabeça da imagem. E a rede se encheu de peixes.', fonte: 'Padroeira do Brasil', festa: '12 de outubro',
     pinta(P) {
       P.losangos((x, y, i, j) => mi((i + j) % 2 ? '#2f63d0' : '#4f8be6', P.r() < .5 ? '#bfe0ff' : '#1c3a9c', P.r() * .35)); P.tr(300, 380, 0, [.86, 1.12], () => P.gloria(0, 0, 28, [0, 150, 226, 262], (i, j) => [i % 2 ? '#fff6d0' : '#ffe9a0', i % 2 ? '#ffd257' : '#f7b23a', i % 2 ? '#d3203b' : '#fff3d0'][j]));
@@ -233,7 +233,7 @@ const CENAS = [
       P.v(OURO, 'M252 226C250 196 238 176 246 154C262 160 268 172 272 180C274 158 284 142 300 134C316 142 326 158 328 180C332 172 338 160 354 154C362 176 350 196 348 226C330 216 270 216 252 226Z', 5); P.v('#c22b46', 'M276 194C278 170 288 156 300 150C312 156 322 170 324 194C308 190 292 190 276 194Z', 4); P.v('#ffe08a', 'M250 226C270 212 330 212 350 226V240C330 228 270 228 250 240Z', 4); for (const [x, y, c] of [[272, 227, '#d3203b'], [300, 223, '#2456d6'], [328, 227, '#d3203b']]) P.bola(c, x, y, 4.5); P.l('M300 134V94M284 110H316', 11); P.t('M300 134V95M285 110H315', 5.5, '#ffe08a');
       P.moldura(['#1c3a9c', '#149c4a', '#ffd21a', '#fff7dc']);
     } },
-  { nome: 'São Pedro', curto: 'São Pedro', ceu: ['#fff0c8', '#ffd48a', '#e0a070'], parede: ['#1f4a7a', '#0f2546'], tinta: '#ffd98a', mus: 3,
+  { nome: 'São Pedro', curto: 'São Pedro', rostos: [[[300,230,78]]], ceu: ['#fff0c8', '#ffd48a', '#e0a070'], parede: ['#1f4a7a', '#0f2546'], tinta: '#ffd98a', mus: 3,
     texto: 'Pescador da Galileia, virou o primeiro Papa. "Tu és Pedro, e sobre esta pedra edificarei a minha Igreja. Eu te darei as chaves do Reino dos Céus."', fonte: 'Mateus 16, 18-19', festa: 'São Pedro e São Paulo, 29 de junho',
     pinta(P) {
       P.losangos((x, y, i, j) => (i * 2 + j) % 4 ? mi('#2450c4', '#4a86e6', P.r()) : mi('#c22b46', '#8e1c40', P.r())); P.gloria(300, 230, 20, [0, 96, 164], (i, j) => j ? (i % 2 ? '#d3203b' : '#ffd257') : (i % 2 ? '#ffe9a8' : '#ffd257'));
@@ -253,7 +253,7 @@ const CENAS = [
       P.rosto(300, 232, 44, 0, { cabelo: '#d9d6d2', barba: '#e6e3df', curto: 1, olhos: 'frente', idade: 1 }); P.tr(300, 232, 0, 1.1, () => { for (const [x, y] of [[-32, -40], [-16, -50], [2, -53], [20, -49], [34, -38]]) P.t(`M${x - 6} ${y + 4}c2 -10 12 -10 12 0`, 2, 'rgba(60,50,60,.6)'); });
       P.moldura(['#1f46b0', OURO, '#d3203b', '#fff7dc']);
     } },
-  { nome: 'São Francisco de Assis', curto: 'São Francisco', ceu: ['#f4ffd9', '#cdeaa0', '#8cc47a'], parede: ['#2f5a34', '#142c1c'], tinta: '#dff0a0', mus: 2,
+  { nome: 'São Francisco de Assis', curto: 'São Francisco', rostos: [[[300,250,78]]], ceu: ['#f4ffd9', '#cdeaa0', '#8cc47a'], parede: ['#2f5a34', '#142c1c'], tinta: '#dff0a0', mus: 2,
     texto: 'Deixou a riqueza para viver como os pobres. Chamava de irmãos o sol, a lua, as aves e o lobo de Gubbio, e recebeu as chagas de Cristo.', fonte: 'Padroeiro da ecologia', festa: '4 de outubro',
     pinta(P) {
       P.fundo(6, 9, (x, y) => mi(mi('#2f6fd8', '#a5dcf2', Math.min(1, y / 540)), P.r() < .5 ? '#ffffff' : '#2456d6', P.r() * .25)); P.gloria(300, 250, 18, [0, 98, 158], (i, j) => j ? (i % 2 ? '#8fd06a' : '#ffd257') : (i % 2 ? '#fff0b8' : '#ffe08a'));
@@ -272,7 +272,7 @@ const CENAS = [
       P.v('#8b8fa8', 'M520 800C552 790 560 740 538 716C540 750 520 760 508 770Z'); P.v('#a3a7bd', 'M420 640C400 690 404 760 410 806H440L448 760L462 806H526C536 740 510 690 480 650Z'); P.v('#e6e8f2', 'M424 668C412 700 418 740 432 760C450 740 456 700 448 672Z', 4); P.v('#a3a7bd', 'M396 586L388 546L416 568H442L470 546L464 588C474 610 466 632 450 642L430 668L410 642C392 632 386 610 396 586Z'); P.v('#e6e8f2', 'M430 612C416 618 402 626 408 640L430 666L452 640C458 626 444 618 430 612Z', 4); P.s('M420 658C422 652 438 652 440 658L430 668Z', '#231d2c'); P.t('M406 602Q412 608 418 603M442 603Q448 608 454 602', 3.4); P.t('M472 700C480 730 482 760 478 796M416 790V804M424 790V804', 2.4);
       P.moldura(['#2f7d3c', '#8a5a34', '#ffd257', '#fff7dc']);
     } },
-  { nome: 'Santo Antônio', curto: 'Santo Antônio', ceu: ['#fdeaff', '#e6c2f2', '#b58ad0'], parede: ['#4a2a6e', '#231238'], tinta: '#f0c8ff', mus: 7,
+  { nome: 'Santo Antônio', curto: 'Santo Antônio', rostos: [[[300,234,78],[384,318,50]]], ceu: ['#fdeaff', '#e6c2f2', '#b58ad0'], parede: ['#4a2a6e', '#231238'], tinta: '#f0c8ff', mus: 7,
     texto: 'Nasceu em Lisboa e pregou em Pádua. Conta a tradição que o Menino Jesus apareceu em seus braços. É lembrado pelo pão dos pobres.', fonte: 'Doutor da Igreja', festa: '13 de junho',
     pinta(P) {
       P.losangos((x, y, i, j) => (i + j) % 2 ? mi('#6a3fb0', '#9a6ad8', P.r()) : mi('#3a2a8e', '#2a4fb8', P.r())); P.v('#2c49b4', 'M96 816V300C96 190 190 120 300 92C410 120 504 190 504 300V816Z'); P.gloria(300, 250, 22, [0, 100, 178], (i, j) => j ? (i % 2 ? '#f39a3a' : '#ffd257') : (i % 2 ? '#fff0b8' : '#ffe08a')); P.l('M96 470H504M96 600H504M96 716H504', 4); for (const [x, y] of [[132, 410], [468, 560], [132, 540], [468, 664]]) P.estrela('#ffd257', x, y, 15, 5, .45, 3);
@@ -290,7 +290,7 @@ const CENAS = [
       P.v('#d9a45a', 'M404 744C400 716 430 706 446 718C456 700 486 702 492 718C512 710 532 726 526 746Z'); P.t('M424 724L434 736M446 720V734M470 712L466 728M492 720L486 734M510 726L502 738', 2.4, '#8a5a24'); P.v('#b5793c', 'M392 744H540L522 814H410Z'); P.l('M398 766H534M404 790H528M430 744L438 814M466 744V814M502 744L494 814', 3.4);
       P.moldura(['#6a3fb0', '#ffd257', '#fff7dc', '#d3203b']);
     } },
-  { nome: 'Santa Teresinha', curto: 'Santa Teresinha', ceu: ['#fff0f4', '#ffcbd8', '#f09ab4'], parede: ['#6e2448', '#321026'], tinta: '#ffc4d6', mus: 4,
+  { nome: 'Santa Teresinha', curto: 'Santa Teresinha', rostos: [[[300,244,84]]], ceu: ['#fff0f4', '#ffcbd8', '#f09ab4'], parede: ['#6e2448', '#321026'], tinta: '#ffc4d6', mus: 4,
     texto: 'Entrou no Carmelo aos 15 anos e ensinou o "pequeno caminho": fazer as coisas simples com muito amor. Prometeu uma chuva de rosas.', fonte: 'Padroeira das missões', festa: '1º de outubro',
     pinta(P) {
       P.fundo(6, 9, (x, y) => mi(mi('#2f63d6', '#f2a0c0', Math.max(0, Math.min(1, (y - 160) / 520))), P.r() < .5 ? '#ffffff' : '#5a3aa8', P.r() * .28)); P.gloria(300, 246, 22, [0, 104, 180], (i, j) => j ? (i % 2 ? '#ff9ab4' : '#ffe08a') : (i % 2 ? '#fff6d6' : '#ffe9a0'));
@@ -304,7 +304,7 @@ const CENAS = [
       // braços, crucifixo e rosas
       P.rosa('#ff9ab4', 252, 512, 25); P.rosa('#e23a5e', 346, 508, 25); P.folha('#3fae5a', 232, 536, 44, 160, .34); P.folha('#3fae5a', 372, 534, 44, 20, .34); P.tr(300, 470, 8, 1, () => { P.v('#6e3c24', 'M-8 -92H8V78H-8Z', 4.5); P.v('#6e3c24', 'M-46 -56H46V-40H-46Z', 4.5); P.t('M-36 -50C-20 -46 -10 -42 0 -38C10 -42 20 -46 36 -50M0 -40V-4M0 -4L-2 26', 5, OURO); P.bola(OURO, 0, -54, 6.5, 7.5); });
       P.rosa('#d3203b', 282, 540, 26); P.rosa('#ffd1da', 324, 548, 25); P.rosa('#e23a5e', 302, 580, 24);
-      P.v('#7a4a2c', 'M222 440C196 480 196 540 214 566C232 582 256 574 272 560L262 520L246 500Z'); P.v('#7a4a2c', 'M378 440C404 480 404 540 386 566C368 582 344 574 328 560L338 520L354 500Z'); P.dobra('M216 480C208 510 212 540 222 556M384 480C392 510 388 540 378 556'); P.mao(276, 552, -20, 1, 'segura'); P.mao(326, 552, 20, 1, 'segura');
+      P.v('#7a4a2c', 'M234 448C202 470 196 540 214 566C232 582 256 574 272 560L262 520L254 494C258 470 250 440 234 448Z'); P.v('#7a4a2c', 'M366 448C398 470 404 540 386 566C368 582 344 574 328 560L338 520L346 494C342 470 350 440 366 448Z'); P.dobra('M216 480C208 510 212 540 222 556M384 480C392 510 388 540 378 556'); P.mao(276, 552, -20, 1, 'segura'); P.mao(326, 552, 20, 1, 'segura');
       // chuva de rosas e pétalas
       for (const [x, y, r, c] of [[132, 236, 17, '#ff9ab4'], [468, 236, 17, '#e23a5e'], [190, 148, 14, '#e23a5e'], [410, 148, 14, '#ff9ab4'], [96, 300, 12, '#ffd1da'], [504, 300, 12, '#ffd1da']]) P.rosa(c, x, y, r); for (const [x, y, g] of [[160, 300, 20], [440, 300, -30], [240, 106, 50], [360, 106, -50], [148, 400, 60], [452, 396, -50]]) P.folha('#ff9ab4', x, y, 24, g, .46);
       P.moldura(['#c23a6a', '#fff0f4', '#ffd257', '#e23a5e']);

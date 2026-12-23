@@ -64,7 +64,10 @@ function monta(i, esc) {
   const b = tela(a.width, a.height), d = b.getContext('2d'); d.filter = 'none'; d.drawImage(a, 0, 0);
   // apagado: mesmas linhas, vidro sem cor
   const im = d.getImageData(0, 0, b.width, b.height), q = im.data; for (let j = 0; j < q.length; j += 4) if (q[j + 3]) { const l = (q[j] * .3 + q[j + 1] * .59 + q[j + 2] * .11) / 255, e = l < .17 ? .2 + l * .5 : .5 + l * .22; for (let z = 0; z < 3; z++) q[j + z] = Math.max(0, e * [222, 220, 246][z] + (q[j + z] - l * 255) * .13); } d.putImageData(im, 0, 0);
-  const cacos = mosaico(G.Regras.sorteio(77 + i), 8, 12).map(({ p, pol }) => ({ p, d: poli(pol), o: p[1] + Math.abs(p[0] - 300) * .22 + (p[0] > 300 ? 20 : 0) })).sort((x, y) => y.o - x.o); cacos.forEach((f, n) => { f.parte = Math.min(PARTES - 1, Math.floor(n / cacos.length * PARTES)); });
+  const cacos = mosaico(G.Regras.sorteio(77 + i), 8, 12).map(({ p, pol }) => ({ p, pol, d: poli(pol), o: p[1] + Math.abs(p[0] - 300) * .22 + (p[0] > 300 ? 20 : 0) })).sort((x, y) => y.o - x.o); cacos.forEach((f, n) => { f.parte = Math.min(PARTES - 1, Math.floor(n / cacos.length * PARTES)); });
+  // nenhum rosto acende pela metade: os cacos que tocam o rosto vão todos para a parte do caco do centro
+  const longe = (pol, x, y) => { let d = 1e9, dentro = true; pol.forEach((a, n) => { const b = pol[(n + 1) % pol.length], ux = b[0] - a[0], uy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy || 1))); d = Math.min(d, Math.hypot(a[0] + ux * t - x, a[1] + uy * t - y)); if (ux * (y - a[1]) - uy * (x - a[0]) < 0) dentro = false; }); return dentro ? 0 : d; };
+  (cena.rostos || []).forEach(gr => { const [x, y] = gr[0], alvo = cacos.reduce((m, f) => longe(f.pol, x, y) < longe(m.pol, x, y) ? f : m).parte; cacos.forEach(f => { if (gr.some(([a, b, r]) => longe(f.pol, a, b) < r)) f.parte = alvo; }); });
   const v = { i, acesa: a, apagada: b, cacos, esc }; feitos.set(k, v); return v;
 }
 // Desenha no contexto c (0..600 x 0..860). quanto(parte) devolve de 0 a 1 a parte acesa.
