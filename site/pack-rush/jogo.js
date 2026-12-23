@@ -1,16 +1,27 @@
 (() => {
   'use strict';
   const $ = (s) => document.querySelector(s), CH = 'pack_rush_v4';
-  let S = { p: null, treinos: { escudo: 0, apito: 0, moedas: 0, faro: 0 }, gemas: 0, melhor: 0, som: true, musica: true, lang: 'pt', vel: 1, tut: 0, vistos: [] };
-  let g = null, pausado = false, sel = -1, certeza = -1, arrasto = null, tamanho = 56, sobra = 0, ultimo = 0, passou = {}, faixaT = 0, medir = true;
+  let S = { p: null, treinos: { escudo: 0, apito: 0, moedas: 0, faro: 0 }, gemas: 0, melhor: 0, som: true, musica: true, lang: 'pt', vel: 1, fase: 0, v: 5, comprou: false, bombou: false, vistos: [] };
+  let g = null, pausado = false, sel = -1, certeza = -1, arrasto = null, tamanho = 56, sobra = 0, ultimo = 0, passou = {}, faixaT = 0, toques = 0, medir = true;
   const T = () => TX[S.lang];
+
+  // responde ao soltar o dedo: logo depois de arrastar, o navegador às vezes engole o "click"
+  function aperta(el, f) {
+    let d = null; el.addEventListener('pointerdown', (e) => { d = [e.clientX, e.clientY]; });
+    el.addEventListener('pointerup', (e) => { const a = d; d = null; if (a && !el.disabled && Math.hypot(e.clientX - a[0], e.clientY - a[1]) < 24) f(); });
+    el.addEventListener('pointercancel', () => { d = null; }); el.addEventListener('click', (e) => { if (e.detail === 0) f(); });
+  }
 
   /* ---------- guardar ---------- */
   function guarda() { try { localStorage.setItem(CH, JSON.stringify(S)); } catch (e) { /* sem espaço */ } }
   function abre() {
-    try { const d = JSON.parse(localStorage.getItem(CH) || 'null'); if (d) S = Object.assign(S, d); else { const v = JSON.parse(localStorage.getItem('pack_rush_cpf_v1') || 'null'); if (v) { S.melhor = Math.max(0, +v.bestWave || 0); if (v.lang === 'en') S.lang = 'en'; } } } catch (e) { /* começa do zero */ }
-    const p = S.p; if (!p || !Array.isArray(p.grade) || p.grade.length !== 25 || !Array.isArray(p.aberto) || !(p.onda > 0)) S.p = R.novaPartida(S.treinos);
+    try { const d = JSON.parse(localStorage.getItem(CH) || 'null'); if (d && d.v === 5) S = Object.assign(S, d);
+      // da versão 4 ficam gemas, treinos, recorde e opções; a partida recomeça com o novo começo
+      else if (d) { for (const k of ['treinos', 'gemas', 'melhor', 'som', 'musica', 'lang']) if (d[k] !== undefined) S[k] = d[k]; } else { const v = JSON.parse(localStorage.getItem('pack_rush_cpf_v1') || 'null'); if (v) { S.melhor = Math.max(0, +v.bestWave || 0); if (v.lang === 'en') S.lang = 'en'; } } } catch (e) { /* começa do zero */ }
+    const p = S.p; if (!p || !Array.isArray(p.grade) || p.grade.length !== 25 || !Array.isArray(p.aberto) || !(p.onda > 0)) S.p = R.novaPartida(S.treinos, S.fase < 1);
   }
+  // o que já apareceu para este jogador: 1 mochila, 2 loja e moedas, 3 bomba, 4 gelo e cadeados, 5 tudo
+  const fase = () => S.fase;
 
   /* ---------- tela ---------- */
   const P = () => S.p;
@@ -18,11 +29,12 @@
   function aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('on'), 2300); }
   function cabeca() {
     const p = P(); poe($('#t-onda'), T().onda); poe($('#n-onda'), p.onda); poe($('#n-moedas'), p.moedas); poe($('#n-gemas'), S.gemas); poe($('#b-vel'), S.vel + 'x'); $('#b-vel').classList.toggle('dois', S.vel === 2);
+    $('.saldo').hidden = $('#b-vel').hidden = fase() < 2; $('#b-treino').hidden = fase() < 5; poe($('#t-balcao'), T().balcao);
     $('#aviso-treino').hidden = !Object.keys(R.TREINOS).some((k) => S.gemas >= R.TREINOS[k][S.treinos[k]]);
     $('#b-vel').ariaLabel = S.lang === 'pt' ? 'Velocidade' : 'Speed'; $('#b-pausa').ariaLabel = T().pausa; $('#b-treino').ariaLabel = T().treino;
   }
   function poderes() {
-    document.querySelectorAll('#poderes button').forEach((b) => { const k = b.dataset.p, v = Math.min(1, P().carga[k] / R.PODERES[k]); b.classList.toggle('pronto', v >= 1); b.firstChild.style.transform = 'scaleX(' + v + ')'; poe(b.querySelector('span'), T()[k]); });
+    document.querySelectorAll('#poderes button').forEach((b) => { const k = b.dataset.p; b.hidden = fase() < { bomba: 3, gelo: 4, barreira: 5 }[k]; const v = Math.min(1, P().carga[k] / R.PODERES[k]); b.classList.toggle('pronto', v >= 1); b.firstChild.style.transform = 'scaleX(' + v + ')'; poe(b.querySelector('span'), T()[k]); });
   }
   function grade(pulo) {
     const p = P(), el = $('#grade'), b = R.bonus(p, S.treinos).b, preco = R.precoBolso(p), vem = arrasto && arrasto.moveu ? arrasto.de : sel;
@@ -30,11 +42,11 @@
     for (let i = 0; i < 25; i++) {
       const d = el.children[i], x = p.grade[i]; let c = 'bolso', h = '';
       if (!p.aberto[i]) {
-        const abre2 = !g && R.podeAbrir(p, i); c += ' fechado' + (abre2 ? ' abre' : '') + (certeza === i ? ' certeza' : '');
+        const abre2 = !g && fase() >= 4 && R.podeAbrir(p, i); c += (fase() < 4 ? ' some' : '') + ' fechado' + (abre2 ? ' abre' : '') + (certeza === i ? ' certeza' : '');
         h = '<svg><use href="#i-cadeado"/></svg>' + (abre2 ? '<span>' + preco + '</span>' : '');
       } else if (x) {
         c += ' n' + x.n; const cor = [b[i].vel > 1 && '--cafe', b[i].dano > 1 && '--escudo', R.VIZ[i].some((v) => p.grade[v] && p.grade[v].f === 'cristal') && '--cristal'].filter(Boolean);
-        h = '<img src="' + Arte.src(x.f) + '" alt="' + T().nomes[x.f][x.n - 1] + '" draggable="false"><span class="n">' + x.n + '</span>' + (cor.length ? '<span class="bons">' + cor.map((k) => '<i style="background:var(' + k + ')"></i>').join('') + '</span>' : '');
+        h = '<img src="' + Arte.src(x.f) + '" alt="' + T().nomes[x.f][x.n - 1] + '" draggable="false"><span class="n">' + x.n + '</span>' + (cor.length && fase() >= 4 ? '<span class="bons">' + cor.map((k) => '<i style="background:var(' + k + ')"></i>').join('') + '</span>' : '');
         if (vem === i) c += arrasto && arrasto.moveu ? ' saiu' : ' escolhido'; else if (vem >= 0 && R.junta(p.grade[vem], x)) c += ' par';
       }
       if (arrasto && arrasto.moveu && arrasto.para === i) c += ' alvo';
@@ -49,8 +61,8 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'oferta';
       if (o.vendido) { b.className += ' foi'; b.disabled = true; b.textContent = T().comprado; } else {
         if (p.moedas < o.preco) b.className += ' caro'; else if (p.grade.some((x) => x && x.f === o.f && x.n === o.n && x.n < 5)) b.className += ' serve';
-        b.innerHTML = '<img src="' + Arte.src(o.f) + '" alt=""><span>' + T().nomes[o.f][o.n - 1] + '<br>' + T().nivel + ' ' + o.n + '</span><b><svg><use href="#i-moeda"/></svg>' + o.preco + '</b>';
-        b.onclick = () => compra(k);
+        b.innerHTML = '<img src="' + Arte.src(o.f) + '" alt=""><span>' + T().nomes[o.f][o.n - 1] + '<br><small>' + T().verbo[o.f] + '</small>' + (o.n > 1 ? '<i class="n' + o.n + '">' + o.n + '</i>' : '') + '</span><b><svg><use href="#i-moeda"/></svg>' + o.preco + '</b>';
+        aperta(b, () => compra(k));
       }
       el.appendChild(b);
     });
@@ -59,36 +71,38 @@
   function info() {
     const el = $('#info'), t = $('#t-info'), b = $('#b-info'), p = P(); let c = '', h, bt = '', tut = tutor();
     if (arrasto && arrasto.moveu && !g) { c = 'vender' + (arrasto.vende ? ' sobre' : ''); h = T().solte(R.valorVenda(p.grade[arrasto.de])); }
-    else if (tut >= 0) { c = 'tutor'; h = T().tut[tut]; bt = T().pular; }
+    else if (tut) { c = 'tutor'; h = T().tut[tut]; bt = tut === 'vizinho' ? T().entendi : T().pular; }
     else if (sel >= 0 && p.grade[sel]) { const x = p.grade[sel]; h = '<em>' + T().nomes[x.f][x.n - 1] + ' ' + x.n + '.</em> ' + T().faz[x.f](x.n); bt = T().vender(R.valorVenda(x)); }
     else { const r = R.bonus(p, S.treinos); h = T().resumo(r.poder, r.escudo); }
-    el.className = c; if (t.innerHTML !== h) t.innerHTML = h; b.hidden = !bt; b.textContent = bt; b.className = tut >= 0 ? 'pular' : '';
+    el.className = c; if (t.innerHTML !== h) t.innerHTML = h; b.hidden = !bt; b.textContent = bt; b.className = tut ? 'pular' : '';
     document.querySelectorAll('.realce').forEach((e) => e.classList.remove('realce'));
-    if (tut === 2) $('#loja').querySelectorAll('.oferta:not(.caro):not(.foi)').forEach((e) => e.classList.add('realce')); if (tut === 3) $('#b-comeca').classList.add('realce');
+    if (tut === 'compra') $('#loja').querySelectorAll('.oferta:not(.caro):not(.foi)').forEach((e) => e.classList.add('realce')); if (tut === 'comeca') $('#b-comeca').classList.add('realce'); if (tut === 'bomba') $('#poderes button').classList.add('realce');
   }
   function tudo(pulo) { cabeca(); grade(pulo); if (!g) loja(); info(); poderes(); }
   function ajusta() {
-    const luta = !!g, a = $('#app'); document.body.classList.toggle('luta', luta); $('#poderes').hidden = !luta; $('#escudo').hidden = !luta;
+    const luta = !!g, a = $('#app'); document.body.classList.toggle('luta', luta); $('#poderes').hidden = !luta || fase() < 3; $('#mochila').hidden = fase() < 1; $('#loja').style.visibility = fase() < 2 ? 'hidden' : ''; $('#b-troca').hidden = fase() < 2; $('#acoes').classList.toggle('um', fase() < 2); $('#escudo').hidden = !luta;
     // a mochila ocupa o que sobra; é o mesmo tamanho nas duas telas para nada pular de lugar
     const alt = a.clientHeight, larg = a.clientWidth, baixo = alt < 600, fixo = baixo ? 38 + 42 + 66 + 48 + 68 + 5 * 5 + 18 + 20 + 25 : 42 + 48 + 76 + 54 + 92 + 7 * 5 + 18 + 20 + 25;
     const cs = getComputedStyle(a), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    tamanho = Math.max(34, Math.floor(Math.min((larg - 20 - 18 - 20) / 5, (alt - pad - fixo) / 5, 74))); const largo = Math.floor(Math.min((larg - 20 - 18 - 20) / 5, tamanho * 1.4)); $('#mochila').style.setProperty('--c', tamanho + 'px'); $('#mochila').style.setProperty('--l', largo + 'px'); Arte.mede();
+    tamanho = Math.max(34, Math.floor(Math.min((larg - 20 - 18 - 20) / 5, (alt - pad - fixo) / 5, 74))); const largo = Math.floor(Math.min((larg - 20 - 18 - 20) / 5, tamanho * 1.4)); const tres = fase() < 4; $('#mochila').classList.toggle('tres', tres);
+    // enquanto não há cadeados aparecem só os 12 bolsos abertos, no mesmo tamanho de mochila
+    $('#mochila').style.setProperty('--c', (tres ? Math.floor((tamanho * 5 + 5) / 4) : tamanho) + 'px'); $('#mochila').style.setProperty('--l', (tres ? Math.floor((largo * 5 + 10) / 3) : largo) + 'px'); Arte.mede();
   }
 
   /* ---------- tutorial ---------- */
   const casa = (f) => P().grade.findIndex((x) => x && x.f === f);
-  function tutor() { return S.tut < 4 ? (g ? -1 : S.tut) : S.tut === 4 && g ? 4 : -1; }
-  function tutorAnda() {
-    if (S.tut > 3 || g) return; const p = P(); const juntou = !p.grade.some((x, i) => x && p.grade.some((y, j) => j > i && R.junta(x, y)));
-    if (S.tut === 0 && juntou) S.tut = 1;
-    if (S.tut === 1) { const c = casa('chinelo'); if (c < 0 || casa('cafe') < 0 || R.VIZ[c].some((v) => p.grade[v] && p.grade[v].f === 'cafe')) S.tut = 2; }
-    if (S.tut === 2 && (p.loja.some((o) => o.vendido) || !p.loja.some((o) => o.preco <= p.moedas))) S.tut = 3;
+  // um recado por vez, só enquanto ainda faz falta
+  function tutor() {
+    const p = P(), f = fase();
+    if (g) return !S.tocou && f < 2 ? 'toca' : f === 3 && !S.bombou && g.tempo > 6 ? 'bomba' : '';
+    if (f === 1) return p.grade.some((x, i) => x && p.grade.some((y, j) => j > i && R.junta(x, y))) ? 'junta' : 'comeca';
+    if (f === 2) return S.comprou || !p.loja.some((o) => !o.vendido && o.preco <= p.moedas) ? 'comeca' : 'compra';
+    return f >= 4 && !S.viuVizinho && sel < 0 && $('#capa').hidden ? 'vizinho' : '';
   }
   function mao(tempo) {
     const m = $('#mao'), t = tutor(); let de = -1, para = -1;
     if (!arrasto && $('#capa').hidden) {
-      if (t === 0) { const c = P().grade.map((x, i) => (x && x.f === 'cafe' ? i : -1)).filter((i) => i >= 0); [de, para] = [c[1], c[0]]; }
-      if (t === 1) { de = casa('chinelo'); const c = casa('cafe'); para = R.VIZ[c].find((v) => P().aberto[v] && !P().grade[v]); }
+      if (t === 'junta') { const c = P().grade.map((x, i) => (x && x.f === 'cafe' ? i : -1)).filter((i) => i >= 0); [de, para] = [c[1], c[0]]; }
     }
     if (!(de >= 0 && para >= 0)) { m.hidden = true; return; }
     m.hidden = false; const a = $('#grade').children[de].getBoundingClientRect(), b = $('#grade').children[para].getBoundingClientRect(), k = (tempo % 1.8) / 1.8, u = k < 0.2 ? 0 : k > 0.75 ? 1 : (k - 0.2) / 0.55, q = u * u * (3 - 2 * u);
@@ -102,9 +116,9 @@
     if (r === 'juntou') { const x = p.grade[para]; Som.toca('junta', x.n); if (navigator.vibrate) navigator.vibrate(18); aviso(T().nomes[x.f][x.n - 1] + ', ' + T().nivel + ' ' + x.n + '!'); } else Som.toca('solta');
     mudou(para);
   }
-  function mudou(pulo) { if (g) R.recalcula(g); else { tutorAnda(); guarda(); } tudo(pulo); }
+  function mudou(pulo) { if (g) R.recalcula(g); else guarda(); tudo(pulo); }
   function vende(i) { const p = P(), x = p.grade[i]; if (!x || g) return; if (p.grade.filter(Boolean).length < 2) { aviso(T().vazia); sel = -1; tudo(); return; } p.moedas += R.valorVenda(x); p.grade[i] = null; sel = -1; Som.toca('compra'); mudou(); }
-  function compra(k) { const r = R.compra(P(), k); if (r.erro) { Som.toca('nao'); aviso(r.erro === 'cheia' ? T().cheia : T().semMoedas); return; } Som.toca('compra'); certeza = -1; mudou(r.lugar); }
+  function compra(k) { const r = R.compra(P(), k); if (r.erro) { Som.toca('nao'); aviso(r.erro === 'cheia' ? T().cheia : T().semMoedas); return; } Som.toca('compra'); certeza = -1; S.comprou = true; mudou(r.lugar); }
   function abreBolso(i) {
     const p = P(); if (g) return; if (!R.podeAbrir(p, i)) { aviso(T().vizinho); return; }
     const v = R.precoBolso(p); if (p.moedas < v) { Som.toca('nao'); aviso(T().semMoedas); certeza = -1; grade(); return; }
@@ -143,7 +157,11 @@
   /* ---------- onda ---------- */
   const COR = { papel: '#fffdf4', sino: '#ffc531', pasta: '#4f7bd0', envelope: '#f0b873', carimbo: '#e0364d', dragao: '#36b37a' };
   function faixa(t, s) { const f = $('#faixa'); f.hidden = true; void f.offsetWidth; f.textContent = t; if (s) { const m = document.createElement('small'); m.textContent = s; f.appendChild(m); } f.hidden = false; faixaT = 2.6; }
-  function evento(k, d) {
+  const pulou = {};
+  // a arma que atira dá um pulinho na mochila: é o que liga a mochila à luta
+  function pulinho(i) { const t = performance.now(), e = $('#grade').children[i]; if (i === undefined || !e || t - (pulou[i] || 0) < 220) return; pulou[i] = t; const m = e.querySelector('img'); if (m && m.animate) m.animate([{ transform: 'translateY(-16%) scale(1.22)' }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }); }
+  function evento(k, d, i) {
+    pulinho(i);
     if (k === 'dano') { if (d.fator === 0.5) Arte.numero(d.b.x, d.b.y - d.b.d.r, d.d, '#a9b6d6'); else Arte.numero(d.b.x, d.b.y - d.b.d.r, d.d, d.fator === 2 ? '#7fe0ff' : d.crit ? '#ffc531' : '#fff', d.crit || d.fator === 2); Som.toca('bate'); }
     else if (k === 'morreu') { Arte.fagulha(d.x, d.y, COR[d.tipo], d.d.chefe ? 60 : 12, d.d.chefe ? 1.8 : 1); Arte.numero(d.x, d.y, '+' + d.d.ouro, '#ffc531', true); Som.toca('morre'); if (d.d.chefe) { Arte.treme(0.6); Som.toca('bomba'); } }
     else if (k === 'tiro') { Arte.ataca(); Som.toca('tiro'); } else if (k === 'raio') { Arte.raio(d.x, d.y, d.crit); Som.toca('raio'); } else if (k === 'onda') { Arte.anel('#4ce08a'); Som.toca('onda'); }
@@ -154,36 +172,50 @@
   }
   function comeca() {
     if (g || !$('#capa').hidden) return; const p = P(); if (!p.grade.some(Boolean)) { aviso(T().vazia); return; }
-    sel = certeza = -1; guarda(); passou = {}; Arte.limpa(); S.tut = Math.max(4, S.tut);
+    sel = certeza = -1; guarda(); passou = {}; Arte.limpa();
     g = R.novaBatalha(p, S.treinos, evento); g.acabou = false; sobra = 0; pausado = false; Som.luta(true); ajusta(); tudo();
-    const novo = ['sino', 'pasta', 'envelope'].find((k) => g.lista.includes(k) && !S.vistos.includes(k)); if (novo) { S.vistos.push(novo); faixa(...T().chega[novo]); } else faixa(T().onda + ' ' + p.onda);
+    const novo = ['sino', 'pasta', 'envelope'].find((k) => g.lista.includes(k) && !S.vistos.includes(k)); if (novo) { S.vistos.push(novo); faixa(...T().chega[novo]); } else if (fase() >= 1) faixa(T().onda + ' ' + p.onda);
   }
-  function encerra() { g = null; Som.luta(false); $('#faixa').hidden = true; Arte.limpa(); arrasto = null; $('#fantasma').hidden = true; sel = -1; if (S.tut === 4) S.tut = 5; }
+  function encerra() { g = null; Som.luta(false); $('#faixa').hidden = true; Arte.limpa(); arrasto = null; $('#fantasma').hidden = true; sel = -1; }
   function venceu() {
     if (!g || g.acabou || g.fim !== 'venceu') return; const p = P(), o = p.onda, ouro = R.premioOnda(o), gem = R.gemasOnda(o);
-    p.moedas += ouro; S.gemas += gem; S.melhor = Math.max(S.melhor, o); p.ganho = { ouro: ouro + g.ganhou, gem }; p.premios = R.sorteiaPremios(p); encerra(); guarda(); Som.toca('vence'); ajusta(); tudo(); telaPremio();
+    p.moedas += ouro; S.gemas += gem; S.melhor = Math.max(S.melhor, o); p.ganho = { ouro: ouro + g.ganhou, gem }; const nov = S.fase < 5 && o === S.fase + 1 ? o : 0; if (nov) { S.fase = nov; if (nov === 1) p.grade[p.grade[8] ? 7 : 8] = R.item('cafe'); if (nov === 2) R.guarda(p, R.item('chinelo')); if (nov === 3) p.carga.bomba = R.PODERES.bomba; if (nov === 4) p.carga.gelo = R.PODERES.gelo; if (nov === 5) p.carga.barreira = R.PODERES.barreira; }
+    p.nov = nov; p.premios = R.sorteiaPremios(p); encerra(); guarda(); Som.toca('vence'); ajusta(); tudo(); telaPremio();
   }
   function telaPremio() {
     const p = P(), o = p.onda, fim = o === R.ULTIMA, n = p.ganho || { ouro: 0, gem: 0 };
+    if (p.nov) { telaNovidade(p, o, n); return; }
     quadro(`<h2>${fim ? T().fimT : T().venceu(o)}</h2>${fim ? '<p>' + T().fimP + '</p>' : ''}<div class="ganhos"><span><svg><use href="#i-moeda"/></svg>+${n.ouro}</span><span><svg><use href="#i-gema"/></svg>+${n.gem}</span></div>${fim ? '' : '<p>' + T().escolha + '</p>'}` + p.premios.map((x, i) => {
       const t = x.t === 'item' ? T().p.item(T().nomes[x.f][x.n - 1], x.n) : T().p[x.t](x.q), im = x.t === 'item' ? `<img src="${Arte.src(x.f)}" alt="">` : `<svg style="color:${x.t === 'reforco' ? '#4ce08a' : '#ff8a3d'}"><use href="#i-${{ moedas: 'moeda', reforco: 'barreira', poderes: 'bomba', bolso: 'bolso' }[x.t]}"/></svg>`;
       return `<button class="premio" type="button" data-k="${i}">${im}<span><b>${t[0]}</b>${t[1]}</span></button>`;
     }).join(''));
     // meio segundo de trava: quem estava tocando na arena não escolhe sem querer
     const abriu = performance.now();
-    document.querySelectorAll('.premio').forEach((b) => { b.onclick = () => { if (performance.now() - abriu < 500 || !p.premios) return; const i = R.aplicaPremio(p, p.premios[+b.dataset.k]); p.premios = null; p.onda++; p.extra = p.onda > R.ULTIMA; p.trocas = 0; p.loja = R.sorteiaLoja(p); fecha(); Som.toca('junta', 3); guarda(); tudo(i); }; });
+    document.querySelectorAll('.premio').forEach((b) => { b.onclick = () => { if (performance.now() - abriu < 500 || !p.premios) return; const i = R.aplicaPremio(p, p.premios[+b.dataset.k]); proxima(i); }; });
+  }
+  function proxima(i) { const p = P(); p.premios = null; p.nov = 0; p.onda++; p.extra = p.onda > R.ULTIMA; p.trocas = 0; p.loja = R.sorteiaLoja(p); fecha(); Som.toca('junta', 3); guarda(); ajusta(); tudo(i); }
+  const FIG = { 1: '<img src="img/coffee.png" alt="">', 2: '<img src="img/slipper.png" alt="">', 3: '<svg style="color:#ff8a3d"><use href="#i-bomba"/></svg>', 4: '<svg style="color:#6fd6ff"><use href="#i-gelo"/></svg>', 5: '<svg style="color:#5fe39a"><use href="#i-barreira"/></svg>' };
+  // nas primeiras ondas não há escolha: chega uma novidade só, explicada
+  function telaNovidade(p, o, n) {
+    const x = T().nov[p.nov];
+    quadro(`<h2>${T().venceu(o)}</h2>${p.nov > 1 ? `<div class="ganhos"><span><svg><use href="#i-moeda"/></svg>+${n.ouro}</span></div>` : ''}<div class="novo">${FIG[p.nov]}<b>${x[0]}</b></div><p>${x[1]}</p><button class="grande" id="q-segue" type="button">${T().vamos}</button>`);
+    const abriu = performance.now(); $('#q-segue').onclick = () => { if (performance.now() - abriu > 500) proxima(); };
+  }
+  function historia() {
+    const x = T().historia; quadro(`<h2>${x[0]}</h2><div class="cena"><img src="img/caramelo.png" alt=""><canvas id="q-cena" width="420" height="200"></canvas></div><p>${x[1]}</p><p><b>${x[2]}</b></p><button class="grande" id="q-segue" type="button">${x[3]}</button>`);
+    Arte.fila($('#q-cena')); $('#q-segue').onclick = () => { fecha(); comeca(); };
   }
   function perdeu() {
     if (!g || g.acabou || g.fim !== 'perdeu') return; const p = P(), falta = g.lista.length - g.nasceu + g.bichos.length, pior = Object.keys(passou).sort((a, b) => passou[b] - passou[a])[0] || 'papel'; Som.toca('perde');
-    const vale = p.chance; let h = `<h2>${p.extra && !vale ? T().fimExtra : T().perdeu}</h2><p>${T().perto(falta)} ${T().dica[pior]}</p>`; const extra = p.extra;
+    const vale = p.chance && fase() >= 3; let h = `<h2>${p.extra && !vale ? T().fimExtra : T().perdeu}</h2><p>${T().perto(falta)} ${T().dica[pior]}</p>`; const extra = p.extra;
     if (vale) h += `<button class="grande" id="q-chance" type="button">${T().chance}</button><p>${T().chanceD}</p>`;
     h += extra ? `<p>${T().chegou(p.onda, Math.max(S.melhor, p.onda - 1))}</p><button class="${vale ? 'outro' : 'grande'}" id="q-novo" type="button">${T().novo}</button>` : `<button class="outro" id="q-denovo" type="button">${T().denovo}</button><p>${T().mantem}</p>`;
     quadro(h);
     if (vale) $('#q-chance').onclick = () => { fecha(); R.segundaChance(g); Arte.treme(0.5); Arte.anel('#ffc531'); Som.toca('bomba'); ultimo = 0; };
-    if (extra) $('#q-novo').onclick = nova; else $('#q-denovo').onclick = () => { fecha(); encerra(); p.loja = R.sorteiaLoja(p); p.trocas = 0; guarda(); ajusta(); tudo(); };
+    if (extra) $('#q-novo').onclick = nova; else $('#q-denovo').onclick = () => { fecha(); encerra(); p.loja = R.sorteiaLoja(p); p.trocas = 0; guarda(); ajusta(); tudo(); if (fase() < 1) comeca(); };
     g.acabouTela = true;
   }
-  function nova() { fecha(); encerra(); S.p = R.novaPartida(S.treinos); guarda(); ajusta(); tudo(); }
+  function nova() { fecha(); encerra(); S.p = R.novaPartida(S.treinos, fase() < 1); guarda(); ajusta(); tudo(); }
 
   /* ---------- quadros ---------- */
   function quadro(h) { $('#quadro').innerHTML = h; $('#capa').hidden = false; $('#capa').scrollTop = 0; $('#mao').hidden = true; }
@@ -199,7 +231,7 @@
     let certo = false; $('#q-novo').onclick = (e) => { if (!certo) { certo = true; e.target.textContent = T().novoCert; e.target.style.background = '#8f1024'; return; } nova(); };
   }
   // durante a onda guarda só as opções; a partida salva é a de antes da onda começar
-  function salvaOp() { if (!g) { guarda(); return; } try { const d = JSON.parse(localStorage.getItem(CH) || '{}'); for (const k of ['som', 'musica', 'lang', 'vel', 'vistos']) d[k] = S[k]; localStorage.setItem(CH, JSON.stringify(d)); } catch (e) { /* nada */ } }
+  function salvaOp() { if (!g) { guarda(); return; } try { const d = JSON.parse(localStorage.getItem(CH) || '{}'); for (const k of ['som', 'musica', 'lang', 'vel', 'vistos', 'tocou', 'bombou', 'fase']) d[k] = S[k]; localStorage.setItem(CH, JSON.stringify(d)); } catch (e) { /* nada */ } }
   function treino() {
     if (!livre() && !$('.treino')) return; if (g) pausado = true;
     quadro(`<h2>${T().treino}</h2><div class="ganhos"><span><svg><use href="#i-gema"/></svg>${S.gemas}</span></div>` + Object.keys(R.TREINOS).map((k) => { const n = S.treinos[k], v = R.TREINOS[k][n]; return `<div class="treino"><b>${T().tr[k][0]}</b><div>${T().tr[k][1]}<div class="pts">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div><button type="button" data-k="${k}" ${v === undefined || S.gemas < v || g ? 'disabled' : ''}>${v === undefined ? T().cheio : v + '<svg><use href="#i-gema"/></svg>'}</button></div>`; }).join('') + `<p>${T().treinoP}</p><button class="grande" id="q-vai" type="button">${T().fechar}</button>`);
@@ -215,19 +247,19 @@
     if (medir) { medir = false; ajusta(); }
     if (g) {
       if (!pausado && !g.fim) { sobra += dt * S.vel; let n = 0; while (sobra >= 1 / 60 && n++ < 14) { R.passo(g, 1 / 60); sobra -= 1 / 60; } if (n >= 14) sobra = 0; }
-      if (faixaT > 0 && !pausado && (faixaT -= dt) <= 0) $('#faixa').hidden = true; hud(); Arte.luta(g, pausado ? 0 : dt, pausado ? 0 : t);
+      if (faixaT > 0 && !pausado && (faixaT -= dt) <= 0) $('#faixa').hidden = true; if (S.fase === 3 && !S.bombou && g.tempo > 6 && !g.dica) { g.dica = true; info(); } hud(); Arte.luta(g, pausado ? 0 : dt, pausado ? 0 : t);
     } else Arte.espera(lista(), dt, t);
     mao(t);
   }
   let lc = [0, null]; const lista = () => { if (lc[0] !== P().onda) lc = [P().onda, R.listaDaOnda(P().onda)]; return lc[1]; };
 
   /* ---------- começo ---------- */
-  abre(); document.documentElement.lang = S.lang === 'pt' ? 'pt-BR' : 'en'; Som.opcoes(S.som, S.musica); Arte.liga($('#tela')); dedos(); tutorAnda(); ajusta(); tudo(); if (P().premios) telaPremio();
-  $('#b-comeca').onclick = comeca; $('#b-pausa').onclick = pausa; $('#b-treino').onclick = treino; $('#b-vel').onclick = () => { S.vel = S.vel === 1 ? 2 : 1; salvaOp(); cabeca(); };
-  $('#b-troca').onclick = () => { const p = P(), v = R.precoTroca(p); if (p.moedas < v) { Som.toca('nao'); aviso(T().semMoedas); return; } p.moedas -= v; p.trocas++; p.loja = R.sorteiaLoja(p); Som.toca('pega'); mudou(); };
-  $('#b-info').onclick = () => { if (tutor() >= 0) { S.tut = 9; if (!g) guarda(); tudo(); } else vende(sel); };
-  document.querySelectorAll('#poderes button').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!g || pausado || g.fim) return; const k = b.dataset.p; if (!R.usaPoder(g, k)) { aviso(T().soLuta); return; } Som.toca(k); if (k === 'bomba') { Arte.treme(0.6); Arte.fagulha(180, 100, '#ff8a3d', 50, 2.2); } if (k === 'barreira') Arte.anel('#6fe59b'); poderes(); }));
-  $('#tela').addEventListener('pointerdown', (e) => { if (!g || pausado || g.fim) return; const r = $('#tela').getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top; if (g.apito > 0) return; Arte.toque(X, Y); Som.toca('apito'); R.apita(g, ...Arte.mundo(X, Y)); if (S.tut === 4 && g.tempo > 3) { S.tut = 5; info(); } });
+  abre(); document.documentElement.lang = S.lang === 'pt' ? 'pt-BR' : 'en'; Som.opcoes(S.som, S.musica); Arte.liga($('#tela')); dedos(); ajusta(); tudo(); if (P().premios) telaPremio(); else if (fase() < 1) historia();
+  aperta($('#b-comeca'), comeca); $('#b-pausa').onclick = pausa; $('#b-treino').onclick = treino; $('#b-vel').onclick = () => { S.vel = S.vel === 1 ? 2 : 1; salvaOp(); cabeca(); };
+  aperta($('#b-troca'), () => { const p = P(), v = R.precoTroca(p); if (p.moedas < v) { Som.toca('nao'); aviso(T().semMoedas); return; } p.moedas -= v; p.trocas++; p.loja = R.sorteiaLoja(p); Som.toca('pega'); mudou(); });
+  $('#b-info').onclick = () => { if (tutor() === 'vizinho') { S.viuVizinho = true; guarda(); info(); } else if (tutor()) { S.fase = Math.max(S.fase, 5); if (g) salvaOp(); ajusta(); if (!g) guarda(); tudo(); } else vende(sel); };
+  document.querySelectorAll('#poderes button').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!g || pausado || g.fim) return; const k = b.dataset.p; if (!R.usaPoder(g, k)) { aviso(T().soLuta); return; } Som.toca(k); if (k === 'bomba') { if (!S.bombou) { S.bombou = true; info(); } Arte.treme(0.6); Arte.fagulha(180, 100, '#ff8a3d', 50, 2.2); } if (k === 'barreira') Arte.anel('#6fe59b'); poderes(); }));
+  $('#tela').addEventListener('pointerdown', (e) => { if (!g || pausado || g.fim) return; const r = $('#tela').getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top; if (g.apito > 0) return; Arte.toque(X, Y); Som.toca('apito'); R.apita(g, ...Arte.mundo(X, Y)); if (!S.tocou && ++toques > 5) { S.tocou = true; info(); } });
   for (const k of ['pointerdown', 'pointerup', 'touchend', 'click']) window.addEventListener(k, Som.acorda, { passive: true });
   // o Safari ignora o "sem zoom" da página: segura a pinça e o duplo toque aqui
   for (const k of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu']) document.addEventListener(k, (e) => e.preventDefault(), { passive: false });

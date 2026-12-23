@@ -20,7 +20,7 @@
     sino: { vida: 0.6, r: 12, v: 34, bate: 8, ouro: 2 },
     pasta: { vida: 2.6, r: 18, v: 15, bate: 24, ouro: 4 },
     envelope: { vida: 1.3, r: 15, v: 20, bate: 14, ouro: 3 },
-    carimbo: { vida: 11, r: 32, v: 11, bate: 40, ouro: 25, chefe: true },
+    carimbo: { vida: 8, r: 32, v: 11, bate: 40, ouro: 25, chefe: true },
     dragao: { vida: 15, r: 36, v: 10, bate: 45, ouro: 50, chefe: true }
   };
   const PODERES = { bomba: 18, gelo: 14, barreira: 20 };
@@ -31,14 +31,15 @@
   const sorteia = (a) => a[inteiro(a.length)];
   const item = (f, n) => ({ f, n: n || 1 });
 
-  function novaPartida(treinos) {
+  // aprende: primeira partida da vida, só com um café; o resto chega uma novidade por onda
+  function novaPartida(treinos, aprende) {
     const t = treinos || {};
     const p = {
       onda: 1, moedas: 60 + 12 * (t.moedas || 0), extra: false, chance: true, reforco: 0,
       aberto: Array.from({ length: 25 }, (_, i) => ABERTOS.includes(i)),
       grade: new Array(25).fill(null), loja: [], trocas: 0, carga: { bomba: 0, gelo: 0, barreira: 0 }, premios: null
     };
-    p.grade[6] = item('cafe'); p.grade[8] = item('cafe'); p.grade[17] = item('chinelo');
+    p.grade[6] = item('cafe'); if (!aprende) { p.grade[8] = item('cafe'); p.grade[17] = item('chinelo'); }
     p.loja = sorteiaLoja(p);
     return p;
   }
@@ -112,11 +113,11 @@
   const vidaBase = (o) => V.ini * Math.pow(V.sobe, Math.min(o, ULTIMA) - 1) * Math.pow(V.extra, Math.max(0, o - ULTIMA));
   // A lista é sempre a mesma para cada onda: dá para mostrar antes e se preparar.
   function listaDaOnda(o) {
-    const l = [], n = Math.min(34, 8 + 2 * o);
+    const l = [], n = o === 1 ? 7 : Math.min(34, 8 + 2 * o);
     for (let i = 0; i < n; i++) {
-      if (o >= 5 && i % 5 === 4) l.push('envelope');
-      else if (o >= 3 && i % 4 === 3) l.push('pasta');
-      else if (o >= 2 && i % 3 === 1) l.push('sino');
+      if (o >= 6 && i % 5 === 4) l.push('envelope');
+      else if (o >= 4 && i % 4 === 3) l.push('pasta');
+      else if (o >= 3 && i % 3 === 1) l.push('sino');
       else l.push('papel');
     }
     if (o % 10 === 0) l.splice(Math.floor(n * 0.5), 0, 'dragao');
@@ -202,9 +203,9 @@
       if (x.f === 'escudo') {
         const perto = g.bichos.filter((b) => b.vivo && b.y > LINHA * 0.42);
         if (!perto.length) { g.esperas[i] = 0.05; continue; }
-        g.avisa('onda', {}); perto.forEach((b) => fere(g, b, dano, { crit, empurra: 10 + 2 * x.n, f: x.f }));
-      } else if (x.f === 'cristal') { g.avisa('raio', { x: a.x, y: a.y, crit }); fere(g, a, dano, { crit, f: x.f }); }
-      else { g.tiros.push({ f: x.f, x: LARG / 2 + (i % 5 - 2) * 9, y: LINHA + 14, alvo: a, dano, crit, pulos: x.f === 'chinelo' ? 1 + x.n : 0, v: x.f === 'cafe' ? 330 : 270, vivo: true }); g.avisa('tiro', x.f); }
+        g.avisa('onda', {}, i); perto.forEach((b) => fere(g, b, dano, { crit, empurra: 10 + 2 * x.n, f: x.f }));
+      } else if (x.f === 'cristal') { g.avisa('raio', { x: a.x, y: a.y, crit }, i); fere(g, a, dano, { crit, f: x.f }); }
+      else { g.tiros.push({ f: x.f, x: LARG / 2 + (i % 5 - 2) * 9, y: LINHA + 14, alvo: a, dano, crit, pulos: x.f === 'chinelo' ? 1 + x.n : 0, v: x.f === 'cafe' ? 330 : 270, vivo: true }); g.avisa('tiro', x.f, i); }
       g.esperas[i] = d.espera;
     }
   }

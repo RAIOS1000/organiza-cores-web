@@ -109,5 +109,7 @@ const Arte = (() => {
     tipos.forEach((k, i) => { const X = ini + vao * (i + 0.5), Y = h * 0.43, q = R.BICHOS[k].chefe ? r * 1.15 : r; x.fillStyle = 'rgba(20,12,40,.32)'; x.beginPath(); x.ellipse(X, Y + q * 1.1, q, q * 0.28, 0, 0, 7); x.fill(); x.save(); x.translate(X, Y); if (k === 'dragao') x.translate(0, q * 0.25); BICHO[k](x, k === 'dragao' ? q * 0.72 : q, tempo + i); x.restore(); texto('x' + lista.filter((z) => z === k).length, X, Math.min(h - 12, Y + q * 1.1 + 17), 17, '#fff'); });
     efeitos(dt);
   }
-  return { liga, mede, luta, espera, mundo, fagulha, numero, raio, anel, toque, treme: (v) => { treme = Math.max(treme, v); }, ataca: () => { ataque = 1; }, limpa: () => { fx.length = 0; }, src: (f) => 'img/' + SPR[f] + '.png' };
+  // fila de papéis da tela de abertura
+  function fila(el) { const c = el.getContext('2d'); [[60, 82, 34], [165, 96, 42], [300, 104, 56]].reverse().forEach(([X, Y, r], i) => { c.save(); c.translate(360 - X + 0, Y); BICHO.papel(c, r, i * 1.3 + 0.4); c.restore(); }); }
+  return { fila, liga, mede, luta, espera, mundo, fagulha, numero, raio, anel, toque, treme: (v) => { treme = Math.max(treme, v); }, ataca: () => { ataque = 1; }, limpa: () => { fx.length = 0; }, src: (f) => 'img/' + SPR[f] + '.png' };
 })();

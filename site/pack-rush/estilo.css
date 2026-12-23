@@ -27,7 +27,7 @@ header{display:flex;align-items:center;gap:7px;height:42px;flex:none}
 #faixa{position:absolute;left:0;right:0;top:34%;padding:9px 12px;text-align:center;background:#120e26e0;font:400 21px/1.150 Bungee,Gabarito,sans-serif;color:var(--sol);pointer-events:none;animation:entra .25s}
 #faixa small{display:block;font:600 15px/1.300 Gabarito,sans-serif;color:var(--texto)}
 @keyframes entra{from{transform:scaleY(0)}}
-#poderes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;height:54px;flex:none}
+#poderes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;height:54px;flex:none}
 #poderes button{position:relative;overflow:hidden;border-radius:14px;background:var(--roxo);display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:800;color:var(--fraco)}
 #poderes button>*{position:relative}
 #poderes i{position:absolute!important;inset:0;background:var(--cor);opacity:.32;transform-origin:0 50%;transition:transform .2s}
@@ -111,6 +111,17 @@ header{display:flex;align-items:center;gap:7px;height:42px;flex:none}
 .como img,.como svg{width:42px;height:42px;object-fit:contain}
 body.luta #loja,body.luta #acoes,body.luta #info{display:none}
 body.luta #info.tutor{display:flex}
+.some{display:none}
+.tres #grade{grid-template-columns:repeat(3,var(--l))}
+#acoes.um{grid-template-columns:1fr}
+#t-balcao{position:absolute;left:10px;top:0;height:100%;display:flex;align-items:center;font-size:14px;font-weight:800;text-shadow:0 1px 2px #000;z-index:1}
+.oferta small{font-size:13px;color:var(--fraco)}
+.oferta{position:relative}
+.oferta i{position:absolute;left:5px;top:5px;min-width:19px;height:19px;border-radius:7px;background:var(--nv);color:#1b1633;font:900 14px/19px Gabarito;text-align:center}
+.novo{display:grid;justify-items:center;gap:8px;font-size:20px;font-weight:800;padding:14px;border-radius:18px;background:var(--roxo2);text-align:center}
+.novo img,.novo svg{width:88px;height:88px;object-fit:contain;animation:pulo .4s}
+.cena{display:flex;align-items:flex-end;justify-content:space-between;background:#a8434f;border-radius:16px;padding:8px 8px 0;overflow:hidden}
+.cena img{width:40%}.cena canvas{width:58%;align-self:center}
 @media(max-height:600px){#info{height:42px;font-size:14px}#loja{height:66px}.oferta img{width:32px;height:32px}#acoes{height:48px}header{height:38px}#app{gap:5px}#poderes{height:48px}}
 @media(min-width:760px){#app{max-height:920px;margin-block:auto}body{display:grid}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
