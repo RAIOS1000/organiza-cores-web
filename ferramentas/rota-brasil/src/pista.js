@@ -60,7 +60,7 @@ export class Pista {
   vizinhos(x, z) { return this.grade.get(Math.floor(x / 12) * 1000 + Math.floor(z / 12)) || []; }
 }
 
-export const FIS = { vmax: 35, freio: 34, re: 9, giro: 1.62, giroDerrapa: 2.02, aderencia: 9, aderenciaDerrapa: 3.1, turboV: 1.38, raio: 1.6 };
+export const FIS = { vmax: 35, freio: 34, re: 9, giro: 1.62, giroDerrapa: 2.02, aderencia: 15, aderenciaDerrapa: 4.6, turboV: 1.38, raio: 1.6 };
 
 export class Carro {
   constructor(o = {}) {
@@ -89,10 +89,10 @@ export class Carro {
       if (vf > vmax) vf = Math.max(vmax, vf - (piso === 'grama' ? 26 : 15) * dt);
     }
     // direção e derrapagem
-    this.dir += lim((c.vira || 0) - this.dir, -dt * 7.5, dt * 7.5);
+    { const alvo = c.vira || 0, vai = Math.abs(alvo) > Math.abs(this.dir) && alvo * this.dir >= 0; this.dir += lim(alvo - this.dir, -dt * (vai ? 4.6 : 9), dt * (vai ? 4.6 : 9)); } // entra macio na curva, volta rápido ao centro
     const vira = c.vira || 0, forteV = Math.abs(vira) > .75, rap = vf > F.vmax * .5;
     this.tVira = forteV && rap ? this.tVira + dt : 0;
-    if (!this.derrapa && !ar && rap && (this.tVira > .3 || (forteV && c.freio)) && piso !== 'grama') { this.derrapa = Math.sign(vira); this.tDerrapa = 0; this.nivel = 0; this.tSolta = 0; ev && ev('derrapa', this); }
+    if (!this.derrapa && !ar && rap && (this.tVira > .5 || (forteV && c.freio)) && piso !== 'grama') { this.derrapa = Math.sign(vira); this.tDerrapa = 0; this.nivel = 0; this.tSolta = 0; ev && ev('derrapa', this); }
     if (this.derrapa) {
       this.tDerrapa += dt; const g = (.15 + .15 * this.tDerrapa) * st.t; this.turbo = Math.min(1, this.turbo + g * dt);
       const nv = this.tDerrapa > 2 ? 3 : this.tDerrapa > 1.2 ? 2 : this.tDerrapa > .6 ? 1 : 0; if (nv > this.nivel) { this.nivel = nv; ev && ev('nivel', this); }
@@ -109,7 +109,9 @@ export class Carro {
       const alvo = lim(Math.max(.72, k * vf * 1.12) + torto * 1.3 + (c.freio ? .7 : 0), .45, F.giroDerrapa) * st.g;
       w = mist(w, this.derrapa * alvo * (this.tSolta > 0 ? .4 : 1), Math.min(1, this.tDerrapa * 6));
     }
-    this.h += w * dt; this.desvio = mist(this.desvio, this.derrapa * .34, 1 - Math.exp(-dt * 7));
+    // controle de estabilidade: solto o volante, o carro se alinha sozinho com a pista
+    if (!vira && !this.derrapa && !ar && piso === 'pista' && vf > 8) { const d = difAng(p.em(q.s + 4).h, this.h); if (Math.abs(d) < .5) w += lim(d * 2.6, -.7, .7); }
+    this.h += w * dt; this.desvio = mist(this.desvio, this.derrapa * .2, 1 - Math.exp(-dt * 7));
     // aderência: a velocidade vai virando para a frente do carro
     const vel0 = Math.hypot(vf, vl), ad = ar ? 0 : (this.derrapa ? F.aderenciaDerrapa : F.aderencia) * (piso === 'terra' || piso === 'grama' ? .7 : 1);
     this.vx = fx * vf + rx * vl; this.vz = fz * vf + rz * vl; fx = Math.sin(this.h); fz = -Math.cos(this.h); rx = -fz; rz = fx;
@@ -136,7 +138,7 @@ export class Carro {
     this.x += nx * prof; this.z += nz * prof; const v = this.vx * nx + this.vz * nz;
     if (v < 0) { const forca = -v; this.vx -= nx * v * 1.35; this.vz -= nz * v * 1.35; const tg = 1 - lim(forca / 90, 0, .35); this.vx *= tg; this.vz *= tg; if (forca > 7 && !this.batida) { this.batida = .5; ev && ev('bate', this, forca); } 
       // gira de leve para sair da parede
-      const tx = -nz, tz = nx, sg = Math.sign(Math.sin(this.h) * tx - Math.cos(this.h) * tz) || 1, alvo = Math.atan2(tx * sg + nx * .35, -(tz * sg + nz * .35)); this.h += lim(difAng(alvo, this.h), -.09, .09); if (forca > 9) this.derrapa = 0; }
+      const tx = -nz, tz = nx, sg = Math.sign(Math.sin(this.h) * tx - Math.cos(this.h) * tz) || 1, alvo = Math.atan2(tx * sg + nx * .35, -(tz * sg + nz * .35)); this.h += lim(difAng(alvo, this.h), -.05, .05); if (forca > 9) this.derrapa = 0; }
   }
 }
 
@@ -145,7 +147,7 @@ export function entreCarros(cs, ev) {
     const a = cs[i], b = cs[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || .01, m = FIS.raio * 2;
     if (d < m && Math.abs(a.y - b.y) < 1.5) {
       const nx = dx / d, nz = dz / d, p = (m - d) / 2; a.x -= nx * p; a.z -= nz * p; b.x += nx * p; b.z += nz * p;
-      const v = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz; if (v < 0) { const j2 = -v * .62; a.vx -= nx * j2; a.vz -= nz * j2; b.vx += nx * j2; b.vz += nz * j2; if (-v > 5 && (a.eu || b.eu)) ev && ev('esbarra', a, -v); }
+      const v = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz; if (v < 0) { const j2 = -v * .5; a.vx -= nx * j2; a.vz -= nz * j2; b.vx += nx * j2; b.vz += nz * j2; if (-v > 5 && (a.eu || b.eu)) ev && ev('esbarra', a, -v); }
     }
   }
 }

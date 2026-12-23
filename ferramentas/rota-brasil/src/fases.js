@@ -5,7 +5,7 @@
 export const REGIOES = {
   centroOeste: {
     nome: 'Centro-Oeste', musica: 'viola',
-    cores: { ceu: 0xdcebf0, ceuAlto: 0x2f8fdc, chao: 0xcdb765, chao2: 0x9db154, mato: 0x86b545, terra: 0xb4532f, calcada: 0xe9d6b0, asfalto: 0x5b5660, zebraA: 0xfff4dc, zebraB: 0xd2452e, sol: 0xfff0cf, sombra: 0xb8a58a },
+    cores: { ceu: 0xdcebf0, ceuAlto: 0x2f8fdc, chao: 0xcdb765, chao2: 0x9db154, mato: 0x86b545, terra: 0xb4532f, calcada: 0xe9d6b0, asfalto: 0x4b4c52, zebraA: 0xfff4dc, zebraB: 0xd2452e, sol: 0xfff0cf, sombra: 0xb8a58a },
   },
 };
 
@@ -41,7 +41,7 @@ export const FASES = [
       { tipo: 'estacao', x: 66, z: -174, rot: 180 },
       { tipo: 'trampolim', x: -122, z: 50 },
     ],
-    portico: { s: 0 },
+    portico: { s: 0 }, paineis: ['ROTA BRASIL', 'GOIÂNIA', 'CERRADO', 'TERRA DO PEQUI'],
     predios: { semente: 7, n: 120, cores: [0xf3dfb6, 0xe8b98f, 0xb9d6c2, 0xf0c9b4, 0xd9cbe0, 0xf6e7c8, 0xc8d9e6] },
     ruaArborizada: { passo: 15, especies: ['ipe', 'mangueira', 'ipeRosa', 'mangueira'] },
     bosques: [

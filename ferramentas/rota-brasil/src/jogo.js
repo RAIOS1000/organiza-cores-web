@@ -12,7 +12,7 @@ const RIVAIS = [ // pilotos inventados
   { nome: 'Tião', carro: 'boiadeira', cor: 0x2e9e5b, v: 1.012, lado: .1, atalho: .25 }, { nome: 'Maíra', carro: 'faisca', cor: 0x7d4fc4, v: 1.0, lado: -.35, atalho: .5 },
   { nome: 'Juba', carro: 'poeira', cor: 0xf28a1e, v: .984, lado: .45, atalho: .35 }, { nome: 'Nina', carro: 'vento', cor: 0x25b3c0, v: .966, lado: -.1, atalho: .2 }, { nome: 'Beto', carro: 'cerradinho', cor: 0x9a6a45, v: .945, lado: .3, atalho: .1 },
 ];
-const NIVEL = { facil: { r: .87, atras: .1, frente: .03, linha: 1 }, normal: { r: 1, atras: .09, frente: .05, linha: 0 }, dificil: { r: 1.075, atras: .05, frente: .06, linha: 0 } };
+const NIVEL = { facil: { r: .9, atras: .1, frente: .03, linha: 1 }, normal: { r: 1.055, atras: .09, frente: .05, linha: 0 }, dificil: { r: 1.12, atras: .05, frente: .06, linha: 0 } };
 const FAISCA = [0xffffff, 0xffd23f, 0xff7a1a, 0xff4fa0];
 
 export class Jogo {
@@ -22,8 +22,9 @@ export class Jogo {
     this.escala = this.escalaMax(); this.modo = 'nada'; this.tecla = {}; this.toque = { e: 0, d: 0, turbo: 0, freio: 0 }; this.ac = 0; this.t = 0; this.camA = 0; this.trem = 0; this.pausado = false; this.lentos = 0; this.ev = (n, c, v) => this.evento(n, c, v);
     addEventListener('resize', () => this.tamanho()); this.tamanho();
   }
-  escalaMax() { return Math.min(devicePixelRatio || 1, SV.op.leve ? 1.1 : 2); }
-  qualidade() { this.escala = this.escalaMax(); this.lentos = 0; this.extras(!SV.op.leve); this.tamanho(); }
+  escalaMax() { return Math.min(devicePixelRatio || 1, SV.op.leve ? 1.5 : 2.25); }
+  piso() { const d = devicePixelRatio || 1; return Math.min(d, d >= 2 ? 1.5 : .8); } // nunca fica borrado
+  qualidade() { this.escala = this.escalaMax(); this.lentos = 0; this.fixa = false; this.prova = null; this.extras(!SV.op.leve); this.tamanho(); }
   extras(v) { this.temExtras = v; this.mundo?.cena.traverse((o) => { if (o.userData.extra) o.visible = v; if (o.userData.troca) o.material = o.userData.troca[v ? 0 : 1]; }); }
   tamanho() { const w = innerWidth, h = innerHeight; this.r3.setPixelRatio(this.escala); this.r3.setSize(w, h, false); if (this.mPt) this.mPt.material.uniforms.alt.value = h * this.escala / 2; this.cam.aspect = w / h; this.pe = w < h; this.cam.updateProjectionMatrix(); }
   carrega(fase) {
@@ -37,7 +38,7 @@ export class Jogo {
   }
   corEu() { return (PINTURAS.find((q) => q.id === SV.cor) || PINTURAS[0]); }
   novo(o, id, cor, cap) { const c = new Carro(o), q = typeof cor === 'object' ? cor : { cor }; c.st = (CARROS.find((k) => k.id === id) || CARROS[0]).st; c.m = fazCarro(id, q.cor, cap, q.brilho); c.cor = q.cor; this.cena.add(c.m); return c; }
-  trocaCarro() { const c = this.eu, q = this.corEu(); this.cena.remove(c.m); c.m.traverse((o) => o.geometry?.dispose()); c.m = fazCarro(SV.carro, q.cor, 0xffffff, q.brilho); c.cor = q.cor; c.st = CARROS.find((k) => k.id === SV.carro).st; this.cena.add(c.m); }
+  trocaCarro() { const c = this.eu, q = this.corEu(); this.cena.remove(c.m); c.m = fazCarro(SV.carro, q.cor, 0xffffff, q.brilho); c.cor = q.cor; c.st = CARROS.find((k) => k.id === SV.carro).st; this.cena.add(c.m); }
 
   objetos() {
     const f = this.fase, p = this.pista, L = p.L, W = p.meia, mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38, envMapIntensity: .9 }), som2 = (im) => { const q = new THREE.InstancedMesh(im.geometry, matSombra(), im.count); q.instanceMatrix = im.instanceMatrix; q.frustumCulled = false; q.renderOrder = 2; im.sombra = q; this.cena.add(q); }; this.som2 = som2; this.itens = []; this.caixas = []; this.moveis = p.moveis = [];
@@ -99,7 +100,7 @@ export class Jogo {
       const antes = c.prog; c.passo(cmd, p, dt, this.ev); c.bate(p, this.ev);
       for (const o of this.moveis) { const dx = c.x - o.x, dz = c.z - o.z, d = Math.hypot(dx, dz); if (d < o.r + 1.5) c.empurra(dx / d, dz / d, o.r + 1.5 - d, this.ev); }
       for (const f of this.faixas) if (c.impulso < .5 && Math.hypot(c.x - f.x, c.z - f.z) < 3.6) { c.impulso = .95; if (c.eu && !menu) { som.fx.turbo(); this.trem = .25; } }
-      for (const f of this.fase.lombadas) if (c.y === 0) { const d = c.prog - antes; const a = ((c.s - f.s * p.L) % p.L + p.L) % p.L; if (a < Math.max(.9, d * 1.5) && c.vel > 16 && !(c.pulou > this.t) && Math.abs(c.lado) < p.meia) { c.vy = 3.5 + c.vel * .09; c.y = .02; c.pulou = this.t + .8; } }
+      for (const f of this.fase.lombadas) if (c.y === 0) { const d = c.prog - antes; const a = ((c.s - f.s * p.L) % p.L + p.L) % p.L; if (a < Math.max(.9, d * 1.5) && c.vel > 16 && !(c.pulou > this.t) && Math.abs(c.lado) < p.meia) { c.vy = 1.5 + c.vel * .035; c.y = .02; c.pulou = this.t + .8; } }
       if (this.modo !== 'menu') { const v = Math.floor(c.prog / p.L), v0 = Math.floor(antes / p.L); if (v > v0 && v > (c.voltas.length) && !c.fim) { c.voltas.push(this.t); if (v >= this.fase.voltas) this.chegou(c); else if (c.eu) { this.ui.volta(v + 1, this.fase.voltas); som.fx.torcida(1.6); if (v + 1 === this.fase.voltas) som.ritmo(1.1); } } }
     }
     entreCarros(cs, this.ev); if (menu) { this.anima(dt); return; }
@@ -138,15 +139,15 @@ export class Jogo {
   anima(dt) {
     for (const c of this.carros) {
       const m = c.m, u = m.userData; m.position.set(c.x, c.y + .13, c.z); m.rotation.y = -(c.h + c.desvio); u.so.position.y = .08 - c.y; u.so.scale.setScalar(1 - Math.min(.35, c.y * .1));
-      u.corpo.rotation.z = mist(u.corpo.rotation.z, c.dir * .07 * lim(c.vel / 20, 0, 1) + c.derrapa * .07, .15); u.corpo.rotation.x = mist(u.corpo.rotation.x, (c.usaTurbo || c.impulso > 0 ? .06 : 0) + lim(c.vy * .02, -.12, .16), .15); u.corpo.position.y = Math.abs(Math.sin(this.t * 24)) * .025 * lim(c.vel / 14, .3, 1) + (c.piso === 'grama' ? Math.abs(Math.sin(this.t * 31)) * .1 * lim(c.vel / 14, 0, 1) : 0);
-      for (const r of u.rodas) { r.w.rotation.x -= c.vel * dt / u.rr; if (r.frente) r.p.rotation.y = -c.dir * .42 + c.desvio * .8; }
+      u.corpo.rotation.z = mist(u.corpo.rotation.z, c.dir * .028 * lim(c.vel / 20, 0, 1) + c.derrapa * .02, .15); u.corpo.rotation.x = mist(u.corpo.rotation.x, (c.usaTurbo || c.impulso > 0 ? .018 : 0) + lim(c.vy * .02, -.05, .06), .15); u.corpo.position.y = (c.piso === 'grama' ? Math.abs(Math.sin(this.t * 31)) * .05 * lim(c.vel / 14, 0, 1) : 0);
+      for (const r of u.rodas) { r.w.rotation.x -= c.vel * dt / u.rr; if (r.frente) r.p.rotation.y = -c.dir * .3 + c.desvio * .8; } const fr = c.eu ? this.cmd?.freio && this.modo === 'corrida' : c.vel < (c.velA ?? 0) - .15; c.velA = c.vel; u.luz.emissiveIntensity = mist(u.luz.emissiveIntensity, fr ? 2.6 : .9, .3);
       const fx = Math.sin(c.h + c.desvio), fz = -Math.cos(c.h + c.desvio), bx = c.x - fx * 1.9, bz = c.z - fz * 1.9;
       if (c.derrapa && c.y < .1) { this.risca(c); if (Math.random() < (c.eu ? .75 : .3)) for (const s of [-1, 1]) this.solta(bx - fz * s, .4, bz + fx * s, (Math.random() - .5) * 3, 1.2, (Math.random() - .5) * 3, .34, .5, 0xf3ead9, 0, 1.6); if (c.eu && c.nivel && Math.random() < .9) for (const s of [-1, 1]) this.solta(bx - fz * s * 1.05, .3, bz + fx * s * 1.05, -fx * 4 + (Math.random() - .5) * 7, 3 + Math.random() * 3, -fz * 4 + (Math.random() - .5) * 7, .26, .32, FAISCA[c.nivel], 14); } else c.ult = null;
       if (c.usaTurbo || c.impulso > 0) for (const s of [-1, 1]) for (const w of [0, .33, .66]) this.solta(bx - fz * s * .42 - c.vx * w / 60, .5, bz + fx * s * .42 - c.vz * w / 60, c.vx * .72 - fx * 4, .4, c.vz * .72 - fz * 4, .46, .16 + Math.random() * .08, w ? 0xff7a1a : 0xffb52e, 0, -.8);
       if ((c.piso === 'terra' || c.piso === 'grama') && c.vel > 9 && Math.random() < .5) this.solta(bx, .4, bz, (Math.random() - .5) * 3, 1.6, (Math.random() - .5) * 3, .42, .6, c.piso === 'terra' ? 0xc9683f : 0xd8bd6a, 0, 1.8);
     }
     const mt = MAT, q = QUA, e = EUL, v = VET, k = ESC3; this.gir = (this.gir || 0) + dt;
-    let ni = 0; this.itens.forEach((o, i) => { if (!o.on || (o.x - this.eu.x) ** 2 + (o.z - this.eu.z) ** 2 > 16000) return; mt.compose(v.set(o.x, 1.2 + Math.sin(this.gir * 3 + i) * .16, o.z), q.setFromEuler(e.set(Math.sin(this.gir * 2 + i * .5) * .28, this.gir * 2, Math.cos(this.gir * 2 + i * .5) * .28)), k.set(1, 1, 1)); this.mItens.setMatrixAt(ni++, mt); }); this.mItens.count = this.mItens.sombra.count = ni; this.mItens.instanceMatrix.needsUpdate = true;
+    let ni = 0; this.itens.forEach((o, i) => { if (!o.on || (o.x - this.eu.x) ** 2 + (o.z - this.eu.z) ** 2 > 16000) return; mt.compose(v.set(o.x, 1.05 + Math.sin(this.gir * 3 + i) * .14, o.z), q.setFromEuler(e.set(Math.sin(this.gir * 2 + i * .5) * .28, this.gir * 2, Math.cos(this.gir * 2 + i * .5) * .28)), k.set(.8, .8, .8)); this.mItens.setMatrixAt(ni++, mt); }); this.mItens.count = this.mItens.sombra.count = ni; this.mItens.instanceMatrix.needsUpdate = true;
     for (const o of this.especiais) { o.m.visible = o.on; o.m.rotation.y = this.gir * 2; } for (const o of this.caixas) { o.m.position.set(o.x, o.y, o.z); if (!o.on) { o.m.rotation.x += dt * 7; o.m.rotation.z += dt * 5; } else o.m.rotation.x = o.m.rotation.z = 0; o.m.visible = o.on || o.y > -2; }
     for (const o of this.moveis) { o.m.position.set(o.x, .13, o.z); o.m.rotation.y = -(o.h || 0); } this.tes.rotation.y = this.gir * 1.5; this.tes.children[0].position.y = Math.sin(this.gir * 2) * .3; this.brilho.material.opacity = .16 + .08 * Math.sin(this.gir * 4);
     const eu = this.eu; let n = 0; const fxC = this.modo === 'menu' ? this.menuAlvo || PONTO0 : eu; // só desenha quem está perto
@@ -159,11 +160,11 @@ export class Jogo {
     const c = this.eu, cam = this.cam; let cx, cy, cz, lx, ly = 0, lz, fov = this.pe ? 58 : 44;
     if (this.modo === 'menu') { const m = this.menuAlvo || { x: -13, z: 10 }, a = this.gir * .07 + .3; cx = m.x + Math.sin(a) * 40; cz = m.z + Math.cos(a) * 40; cy = 20; lx = m.x; lz = m.z; ly = this.pe ? 0 : 4; if (!this.pe) { const o = 13; lx -= Math.cos(a) * o; lz += Math.sin(a) * o; cx -= Math.cos(a) * o; cz += Math.sin(a) * o; } if (this.vitrine) { const v = this.eu; const b = this.gir * .5; cx = v.x + Math.sin(b) * 8.5; cz = v.z + Math.cos(b) * 8.5; cy = 5; lx = v.x; lz = v.z; ly = this.pe ? -1.6 : .2; if (!this.pe) { const o = 2.6; lx -= Math.cos(b) * o; lz += Math.sin(b) * o; cx -= Math.cos(b) * o; cz += Math.sin(b) * o; } } this.camPos = null; }
     else {
-      const alvo = SV.op.gira ? c.h + c.desvio * .25 : 0; this.camA += difAng(alvo, this.camA) * (1 - Math.exp(-dt * (c.derrapa ? 3 : 4.2))); let a = this.camA, rec = this.pe ? 20 : 21, alt = this.pe ? 30 : 24, fr = this.pe ? 6.5 : 6;
+      const alvo = SV.op.gira ? c.h + c.desvio * .25 : 0; this.camA += difAng(alvo, this.camA) * (1 - Math.exp(-dt * (c.derrapa ? 3 : 4.2))); let a = this.camA, rec = this.pe ? 20 : 21, alt = this.pe ? 30 : 24, fr = this.pe ? 6.5 : 6; const baixa = !SV.op.alta; if (baixa) { rec = this.pe ? 11.5 : 9.6; alt = this.pe ? 6.6 : 4.7; fr = this.pe ? 11 : 10; ly = this.pe ? -.4 : .2; fov = this.pe ? 66 : 54; }
       if (c.fim) { a += this.fimT * .35; rec = 14; alt = 9; fr = 0; } else if (this.modo === 'contagem') { const k = lim(1 - this.tc / 2.3, 0, 1), w = k * k * (3 - 2 * k); a += w * 1.5; alt = mist(alt, 9, w); rec = mist(rec, 13, w); fr = mist(fr, 2, w); }
-      const v = lim(c.vel / FIS.vmax, 0, 1.4), fx = Math.sin(a), fz = -Math.cos(a); cx = c.x - fx * rec; cz = c.z - fz * rec; cy = alt; lx = c.x + fx * (fr + v * 2); lz = c.z + fz * (fr + v * 2); this.zoom = mist(this.zoom || 0, (c.usaTurbo || c.impulso > 0 ? 9 : 0) + v * 3, 1 - Math.exp(-dt * 5)); fov += this.zoom;
+      const v = lim(c.vel / FIS.vmax, 0, 1.4), fx = Math.sin(a), fz = -Math.cos(a); cx = c.x - fx * rec; cz = c.z - fz * rec; cy = alt; lx = c.x + fx * (fr + v * 2); lz = c.z + fz * (fr + v * 2); this.zoom = mist(this.zoom || 0, (c.usaTurbo || c.impulso > 0 ? 9 : 0) + v * 3, 1 - Math.exp(-dt * 5)); fov += this.zoom * (baixa ? .8 : 1);
     }
-    this.trem = Math.max(0, this.trem - dt * 1.4); const s = SV.op.tremor ? this.trem * this.trem * 3 : 0; cam.position.set(cx + (Math.random() - .5) * s, cy + (Math.random() - .5) * s, cz + (Math.random() - .5) * s); cam.lookAt(lx, ly, lz); this.mundo.ceu.position.copy(cam.position); if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    this.trem = Math.max(0, this.trem - dt * 1.4); const s = SV.op.tremor ? this.trem * this.trem * 1.2 : 0; cam.position.set(cx + (Math.random() - .5) * s, cy + (Math.random() - .5) * s, cz + (Math.random() - .5) * s); cam.lookAt(lx, ly, lz); this.mundo.ceu.position.copy(cam.position); if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
   }
   quadro(dt) {
     if (this.modo === 'nada') return; const real = dt; dt = Math.min(dt, .1);
@@ -171,7 +172,9 @@ export class Jogo {
       const c = this.eu, corre = this.modo === 'corrida' || this.modo === 'contagem'; som.carro(corre ? c.vel / FIS.vmax : -1, c.usaTurbo || c.impulso > 0, corre && c.derrapa && c.y < .1, corre && (c.piso === 'terra' || c.piso === 'grama')); if (this.modo === 'corrida' || this.modo === 'contagem') this.ui.hud(this); }
     this.r3.render(this.cena, this.cam);
     // se o aparelho não aguenta, baixa a resolução em vez de engasgar
-    if (real < .2 && !this.pausado) { this.media = mist(this.media || .016, real, .04); if (this.media > .0215) this.lentos += real; else this.lentos = Math.max(0, this.lentos - real); if (this.lentos > 1.6 && this.escala > .7) { if (this.temExtras && this.escala <= 1.3) this.extras(false); this.escala = Math.max(.7, this.escala * .8); this.lentos = 0; this.media = .016; this.tamanho(); } }
+    if (real < .2 && !this.pausado && !this.fixa) { this.media = mist(this.media || .016, real, .04); if (this.media > .0215) this.lentos += real; else this.lentos = Math.max(0, this.lentos - real); if (this.lentos > 2.5 && this.escala > this.piso()) { this.prova = { m: this.media, e: this.escala, t: 0 }; this.escala = Math.max(this.piso(), this.escala * .85); this.lentos = 0; this.tamanho(); }
+      // baixou e não adiantou (por exemplo, iPhone no modo pouca energia, preso em 30 quadros): devolve a nitidez e não mexe mais
+      const pr = this.prova; if (pr && (pr.t += real) > 2) { this.prova = null; if (this.media > pr.m * .93) { this.escala = pr.e; this.fixa = true; this.tamanho(); } } }
   }
   mini() { const p = this.pista, c = document.createElement('canvas'), n = 220; c.width = c.height = n; const xs = p.eixo.am.map((a) => a.x), zs = p.eixo.am.map((a) => a.z), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), e = (n - 34) / Math.max(x1 - x0, z1 - z0); this.mt = (x, z) => [n / 2 + (x - (x0 + x1) / 2) * e, n / 2 + (z - (z0 + z1) / 2) * e]; const g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; const tr = (am, w, cor, f) => { g.beginPath(); am.forEach((a, i) => { const q = this.mt(a.x, a.z); i ? g.lineTo(...q) : g.moveTo(...q); }); if (f) g.closePath(); g.lineWidth = w; g.strokeStyle = cor; g.stroke(); }; tr(p.atalhos[0].am, 5, 'rgba(255,248,230,.55)'); tr(p.eixo.am, 15, 'rgba(18,50,74,.75)', 1); tr(p.eixo.am, 8, '#fff8e6', 1); const a = this.mt(p.em(0).x, p.em(0).z); g.fillStyle = '#d2452e'; g.fillRect(a[0] - 8, a[1] - 2.5, 16, 5); this.miniBase = c; }
 }
