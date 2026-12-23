@@ -47,27 +47,73 @@ button{font-family:inherit}
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1s}
 #hud.on{opacity:1}
-.bar{position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top));width:min(44vw,230px)}
-.bar .lbl{font-family:Cinzel;font-size:11px;letter-spacing:.24em;color:#c9a46a;margin-bottom:5px;display:flex;justify-content:space-between}
-.hp{height:12px;border-radius:2px;background:rgba(20,8,6,.8);box-shadow:0 0 0 1px #6a4818,0 0 0 2px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.5);overflow:hidden}
-#hpFill{height:100%;width:100%;background:linear-gradient(180deg,#ff7a6a,#c01828 55%,#7a0a14);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:width .25s}
-.xp{height:5px;margin-top:6px;background:rgba(10,10,20,.8);box-shadow:0 0 0 1px #3a4a6a;overflow:hidden}
-#xpFill{height:100%;width:0;background:linear-gradient(90deg,#4a8aff,#a8d8ff);transition:width .3s}
-.stats{display:flex;gap:14px;margin-top:8px;font-family:Cinzel;font-size:13px;color:#f0dcb0;text-shadow:0 2px 4px #000}
-.stats b{color:var(--gold)}
-.era{position:absolute;right:62px;max-width:44vw;top:calc(10px + env(safe-area-inset-top));text-align:right;font-family:Cinzel;font-size:12px;letter-spacing:.16em;color:var(--acc);text-shadow:0 2px 6px #000}
-.era em{display:block;font-style:normal;letter-spacing:0;font-size:13px;font-weight:600;color:#e8dcc4;white-space:nowrap}
-#mini{position:absolute;right:12px;top:calc(60px + env(safe-area-inset-top));width:88px;height:88px;padding:4px;background:rgba(10,6,3,.72);box-shadow:0 0 0 1px rgba(201,160,80,.6),0 4px 12px rgba(0,0,0,.5);border-radius:4px}
-#btnPause{position:absolute;right:12px;top:calc(8px + env(safe-area-inset-top));width:42px;height:42px;border-radius:50%;pointer-events:auto;border:0;background:rgba(20,12,6,.75);box-shadow:0 0 0 1px #8a6428;display:grid;place-items:center;cursor:pointer}
-#bossbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom));width:min(80vw,420px);text-align:center;display:none}
+.bar{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+#lvl{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:conic-gradient(#8ac4ff calc(var(--xp,0)*1%),#1a2438 0);position:relative;isolation:isolate}
+#lvl:before{content:'';position:absolute;inset:4px;border-radius:50%;background:#101626;z-index:-1}
+.hp{position:relative;width:min(38vw,190px);height:22px;border-radius:11px;background:rgba(20,6,8,.85);box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 0 3px rgba(232,194,122,.55);overflow:hidden}
+#hpFill{height:100%;width:100%;border-radius:11px;background:linear-gradient(180deg,#ff8a78,#d8283a 50%,#8e1022);transition:width .25s}
+#hpTxt{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 2px #000}
+.moedas{position:absolute;right:calc(64px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 8px;border-radius:17px;background:rgba(14,10,14,.72);font-weight:800;font-size:16px;color:#ffe6a8}
+.moedas svg{width:20px;height:20px;color:#ffcf5a}
+#missao{position:absolute;left:calc(12px + env(safe-area-inset-left));right:calc(108px + env(safe-area-inset-right));max-width:330px;top:calc(62px + env(safe-area-inset-top));min-height:76px;display:grid;grid-template-columns:44px 1fr auto;column-gap:10px;align-items:center;padding:9px 12px 10px 10px;border-radius:12px;background:rgba(14,10,16,.84);box-shadow:inset 0 0 0 1.5px rgba(255,216,140,.6),0 6px 18px rgba(0,0,0,.45);pointer-events:auto}
+#missao>div:nth-child(2){grid-column:2/4}
+#missao .mi{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:#2a1806;background:linear-gradient(180deg,#ffe9b0,#e0a848)}
+#missao .mi svg{width:28px;height:28px}
+#missao b{display:block;font-size:17px;line-height:1.15;font-weight:800;color:#fff}
+#missao span{display:block;margin-top:3px;font-size:14px;line-height:1.2;color:#f0dfba}
+#missao .cont{grid-column:3;grid-row:2;margin:6px 0 -2px;font-size:16px;line-height:1;font-weight:800;color:#ffd860;white-space:nowrap}
+#missao .prog{grid-column:1/3;grid-row:2;height:6px;margin-top:8px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+#missao .prog i{display:block;height:100%;width:0;border-radius:3px;background:#ffd05a;transition:width .3s}
+#missao.nova{animation:nova .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes nova{0%{transform:scale(.86);filter:brightness(1.9)}100%{transform:none}}
+#panel .stats,#eraFim .stats{display:flex;gap:16px;font-size:16px;color:#f0dcb0}.frame .stats b{color:#ffd860}
+#mini{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top));width:86px;height:86px;padding:5px;background:rgba(14,10,16,.84);box-shadow:inset 0 0 0 1.5px rgba(255,216,140,.6),0 6px 18px rgba(0,0,0,.45);border-radius:12px;pointer-events:auto}
+#frags{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(154px + env(safe-area-inset-top));width:86px;display:flex;justify-content:center;gap:5px}
+#frags i{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;color:#9a93a6;background:rgba(14,10,16,.8)}
+#frags i svg{width:17px;height:17px}
+#frags i.tem{color:#2a1806;background:#ffd05a;box-shadow:0 0 10px rgba(255,208,90,.7)}
+#nomes{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.porta{position:absolute;left:0;top:0;display:none;align-items:center;gap:6px;padding:6px 11px 6px 8px;border-radius:9px;background:rgba(14,10,16,.84);color:#fff;font-size:14px;font-weight:700;line-height:1.1;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.porta.on{display:flex}
+.porta svg{width:20px;height:20px;flex:none;color:#ffcf70}
+.porta small{display:block;margin-top:2px;font-size:12px;font-weight:600;color:#ffb3a4}
+.porta.feito{opacity:.72;font-weight:600}.porta.feito svg{color:#a8c890}
+.porta.tranc svg{color:#ff8a78}
+.porta.vai{background:linear-gradient(180deg,#ffe9b0,#e6b050);color:#2a1806;font-size:15px}.porta.vai svg{color:#7a3a08}
+.perto{position:absolute;left:-10px;top:-10px;width:20px;height:20px;display:none}
+.perto.on{display:block}
+.perto:before{content:'';position:absolute;inset:0;background:#ff5a40;clip-path:polygon(100% 50%,20% 0,42% 50%,20% 100%);filter:drop-shadow(0 0 3px #000)}
+#borda{position:fixed;left:-24px;top:-24px;width:48px;height:48px;display:none;pointer-events:none}
+#borda.on{display:block}
+#borda .ii{position:absolute;inset:4px;border-radius:50%;display:grid;place-items:center;color:#2a1806;background:linear-gradient(180deg,#ffe9b0,#e0a848);box-shadow:0 0 0 2px #2a1806,0 0 14px rgba(255,208,90,.7)}
+#borda .ii svg{width:24px;height:24px}
+#borda .st{position:absolute;inset:0}
+#borda .st:before{content:'';position:absolute;right:-13px;top:15px;border:9px solid transparent;border-left:13px solid #ffd05a;border-right:0}
+#mao{position:fixed;left:50%;bottom:27%;width:64px;height:64px;margin-left:-32px;display:none;color:#fff;pointer-events:none;filter:drop-shadow(0 2px 6px #000)}
+#mao.on{display:block;animation:arrasta 1.7s ease-in-out infinite}
+@keyframes arrasta{0%{transform:translateY(50px);opacity:0}20%{opacity:1}75%{transform:translateY(-70px);opacity:1}100%{transform:translateY(-70px);opacity:0}}
+#fragPop{position:fixed;left:50%;top:34%;width:min(88vw,340px);margin-left:calc(min(88vw,340px)/-2);padding:18px 16px;text-align:center;border-radius:16px;background:rgba(14,10,16,.9);box-shadow:inset 0 0 0 2px #ffd05a,0 16px 40px rgba(0,0,0,.6);opacity:0;pointer-events:none}
+#fragPop.on{animation:fragP 3.2s ease both}
+@keyframes fragP{0%{opacity:0;transform:scale(.7)}9%{opacity:1;transform:scale(1.05)}14%{transform:none}84%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-24px)}}
+#fragPop .fs{display:flex;justify-content:center;gap:14px;margin-bottom:12px}
+#fragPop i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#7d7688;background:#262030}
+#fragPop i svg{width:36px;height:36px}
+#fragPop i.tem{color:#2a1806;background:radial-gradient(circle at 35% 30%,#fff0c0,#f0b848)}
+#fragPop.on i.novo{animation:selo .6s .25s cubic-bezier(.2,1.5,.4,1) both}
+#fragPop b{display:block;font-size:22px;font-weight:800;color:#fff}
+#fragPop span{display:block;margin-top:4px;font-size:16px;color:#f0dfba}
+#gelo{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,rgba(90,170,255,.1) 30%,rgba(40,90,190,.5) 100%)}
+#gelo.on{opacity:1}
+#btnPause{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(9px + env(safe-area-inset-top));width:42px;height:42px;border-radius:50%;pointer-events:auto;border:0;background:rgba(20,12,6,.75);box-shadow:0 0 0 1px #8a6428;display:grid;place-items:center;cursor:pointer}
+#bossbar{position:absolute;left:50%;transform:translateX(-50%);top:calc(158px + env(safe-area-inset-top));width:min(66vw,420px);margin-left:-44px;text-align:center;display:none}
 #bossbar.on{display:block}
 #bossName{font-family:Cinzel;font-weight:700;font-size:15px;letter-spacing:.2em;color:#ffd9a0;text-shadow:0 0 12px rgba(255,120,40,.6),0 2px 0 #000;margin-bottom:6px}
 .bb{height:10px;background:rgba(20,6,6,.85);box-shadow:0 0 0 1px #8a3a18,0 0 0 3px rgba(0,0,0,.6);overflow:hidden}
 #bossFill{height:100%;width:100%;background:linear-gradient(180deg,#ffb060,#d0401a 55%,#701008);transition:width .2s}
-#banner{position:fixed;left:50%;top:15%;transform:translateX(-50%);width:min(92vw,460px);text-align:center;pointer-events:none;opacity:0;padding:14px 18px 16px;background:rgba(8,5,3,.86);box-shadow:0 0 0 1px rgba(232,194,122,.5),0 10px 30px rgba(0,0,0,.6);border-radius:4px}
-#banner.on{animation:ban 5s ease forwards}
-#banner h2{margin:0;font-family:Cinzel;font-weight:700;font-size:clamp(22px,6.4vw,34px);letter-spacing:.04em;color:#ffe9bd;text-shadow:0 2px 0 #000}
-#banner p{margin:8px 0 0;font-size:18px;font-weight:500;line-height:1.35;color:#fff4e0}
+#banner{position:fixed;left:50%;top:calc(196px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;pointer-events:none;opacity:0;padding:10px 22px 12px;z-index:1;background:rgba(14,10,16,.95);border-radius:12px}
+#banner.on{animation:ban 3.6s ease forwards}
+#banner h2{margin:0;font-family:Cinzel;font-weight:700;font-size:clamp(20px,5.6vw,30px);letter-spacing:.02em;color:#ffe9bd;text-shadow:0 2px 0 #000}
+#banner p{margin:3px 0 0;font-size:16px;font-weight:600;line-height:1.35;color:#fff4e0}
 @keyframes ban{0%{opacity:0;margin-top:10px}10%{opacity:1;margin-top:0}85%{opacity:1}100%{opacity:0}}
 #eraTitle{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;text-align:center}
 #eraTitle.on{animation:eraIn 4.2s ease forwards}
@@ -79,18 +125,28 @@ button{font-family:inherit}
 #joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;display:none;pointer-events:none;border:1.5px solid rgba(232,194,122,.45);background:radial-gradient(circle,rgba(0,0,0,.15),rgba(0,0,0,.35));box-shadow:0 0 20px rgba(0,0,0,.5)}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbe6b0,#b07a2c 70%);box-shadow:0 4px 12px rgba(0,0,0,.6)}
 .ctl{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));border-radius:50%;pointer-events:auto;touch-action:none;display:grid;place-items:center}
-#btnAtk{right:22px;width:88px;height:88px;background:radial-gradient(circle at 35% 30%,#4a3420,#1a1008 75%);box-shadow:0 0 0 2px #c9a050,0 0 0 5px rgba(0,0,0,.5),0 8px 20px rgba(0,0,0,.6),inset 0 0 18px rgba(255,190,90,.25)}
-#btnAtk svg{width:46px;height:46px}
-#btnDash{right:124px;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;background:radial-gradient(circle at 35% 30%,#24304a,#0a0e18 75%);box-shadow:0 0 0 2px #7a9ad0,0 0 0 4px rgba(0,0,0,.5),0 6px 16px rgba(0,0,0,.6);overflow:hidden}
-#btnDash svg{width:28px;height:28px;position:relative}
-#dashCd{position:absolute;inset:0;background:rgba(0,0,0,.6);transform-origin:bottom;transform:scaleY(0)}
+#btnAtk{right:calc(20px + env(safe-area-inset-right));width:94px;height:94px;color:#2a1806;background:radial-gradient(circle at 35% 28%,#fff0c4,#e2ab4a 60%,#a86f24);box-shadow:0 0 0 3px rgba(20,10,4,.75),0 8px 20px rgba(0,0,0,.5)}
+#btnAtk svg{width:54px;height:54px}
+#btnDash{right:calc(128px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:68px;height:68px;color:#fff;background:radial-gradient(circle at 35% 28%,#8ac4ff,#2f6fc4 60%,#173e7a);box-shadow:0 0 0 3px rgba(6,12,24,.75),0 6px 16px rgba(0,0,0,.5);overflow:hidden}
+#btnDash svg{width:38px;height:38px;position:relative}
+#btnEsp{right:calc(30px + env(safe-area-inset-right));bottom:calc(134px + env(safe-area-inset-bottom));width:74px;height:74px;color:#8d86a8;background:conic-gradient(#b79bff calc(var(--k,0)*1%),rgba(30,24,48,.9) 0);box-shadow:0 0 0 3px rgba(10,6,20,.75),0 6px 16px rgba(0,0,0,.5);isolation:isolate}
+#btnEsp:before{content:'';position:absolute;inset:7px;border-radius:50%;background:#1b1430;z-index:-1}
+#btnEsp svg{width:40px;height:40px}
+#btnEsp.cheio{color:#fff;animation:pronto 1s ease-in-out infinite}
+#btnEsp.cheio:before{background:radial-gradient(circle at 35% 28%,#b79bff,#5a36c0 65%,#351c80)}
+@keyframes pronto{50%{box-shadow:0 0 0 3px rgba(10,6,20,.75),0 0 0 9px rgba(183,155,255,.45),0 6px 16px rgba(0,0,0,.5)}}
+.ctl:active{filter:brightness(1.2);transform:scale(.95)}
+.pisca{animation:pisca .9s ease-in-out infinite}
+@keyframes pisca{50%{transform:scale(1.13);box-shadow:0 0 0 3px #fff,0 0 0 12px rgba(255,216,120,.5)}}
+#dashCd{position:absolute;inset:0;background:rgba(4,8,18,.66);transform-origin:bottom;transform:scaleY(0)}
 #nums{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .num{position:absolute;left:0;top:0;font-family:Cinzel;font-weight:900;font-size:22px;color:#ffe2a0;text-shadow:0 2px 0 #4a2008,0 0 10px rgba(255,150,40,.6);will-change:transform;white-space:nowrap}
 .num.crit{font-size:30px;color:#fff}
+.num.perf{font-family:system-ui,sans-serif;font-size:21px;color:#bfe8ff;text-shadow:0 2px 3px #001a3a}
 .num.heal{color:#7dffa0}
 .num.gold{color:#ffd860;font-size:18px}
 /* sequência de golpes */
-#combo{position:absolute;right:14px;top:41%;text-align:right;opacity:0;transition:opacity .25s;font-family:Cinzel;text-shadow:0 2px 0 #2a1406,0 0 10px rgba(0,0,0,.8)}
+#combo{position:absolute;right:16px;top:calc(196px + 9vh);text-align:right;opacity:0;transition:opacity .25s;font-family:Cinzel;text-shadow:0 2px 0 #2a1406,0 0 10px rgba(0,0,0,.8)}
 #combo.on{opacity:1}
 #combo b{display:block;font-weight:900;font-size:40px;line-height:1;color:#ffe2a0;transform-origin:right center}
 #combo small{display:block;font-size:13px;letter-spacing:.12em;color:#f6e2b0}
@@ -99,7 +155,6 @@ button{font-family:inherit}
 @keyframes bate{0%{transform:scale(1.4)}100%{transform:none}}
 /* cinema dos chefes */
 #hud{transition:opacity .3s}#hud.some{opacity:0!important}
-#hud .bar .stats{white-space:nowrap}#hud .bar .stats span{white-space:nowrap}
 #cine{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #cine:before,#cine:after{content:'';position:absolute;left:0;right:0;height:13vh;background:#050307;transition:transform .45s ease}
 #cine:before{top:0;transform:translateY(-101%)}#cine:after{bottom:0;transform:translateY(101%)}
@@ -167,6 +222,30 @@ button{font-family:inherit}
 .eraList span{font-size:15px;color:#f0e4cc}
 .shopNote{font-size:15px!important}
 #shopMsg{min-height:18px;font-size:14px;color:#ffd0b0}
+/* mapa e forja */
+#mapa .frame,#forja .frame{width:min(440px,100%);padding:24px 18px}
+#mapaCv{width:100%;max-width:300px;aspect-ratio:1;display:block;margin:0 auto 6px}
+#listaM{text-align:left}
+#listaM h3,#forja h3{margin:12px 0 6px;font-size:15px;font-weight:800;color:#ffd98a}
+#listaM ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#listaM li{display:flex;gap:10px;align-items:flex-start}
+#listaM li i{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #8a7448;color:#16240c}
+#listaM li.ok i{background:#a8d880;box-shadow:none}#listaM li i svg{width:18px;height:18px}
+#listaM b{display:block;font-size:16px;color:#fff;line-height:1.3}#listaM span{font-size:14px;color:#e2d2b0}
+#mapa .btn,#forja .btn{margin-top:16px}
+.saldo{display:inline-flex;align-items:center;gap:6px;font-size:20px;font-weight:800;color:#ffe6a8}.saldo svg,.preco svg,.capa svg{width:20px;height:20px;color:#ffcf5a}
+.fj{display:flex;align-items:center;gap:11px;padding:10px;margin-top:8px;text-align:left;border-radius:10px;background:rgba(255,230,180,.07)}
+.fj i{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:rgba(0,0,0,.4)}.fj i svg{width:26px;height:26px}
+.fj div{flex:1}.fj b{display:block;font-size:16px;color:#fff}.fj span{display:block;font-size:14px;line-height:1.25;color:#e2d2b0}
+.fj em{display:flex;gap:4px;margin-top:6px}.fj u{width:20px;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}.fj u.c{background:#ffd05a}
+.preco{flex:none;min-width:82px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:9px;font-size:16px;font-weight:800;color:#2a1806;background:linear-gradient(180deg,#ffe9b0,#dba242)}
+.preco svg{color:#8a5410}.preco:disabled,.capa:disabled{filter:grayscale(.8);opacity:.55}
+#capas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.capa{padding:9px 4px;border:0;border-radius:10px;color:#fff;background:rgba(255,230,180,.07);font-size:13px}
+.capa i{display:block;width:36px;height:40px;margin:0 auto 6px;border-radius:6px 6px 14px 14px;box-shadow:inset 0 0 0 2px rgba(255,220,150,.55)}
+.capa b{display:block;font-size:13px;line-height:1.2}.capa span{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:4px;min-height:20px;color:#ffe6a8;font-weight:700}
+.capa.usa{box-shadow:inset 0 0 0 2px #ffd05a}
+#ondeParou{font-size:16px;font-weight:700;color:#ffe9bd;text-shadow:0 1px 5px #000;min-height:20px;margin-bottom:-2px}
 /* histórias */
 #story{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.65));padding:0 12px calc(18px + env(safe-area-inset-bottom));cursor:pointer}
 #story.on{display:flex;animation:ovIn .3s ease}
@@ -175,33 +254,37 @@ button{font-family:inherit}
 #story .who i{width:30px;height:30px;border-radius:50%;flex:none;background:radial-gradient(circle at 40% 35%,#fff6d0,#f0c060 45%,#a8742a);box-shadow:0 0 14px rgba(255,200,90,.8)}
 #story .who i.foe{background:radial-gradient(circle at 40% 35%,#ffd0c0,#d04020 45%,#601008);box-shadow:0 0 14px rgba(255,90,60,.7)}
 #story .t{font-size:19px;line-height:1.5;font-weight:500;color:#fff8ea;margin:0}
-#story .nx{margin-top:12px;text-align:right;font-size:14px;font-weight:700;color:#e8c27a;letter-spacing:.04em;animation:pulse 1.4s ease-in-out infinite}
+#story .pe{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+#story .pular{padding:10px 14px 10px 0;border:0;background:none;color:#cbbb98;font-size:15px;font-weight:600}
+#story .nx{margin-left:auto;font-size:14px;font-weight:700;color:#e8c27a;letter-spacing:.04em;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 /* pausa e painel */
 #panel .stats{justify-content:center;flex-wrap:wrap;margin:0 0 18px;font-size:14px}
 .ad{font-size:13px;color:#d8c8a8;margin-top:-4px}
-@media (max-width:420px){.bar{width:36vw}#hud .era{max-width:44vw}#hudEra{letter-spacing:.06em;font-size:12px}#hudRoom{font-size:12px;letter-spacing:0;white-space:nowrap}}
+@media (max-height:480px){.logo h1{font-size:38px}#title .chap,#title .logo small{font-size:12px}#banner{left:61%;max-width:42vw;top:calc(10px + env(safe-area-inset-top))!important}#frags{display:none}#btnEsp{bottom:calc(122px + env(safe-area-inset-bottom))!important}#story .box{padding:12px 18px}#title{padding:10px 24px;flex-direction:row}#missao{min-height:0}#bossbar{bottom:12px!important}}
 </style>
 </head>
 <body>
 <div id="view"></div>
-<div id="hurt"></div>
+<div id="hurt"></div><div id="gelo"></div>
 <div id="nums"></div>
 <div id="hud">
-  <div class="bar">
-    <div class="lbl"><span>Vida</span><span id="hpTxt">10 / 10</span></div>
-    <div class="hp"><div id="hpFill"></div></div>
-    <div class="xp"><div id="xpFill"></div></div>
-    <div class="stats"><span>Nível <b id="lvl">1</b></span><span>✦ <b id="coins">0</b></span><span>📜 <b id="scrolls">0</b></span></div>
-  </div>
-  <div class="era"><span id="hudEra">Egito Antigo</span><em id="hudRoom">Câmara</em></div>
+  <div class="bar"><div id="lvl">1</div><div class="hp"><div id="hpFill"></div><div id="hpTxt">10/10</div></div></div>
+  <div class="moedas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8.5l3 3.5-3 3.5-3-3.5z"/></svg><b id="coins">0</b></div>
+  <div id="missao"><div class="mi"></div><div><b></b><span></span></div><div class="cont"></div><div class="prog"><i></i></div></div>
+  <div id="frags"></div>
   <button id="btnPause" aria-label="Pausar"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12" fill="#e8c27a"/><rect x="9.5" y="2" width="3.5" height="12" fill="#e8c27a"/></svg></button>
   <canvas id="mini" width="168" height="168"></canvas>
   <div id="bossbar"><div id="bossName"></div><div class="bb"><div id="bossFill"></div></div></div>
   <div id="combo"><b>3</b><small>golpes</small><em></em></div>
-  <div id="btnDash" class="ctl"><div id="dashCd"></div><svg viewBox="0 0 24 24" fill="none" stroke="#cfe0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h10M11 6l6 6-6 6"/><path d="M3 8h4M3 16h4" opacity=".6"/></svg></div>
-  <div id="btnAtk" class="ctl"><svg viewBox="0 0 48 48" fill="none"><path d="M38 6 L20 24" stroke="#f6e2b0" stroke-width="4" stroke-linecap="round"/><path d="M38 6l-1 6-5-5z" fill="#f6e2b0"/><path d="M14 22l12 12" stroke="#d9a750" stroke-width="4" stroke-linecap="round"/><path d="M19 29l-9 9" stroke="#8a5a28" stroke-width="5" stroke-linecap="round"/><circle cx="9" cy="39" r="3" fill="#d9a750"/></svg></div>
+  <div id="btnDash" class="ctl" role="button" aria-label="Esquivar"><div id="dashCd"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h11M11 6.5l5.5 5.5-5.5 5.5M3 7.5h4M3 16.5h4"/></svg></div>
+  <div id="btnEsp" class="ctl" role="button" aria-label="Especial: parar o tempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></div>
+  <div id="btnAtk" class="ctl" role="button" aria-label="Atacar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4l-9.5 9.5M19 4l-1 4M19 4l-4 1M7 11l6 6M9.5 14.5L5 19"/></svg></div>
 </div>
+<div id="nomes"></div>
+<div id="borda"><div class="st"></div><div class="ii"></div></div>
+<div id="mao"><svg viewBox="0 0 24 24" fill="#fff" stroke="#2a1806" stroke-width="1.2" stroke-linejoin="round"><path d="M9 12V5.5a1.6 1.6 0 0 1 3.2 0V11l5 1.2c1.400.4 2 1.400 1.800 2.800l-.8 5.5H10L5.600 15c-.8-1.2.8-2.600 2-1.6z"/></svg></div>
+<div id="fragPop"><div class="fs"></div><b></b><span></span></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="banner"><h2></h2><p></p></div>
 <div id="eraTitle"><small id="eraNum">ÉPOCA I</small><div id="eraName">Egito Antigo</div><div id="eraPlace">Gizé, Egito</div></div>
@@ -211,11 +294,12 @@ button{font-family:inherit}
 <div id="title">
   <div class="logo"><small>Uma jornada pela história</small><h1>Guardião<span>do Tempo</span></h1><div class="orn"></div><div class="chap">Egito • Grécia e Roma • China</div></div>
   <div class="menu">
+    <div id="ondeParou"></div>
     <button class="btn" id="startBtn">Começar a jornada</button>
     <button class="btn dark small" id="newBtn" style="display:none">Nova jornada</button>
-    <div class="row"><button class="btn dark small" id="encBtn">Enciclopédia</button><button class="btn dark small" id="sndBtn">Som: sim</button><button class="btn dark small" id="gfxBtn">Gráficos: alto</button></div>
+    <div class="row"><button class="btn dark small" id="forjaBtn" style="display:inline-flex;align-items:center;gap:7px">Forja <span class="saldo" style="font-size:15px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8.5l3 3.5-3 3.5-3-3.5z"/></svg><b id="moedasT">0</b></span></button><button class="btn dark small" id="encBtn">Enciclopédia</button></div>
+    <div class="row"><button class="btn dark small" id="sndBtn">Som: sim</button><button class="btn dark small" id="gfxBtn">Gráficos: alto</button></div>
     <div id="rec"></div>
-    <div class="hint">Arraste à esquerda para andar • espada para atacar • raio para esquivar</div>
   </div>
 </div>
 
@@ -223,11 +307,13 @@ button{font-family:inherit}
 <div id="quiz" class="ov"><div class="frame"><div class="era">PORTA DO SÁBIO</div><div class="q"></div><div class="answers"></div><div class="fb"></div></div></div>
 <div id="card" class="ov"><div class="frame"><div class="new" style="display:none">NOVA CARTA</div><div class="tag"></div><h2></h2><div class="place"></div><canvas width="640" height="260"></canvas><div class="txt"></div><div class="count"></div><button class="btn">Continuar</button></div></div>
 <div id="enc" class="ov"><div class="frame"><h2>Enciclopédia</h2><div class="total"></div><div class="eras"></div><button class="btn" id="encBack">Voltar</button></div></div>
-<div id="panel" class="ov"><div class="frame"><h2></h2><p class="sub"></p><div class="stats"></div><div class="opts" style="align-items:center"><button class="btn" id="revive">Reviver</button><div class="ad" id="reviveAd">Uma vez por jornada</div><button class="btn" id="again">Tentar de novo</button><button class="btn dark small" id="toMenu">Menu</button></div></div></div>
+<div id="panel" class="ov"><div class="frame"><h2></h2><p class="sub"></p><div class="stats"></div><div class="opts" style="align-items:center"><button class="btn" id="revive">Reviver</button><div class="ad" id="reviveAd">Uma vez por jornada</div><button class="btn" id="again">Tentar de novo</button><div class="row"><button class="btn dark small" id="irForja">Ir à Forja</button><button class="btn dark small" id="toMenu">Menu</button></div></div></div></div>
+<div id="mapa" class="ov"><div class="frame"><h2>Mapa e missões</h2><canvas id="mapaCv" width="600" height="600"></canvas><div id="listaM"></div><button class="btn" id="mapaOk">Continuar</button></div></div>
+<div id="forja" class="ov"><div class="frame"><h2>Forja do Guardião</h2><div class="saldo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8.5l3 3.5-3 3.5-3-3.5z"/></svg><b id="forjaM">0</b></div><div id="forjaL"></div><h3>Capas</h3><div id="capas"></div><button class="btn" id="forjaOk">Voltar</button></div></div>
 <div id="shop" class="ov"><div class="frame"><div class="era" style="position:static;text-align:center;font-size:12px;letter-spacing:.3em;margin-bottom:8px">JORNADA COMPLETA</div><h2>Continue atravessando o tempo</h2><p>Você libertou a Esfinge! Para seguir viagem, libere de uma vez as duas próximas épocas:</p><div class="eraList"><div><b>Grécia e Roma</b><span>Atenas, o Coliseu e o Minotauro de Bronze</span></div><div><b>China Imperial</b><span>A Cidade Proibida e o Dragão de Jade</span></div></div><p class="shopNote">Compra única: paga uma vez, é sua para sempre. Sem anúncios.</p><div class="opts" style="align-items:center"><button class="btn" id="buyBtn">Liberar</button><button class="btn dark small" id="testBuy" style="display:none">Liberar (só na versão de teste)</button><div class="row"><button class="btn dark small" id="restoreBtn">Restaurar compra</button><button class="btn dark small" id="shopClose">Agora não</button></div><div class="ad" id="shopMsg"></div></div></div></div>
 <div id="eraFim" class="ov"><div class="frame"><div style="text-align:center;font-family:Cinzel;font-size:12px;letter-spacing:.3em;color:#c9a46a;margin-bottom:8px">ÉPOCA SALVA</div><h2></h2><p class="sub"></p><div class="selos"></div><div class="stats"></div><p class="nota"></p><div class="opts" style="align-items:center"><button class="btn" id="eraFimOk">Seguir viagem</button></div></div></div>
-<div id="story"><div class="box"><div class="who"><i></i><span></span></div><p class="t"></p><div class="nx">Toque para continuar ▸</div></div></div>
-<div id="pause" class="ov"><div class="frame"><h2>Pausa</h2><p class="pw"></p><div class="opts" style="align-items:center"><button class="btn" id="resume">Continuar</button><div class="row"><button class="btn dark small" id="sndBtn2">Som: sim</button><button class="btn dark small" id="vibBtn2">Vibrar: sim</button></div><button class="btn dark small" id="quit">Sair para o menu</button></div></div></div>
+<div id="story"><div class="box"><div class="who"><i></i><span></span></div><p class="t"></p><div class="pe"><button class="pular">Pular</button><div class="nx">Toque para continuar ▸</div></div></div></div>
+<div id="pause" class="ov"><div class="frame"><h2>Pausa</h2><p class="pw"></p><div class="opts" style="align-items:center"><button class="btn" id="resume">Continuar</button><div class="row"><button class="btn dark small" id="sndBtn2">Som: sim</button><button class="btn dark small" id="vibBtn2">Vibrar: sim</button></div><button class="btn dark small" id="autoBtn">Ataque automático: sim</button><button class="btn dark small" id="quit">Sair para o menu</button></div></div></div>
 <script src="game.js"></script>
 </body>
 </html>
