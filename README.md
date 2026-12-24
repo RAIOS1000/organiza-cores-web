@@ -40,6 +40,6 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 
 ## Rota Brasil
 
-- `site/rota-brasil/index.html`: jogo de corrida pelas capitais, um arquivo só (também abre direto do computador). Etapa 1: só Goiânia. Ainda sem item na vitrine.
-- O código fica em `ferramentas/rota-brasil/`. As cidades são dados em `src/fases.js`. Para gerar: `npm i && node build.mjs`, depois copie `dist/index.html` para `site/rota-brasil/` e aumente o número em `CACHE` no `sw.js`.
+- `site/atlas-gt/index.html`: Atlas GT (antigo Rota Brasil), corrida pelas capitais do Brasil e cidades do mundo, um arquivo só. `site/rota-brasil/` só leva ao endereço novo.
+- O código fica em `ferramentas/rota-brasil/`. As cidades são dados em `src/fases.js`. Para gerar: `npm i && node build.mjs`, depois copie `dist/index.html` para `site/atlas-gt/` e aumente o número em `CACHE` no `sw.js`.
 - Testes: `node uso.cjs` (teclado, toque, salvamento) e, para medir a dificuldade, `npx esbuild src/robo-teste.js --bundle --format=iife --outfile=/tmp/dedo.js && node mede.cjs normal` (robôs que dirigem com atraso de reação).
