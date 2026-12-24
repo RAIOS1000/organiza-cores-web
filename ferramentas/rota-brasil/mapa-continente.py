@@ -26,7 +26,8 @@ for f in d['features']:
     out['GUF' if a=='FRA' else a]=s
 C={'puerto-iguazu':(-54.57,-25.6),'buenos-aires':(-58.38,-34.6),'mendoza':(-68.84,-32.89),'bariloche':(-71.3,-41.13),'ushuaia':(-68.3,-54.8),
 'montevideo':(-56.19,-34.9),'colonia':(-57.84,-34.47),'punta-del-este':(-54.95,-34.96),'santiago':(-70.65,-33.44),'valparaiso':(-71.62,-33.05),'atacama':(-68.2,-22.91),'puerto-natales':(-72.5,-51.73),
-'assuncao':(-57.63,-25.28),'encarnacion':(-55.87,-27.33),'la-paz':(-68.13,-16.5),'uyuni':(-66.83,-20.46),'copacabana':(-69.09,-16.17),'lima':(-77.04,-12.05),'cusco':(-71.97,-13.53),'machu-picchu':(-72.55,-13.16),'nazca':(-74.94,-14.83)}
-c={k:[round(v,1) for v in pr(*q)] for k,q in C.items()};c['ilha-de-pascoa']=[-170,900] # fica a 3.500 km da costa: aparece num quadrinho ao lado
+'assuncao':(-57.63,-25.28),'encarnacion':(-55.87,-27.33),'la-paz':(-68.13,-16.5),'uyuni':(-66.83,-20.46),'copacabana':(-69.09,-16.17),'lima':(-77.04,-12.05),'cusco':(-71.97,-13.53),'machu-picchu':(-72.55,-13.16),'nazca':(-74.94,-14.83),
+'quito':(-78.47,-.18),'banos':(-78.42,-1.4),'cuenca':(-79,-2.9),'galapagos':(-90.3,-.74)}
+c={k:[round(v,1) for v in pr(*q)] for k,q in C.items()};c['galapagos']=[-181,150];c['ilha-de-pascoa']=[-170,900] # fica a 3.500 km da costa: aparece num quadrinho ao lado
 open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
 print({k:len(v) for k,v in out.items()},c)
