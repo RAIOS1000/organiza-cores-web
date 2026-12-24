@@ -41,6 +41,10 @@ a{color:inherit}
 .vitrine h1{font-size:clamp(2.7rem,11.5vw,5.6rem);line-height:.95;font-weight:800;letter-spacing:-.03em;max-width:11ch;text-wrap:balance}
 .vitrine p{margin-top:18px;max-width:34ch;font-size:1.25rem;line-height:1.4}
 .ajuda{display:inline-block;margin-top:12px;padding:8px 0;font-weight:600;text-underline-offset:4px}
+.destaque{display:flex;align-items:center;gap:16px;margin-bottom:34px;padding:16px 18px;max-width:560px;border-radius:18px;background:#1f6672;color:#fff;text-decoration:none;line-height:1.35;box-shadow:0 5px 0 #12343b}
+.destaque:active{transform:translateY(4px);box-shadow:0 1px 0 #12343b}
+.destaque img{width:104px;height:auto;flex:none}
+.destaque b{display:block;font:700 2rem/1.1 Sansita;color:#ffd34d;margin-bottom:4px}
 .prateleira{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:26px 2%;margin-top:20px;--alt:128px}
 .prateleira li{position:relative}
 .prateleira li::before{content:"";position:absolute;left:-100vw;right:-100vw;top:var(--alt);height:14px;background:#a8331b}
@@ -135,6 +139,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
 <body>
 <header class="vitrine">
   <div class="miolo">
+    <a class="destaque" href="pracinha/"><img src="img/pracinha.webp" width="360" height="302" alt=""><span><b>Pracinha</b>Converse e ligue por vídeo com quem está on-line. Só para convidados, com senha.</span></a>
     <h1>Escolha um jogo e comece agora</h1>
     <p>Vinte e um abrem direto no navegador, grátis e sem anúncios. A Pracinha e o do espaço pedem senha, e o da vela está em teste para Android.</p>
     <a class="ajuda" href="#teste">Tem celular Android? Ajude a testar</a>
@@ -161,9 +166,8 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
         <li><a href="#pack"><span class="boneco" style="--i:18"><img src="img/pack.webp" width="178" height="233" alt=""></span><span class="placa">Pack Rush</span></a></li>
         <li><a href="#missao"><span class="boneco" style="--i:19"><img src="img/missao.webp" width="360" height="440" alt=""></span><span class="placa">Missão Molhada</span></a></li>
         <li><a href="#mestre"><span class="boneco" style="--i:20"><img class="disco" src="img/mestre.webp" width="360" height="360" alt=""></span><span class="placa">Mestre do Claude</span></a></li>
-        <li><a href="#pracinha"><span class="boneco" style="--i:21"><img src="img/pracinha.webp" width="360" height="302" alt=""></span><span class="placa">Pracinha</span></a></li>
-        <li><a href="#espaco"><span class="boneco" style="--i:22"><img src="img/foguete.svg" width="300" height="440" alt=""></span><span class="placa">Guardiões do Espaço</span></a></li>
-        <li><a href="#vela"><span class="boneco" style="--i:23"><img src="img/vela.svg" width="300" height="460" alt=""></span><span class="placa">Uma vela contra Drácula</span></a></li>
+        <li><a href="#espaco"><span class="boneco" style="--i:21"><img src="img/foguete.svg" width="300" height="440" alt=""></span><span class="placa">Guardiões do Espaço</span></a></li>
+        <li><a href="#vela"><span class="boneco" style="--i:22"><img src="img/vela.svg" width="300" height="460" alt=""></span><span class="placa">Uma vela contra Drácula</span></a></li>
       </ul>
     </nav>
     <div class="fim"></div>
@@ -171,6 +175,17 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
 </header>
 
 <main>
+<section class="jogo troca" id="pracinha" aria-labelledby="h-pracinha">
+  <div class="miolo">
+    <div class="texto">
+      <h2 id="h-pracinha">Pracinha</h2>
+      <p>Escolha um bicho, ande pela praça e encontre quem está on-line. Dá para conversar, mandar figurinha, foto e áudio, jogar jogo da velha e ligar por vídeo.</p>
+      <p class="quem">Só para convidados: pede senha, e um adulto responsável acompanha as conversas.</p>
+      <a class="botao" href="pracinha/">Entrar na Pracinha</a>
+    </div>
+    <div class="tela"><img loading="lazy" src="img/t-pracinha.webp" width="560" height="1034" alt="Quatro bichos conversam numa praça à noite, com coreto, orelhão e ipê amarelo"></div>
+  </div>
+</section>
 <section class="jogo" id="robo" aria-labelledby="h-robo">
   <div class="miolo">
     <div class="texto">
@@ -426,18 +441,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="chama"><img loading="lazy" src="img/mestre.webp" width="360" height="360" alt="Uma bússola dourada"></div>
   </div>
 </section>
-<section class="jogo troca" id="pracinha" aria-labelledby="h-pracinha">
-  <div class="miolo">
-    <div class="texto">
-      <h2 id="h-pracinha">Pracinha</h2>
-      <p>Escolha um bicho, ande pela praça e encontre quem está on-line. Dá para conversar, mandar figurinha, foto e áudio, jogar jogo da velha e ligar por vídeo.</p>
-      <p class="quem">Só para convidados: pede senha, e um adulto responsável acompanha as conversas.</p>
-      <a class="botao" href="pracinha/">Entrar na Pracinha</a>
-    </div>
-    <div class="tela"><img loading="lazy" src="img/t-pracinha.webp" width="560" height="1034" alt="Quatro bichos conversam numa praça à noite, com coreto, orelhão e ipê amarelo"></div>
-  </div>
-</section>
-<section class="jogo" id="espaco" aria-labelledby="h-espaco">
+<section class="jogo troca" id="espaco" aria-labelledby="h-espaco">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-espaco">Guardiões do Espaço</h2>
@@ -448,7 +452,7 @@ footer li a{display:inline-block;padding:10px 0;text-underline-offset:3px}
     <div class="chama"><img loading="lazy" src="img/foguete.svg" width="300" height="440" alt="Um foguete decolando"></div>
   </div>
 </section>
-<section class="jogo troca" id="vela" aria-labelledby="h-vela">
+<section class="jogo" id="vela" aria-labelledby="h-vela">
   <div class="miolo">
     <div class="texto">
       <h2 id="h-vela">Uma vela contra Drácula</h2>
