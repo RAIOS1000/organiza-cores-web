@@ -212,7 +212,7 @@ export default [
     ],
   },
   {
-    ...R, id: 'aracaju', numero: 18, nome: 'Aracaju', uf: 'SE', estado: 'Sergipe', rivais: .807, musica: 'arrastape',
+    ...R, id: 'aracaju', numero: 18, nome: 'Aracaju', uf: 'SE', estado: 'Sergipe', rivais: .87, musica: 'arrastape',
     cartao: [
       "Aracaju virou capital em 1855, no lugar de São Cristóvão. A cidade foi planejada com ruas retas, como um tabuleiro de xadrez.",
       "Em junho a cidade vira terra do forró. Uma das maiores festas é o Forró Caju.",
@@ -221,7 +221,7 @@ export default [
     dicaTesouro: "Os fogueteiros guardaram o tesouro na trilha de terra.",
     pista: { largura: 12.7, pontos: [[10, 138], [-52, 139], [-75, 138], [-94, 128], [-131, 115], [-160, 105], [-174, 85], [-173, 66], [-173, 22], [-166, -32], [-137, -43], [-112, -46], [-89, -84], [-104, -123], [-66, -157], [110, -99], [135, -62], [124, -40], [96, -3], [32, -30], [-37, -27], [-29, 19], [75, 86], [101, 108], [94, 131], [77, 137]] },
     aguas: [{ tipo: 'mar', ang: 180, dist: 158, onda: 3 }], praia: 10, orla: 16,
-    atalhos: [{ nome: 'Rua do forró', largura: 9, piso: 'pedra', pontos: [[-114, -44], [-50, -62], [32, -84], [101, -103]] }, { nome: 'Trilha da fogueira', largura: 8, piso: 'terra', pontos: [[-40, 135], [-47, 61], [-93, -3], [-167, -30]] }],
+    atalhos: [{ nome: 'Rua do forró', largura: 9, piso: 'pedra', pontos: [[-100, -108], [-62, -96], [20, -90], [101, -103]] }, { nome: 'Trilha da fogueira', largura: 8, piso: 'terra', pontos: [[-40, 135], [-47, 61], [-93, -3], [-167, -30]] }],
     feira: 0, urbano: .6, nRampas: 1, nAreias: 4, marcos: [{ tipo: 'arcosOrla', x: 0, z: 96, rot: 0 }, { tipo: 'caranguejoGigante', x: -88, z: 88 }, { tipo: 'oceanario', x: -132, z: 26 }, { tipo: 'largoGente', x: -50, z: -110, esc: .8 }, { tipo: 'jangada', x: -40, z: 178, rot: 60, agua: 1, cores: [0xffffff, 0xf0b420] }, { tipo: 'canoa', x: 40, z: 176, rot: 100, agua: 1 }],
     paineis: ['ARACAJU', 'TERRA DO FORRÓ', 'ORLA DE ATALAIA', 'ROTA BRASIL'], portico: { s: 0, cores: [0xd8482a, 0xfff6e0, 0xf0b420] }, cores: { zebraB: 0xd8482a, zebraA: 0xffe08a, agua: 0x3f8a9a, raso: 0xa8d8c0, areia: 0xf0dcac },
     predios: { semente: 188, n: 110, alto: 16, cores: [0xffffff, 0xf5e0b0, 0xe8c8a0, 0xd0e2e8, 0xf3b890] }, ruaArborizada: { passo: 12, especies: ['coqueiro', 'mangueira', 'coqueiro', 'palmeira'] }, mata: ['coqueiro', 'mangueira', 'coqueiro', 'mangueira'], voam: { tipo: 'arara', n: 5 },
