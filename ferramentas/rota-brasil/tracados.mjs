@@ -37,4 +37,8 @@ export const PEDE = {
   // Paraguai
   assuncao: { larg: 12.9, L: 1310, raio: 15.5, fixos: hor(-146, 0), aguas: [{ tipo: 'mar', ang: 0, dist: 168, onda: 6 }], caixa: [-190, -147, 168, 155] },
   encarnacion: { larg: 12.7, L: 1320, raio: 15, fixos: hor(138, 0, -1), aguas: [{ tipo: 'mar', ang: 180, dist: 158, onda: 4 }], caixa: [-190, -170, 168, 139] },
+  // Bolívia
+  'la-paz': { larg: 12.6, L: 1320, raio: 15, fixos: hor(138, 0, -1), aguas: [], caixa: [-190, -170, 168, 150] },
+  uyuni: { larg: 13, L: 1330, raio: 15, fixos: hor(-144, 0), aguas: [], caixa: [-190, -147, 168, 155] },
+  copacabana: { larg: 12.3, L: 1330, raio: 14.5, fixos: vert(-144, 0), aguas: [{ tipo: 'mar', ang: 270, dist: 166, onda: 5 }], caixa: [-145, -170, 170, 155] },
 };
