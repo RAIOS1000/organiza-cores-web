@@ -56,9 +56,10 @@ export class Pista {
     if (this.perto(x, z).d < this.meia + 2.2 + r) return false;
     for (const c of this.atalhos) if (this.perto(x, z, c).d < c.larg / 2 + .6 + r) return false;
     const l = this.fase.lago; if (l && ((x - l.x) / (l.rx + r + 2)) ** 2 + ((z - l.z) / (l.rz + r + 2)) ** 2 < 1) return false;
-    if (this.aguas.length && this.agua(x, z) > -3 - r) return false;
+    if (this.aguas.length && this.agua(x, z) > -3 - r - (this.fase.orla || 0)) return false;
     const t = this.fase.tesouro; if (t && Math.hypot(x - t.x, z - t.z) < r + 4) return false;
     for (const o of this.solidos) if (Math.hypot(x - o.x, z - o.z) < r + o.r) return false;
+    if (this.reserva) for (const o of this.reserva) if (Math.hypot(x - o.x, z - o.z) < o.r) return false; // vista livre até o monumento
     return true;
   }
   solido(x, z, r, extra) { this.solidos.push({ x, z, r, ...extra }); }
