@@ -127,6 +127,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:0 10px}dd{te
 @media(max-height:480px){.passos{font-size:16px;gap:3px}.lerja.super i{width:64px;height:42px}#tela .ouvir{min-height:40px;padding:4px 12px}}
 .livro .texto{padding-bottom:0}.livro footer{position:sticky;bottom:0;background:var(--creme);padding:8px 0 20px;margin-top:auto}
 @media(max-height:480px){.livro footer{padding:6px 0 12px}.livro .texto{gap:8px}}
+@media(orientation:portrait){.livro .arte{flex:0 1 min(30vh,290px);height:auto;min-height:15vh}.livro .texto{flex:1 0 auto}}
 
 /* América do Sul */
 .flamula{display:inline-block;width:34px;height:23px;border-radius:4px;flex:none;box-shadow:0 0 0 1.5px rgba(18,50,74,.35);background:#fff;position:relative;overflow:hidden}.flamula svg{position:absolute;inset:0;width:100%;height:100%}
