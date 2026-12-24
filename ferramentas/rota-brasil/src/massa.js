@@ -12,7 +12,7 @@ const C = new THREE.Color(), V = new THREE.Vector3(), N = new THREE.Vector3(), M
 const CENTRO = new Set(['caixa', 'cil', 'cil6', 'cil8', 'cone', 'tronco']);
 export class Massa {
   constructor(quadro = 0) { this.quadro = quadro; this.p = new Map(); this.pilha = new THREE.Matrix4(); }
-  em(x, z, rot = 0, y = 0, esc = 1) { this.pilha.compose(P.set(x, y, z), Q.setFromEuler(E.set(0, -rot * Math.PI / 180, 0)), S.set(esc, esc, esc)); return this; }
+  em(x, z, rot = 0, y = 0, esc = 1) { this.pilha.compose(P.set(x, y + (this.alt ? this.alt(x, z) : 0), z), Q.setFromEuler(E.set(0, -rot * Math.PI / 180, 0)), S.set(esc, esc, esc)); return this; }
   poe(g, x, y, z, sx, sy, sz, cor, o = {}) { // y é a BASE da forma, exceto bolas (centro)
     const geo = typeof g === 'string' ? base[g] : g; M.compose(P.set(x, y + (CENTRO.has(g) ? sy / 2 : 0), z), Q.setFromEuler(E.set(o.rx || 0, o.ry || 0, o.rz || 0)), S.set(sx, sy, sz)); M.premultiply(this.pilha); NM.getNormalMatrix(M);
     V.setFromMatrixPosition(M); const mt = o.mat || (cor === VIDRO ? 'vidro' : 'parede'), k = mt + '|' + (this.quadro ? Math.floor(V.x / this.quadro) + ',' + Math.floor(V.z / this.quadro) : 'u');

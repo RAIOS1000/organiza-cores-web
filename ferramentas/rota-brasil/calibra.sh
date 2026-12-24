@@ -1,0 +1,3 @@
+#!/bin/bash
+# posição média de um iniciante e de um jogador médio em cada cidade: bash calibra.sh cidade...
+for f in "$@"; do FASE=$f timeout 280 node mede.cjs normal 3 | grep -v crianca | cut -c1-90; done

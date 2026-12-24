@@ -1,3 +1,4 @@
+import { MUSICAS2 } from './musicas.js';
 // Som todo gerado na hora: nenhuma gravação, nenhuma melodia existente.
 let ac, mestre, gMus, gFx, ruido, motor, derr, vento; const buf = {};
 export const op = { som: true, musica: true };
@@ -30,12 +31,12 @@ const MUSICAS = {
 const ESC = [0, 2, 4, 5, 7, 9, 11], grau = (g) => { const k = g - 1, o = Math.floor(k / 7); return o * 12 + ESC[k - o * 7]; };
 const TRI = { A: [1, 3, 5], E: [5, 7, 2, 4], D: [4, 6, 1] }, RAIZ = { A: 0, E: -5, D: -7 };
 let mus = null;
-export function toca(nome) { if (mus && mus.nome === nome) return; mus = { nome, m: MUSICAS[nome], i: 0, t: 0, rapido: 1, baixo: 1 }; }
+export function toca(nome) { if (mus && mus.nome === nome) return; mus = { nome, m: MUSICAS2[nome] || MUSICAS[nome], i: 0, t: 0, rapido: 1, baixo: 1 }; }
 export function paraMusica() { mus = null; }
 export function ritmo(v) { if (mus) mus.rapido = v; }
 export function quadro() { // agenda um pouco à frente
   if (!ac || !mus || ac.state !== 'running') return; const c = mus.m; if (mus.t < ac.currentTime) mus.t = ac.currentTime + .06;
-  while (mus.t < ac.currentTime + .22) { nota(c, mus.i, mus.t, 30 / (c.bpm * mus.rapido)); mus.t += 30 / (c.bpm * mus.rapido) * (mus.i % 2 ? .96 : 1.04); mus.i++; }
+  while (mus.t < ac.currentTime + .22) { (c.bat ? nota2 : nota)(c, mus.i, mus.t, 30 / (c.bpm * mus.rapido)); mus.t += 30 / (c.bpm * mus.rapido) * (mus.i % 2 ? .96 : 1.04); mus.i++; }
 }
 function nota(c, i, t, d) {
   const passo = i % 8, comp = Math.floor(i / 8), bar = comp % 16, parte = Math.floor(comp / 16) % 4, ac0 = c.acordes[bar], tri = TRI[ac0], mel = (parte === 1 || parte === 3 ? c.b : c.a)[bar].split(' '), x = mel[passo];
@@ -46,6 +47,20 @@ function nota(c, i, t, d) {
   if (passo % 4 === 2 || passo === 5) tri.slice(0, 3).forEach((g, k) => { if (parte === 2 || passo === 5) viola(c.tom + grau(g) + (g > 4 ? 0 : 12), t + k * .012, .15); else sanfona(c.tom + grau(g) + (g > 4 ? 0 : 12), t, d * .7, .02); });
   chiado(t, .035, passo % 2 ? .05 : .025, 7500, .8, 'highpass', 0, gMus); if (passo % 4 === 0) tom(120, t, .13, .4, 'sine', 48, gMus); if (passo === 2 || passo === 6) { chiado(t, .07, .16, 1500, 1.4, 'bandpass', 0, gMus); chiado(t + .012, .06, .1, 1900, 1.4, 'bandpass', 0, gMus); } if (bar % 4 === 3 && passo === 7) chiado(t, .06, .14, 1700, 1.4, 'bandpass', 0, gMus);
 }
+// ---- os outros ritmos do Brasil, no mesmo formato de dados ----
+const MEN = [0, 2, 3, 5, 7, 8, 11], graus = (g, menor) => { const k = g - 1, o = Math.floor(k / 7); return o * 12 + (menor ? MEN : ESC)[k - o * 7]; };
+function sopro(n, t, d, v, tipo, f0, vib = 5) { const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = tipo; o.frequency.value = hz(n); l.frequency.value = vib; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(hz(n) * .006, t + Math.min(.25, d)); l.connect(lg).connect(o.frequency); f.type = 'lowpass'; f.frequency.setValueAtTime(f0 * .5, t); f.frequency.linearRampToValueAtTime(f0, t + .05); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .025); g.gain.setValueAtTime(v * .85, t + d * .7); g.gain.linearRampToValueAtTime(.0001, t + d); o.connect(f).connect(g).connect(gMus); o.start(t); l.start(t); o.stop(t + d + .02); l.stop(t + d + .02); }
+const INST = { viola: (n, t, d, v) => viola(n, t, v), sanfona: (n, t, d, v) => sanfona(n, t, d * .95, v * .11), flauta: (n, t, d, v) => { sopro(n + 12, t, d * .95, v * .16, 'sine', 5000); sopro(n + 12, t, d * .95, v * .05, 'triangle', 4000); }, metal: (n, t, d, v) => { sopro(n, t, d * .85, v * .13, 'sawtooth', 2600, 5.5); sopro(n + .07, t, d * .85, v * .08, 'square', 1800, 5.5); }, marimba: (n, t, d, v) => { tom(hz(n), t, .3, v * .3, 'sine', 0, gMus); tom(hz(n + 24), t, .08, v * .09, 'sine', 0, gMus); }, guitarra: (n, t, d, v) => { viola(n, t, v * .8); sopro(n, t, Math.min(d, .22), v * .05, 'square', 1500, 0.1); }, rabeca: (n, t, d, v) => sopro(n, t, d * .98, v * .12, 'sawtooth', 2100, 6.2) };
+const BAT = { bumbo: (t, v) => tom(118, t, .16, .46 * v, 'sine', 46, gMus), surdo: (t, v) => tom(82, t, .3, .5 * v, 'sine', 52, gMus), caixa: (t, v) => { chiado(t, .1, .15 * v, 1800, .7, 'bandpass', 0, gMus); tom(190, t, .06, .08 * v, 'triangle', 0, gMus); }, chim: (t, v) => chiado(t, .035, .055 * v, 7800, .8, 'highpass', 0, gMus), tambor: (t, v) => { tom(210, t, .14, .2 * v, 'sine', 120, gMus); chiado(t, .04, .05 * v, 900, 1, 'bandpass', 0, gMus); }, triangulo: (t, v) => tom(4200, t, v > .6 ? .2 : .05, .028 * v, 'sine', 0, gMus), agogo: (t, v) => tom(v > .6 ? 1180 : 880, t, .1, .06, 'square', 0, gMus), tamborim: (t, v) => tom(620, t, .06, .1 * v, 'triangle', 420, gMus), palma: (t, v) => { chiado(t, .06, .16 * v, 1500, 1.4, 'bandpass', 0, gMus); chiado(t + .012, .05, .1 * v, 1900, 1.4, 'bandpass', 0, gMus); } };
+function nota2(c, i, t, d) {
+  const D = c.div || 8, passo = i % D, comp = Math.floor(i / D), n = c.acordes.length, bar = comp % n, parte = Math.floor(comp / n) % 4, r = c.acordes[bar], mel = (parte % 2 ? c.b : c.a)[bar].split(' '), x = mel[passo], N = (g) => c.tom + 12 + graus(g, c.menor);
+  const tri = [r, r + 2, r + 4].map((g) => (g - 1) % 7 + 1); let dur = 1; while (passo + dur < D && mel[passo + dur] === '-') dur++;
+  if (x !== '-' && x !== '.') { const g = +x, I = INST[parte >= 2 ? c.inst2 || c.inst : c.inst]; I(N(g), t, d * dur, .52); if (c.dueto) { let g2 = g - 2; if (passo % 2 === 0 && !tri.includes(((g2 - 1) % 7 + 7) % 7 + 1)) g2 = g - 3; I(N(g2), t + .008, d * dur, .34); } }
+  const b = c.base[passo % c.base.length], bx = { R: r, 3: r + 2, 5: r + 4, 8: r + 7 }[b]; if (bx) { let k = c.tom - 12 + graus(bx, c.menor); while (k > 50) k -= 12; tom(hz(k), t, d * 1.6, .42, 'triangle', 0, gMus); }
+  if (c.acomp[passo % c.acomp.length] !== '.') [r, r + 2, r + 4].forEach((g, k) => { let m = c.tom + graus(g, c.menor); while (m > c.tom + 11) m -= 12; const J = c.harm || 'viola'; INST[J](m + (J === 'marimba' ? 12 : 0), t + k * .01, d * .8, J === 'viola' ? .15 : .2); });
+  for (const k in c.bat) { const q = c.bat[k][(k.length > 9 ? i : passo + (c.bat[k].length > D ? (comp % 2) * D : 0)) % c.bat[k].length]; if (q !== '.') BAT[k](t, q === 'x' ? 1 : .5); }
+  if (bar % 8 === 7 && passo >= D - 2 && !c.calmo) BAT[c.bat.tambor ? 'tambor' : 'caixa'](t, .8);
+}
 // ---- efeitos ----
 export const fx = {
   moeda(k = 0) { if (!ac) return; const t = ac.currentTime, b = 988 * 2 ** ((k % 8) / 12); tom(b, t, .09, .1, 'square'); tom(b * 1.5, t + .05, .16, .09, 'square'); },
@@ -55,6 +70,7 @@ export const fx = {
   nivel(n) { if (!ac) return; tom(hz(71 + n * 5), ac.currentTime, .14, .12, 'square'); },
   bate(f = 10) { if (!ac) return; const t = ac.currentTime, v = Math.min(.5, .12 + f / 60); tom(150, t, .18, v, 'sine', 50); chiado(t, .14, v, 600, .7); },
   caixa() { if (!ac) return; const t = ac.currentTime; for (let i = 0; i < 4; i++) chiado(t + i * .03, .07, .3, 700 + i * 380, 2.2); },
+  agua() { if (!ac) return; const t = ac.currentTime; chiado(t, .45, .3, 2400, .6, 'bandpass', 700); },
   pousa() { if (!ac) return; const t = ac.currentTime; tom(95, t, .16, .32, 'sine', 45); chiado(t, .1, .12, 420); },
   conta() { if (ac) tom(523, ac.currentTime, .22, .24, 'square'); }, ja() { if (!ac) return; tom(1046, ac.currentTime, .6, .26, 'square'); fx.torcida(1.6); },
   toque() { if (ac) tom(660, ac.currentTime, .06, .1, 'triangle', 880); },

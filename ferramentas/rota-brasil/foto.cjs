@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');const W=+process.argv[2]||1280,H=+process.argv[3]||720,cenas=(process.argv[4]||'inicio').split(','),pre=process.argv[5]||'a';
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:W,height:H},hasTouch:W<1000,isMobile:W<1000});p.on('console',m=>m.type()==='error'&&console.log('ERRO',m.text()));p.on('pageerror',e=>console.log('EXC',e.message,e.stack.split('\n').slice(0,4).join('|')));
-await p.goto('file://'+__dirname+'/dist/index.html?teste');await p.waitForFunction('window.__rota&&!document.querySelector("#carrega")',null,{timeout:60000});
+await p.goto('file://'+__dirname+'/dist/index.html?teste');await p.waitForFunction('window.__rota&&!document.querySelector("#carrega")',null,{timeout:60000});await require('./cidade.cjs')(p);
 for(const c of cenas){await p.evaluate((c)=>{const R=__rota,j=R.jogo;j.escala=1;j.tamanho();const an=(n)=>{for(let i=0;i<n;i++){j.passo(1/60);j.camera(1/60)}R.ui.q=2;if(!document.querySelector('#hud').hidden)R.ui.hud(j)};
  if(c==='inicio'){R.IR.inicio();an(60)}else if(c.startsWith('s')&&!isNaN(+c.slice(1))){ if(j.modo!=='corrida'){R.IR.largar();j.robo=null;j.eu.pil=null;an(190)} j.robo={comando:(k,pp,cs,dt)=>j.pilEu.comando(k,pp,cs,dt)};const al=+c.slice(1)/100*j.pista.L;let g=0;while(j.eu.prog<al&&g++<9000)j.passo(1/60),j.camera(1/60);R.ui.q=2;R.ui.hud(j)}
  else if(c==='contagem'){R.IR.largar();an(20)}

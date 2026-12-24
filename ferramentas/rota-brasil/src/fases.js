@@ -2,12 +2,22 @@
 // Coordenadas da pista em metros do jogo: x cresce para leste, z cresce para o sul.
 // "marcos" usa os desenhos de mundo.js; "figurinhas" usa os desenhos de figuras.js.
 
-export const REGIOES = {
+import centroOeste from './cidades/centro-oeste.js';
+
+const CORES = { ceu: 0xdcebf0, ceuAlto: 0x2f8fdc, chao: 0xcdb765, chao2: 0x9db154, mato: 0x86b545, terra: 0xb4532f, calcada: 0xe9d6b0, asfalto: 0x4b4c52, zebraA: 0xfff4dc, zebraB: 0xd2452e, sol: 0xfff0cf, sombra: 0xb8a58a };
+export const REGIOES = { // cores próprias de cada região; a cidade ainda pode trocar as dela
   centroOeste: {
-    nome: 'Centro-Oeste', musica: 'viola',
+    nome: 'Centro-Oeste', musica: 'viola', ufs: ['GO', 'MT', 'MS', 'DF'], cidades: ['goiania', 'campo-grande', 'cuiaba'],
     cores: { ceu: 0xdcebf0, ceuAlto: 0x2f8fdc, chao: 0xcdb765, chao2: 0x9db154, mato: 0x86b545, terra: 0xb4532f, calcada: 0xe9d6b0, asfalto: 0x4b4c52, zebraA: 0xfff4dc, zebraB: 0xd2452e, sol: 0xfff0cf, sombra: 0xb8a58a },
   },
+  norte: { nome: 'Norte', musica: 'carimbo', ufs: ['TO', 'PA', 'AP', 'AM', 'RR', 'RO', 'AC'], cidades: ['palmas', 'belem', 'macapa', 'manaus', 'boa-vista', 'porto-velho', 'rio-branco'], cores: { ...CORES, ceu: 0xd4ece6, ceuAlto: 0x3a9ccf, chao: 0x7fae4a, chao2: 0x5f9a44, mato: 0x4f9640, terra: 0x9c5233, sombra: 0x8fae8a, zebraB: 0x1f8a5a, agua: 0x6a7a4c, raso: 0xa79a68, areia: 0xdcc594 } },
+  nordeste: { nome: 'Nordeste', musica: 'forro', ufs: ['MA', 'PI', 'CE', 'RN', 'PB', 'PE', 'AL', 'SE', 'BA'], cidades: ['sao-luis', 'teresina', 'fortaleza', 'natal', 'joao-pessoa', 'recife', 'maceio', 'aracaju', 'salvador'], cores: { ...CORES, ceu: 0xd6f0f4, ceuAlto: 0x1f8ed8, chao: 0xe6cf96, chao2: 0xb9b866, mato: 0x7fb04c, terra: 0xc9803f, calcada: 0xf0dfb8, sombra: 0xcbb896, zebraB: 0x1f7fc0, agua: 0x1787b8, raso: 0x7fe0cf, areia: 0xf6e4b8 } },
+  sudeste: { nome: 'Sudeste', musica: 'samba', ufs: ['ES', 'MG', 'RJ', 'SP'], cidades: ['vitoria', 'belo-horizonte', 'rio-de-janeiro', 'sao-paulo'], cores: { ...CORES, ceu: 0xdbe9f2, ceuAlto: 0x3a86cf, chao: 0x9fb45c, chao2: 0x7fa64e, mato: 0x5f9a44, terra: 0xa8603c, calcada: 0xdcd6c8, sombra: 0xa9b0a4, zebraB: 0xd2452e, agua: 0x1f6f96, raso: 0x6fc4c4, areia: 0xeeddb0 } },
+  sul: { nome: 'Sul', musica: 'vanera', ufs: ['PR', 'SC', 'RS'], cidades: ['curitiba', 'florianopolis', 'porto-alegre'], cores: { ...CORES, ceu: 0xdfe8ee, ceuAlto: 0x4a8fc4, chao: 0x8fb45a, chao2: 0x6fa050, mato: 0x4f8f48, terra: 0x9c5a3c, calcada: 0xd8d4cc, sombra: 0x9fb0b0, zebraB: 0x2f6f4e, agua: 0x2a6f94, raso: 0x7ac0c0, areia: 0xe6dab8 } },
+  final: { nome: 'Final', musica: 'final', ufs: ['DF', 'GO'], cidades: ['brasilia'], cores: { ...CORES } },
 };
+export const ORDEM = Object.values(REGIOES).flatMap((r) => r.cidades);
+export const NOMES = { goiania: 'Goiânia', 'campo-grande': 'Campo Grande', cuiaba: 'Cuiabá', palmas: 'Palmas', belem: 'Belém', macapa: 'Macapá', manaus: 'Manaus', 'boa-vista': 'Boa Vista', 'porto-velho': 'Porto Velho', 'rio-branco': 'Rio Branco', 'sao-luis': 'São Luís', teresina: 'Teresina', fortaleza: 'Fortaleza', natal: 'Natal', 'joao-pessoa': 'João Pessoa', recife: 'Recife', maceio: 'Maceió', aracaju: 'Aracaju', salvador: 'Salvador', vitoria: 'Vitória', 'belo-horizonte': 'Belo Horizonte', 'rio-de-janeiro': 'Rio de Janeiro', 'sao-paulo': 'São Paulo', curitiba: 'Curitiba', florianopolis: 'Florianópolis', 'porto-alegre': 'Porto Alegre', brasilia: 'Brasília' };
 
 export const FASES = [
   {
@@ -50,17 +60,17 @@ export const FASES = [
     ],
     barracas: [[34, -156], [46, -144.5], [57, -156], [70, -143.5], [80, -153.5], [96, -140.5], [40, -161], [88, -155], [104, -147]],
     // s = posição na volta (0 a 1), lado = -1 (esquerda) a 1 (direita)
-    item: { tipo: 'pequi', nome: 'pequi', plural: 'pequis' },
+    item: { tipo: 'pequi', nome: 'pequi', cores: [0xffb800, 0x76b043], plural: 'pequis' },
     itens: [
       { s: .02, lado: -.5, n: 5 }, { s: .047, lado: .5, n: 5 }, { s: .127, lado: .55, n: 6, curva: 1 }, { s: .197, lado: .5, n: 5 }, { s: .262, lado: -.5, n: 5 }, { s: .337, lado: .4, n: 5 },
       { s: .402, lado: .6, n: 6 }, { s: .482, lado: -.4, n: 5 }, { s: .552, lado: .5, n: 5 }, { s: .627, lado: .55, n: 6 }, { s: .707, lado: .6, n: 5 }, { s: .782, lado: 0, n: 5 }, { s: .862, lado: -.45, n: 5 }, { s: .917, lado: -.5, n: 4 },
     ],
     itensAtalho: [[0, .3, 4], [0, .62, 4], [1, .3, 3], [1, .7, 3]],
-    especial: { tipo: 'pamonha', nome: 'pamonha' },
+    especial: { tipo: 'pamonha', nome: 'Pamonha' },
     especiais: [{ s: .232, lado: -.75 }, { s: .522, lado: .78 }, { s: .762, lado: .7 }],
     faixasTurbo: [{ s: .067, lado: 0 }, { s: .517, lado: -.35 }],
     lombadas: [{ s: .297 }, { s: .827 }],
-    faixasPedestre: [.115, .31, .6, .965],
+    faixasPedestre: [.115, .31, .6, .965], trechos: [], caixa: { cores: [0xffb800, 0x76b043] },
     rampas: [],
     caixas: [{ s: .162, lado: -.5, n: 3 }, { s: .372, lado: -.55, n: 3 }, { s: .587, lado: -.5, n: 4 }, { s: .682, lado: -.5, n: 3 }],
     carrinhos: [{ s: .447, de: -.8, ate: .8, tempo: 7 }],
@@ -80,4 +90,5 @@ export const FASES = [
       { id: 'viola', tipo: 'Tesouro', nome: 'Viola caipira', tesouro: true, t: 'Tem dez cordas, organizadas em cinco pares. Descende das violas trazidas de Portugal.' },
     ],
   },
+  ...centroOeste,
 ];

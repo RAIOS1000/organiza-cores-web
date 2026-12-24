@@ -35,6 +35,7 @@ function curva(pts, fechada, passo) {
 
 export class Pista {
   constructor(fase) {
+    this.morros = fase.morros || []; this.aguas = (fase.aguas || []).map((a) => a.tipo === 'rio' ? { ...a, c: curva(a.pontos, false, 6).am } : { ...a, nx: Math.sin(a.ang * Math.PI / 180), nz: -Math.cos(a.ang * Math.PI / 180) });
     this.fase = fase; this.larg = fase.pista.largura; this.meia = this.larg / 2;
     this.eixo = curva(fase.pista.pontos, true, 2); this.L = this.eixo.L;
     this.atalhos = (fase.atalhos || []).map((a) => { const c = curva(a.pontos, false, 2); c.larg = a.largura; c.piso = a.piso; c.nome = a.nome; c.s0 = this.perto(a.pontos[0][0], a.pontos[0][1]).s; const u = a.pontos[a.pontos.length - 1]; c.s1 = this.perto(u[0], u[1]).s; return c; });
@@ -46,11 +47,16 @@ export class Pista {
     let m = 1e9, mi = 0; for (let i = 0; i < c.N; i++) { const a = c.am[i], d = (a.x - x) ** 2 + (a.z - z) ** 2; if (d < m) { m = d; mi = i; } }
     const a = c.am[mi], dx = x - a.x, dz = z - a.z; return { i: mi, s: a.s + lim(dx * a.tx + dz * a.tz, -2, 2), d: Math.sqrt(m), lado: -dx * a.tz + dz * a.tx, h: a.h, k: a.k };
   }
+  alt(x, z) { let h = 0; for (const m of this.morros) { const d = Math.hypot(x - m.x, z - m.z) / m.r; if (d < 1) { const q = 1 - d * d; h += m.h * q * q; } } return h; }
+  agua(x, z) { // quantos metros para dentro da água (negativo = terra firme)
+    let v = -999; for (const a of this.aguas) { let d; if (a.c) { let m = 1e9; const c = a.c; for (let i = 1; i < c.length; i++) { const A = c[i - 1], B = c[i], dx = B.x - A.x, dz = B.z - A.z, t = lim(((x - A.x) * dx + (z - A.z) * dz) / (dx * dx + dz * dz), 0, 1); m = Math.min(m, (x - A.x - dx * t) ** 2 + (z - A.z - dz * t) ** 2); } d = a.largura / 2 - Math.sqrt(m) + Math.sin(x * .07 + z * .05) * 1.2; } else if (a.tipo === 'ilha') d = -999; else d = x * a.nx + z * a.nz - a.dist + Math.sin((x * a.nz - z * a.nx) * .035 + (a.dist || 0)) * (a.onda ?? 6); if (d > v) v = d; } return v;
+  }
   noAtalho(x, z) { for (const c of this.atalhos) { const p = this.perto(x, z, c); if (p.d < c.larg / 2) return c; } return null; }
   livre(x, z, r) { // pode pôr cenário aqui?
     if (this.perto(x, z).d < this.meia + 2.2 + r) return false;
     for (const c of this.atalhos) if (this.perto(x, z, c).d < c.larg / 2 + .6 + r) return false;
     const l = this.fase.lago; if (l && ((x - l.x) / (l.rx + r + 2)) ** 2 + ((z - l.z) / (l.rz + r + 2)) ** 2 < 1) return false;
+    if (this.aguas.length && this.agua(x, z) > -3 - r) return false;
     const t = this.fase.tesouro; if (t && Math.hypot(x - t.x, z - t.z) < r + 4) return false;
     for (const o of this.solidos) if (Math.hypot(x - o.x, z - o.z) < r + o.r) return false;
     return true;
@@ -74,7 +80,8 @@ export class Carro {
     const q = p.perto(this.x, this.z); let piso = 'pista', max = 1;
     if (q.d > p.meia + 1.6) { const a = p.noAtalho(this.x, this.z); if (a) { piso = a.piso; max = a.piso === 'terra' ? .9 * st.terra : 1; } else { piso = 'grama'; max = .52 * st.terra; } }
     this.piso = piso; this.lado = q.lado; const ar = this.y > .05;
-    let vmax = F.vmax * st.v * this.fator * Math.min(1, max);
+    let vmax = F.vmax * st.v * this.fator * Math.min(1, max) * (this.arrasto || 1);
+    if (p.morros.length) { const g = (p.alt(this.x + fx * 2, this.z + fz * 2) - p.alt(this.x - fx * 2, this.z - fz * 2)) / 4; this.rampa = g; vmax *= 1 - lim(g * 1.5, -.16, .2); }
     // turbo
     const quer = c.turbo && this.turbo > (this.usaTurbo ? 0 : .06) && !ar;
     if (quer && !this.usaTurbo) ev && ev('turbo', this);
@@ -113,7 +120,7 @@ export class Carro {
     if (!vira && !this.derrapa && !ar && piso === 'pista' && vf > 8) { const d = difAng(p.em(q.s + 4).h, this.h); if (Math.abs(d) < .5) w += lim(d * 2.6, -.7, .7); }
     this.h += w * dt; this.desvio = mist(this.desvio, this.derrapa * .2, 1 - Math.exp(-dt * 7));
     // aderência: a velocidade vai virando para a frente do carro
-    const vel0 = Math.hypot(vf, vl), ad = ar ? 0 : (this.derrapa ? F.aderenciaDerrapa : F.aderencia) * (piso === 'terra' || piso === 'grama' ? .7 : 1);
+    const vel0 = Math.hypot(vf, vl), ad = ar ? 0 : (this.derrapa ? F.aderenciaDerrapa : F.aderencia) * (piso === 'terra' || piso === 'grama' ? .7 : 1) * (this.liso || 1);
     this.vx = fx * vf + rx * vl; this.vz = fz * vf + rz * vl; fx = Math.sin(this.h); fz = -Math.cos(this.h); rx = -fz; rz = fx;
     vf = this.vx * fx + this.vz * fz; vl = this.vx * rx + this.vz * rz; vl *= Math.exp(-ad * dt);
     if (this.derrapa && vf > 0) vf = Math.min(Math.sqrt(Math.max(0, vel0 * vel0 - vl * vl)), vf + 14 * dt) * (1 - .035 * dt);
@@ -132,6 +139,7 @@ export class Carro {
   bate(p, ev) { // cenário fixo
     const R = FIS.raio, l = p.fase.lago;
     for (const o of p.vizinhos(this.x, this.z)) { const dx = this.x - o.x, dz = this.z - o.z, d = Math.hypot(dx, dz) || .01, m = R + o.r; if (d < m) this.empurra(dx / d, dz / d, m - d, ev); }
+    if (p.aguas.length && !this.y) { const w = p.agua(this.x, this.z); if (w > -1.5 && p.perto(this.x, this.z).d > p.meia + 2.6 && !p.atalhos.some((a) => p.perto(this.x, this.z, a).d < a.larg / 2 + 1)) { const gx = p.agua(this.x + 1, this.z) - w, gz = p.agua(this.x, this.z + 1) - w, n = Math.hypot(gx, gz) || 1; this.empurra(-gx / n, -gz / n, Math.min(1.2, w + 1.5), ev); } }
     if (l) { const ex = (this.x - l.x) / (l.rx + 2.4), ez = (this.z - l.z) / (l.rz + 2.4), e = Math.hypot(ex, ez); if (e < 1) { let nx = ex / (l.rx + 2.4), nz = ez / (l.rz + 2.4); const n = Math.hypot(nx, nz) || 1; this.empurra(nx / n, nz / n, (1 - e) * l.rz, ev); } }
   }
   empurra(nx, nz, prof, ev) {
