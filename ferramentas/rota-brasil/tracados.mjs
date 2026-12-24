@@ -58,4 +58,9 @@ export const PEDE = {
   georgetown: { larg: 12.6, L: 1320, raio: 15, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 162, onda: 5 }], caixa: [-190, -139, 165, 160] },
   kaieteur: { larg: 12.2, L: 1320, raio: 14.5, fixos: vert(144, 0, 1), aguas: [], caixa: [-190, -170, 145, 155] },
   paramaribo: { larg: 12.4, L: 1320, raio: 14.5, fixos: hor(140, 0, 1), aguas: [{ tipo: 'mar', ang: 180, dist: 168, onda: 3 }], caixa: [-190, -170, 168, 141] },
+  // Europa: Portugal e Espanha
+  lisboa: { larg: 12.6, L: 1330, raio: 15, fixos: hor(140, 0, 1), aguas: [{ tipo: 'mar', ang: 180, dist: 162, onda: 4 }], caixa: [-190, -165, 168, 141] },
+  porto: { larg: 12.4, L: 1330, raio: 14.5, fixos: hor(140, 0, 1), aguas: [{ tipo: 'mar', ang: 180, dist: 162, onda: 3 }], caixa: [-190, -165, 168, 141] },
+  barcelona: { larg: 12.6, L: 1330, raio: 15, fixos: vert(144, 0, 1), aguas: [{ tipo: 'mar', ang: 90, dist: 166, onda: 4 }], caixa: [-190, -170, 145, 155] },
+  granada: { larg: 12.2, L: 1320, raio: 14.5, fixos: vert(-146, 0), aguas: [], caixa: [-147, -165, 190, 155] },
 };

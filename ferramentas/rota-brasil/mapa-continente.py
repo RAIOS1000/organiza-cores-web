@@ -31,5 +31,22 @@ C={'puerto-iguazu':(-54.57,-25.6),'buenos-aires':(-58.38,-34.6),'mendoza':(-68.8
 'bogota':(-74.07,4.71),'cartagena':(-75.51,10.4),'medellin':(-75.57,6.24),'salento':(-75.57,4.64),
 'caracas':(-66.9,10.49),'canaima':(-62.85,6.24),'georgetown':(-58.16,6.8),'kaieteur':(-59.48,5.17),'paramaribo':(-55.17,5.85)}
 c={k:[round(v,1) for v in pr(*q)] for k,q in C.items()};c['galapagos']=[-181,150];c['salento']=[-39,24];c['ilha-de-pascoa']=[-170,900] # fica a 3.500 km da costa: aparece num quadrinho ao lado
-open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
+# Europa: projeção própria, com o norte da África de vizinho
+def pe(lo,la):return ((lo+10)*22,(56-la)*22*1.45)
+E2={}
+for f in d['features']:
+    a=f['properties'].get('ADM0_A3') or f['properties']['adm0_a3']
+    if a not in 'PRT ESP FRA AND GBR IRL BEL NLD LUX DEU CHE AUT ITA SMR VAT MCO LIE SVN HRV BIH MNE SRB KOS MKD ALB GRC BGR ROU HUN SVK CZE POL DNK NOR SWE FIN EST LVA LTU BLR UKR MDA RUS TUR CYP MLT ISL MAR DZA TUN LBY EGY SYR'.split():continue
+    g=f['geometry'];ps=g['coordinates'] if g['type']=='MultiPolygon' else [g['coordinates']];s=''
+    for q in ps:
+        lo,la=q[0][0][:2]
+        if not(-25<lo<60 and 27<la<72) or lo<-11 and la<45:continue
+        r=[pe(max(-25,min(48,c[0])),max(28,min(71.5,c[1]))) for c in q[0]];xs=[t for t,_ in r];ys=[t for _,t in r]
+        if (max(xs)-min(xs))*(max(ys)-min(ys))<60:continue
+        h=len(r)//2;z=simp(r[:h+1],1.2)[:-1]+simp(r[h:],1.2)
+        if len(z)>3:s+='M'+'L'.join(f'{x:.0f} {y:.0f}' for x,y in z[:-1])+'z'
+    if s:E2[a]=s
+CE={'lisboa':(-9.14,38.72),'porto':(-8.61,41.15),'barcelona':(2.17,41.39),'granada':(-3.6,37.18)}
+c.update({k:[round(v,1) for v in pe(*q)] for k,q in CE.items()})
+open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
 print({k:len(v) for k,v in out.items()},c)

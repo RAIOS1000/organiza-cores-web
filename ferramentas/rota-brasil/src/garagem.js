@@ -19,7 +19,7 @@ const cartao = (g, q, dentro = '', extra = '') => { const m = monta(SV.carro), u
 const grade = (g, l, f = () => '', cl = '') => `<div class="escolhe ${cl}">${l.map((q) => cartao(g, q, f(q))).join('')}</div>`;
 const amostra = (q) => q.cor === undefined ? '<i class="cor vazia"></i>' : `<i class="cor" style="background:${q.cor2 === undefined ? hexa(q.cor) : `linear-gradient(120deg,${hexa(q.cor)} 25%,${hexa(q.cor2)} 78%)`}"></i>`;
 
-const todasDe = (r) => (REGIOES[r].pais ? `todas as cidades d${REGIOES[r].art || 'o'} ` : 'todas as capitais do ') + nomeRegiao(r);
+const todasDe = (r) => (REGIOES[r].pais ? `todas as cidades d${{ '': 'e' }[REGIOES[r].art] || REGIOES[r].art || 'o'} ` : 'todas as capitais do ') + nomeRegiao(r);
 const ordem = (c) => c.super ? 1 : c.premio ? 3 : c.preco ? 2 : 0;
 const CONTEUDO = {
   carros() {
