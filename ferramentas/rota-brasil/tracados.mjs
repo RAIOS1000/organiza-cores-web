@@ -10,4 +10,12 @@ export const PEDE = {
   maceio: { larg: 12.8, L: 1290, raio: 15.5, fixos: [[122, 60], [88, 94], [54, 128]], aguas: [{ tipo: 'mar', ang: 135, dist: 148, onda: 4 }, { tipo: 'mar', ang: 270, dist: 215, onda: 6 }], caixa: [-185, -175, 165, 170] },
   aracaju: { larg: 12.7, L: 1290, raio: 15.5, fixos: hor(138, 10, -1), aguas: [{ tipo: 'mar', ang: 180, dist: 158, onda: 3 }], caixa: [-195, -180, 165, 139] },
   salvador: { larg: 12.6, L: 1300, raio: 15, fixos: vert(-152, 10), aguas: [{ tipo: 'mar', ang: 270, dist: 172, onda: 3 }], caixa: [-153, -175, 170, 155] },
+  vitoria: { larg: 12.4, L: 1290, raio: 15, fixos: hor(-148, 0), aguas: [{ tipo: 'mar', ang: 0, dist: 168, onda: 3 }, { tipo: 'mar', ang: 180, dist: 176, onda: 3 }], caixa: [-190, -149, 165, 152] },
+  'belo-horizonte': { larg: 12.2, L: 1310, raio: 14.5, fixos: hor(140, -30, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 176, onda: 9 }], caixa: [-190, -148, 165, 150] },
+  rio: { larg: 12.1, L: 1320, raio: 14.5, fixos: vert(146, 0), aguas: [{ tipo: 'mar', ang: 90, dist: 166, onda: 8 }], caixa: [-195, -170, 147, 155] },
+  'sao-paulo': { larg: 12, L: 1360, raio: 14, fixos: [[-80, 130], [-20, 130], [60, 130]], aguas: [], caixa: [-195, -170, 165, 150] },
+  curitiba: { larg: 11.9, L: 1330, raio: 14, fixos: vert(-150, 10), aguas: [], caixa: [-180, -170, 170, 155] },
+  florianopolis: { larg: 11.8, L: 1330, raio: 14, fixos: vert(-140, 10), aguas: [{ tipo: 'mar', ang: 270, dist: 164, onda: 4 }, { tipo: 'mar', ang: 90, dist: 190, onda: 6 }], caixa: [-141, -170, 168, 155] },
+  'porto-alegre': { larg: 11.7, L: 1340, raio: 14, fixos: vert(-146, -10), aguas: [{ tipo: 'mar', ang: 270, dist: 168, onda: 4 }], caixa: [-147, -170, 175, 155] },
+  brasilia: { larg: 12.6, L: 1480, raio: 14, fixos: [[-150, 60], [-70, 60], [20, 60], [100, 60]], aguas: [{ tipo: 'mar', ang: 90, dist: 196, onda: 7 }], caixa: [-200, -175, 172, 155] },
 };

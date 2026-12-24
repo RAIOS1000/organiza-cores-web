@@ -5,6 +5,7 @@
 import centroOeste from './cidades/centro-oeste.js';
 import norte from './cidades/norte.js';
 import nordeste from './cidades/nordeste.js';
+import sudeste from './cidades/sudeste.js';
 
 const CORES = { ceu: 0xdcebf0, ceuAlto: 0x2f8fdc, chao: 0xcdb765, chao2: 0x9db154, mato: 0x86b545, terra: 0xb4532f, calcada: 0xe9d6b0, asfalto: 0x4b4c52, zebraA: 0xfff4dc, zebraB: 0xd2452e, sol: 0xfff0cf, sombra: 0xb8a58a };
 export const REGIOES = { // cores próprias de cada região; a cidade ainda pode trocar as dela
@@ -92,5 +93,5 @@ export const FASES = [
       { id: 'viola', tipo: 'Tesouro', nome: 'Viola caipira', tesouro: true, t: 'Tem dez cordas, organizadas em cinco pares. Descende das violas trazidas de Portugal.' },
     ],
   },
-  ...centroOeste, ...norte, ...nordeste,
+  ...centroOeste, ...norte, ...nordeste, ...sudeste,
 ];
