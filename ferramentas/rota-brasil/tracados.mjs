@@ -53,4 +53,9 @@ export const PEDE = {
   cartagena: { larg: 12.8, L: 1320, raio: 15, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 162, onda: 5 }], caixa: [-190, -139, 165, 160] },
   medellin: { larg: 12.4, L: 1330, raio: 14.5, fixos: vert(-146, 0), aguas: [], caixa: [-147, -170, 190, 155] },
   salento: { larg: 12.2, L: 1320, raio: 14.5, fixos: hor(140, 0, 1), aguas: [], caixa: [-190, -170, 168, 141] },
+  caracas: { larg: 12.6, L: 1330, raio: 15, fixos: hor(-138, 0, -1), aguas: [], caixa: [-190, -139, 168, 155] },
+  canaima: { larg: 12.6, L: 1330, raio: 15, fixos: vert(-146, 0), aguas: [], caixa: [-147, -170, 190, 155] },
+  georgetown: { larg: 12.6, L: 1320, raio: 15, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 162, onda: 5 }], caixa: [-190, -139, 165, 160] },
+  kaieteur: { larg: 12.2, L: 1320, raio: 14.5, fixos: vert(144, 0, 1), aguas: [], caixa: [-190, -170, 145, 155] },
+  paramaribo: { larg: 12.4, L: 1320, raio: 14.5, fixos: hor(140, 0, 1), aguas: [{ tipo: 'mar', ang: 180, dist: 168, onda: 3 }], caixa: [-190, -170, 168, 141] },
 };
