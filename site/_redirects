@@ -3,4 +3,3 @@
 /mestre-claude/*    https://pgalsom.netlify.app/mestre-claude/:splat  302
 /vela/*             https://ondatsu.netlify.app/testar            302
 /pracinha/*         https://pracinha-vitrine.netlify.app/pracinha/:splat  200
-/pracinha           /pracinha/                                        301
