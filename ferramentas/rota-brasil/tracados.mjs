@@ -41,4 +41,8 @@ export const PEDE = {
   'la-paz': { larg: 12.6, L: 1320, raio: 15, fixos: hor(138, 0, -1), aguas: [], caixa: [-190, -170, 168, 150] },
   uyuni: { larg: 13, L: 1330, raio: 15, fixos: hor(-144, 0), aguas: [], caixa: [-190, -147, 168, 155] },
   copacabana: { larg: 12.3, L: 1330, raio: 14.5, fixos: vert(-144, 0), aguas: [{ tipo: 'mar', ang: 270, dist: 166, onda: 5 }], caixa: [-145, -170, 170, 155] },
+  lima: { larg: 12.6, L: 1330, raio: 15, fixos: vert(-138, 0, 1), aguas: [{ tipo: 'mar', ang: 270, dist: 164, onda: 5 }], caixa: [-139, -170, 170, 155] },
+  cusco: { larg: 12.4, L: 1320, raio: 14.5, fixos: vert(142, 0, 1), aguas: [], caixa: [-190, -170, 143, 155] },
+  'machu-picchu': { larg: 12.2, L: 1320, raio: 14.5, fixos: hor(138, 0, 1), aguas: [], caixa: [-190, -165, 168, 139] },
+  nazca: { larg: 13, L: 1340, raio: 15, fixos: hor(-142, 20, -1), aguas: [], caixa: [-190, -143, 168, 155] },
 };
