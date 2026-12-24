@@ -36,5 +36,7 @@ for pasta, chave in JOGOS.items():
                 'fica no GitHub Pages, que pode registrar o endereço de internet de quem visita a página, segundo as regras do próprio GitHub',
                 'fica no Netlify, que pode registrar o endereço de internet de quem visita a página, segundo as regras do próprio Netlify')
             if t2 != t: g.write_text(t2, 'utf-8')
+import vitrine_botao
+vitrine_botao.aplica(RAIZ)
 sobra = [str(g) for g in RAIZ.rglob('*') if g.suffix in ('.html', '.js') and 'organiza-cores-web/' in g.read_text('utf-8')]
 print('pronto; ainda citam o endereço antigo:', sobra)

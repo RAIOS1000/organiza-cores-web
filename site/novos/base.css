@@ -8,7 +8,7 @@ button,a.bt{font:700 19px/1.1 Gabarito,sans-serif;color:var(--tinta,#1b1b2b);bac
 button:active,a.bt:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.32)}
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .sec{background:rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:none!important}
-#hud{position:absolute;z-index:3;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;gap:8px;align-items:center;pointer-events:none}
+#hud{position:absolute;z-index:6;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;gap:8px;align-items:center;pointer-events:none}
 #hud .ic{pointer-events:auto;width:46px;height:46px;min-height:46px;padding:0;border-radius:12px;background:rgba(10,14,30,.8);box-shadow:none;color:#fff;flex:none}
 #hud .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #hud .val{flex:1;display:flex;justify-content:center;gap:8px;min-width:0}
@@ -27,3 +27,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #palco{container-type:inline-size}
 @container (max-width:370px){#hud{gap:4px;padding-left:6px;padding-right:6px}#hud .val{gap:4px}#hud .val span{font-size:16px;padding:6px 6px}#hud .val small{font-size:12px}#hud .ic{width:40px;height:44px}}
 @container (max-width:270px){#hud{gap:2px}#hud .ic{width:32px;height:36px;min-height:36px}#hud .val{gap:2px}#hud .val span{font-size:12px;padding:4px}#hud .val small{display:none}}
+/* a seta leva à Vitrine; com um painel aberto (início, pausa, fim) ela mostra o nome */
+#hud .vt span{display:none}
+#palco:has(#tela:not([hidden])) #hud .vt{width:auto;padding:0 14px 0 8px;font-size:17px;gap:3px}
+#palco:has(#tela:not([hidden])) #hud .vt span{display:inline}
+#palco:has(#tela:not([hidden])) #hud .val{visibility:hidden}
+#palco:has(#tela:not([hidden])) #hud #bp{display:none}

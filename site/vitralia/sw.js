@@ -1,5 +1,5 @@
 // Guarda o jogo para abrir sem internet. Rede primeiro, para pegar a versão mais nova.
-const CACHE = 'vitralia-v2';
+const CACHE = 'vitralia-v3';
 const FILES = ['./', 'index.html', 'estilo.css', 'regras.js', 'sacro.js', 'vitrais.js', 'som.js', 'jogo.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/grenze-600.woff2', 'fonts/alegreya-500.woff2', 'fonts/alegreya-800.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('vitralia-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

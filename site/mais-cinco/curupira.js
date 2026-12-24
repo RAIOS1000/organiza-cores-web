@@ -625,7 +625,7 @@ function desenha(c) {
   }
   fx.parts(c); fx.textos(c); if (modo === 'noite' && est === 'jogo') intro(c);
 }
-// a base só tem Continuar, Recomeçar e Outros jogos; aqui entra o caminho para o mapa
+// a base só tem Continuar, Recomeçar e Vitrine; aqui entra o caminho para o mapa
 let telaRem = '';
 function remenda(est) {
   const bp = document.getElementById('bp'), v = est === 'jogo' && modo === 'noite' ? '' : 'hidden'; if (bp && bp.style.visibility !== v) bp.style.visibility = v; if (est !== 'pausa' && est !== 'fim') return; const f = document.querySelector('#tela .fila'); if (!f || document.getElementById('bmapa') || prog.ab < 2) return;

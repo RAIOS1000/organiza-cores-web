@@ -17,9 +17,11 @@ article{margin-bottom:26px}
 .nota button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center}.nota button:focus-visible{outline:3px solid #fff;border-radius:8px}
 .nota svg{width:30px;height:30px;fill:rgba(255,255,255,.2);stroke:#fff;stroke-width:1.6;stroke-linejoin:round}.nota .on svg{fill:#ffd23e;stroke:#ffd23e}
 #manda{width:100%}#ok{min-height:26px;text-align:center;margin-top:12px}
+.vt{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 9px;margin-bottom:16px;border-radius:999px;background:rgba(0,0,0,.3);color:#fff;font-weight:700;text-decoration:none}.vt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body><main>
+<a class="vt" href="../" aria-label="Voltar para a Vitrine de jogos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Vitrine</a>
 <h1>Mais cinco jogos</h1><p>Versões de teste. Jogue cada um umas três vezes e dê sua nota.</p>
-<div id="l"></div><button id="manda">Mandar minhas notas</button><p id="ok" role="status"></p><p style="text-align:center"><a href="../" style="color:#fff;display:inline-block;padding:12px">Ver todos os jogos</a></p></main>
+<div id="l"></div><button id="manda">Mandar minhas notas</button><p id="ok" role="status"></p></main>
 <script>
 (function(){var J=[['curupira','Rastro do Curupira','Engane os invasores com o rastro de pé virado.'],['tatu','Tatu Guloso','Cave, engula a festa e cuspa no que for grande demais.'],['mico','Mico no Cipó','Balance de cipó em cipó e leve os filhotes ao ninho.'],['elevador','Elevador do Zé','Leve os moradores sem deixar a briga começar.'],['tampinha','Grande Prêmio da Tampinha','Dê petelecos na pista de giz, sozinho ou com amigos.']];
 var le=function(k){try{return JSON.parse(localStorage.getItem('mais5.nota.'+k))||0}catch(e){return 0}},E='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.200 6.700.8-5 4.600 1.400 6.700L12 17.400l-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></svg>',l=document.getElementById('l');

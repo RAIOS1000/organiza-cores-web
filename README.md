@@ -6,6 +6,11 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 - `preparar.py` ajusta os jogos para esse endereço. Rode depois de copiar uma versão nova de um jogo para `site/<pasta>/`.
 - Este ramo (`netlify`) é a fonte do site. O ramo `gh-pages` só mantém o endereço antigo, que leva para o novo.
 
+## Botão "Vitrine"
+
+- Todo jogo tem na tela inicial um botão "Vitrine" que volta para a página dos jogos. `preparar.py` coloca o botão (configurado em `vitrine_botao.py`) em robo, monstrinho, guardiao, organiza-cores, junta-fruta, vitralia, universo e pack-rush: rode depois de copiar qualquer um deles. Missão Molhada, `novos/`, `mais-cinco/` e o Atlas GT têm o botão no próprio código.
+- Jogo novo: acrescente uma linha em `vitrine_botao.py`.
+
 ## Jogos que não vieram do endereço antigo
 
 - `site/pack-rush/`: versão 6, jogo de ação (a versão da mochila está no histórico). `regras.js` tem as regras sem tela (equilíbrio em `V`, `TIPOS` e `SEMENTE`), `desenho.js` a arena, `textos.js` português e inglês, `jogo.js` as telas e o dedo. Testes em `ferramentas/pack-rush/`: `robo.cjs` joga todas as fases, `F=7 node semente.cjs` escolhe a semente de uma fase, `PARTE=1 PORTA=8121 node ver.cjs` testa por toque (partes 1 a 3). Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.

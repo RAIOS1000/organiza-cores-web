@@ -26,7 +26,7 @@ h1,h2{font-family:Chango,Grand,sans-serif;font-weight:400;line-height:1.05;text-
 #inicio{display:flex;flex-direction:column;pointer-events:none}
 #inicio>*{pointer-events:none}#inicio a,#inicio button{pointer-events:auto}
 .cantos{display:flex;justify-content:space-between;align-items:center}
-.sair{background:var(--papel);border:3px solid var(--tinta);border-radius:999px;padding:9px 16px 7px;text-decoration:none;font-size:1rem;box-shadow:0 3px 0 var(--tinta);min-height:46px}
+.sair{background:var(--papel);border:3px solid var(--tinta);border-radius:999px;padding:9px 16px 7px;text-decoration:none;font-size:1rem;box-shadow:0 3px 0 var(--tinta);min-height:46px;display:inline-flex;align-items:center;gap:4px;padding-left:8px}.sair svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .logo{margin:clamp(4px,3vh,34px) -10px 0}.logo svg{display:block;width:100%;overflow:visible}
 .logo text{font-family:Chango;text-anchor:middle;stroke-linejoin:round}
 .rodape{margin-top:auto;display:grid;gap:16px}

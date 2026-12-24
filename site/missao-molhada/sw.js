@@ -1,5 +1,5 @@
 // Guarda o jogo para abrir sem internet. Tenta a rede primeiro, para pegar a versão mais nova.
-const CACHE = 'missao-molhada-v2';
+const CACHE = 'missao-molhada-v3';
 const FILES = ['./', 'index.html', 'estilo.css', 'arte.js', 'cenas.js', 'fases.js', 'som.js', 'motor.js', 'jogo.js', 'privacidade.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'fonts/chango.woff2', 'fonts/grandstander.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 // Só apaga versões antigas deste jogo: os outros jogos do mesmo site têm o cache deles.
