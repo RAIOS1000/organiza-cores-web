@@ -27,7 +27,7 @@ export class Massa {
   }
   caixa(x, y, z, w, h, d, cor, o) { return this.poe('caixa', x, y, z, w, h, d, cor, o); }
   static faz(b) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); return g; }
-  malhas(mats, semSombra = []) { const g = new THREE.Group(); for (const b of this.p.values()) { const m = new THREE.Mesh(Massa.faz(b), mats[b.mt]); m.castShadow = m.receiveShadow = true; if (semSombra.includes(b.mt)) { m.castShadow = m.receiveShadow = false; m.renderOrder = 1; } m.matrixAutoUpdate = false; g.add(m); } return g; }
+  malhas(mats, semSombra = []) { const g = new THREE.Group(); for (const b of this.p.values()) { const m = new THREE.Mesh(Massa.faz(b), mats[b.mt] || mats.parede); m.castShadow = m.receiveShadow = true; if (semSombra.includes(b.mt)) { m.castShadow = m.receiveShadow = false; m.renderOrder = 1; } m.matrixAutoUpdate = false; g.add(m); } return g; }
   tudo() { const v = []; for (const b of this.p.values()) for (const q of b.v) v.push(q); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return g; } // só as posições, para a sombra projetada
   geo(mt) { for (const b of this.p.values()) if (!mt || b.mt === mt) return Massa.faz(b); return null; }
 }

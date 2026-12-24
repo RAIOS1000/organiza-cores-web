@@ -1,7 +1,7 @@
 // Preenche o que a cidade não descreveu: itens, obstáculos, bairros, bosques. Assim uma cidade nova é só traçado, marcos e cultura.
 import { Pista, sorteio, lim } from './pista.js';
 export function lugar(p, o) { // {s, d} = ao lado da pista, com a frente virada para ela
-  if (o.x !== undefined) return o; const q = p.ponto(o.s * p.L, o.d), g = Math.sign(o.d); return { ...o, x: q.x, z: q.z, rot: Math.atan2(g * Math.cos(q.h), -g * Math.sin(q.h)) * 57.2958 + (o.gira || 0) };
+  if (o.x !== undefined) { if (o.rot !== undefined) return o; const q = p.em(p.perto(o.x, o.z).s); return { ...o, rot: Math.atan2(o.x - q.x, q.z - o.z) * 57.2958 + (o.gira || 0) }; } const q = p.ponto(o.s * p.L, o.d), g = Math.sign(o.d); return { ...o, x: q.x, z: q.z, rot: Math.atan2(g * Math.cos(q.h), -g * Math.sin(q.h)) * 57.2958 + (o.gira || 0) };
 }
 export function completa(f) {
   if (f.pronta || f.itens) return f; f.pronta = true; const p0 = new Pista({ ...f, atalhos: [], tesouro: null }), L = p0.L, r = sorteio(f.numero * 131 + (f.semente || 0));

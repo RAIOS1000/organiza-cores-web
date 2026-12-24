@@ -1,0 +1,13 @@
+// O que cada traçado precisa respeitar. fixos: a reta da largada (o segundo ponto é a linha). caixa: limites. ponte: faixa de z em que a pista pode cruzar a água.
+const vert = (x, z = 0, d = -1) => [[x, z - 46 * d], [x, z], [x, z + 46 * d]], hor = (z, x = 0, d = 1) => [[x - 46 * d, z], [x, z], [x + 46 * d, z]];
+export const PEDE = {
+  'sao-luis': { larg: 13.2, L: 1230, raio: 17, fixos: hor(120, -10), aguas: [{ tipo: 'mar', ang: 315, dist: 205, onda: 5 }], caixa: [-185, -165, 160, 142] },
+  teresina: { larg: 13.2, L: 1290, raio: 17, fixos: hor(130, -90, -1), caixa: [-175, -160, 160, 148], ponte: [-400, 400], molha: 84, aguas: [{ tipo: 'rio', largura: 60, pontos: [[-232, 440], [-226, 200], [-222, 0], [-226, -180], [-236, -440]] }, { tipo: 'rio', largura: 32, pontos: [[90, 440], [60, 230], [30, 140], [36, 50], [10, -40], [-40, -110], [-110, -185], [-240, -260]] }] },
+  fortaleza: { larg: 13, L: 1260, raio: 16.5, fixos: hor(-152, 0), aguas: [{ tipo: 'mar', ang: 0, dist: 172, onda: 3 }], caixa: [-190, -153, 160, 155] },
+  natal: { larg: 13, L: 1280, raio: 16, fixos: vert(146, 0), aguas: [{ tipo: 'mar', ang: 90, dist: 166, onda: 4 }], caixa: [-200, -170, 147, 155] },
+  'joao-pessoa': { larg: 12.9, L: 1260, raio: 16, fixos: vert(142, 40, 1), aguas: [{ tipo: 'mar', ang: 90, dist: 164, onda: 5 }], caixa: [-200, -170, 143, 155] },
+  recife: { larg: 12.8, L: 1290, raio: 16, fixos: vert(140, -10), caixa: [-190, -165, 141, 155], ponte: [-400, 400], molha: 110, aguas: [{ tipo: 'mar', ang: 90, dist: 164, onda: 2 }, { tipo: 'rio', largura: 26, pontos: [[-440, 60], [-250, 40], [-150, 60], [-60, 20], [20, 40], [90, 10], [260, 30]] }] },
+  maceio: { larg: 12.8, L: 1290, raio: 15.5, fixos: [[122, 60], [88, 94], [54, 128]], aguas: [{ tipo: 'mar', ang: 135, dist: 148, onda: 4 }, { tipo: 'mar', ang: 270, dist: 215, onda: 6 }], caixa: [-185, -175, 165, 170] },
+  aracaju: { larg: 12.7, L: 1290, raio: 15.5, fixos: hor(138, 10, -1), aguas: [{ tipo: 'mar', ang: 180, dist: 158, onda: 3 }], caixa: [-195, -180, 165, 139] },
+  salvador: { larg: 12.6, L: 1300, raio: 15, fixos: vert(-152, 10), aguas: [{ tipo: 'mar', ang: 270, dist: 172, onda: 3 }], caixa: [-153, -175, 170, 155] },
+};
