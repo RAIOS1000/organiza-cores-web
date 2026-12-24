@@ -34,4 +34,7 @@ export const PEDE = {
   atacama: { larg: 12.8, L: 1340, raio: 15, fixos: hor(136, 10, -1), aguas: [], caixa: [-195, -170, 168, 150] },
   'puerto-natales': { larg: 12.2, L: 1330, raio: 14.5, fixos: hor(-144, 0), aguas: [{ tipo: 'mar', ang: 0, dist: 166, onda: 6 }], caixa: [-190, -145, 168, 155] },
   'ilha-de-pascoa': { larg: 12.2, L: 1340, raio: 14, fixos: vert(144, 10), aguas: [{ tipo: 'mar', ang: 90, dist: 166, onda: 6 }, { tipo: 'mar', ang: 180, dist: 186, onda: 5 }], caixa: [-190, -170, 145, 150] },
+  // Paraguai
+  assuncao: { larg: 12.9, L: 1310, raio: 15.5, fixos: hor(-146, 0), aguas: [{ tipo: 'mar', ang: 0, dist: 168, onda: 6 }], caixa: [-190, -147, 168, 155] },
+  encarnacion: { larg: 12.7, L: 1320, raio: 15, fixos: hor(138, 0, -1), aguas: [{ tipo: 'mar', ang: 180, dist: 158, onda: 4 }], caixa: [-190, -170, 168, 139] },
 };
