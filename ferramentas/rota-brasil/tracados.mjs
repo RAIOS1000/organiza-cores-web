@@ -49,4 +49,8 @@ export const PEDE = {
   galapagos: { larg: 12.8, L: 1320, raio: 15, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 162, onda: 6 }, { tipo: 'mar', ang: 180, dist: 176, onda: 7 }], caixa: [-190, -139, 165, 150] },
   banos: { larg: 12.2, L: 1320, raio: 14.5, fixos: vert(144, 0, 1), aguas: [], caixa: [-190, -170, 145, 155] },
   cuenca: { larg: 12.4, L: 1320, raio: 14.5, fixos: hor(140, 0, 1), aguas: [], caixa: [-190, -165, 168, 141] },
+  bogota: { larg: 12.6, L: 1330, raio: 15, fixos: vert(144, 0, 1), aguas: [], caixa: [-190, -170, 145, 155] },
+  cartagena: { larg: 12.8, L: 1320, raio: 15, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 162, onda: 5 }], caixa: [-190, -139, 165, 160] },
+  medellin: { larg: 12.4, L: 1330, raio: 14.5, fixos: vert(-146, 0), aguas: [], caixa: [-147, -170, 190, 155] },
+  salento: { larg: 12.2, L: 1320, raio: 14.5, fixos: hor(140, 0, 1), aguas: [], caixa: [-190, -170, 168, 141] },
 };

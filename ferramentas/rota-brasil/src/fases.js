@@ -15,6 +15,7 @@ import paraguai from './cidades/paraguai.js';
 import bolivia from './cidades/bolivia.js';
 import peru from './cidades/peru.js';
 import equador from './cidades/equador.js';
+import colombia from './cidades/colombia.js';
 
 const CORES = { ceu: 0xdcebf0, ceuAlto: 0x2f8fdc, chao: 0xcdb765, chao2: 0x9db154, mato: 0x86b545, terra: 0xb4532f, calcada: 0xe9d6b0, asfalto: 0x4b4c52, zebraA: 0xfff4dc, zebraB: 0xd2452e, sol: 0xfff0cf, sombra: 0xb8a58a };
 export const REGIOES = { // cores próprias de cada região; a cidade ainda pode trocar as dela
@@ -35,6 +36,7 @@ export const REGIOES = { // cores próprias de cada região; a cidade ainda pode
   bolivia: { nome: 'Bolívia', art: 'a', pais: 'BOL', bandeira: '<svg viewBox="0 0 30 20"><path fill="#d52b1e" d="M0 0h30v6.7H0z"/><path fill="#f9e300" d="M0 6.7h30v6.6H0z"/><path fill="#007a3d" d="M0 13.3h30V20H0z"/></svg>', musica: 'huayno', musicaMenu: 'yaravi', ufs: ['BOL'], cidades: ['la-paz', 'uyuni', 'copacabana'], cores: { ...CORES, ceu: 0xe0ecf4, ceuAlto: 0x2a7ed0, chao: 0xb8a868, chao2: 0x9c9456, mato: 0x8a9a50, terra: 0xa87850, calcada: 0xd8ccb8, sombra: 0xa8a8a8, zebraA: 0xffffff, zebraB: 0xd52b1e, agua: 0x2a6f9c, raso: 0x7ac0d0, areia: 0xe6dab8 } },
   peru: { nome: 'Peru', art: 'o', pais: 'PER', bandeira: '<svg viewBox="0 0 30 20"><path fill="#d91023" d="M0 0h30v20H0z"/><path fill="#fff" d="M10 0h10v20H10z"/></svg>', musica: 'festejo', musicaMenu: 'valsLima', ufs: ['PER'], cidades: ['lima', 'cusco', 'machu-picchu', 'nazca'], cores: { ...CORES, ceu: 0xe4ecf0, ceuAlto: 0x3a88cc, chao: 0xb4aa60, chao2: 0x8fa056, mato: 0x7a9a4c, terra: 0xb07850, calcada: 0xdcd0ba, sombra: 0xacaaa4, zebraA: 0xffffff, zebraB: 0xd91023, agua: 0x2a7a94, raso: 0x7cc0c4, areia: 0xe6d4b0 } },
   equador: { nome: 'Equador', art: 'o', pais: 'ECU', bandeira: '<svg viewBox="0 0 30 20"><path fill="#ffdd00" d="M0 0h30v20H0z"/><path fill="#034ea2" d="M0 10h30v10H0z"/><path fill="#ed1c24" d="M0 15h30v5H0z"/><ellipse cx="15" cy="10.4" rx="2.9" ry="3.7" fill="#7fc0e8" stroke="#8a5a1a" stroke-width=".7"/><path fill="#5f8a4a" d="M12.6 11.6 15 8.6l2.4 3a2.9 3.7 0 0 1-4.8 0z"/><path fill="none" stroke="#5a3a1a" stroke-width="1" d="M11.2 6.8q2-1.4 3.8-.2 1.8-1.2 3.8.2"/></svg>', musica: 'sanjuanito', musicaMenu: 'pasillo', ufs: ['ECU'], cidades: ['quito', 'banos', 'cuenca', 'galapagos'], cores: { ...CORES, ceu: 0xe2eef2, ceuAlto: 0x3a8ccc, chao: 0x8fb054, chao2: 0x6f9a46, mato: 0x5f9440, terra: 0xa8704a, calcada: 0xd8ccb4, sombra: 0xa8a8a4, zebraA: 0xffffff, zebraB: 0x2f5fc0, agua: 0x1f86a8, raso: 0x6cc8c8, areia: 0xeedcb4 } },
+  colombia: { nome: 'Colômbia', art: 'a', pais: 'COL', bandeira: '<svg viewBox="0 0 30 20"><path fill="#fcd116" d="M0 0h30v20H0z"/><path fill="#003893" d="M0 10h30v10H0z"/><path fill="#ce1126" d="M0 15h30v5H0z"/></svg>', musica: 'cumbia', musicaMenu: 'bambuco', ufs: ['COL'], cidades: ['bogota', 'cartagena', 'medellin', 'salento'], cores: { ...CORES, ceu: 0xe2eef2, ceuAlto: 0x3a8ccc, chao: 0x80b054, chao2: 0x609a44, mato: 0x4f9040, terra: 0xa0603c, calcada: 0xd8ccb4, sombra: 0xa8a8a4, zebraA: 0xffffff, zebraB: 0xd91023, agua: 0x1f86a8, raso: 0x6cc8c8, areia: 0xeedcb4 } },
 };
 export const ORDEM = Object.values(REGIOES).filter((r) => !r.pais).flatMap((r) => r.cidades);
 export const NOMES = { goiania: 'Goiânia', 'campo-grande': 'Campo Grande', cuiaba: 'Cuiabá', palmas: 'Palmas', belem: 'Belém', macapa: 'Macapá', manaus: 'Manaus', 'boa-vista': 'Boa Vista', 'porto-velho': 'Porto Velho', 'rio-branco': 'Rio Branco', 'sao-luis': 'São Luís', teresina: 'Teresina', fortaleza: 'Fortaleza', natal: 'Natal', 'joao-pessoa': 'João Pessoa', recife: 'Recife', maceio: 'Maceió', aracaju: 'Aracaju', salvador: 'Salvador', vitoria: 'Vitória', 'belo-horizonte': 'Belo Horizonte', 'rio-de-janeiro': 'Rio de Janeiro', 'sao-paulo': 'São Paulo', curitiba: 'Curitiba', florianopolis: 'Florianópolis', 'porto-alegre': 'Porto Alegre', brasilia: 'Brasília' };
@@ -111,7 +113,7 @@ export const FASES = [
     ],
   },
   ...centroOeste, ...norte, ...nordeste, ...sudeste, ...sul, ...final,
-  ...argentina, ...uruguai, ...chile, ...paraguai, ...bolivia, ...peru, ...equador,
+  ...argentina, ...uruguai, ...chile, ...paraguai, ...bolivia, ...peru, ...equador, ...colombia,
 ];
 for (const [k, r] of Object.entries(REGIOES)) if (r.pais) for (const f of FASES) if (f.regiao === k) { f.pais = k; f.parada = r.cidades.indexOf(f.id) + 1; } // numero das cidades de fora segue contando depois da 27
 export const BRASIL = FASES.filter((f) => !f.pais);
