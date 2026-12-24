@@ -63,4 +63,9 @@ export const PEDE = {
   porto: { larg: 12.4, L: 1330, raio: 14.5, fixos: hor(140, 0, 1), aguas: [{ tipo: 'mar', ang: 180, dist: 162, onda: 3 }], caixa: [-190, -165, 168, 141] },
   barcelona: { larg: 12.6, L: 1330, raio: 15, fixos: vert(144, 0, 1), aguas: [{ tipo: 'mar', ang: 90, dist: 166, onda: 4 }], caixa: [-190, -170, 145, 155] },
   granada: { larg: 12.2, L: 1320, raio: 14.5, fixos: vert(-146, 0), aguas: [], caixa: [-147, -165, 190, 155] },
+  // França e Itália
+  paris: { larg: 12.8, L: 1340, raio: 15, fixos: hor(140, 0, 1), aguas: [{ tipo: 'mar', ang: 180, dist: 164, onda: 2 }], caixa: [-190, -170, 168, 141] },
+  'mont-saint-michel': { larg: 12.4, L: 1320, raio: 15, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 162, onda: 6 }], caixa: [-190, -139, 165, 160] },
+  roma: { larg: 12.6, L: 1340, raio: 15, fixos: vert(-146, 0), aguas: [], caixa: [-147, -170, 190, 155] },
+  veneza: { larg: 12.2, L: 1320, raio: 14.5, fixos: vert(144, 0, 1), aguas: [{ tipo: 'mar', ang: 90, dist: 164, onda: 3 }], caixa: [-190, -170, 145, 155] },
 };
