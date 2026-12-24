@@ -38,7 +38,7 @@ export class Jogo {
     const m = constroi(fase, p, reg, this.r3.capabilities.maxTextureSize >= 8192 ? 4096 : 2048, this.r3); this.cena.add(m.cena); this.reg = reg; this.mundo = m; matSombra(m.dir, p.morros); this.cena.environment = reflexos(this.r3, reg.cores, m.dir); this.cena.environmentIntensity = .62; this.extras(!SV.op.leve);
     this.objetos(); this.particulas(); this.marcas(); this.torcida();
     this.carros = [this.novo({ eu: true, nome: 'Você' }, SV.carro, this.corEu(), 0xffffff)];
-    RIVAIS.forEach((q, i) => { const c = this.novo({ nome: q.nome, cor: q.cor, base: q.v }, q.carro, q.cor, [0xffc629, 0xffffff, 0x2b3566, 0xf39cc0, 0xd2452e][i]); c.pil = new Piloto({ sem: i + 3, lado: q.lado, usaAtalho: q.atalho, limT: .45 + i * .08, garra: 1.04, erro: .1 + i * .04 }); this.carros.push(c); });
+    RIVAIS.map((q, i) => ({ ...q, ...fase.pilotos?.[i] })).forEach((q, i) => { const c = this.novo({ nome: q.nome, cor: q.cor, base: q.v }, q.carro, q.cor, [0xffc629, 0xffffff, 0x2b3566, 0xf39cc0, 0xd2452e][i]); c.pil = new Piloto({ sem: i + 3, lado: q.lado, usaAtalho: q.atalho, limT: .45 + i * .08, garra: 1.04, erro: .1 + i * .04 }); this.carros.push(c); });
     this.eu = this.carros[0]; this.pilEu = new Piloto({ sem: 21, lado: 0, limT: .6 }); this.mini();
   }
   solta3d() { // devolve a memória da cidade anterior
