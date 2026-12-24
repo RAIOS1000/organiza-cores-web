@@ -1,0 +1,68 @@
+// A garagem: escolher carro, comprar peças, regular, trocar rodas e visual. Tocar mostra no carro; comprar é outro toque.
+import { CARROS, PINTURAS } from './carros.js';
+import { PECAS, REGULA, RODAS, CORES_RODA, AROS, VISUAL, ACABA, temItem, ganhaItem, temCarro, nomeRegiao, nivel, monta, visual, efeitos, potencia, acha } from './oficina.js';
+import * as som from './som.js';
+import { SV, salva } from './salvo.js';
+
+const ABAS = [['carros', 'Carros'], ['pecas', 'Motor e nitro'], ['regula', 'Regulagem'], ['rodas', 'Rodas'], ['visual', 'Visual'], ['pintura', 'Pintura']];
+const hexa = (c) => '#' + c.toString(16).padStart(6, '0'), n01 = (v, a, b) => Math.max(4, Math.min(100, (v - a) / (b - a) * 100));
+let aba = 'carros', ver = '', grupo = 'asa', prova = null, D; // prova = { g, id } ainda não comprado
+export const montada = (id) => 'carro:' + id + '|' + JSON.stringify([monta(id), SV.cor]); // a foto muda quando o carro muda
+export const abreGaragem = (aj) => { D = aj; aba = 'carros'; ver = SV.carro; prova = null; desenha(); };
+
+function barras(e, f) { // f: como ficaria com a compra
+  const L = [['Velocidade', 'v', .96, 1.11], ['Arrancada', 'ac', .75, 1.95], ['Curva', 'g', .93, 1.21], ['Turbo', 't', .9, 1.5], ['Terra', 'terra', .75, 1.95]];
+  return `<ul class="barras">${L.map(([n, k, a, b]) => `<li><span>${n}</span><i>${f && f[k] > e[k] + .001 ? `<b class="mais" style="width:${n01(f[k], a, b)}%"></b>` : ''}<b style="width:${n01(Math.min(e[k], f ? f[k] : 9), a, b)}%"></b></i></li>`).join('')}</ul>`;
+}
+const cartao = (g, q, dentro = '', extra = '') => { const m = monta(SV.carro), usado = (prova?.g === g ? prova.id : g === 'cor' ? m.cor || SV.cor : g === 'acaba' ? visual(SV.carro).acaba : m[g] || D.padrao(g)) === q.id, tem = temItem(g, q.id); return `<button data-item="${g}:${q.id}" aria-pressed="${usado}" class="${tem ? '' : 'loja'} ${extra}">${dentro}<span>${q.nome}</span>${tem ? '' : D.moeda(q.preco)}</button>`; };
+const grade = (g, l, f = () => '', cl = '') => `<div class="escolhe ${cl}">${l.map((q) => cartao(g, q, f(q))).join('')}</div>`;
+const amostra = (q) => q.cor === undefined ? '<i class="cor vazia"></i>' : `<i class="cor" style="background:${hexa(q.cor)}"></i>`;
+
+const CONTEUDO = {
+  carros() {
+    const c = CARROS.find((k) => k.id === ver), l = [...CARROS].sort((a, b) => (a.premio ? 1 : 0) - (b.premio ? 1 : 0) || a.preco - b.preco);
+    return `<div class="resumo"><h3>${c.nome}</h3><b>${potencia(efeitos(c.id))} cv</b></div>
+    <div class="escolhe carros fila">${l.map((k) => { const t = temCarro(k.id); return `<button data-carro="${k.id}" aria-pressed="${k.id === ver}" class="${t ? '' : 'loja'}"><img data-m="${montada(k.id)}" alt=""><span>${k.nome}</span>${t ? `<em>${k.id === SV.carro ? 'Em uso' : 'Seu'}</em>` : k.premio ? '<em>Prêmio</em>' : D.moeda(k.preco)}</button>`; }).join('')}</div>${barras(efeitos(c.id))}<p>${c.d}</p>`;
+  },
+  pecas() {
+    const e = efeitos(SV.carro); return `<div class="resumo"><h3>${CARROS.find((k) => k.id === SV.carro).nome}</h3><b>${potencia(e)} cv</b></div><p>As peças servem em todos os seus carros.</p>
+    <div class="pecas">${PECAS.map((q) => { const n = nivel(q.id), p = q.preco[n]; return `<div><span><b>${q.nome}</b><em>${q.id === 'nitro' ? `${n + 1} por corrida` : q.d}</em><i class="pinos">${[0, 1, 2].map((i) => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</i></span>${p ? `<button data-peca="${q.id}" ${SV.moedas < p ? 'disabled' : ''} aria-label="${q.nome}, nível ${n + 1}, ${p} moedas">${D.moeda(p)}</button>` : '<em class="cheio">No máximo</em>'}</div>`; }).join('')}</div>`;
+  },
+  regula() {
+    const m = monta(SV.carro), e = efeitos(SV.carro); return `<div class="resumo"><h3>${CARROS.find((k) => k.id === SV.carro).nome}</h3><b>${potencia(e)} cv</b></div>${barras(e)}<p>De graça: mude à vontade.</p>
+    ${REGULA.map((r) => { const a = m[r.id] || 'media'; return `<h3>${r.nome}</h3><div class="niveis" role="radiogroup" aria-label="${r.nome}">${r.op.map(([id, n, d]) => `<button role="radio" aria-checked="${a === id}" data-regula="${r.id}:${id}">${n}<em>${d}</em></button>`).join('')}</div>`; }).join('')}`;
+  },
+  rodas() { return `<h3>Modelo</h3>${grade('roda', RODAS, (q) => `<img data-m="roda:${q.id}" alt="">`, 'carros fila')}<h3>Cor</h3>${grade('corRoda', CORES_RODA, amostra, 'cores fila')}<h3>Tamanho</h3>${grade('aro', AROS, undefined, 'fila')}`; },
+  visual() {
+    const g = VISUAL.find((q) => q.id === grupo) || VISUAL[0], m = monta(SV.carro), num = m.num ?? visual(SV.carro).num;
+    return `<div class="cidades">${[...VISUAL, { id: 'numero', nome: 'Número' }].map((q) => `<button data-grupo="${q.id}" aria-pressed="${q.id === grupo}">${q.nome}</button>`).join('')}</div>${grupo === 'numero' ? `<div class="numero"><button data-num="-10" aria-label="Menos dez">−10</button><button data-num="-1" aria-label="Menos um">−1</button><strong>${num}</strong><button data-num="1" aria-label="Mais um">+1</button><button data-num="10" aria-label="Mais dez">+10</button></div><p>O número aparece na porta, no capô e na placa.</p>` : grade(g.id, g.itens, g.cores ? amostra : undefined, g.cores ? 'cores fila' : '')}`;
+  },
+  pintura() { return `<h3>Cor</h3>${grade('cor', PINTURAS, amostra, 'cores fila')}<h3>Acabamento</h3>${grade('acaba', ACABA, undefined, 'fila')}`; },
+};
+function pe() { // botão de compra sempre à vista
+  let c = '', p = 0, n = '';
+  if (aba === 'carros' && !temCarro(ver)) { const q = CARROS.find((k) => k.id === ver); if (q.premio) return `<p class="ganhe">Vença ${q.premio === 'final' ? 'a grande final' : 'todas as capitais do ' + nomeRegiao(q.premio)} para ganhar.</p>`; c = `data-compra="${q.id}"`; p = q.preco; n = q.nome; }
+  if (prova) { const q = acha(prova.g, prova.id); c = 'data-leva="1"'; p = q.preco; }
+  if (!c) return ''; const falta = p - SV.moedas; return `<button class="principal" ${c} ${falta > 0 ? 'disabled' : ''}>${falta > 0 ? `Faltam ${falta} moedas` : `Comprar por ${p}`}</button>`;
+}
+export function desenha(guarda) {
+  const f = document.querySelector('#tela.garagem .folha'), y = guarda && f ? f.scrollTop : 0, xs = guarda && f ? [...f.querySelectorAll('.abas,.cidades,.fila')].map((q) => q.scrollLeft) : [];
+  D.jogo().trocaCarro(aba === 'carros' ? ver : SV.carro, prova ? { [prova.g]: prova.id } : undefined);
+  D.abre('garagem', `<section class="folha lateral"><header class="linha"><h2>Garagem</h2>${D.moeda(SV.moedas)}<button class="sai" data-ir="sairGaragem">Pronto</button></header><nav class="abas" role="tablist">${ABAS.map(([k, n]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${n}</button>`).join('')}</nav>${CONTEUDO[aba]()}${(() => { const b = pe(); return b && `<footer>${b}</footer>`; })()}</section>`);
+  const g = document.querySelector('#tela .folha'); g.scrollTop = y; const c = [...g.querySelectorAll('.abas,.cidades,.fila')]; c.forEach((q, i) => { q.scrollLeft = xs[i] || 0; const s = !guarda && q.querySelector('[aria-selected=true],[aria-pressed=true]'); if (s) { const a = s.offsetLeft - q.offsetLeft; if (a < q.scrollLeft || a + s.offsetWidth > q.scrollLeft + q.clientWidth) q.scrollLeft = a - 40; } }); D.fotos();
+}
+const paga = (p) => { if (SV.moedas < p) return false; SV.moedas -= p; som.fx.certo(); return true; };
+export function clica(d) { // devolve true se o toque era da garagem
+  if (d.aba) { aba = d.aba; prova = null; ver = SV.carro; desenha(); document.querySelector('#tela .folha').scrollTop = 0; }
+  else if (d.carro) { ver = d.carro; if (temCarro(ver)) { SV.carro = ver; salva(); } desenha(true); }
+  else if (d.compra) { const c = CARROS.find((k) => k.id === d.compra); if (!temCarro(c.id) && !c.premio && paga(c.preco)) { SV.carros.push(c.id); SV.carro = c.id; salva(); desenha(true); } }
+  else if (d.peca) { const q = PECAS.find((k) => k.id === d.peca), n = nivel(q.id); if (n < 3 && paga(q.preco[n])) { SV.pecas[q.id] = n + 1; salva(); desenha(true); } }
+  else if (d.regula) { const [g, id] = d.regula.split(':'); monta(SV.carro)[g] = id; salva(); desenha(true); }
+  else if (d.grupo) { grupo = d.grupo; prova = null; desenha(true); }
+  else if (d.num) { const m = monta(SV.carro), a = +(m.num ?? visual(SV.carro).num); m.num = String((a + +d.num + 100) % 100); salva(); desenha(true); }
+  else if (d.item) { const [g, id] = d.item.split(':'); if (temItem(g, id)) { prova = null; poe(g, id); } else prova = { g, id }; desenha(true); }
+  else if (d.leva && prova) { const { g, id } = prova; if (paga(acha(g, id).preco)) { ganhaItem(g, id); prova = null; poe(g, id); desenha(true); } }
+  else return false; return true;
+}
+function poe(g, id) { const m = monta(SV.carro); m[g] = id; salva(); }
+export const padrao = (g) => ({ roda: 'serra', corRoda: 'prata', aro: 'medio', neon: 'nenhum', chama: 'fogo' }[g] || 'original');

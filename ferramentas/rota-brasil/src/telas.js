@@ -1,7 +1,9 @@
 import { FASES, REGIOES, NOMES, ORDEM } from './fases.js';
 import { ESTADOS, CAPITAIS } from './brasil.js';
 import { Jogo } from './jogo.js';
-import { CARROS, PINTURAS } from './carros.js';
+import { CARROS } from './carros.js';
+import { abreGaragem, clica, padrao } from './garagem.js';
+import * as oficina from './oficina.js';
 import { FIGURAS } from './figuras.js';
 import * as som from './som.js';
 import { SV, salva, apaga } from './salvo.js';
@@ -9,7 +11,7 @@ import { SV, salva, apaga } from './salvo.js';
 const $ = (q) => document.querySelector(q), tela = $('#tela'), hud = $('#hud'), el = {}; for (const e of document.querySelectorAll('[id]')) el[e.id] = e;
 const tempo = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(1).padStart(4, '0').replace('.', ',')}`; };
 const hexa = (c) => '#' + c.toString(16).padStart(6, '0'), moeda = (n) => `<span class="moeda">${FIGURAS.moeda}<b>${n}</b></span>`;
-const PREMIO = [60, 45, 35, 25, 18, 12]; let fase = FASES[0], escolhida = '', regiaoVista = '', jogo, atual = '', respondeu = false, pend = null;
+const PREMIO = [100, 75, 60, 45, 35, 25]; let fase = FASES[0], escolhida = '', regiaoVista = '', jogo, atual = '', respondeu = false, pend = null;
 const prog = (id) => SV.fases[id] ||= { estrelas: [0, 0, 0], recorde: 0, vezes: 0 };
 const estrelas = (e, cl = '') => `<span class="estrelas ${cl}">${e.map((v) => `<i class="${v ? 'on' : ''}">${FIGURAS.estrela}</i>`).join('')}</span>`;
 
@@ -20,7 +22,7 @@ const rotaD = () => ORDEM.filter((id) => { const f = acha(id); return f && abert
 function caixaReg(ufs) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const u of ufs) { const n = ESTADOS[u].match(/\d+/g).map(Number); for (let i = 0; i < n.length; i += 2) { a = Math.min(a, n[i]); c = Math.max(c, n[i]); b = Math.min(b, n[i + 1]); d = Math.max(d, n[i + 1]); } } const m = Math.max(c - a, d - b) * .07; return [a - m, b - m, c - a + m * (c > 600 ? 5.2 : 2), d - b + m * 2]; }
 function vai(id, depois) { const f = acha(id); if (!f || !aberta(f)) return; if (f === fase) return depois(); som.paraMusica(); jogo.modo = 'nada'; hud.hidden = true; abre('carregando', `<p class="indo">Viajando para ${f.nome}</p>`); setTimeout(() => { fase = f; SV.fase = f.id; salva(); jogo.carrega(f); jogo.prepara('menu'); depois(); }, 60); }
 const fotosJa = new Map(), FUNDO = { Comida: 0xf6d58a, Costume: 0xd6e4b8, Música: 0xf2b7a0, Festa: 0xf2b7a0, Dança: 0xf2b7a0, Monumento: 0xa9d6ea, Natureza: 0xbfe0a8, História: 0xe6cfae, Arte: 0xe3c6e4, Tesouro: 0xffd766 };
-function fotos() { const l = [...tela.querySelectorAll('img[data-m]')]; const um = () => { const i = l.shift(); if (!i || !i.isConnected) return; const k = i.dataset.m; if (!fotosJa.has(k)) try { fotosJa.set(k, jogo.retrato(k, FUNDO[i.dataset.t] || 0xf3e3bd)); } catch (e) { console.error(k, e); fotosJa.set(k, ''); } i.src = fotosJa.get(k); setTimeout(um, 0); }; um(); }
+function fotos() { const l = [...tela.querySelectorAll('img[data-m]:not([src])')]; const um = () => { const i = l.shift(); if (!i || !i.isConnected) return; const k = i.dataset.m; if (!fotosJa.has(k)) try { fotosJa.set(k, k.startsWith('carro:') ? jogo.fotoCarro(k.slice(6).split('|')[0]) : k.startsWith('roda:') ? jogo.fotoRoda(k.slice(5)) : jogo.retrato(k, FUNDO[i.dataset.t] || 0xf3e3bd)); } catch (e) { console.error(k, e); fotosJa.set(k, ''); } i.src = fotosJa.get(k); setTimeout(um, 0); }; um(); }
 // ---- o que a corrida mostra ----
 const ui = {
   conta(t) { const c = el.conta; c.textContent = t; c.classList.remove('vai'); void c.offsetWidth; c.classList.add('vai'); },
@@ -29,9 +31,10 @@ const ui = {
   placa(t) { if (ui.pl === t) return; ui.pl = t; el.placa.classList.toggle('mostra', !!t); if (t) el.placaT.textContent = t; },
   socorro(t) { if (ui.so === t) return; ui.so = t; el.socorro.hidden = !t; el.socorroT.textContent = t === 'contra' ? 'Você está na contramão' : 'Ficou preso?'; },
   pegou(n) { el.hMoedas.innerHTML = moeda(n); const m = el.hMoedas; m.classList.remove('pula'); void m.offsetWidth; m.classList.add('pula'); },
+  nitro(n) { el.nNitro.textContent = n; el.bNitro.classList.toggle('vazio', !n); el.garrafas.innerHTML = `Nitro (N) ${'<i></i>'.repeat(n)}${n ? '' : 'acabou'}`; },
   chegada(p) { ui.aviso(p === 1 ? 'Você venceu!' : p <= 3 ? `Pódio! ${p}º lugar` : `Chegou em ${p}º`, 1); ui.placa(''); ui.socorro(''); hud.classList.add('acabou'); },
   hud(j) {
-    const c = j.eu; if (ui.p !== j.pos) { ui.p = j.pos; el.hPos.innerHTML = `${j.pos || 6}<small>º</small>`; } const v = Math.min(fase.voltas, Math.max(1, Math.floor(c.prog / j.pista.L) + 1)); if (ui.v !== v) { ui.v = v; el.hVolta.textContent = `Volta ${v}/${fase.voltas}`; }
+    const c = j.eu, gas = c.tNitro > 0; if (ui.g !== gas) { ui.g = gas; hud.classList.toggle('nitrando', gas); } if (ui.p !== j.pos) { ui.p = j.pos; el.hPos.innerHTML = `${j.pos || 6}<small>º</small>`; } const v = Math.min(fase.voltas, Math.max(1, Math.floor(c.prog / j.pista.L) + 1)); if (ui.v !== v) { ui.v = v; el.hVolta.textContent = `Volta ${v}/${fase.voltas}`; }
     el.barra.style.transform = `scaleX(${c.turbo})`; const n = c.derrapa ? c.nivel : 0; if (ui.n !== n) { ui.n = n; el.turboCx.dataset.nivel = n; } const ch = c.turbo > .3; if (ui.ch !== ch) { ui.ch = ch; el.turboCx.classList.toggle('pronto', ch); el.bTurbo.classList.toggle('pronto', ch); }
     ui.q = (ui.q || 0) + 1; if (ui.q % 3) return; el.hTempo.textContent = tempo(j.modo === 'contagem' ? 0 : j.t);
     const g = el.mini.getContext('2d'); g.clearRect(0, 0, 220, 220); g.drawImage(j.miniBase, 0, 0); for (const k of [...j.carros].reverse()) { const [x, y] = j.mt(k.x, k.z); g.beginPath(); g.arc(x, y, k.eu ? 11 : 7, 0, 7); g.fillStyle = k.eu ? '#ffc629' : hexa(k.cor); g.fill(); g.lineWidth = k.eu ? 4 : 2; g.strokeStyle = k.eu ? '#12324a' : '#fff'; g.stroke(); }
@@ -78,33 +81,25 @@ const IR = {
   },
   novas() { const n = pend.novas; abre('novas', `<section class="folha"><h2>${n.length > 1 ? 'Figurinhas novas!' : 'Figurinha nova!'}</h2><div class="cromos">${n.map((id, i) => cromo(fase.figurinhas.find((f) => f.id === id), 1, i)).join('')}</div><footer><button class="principal" data-ir="fecho" data-foco>Colar no álbum</button></footer></section>`); fotos(); som.fx.certo(); },
   fim() {
+    const pr = CARROS.find((c) => c.premio === fase.regiao && oficina.regiaoFeita(c.premio) && !SV.carros.includes(c.id)); if (pr) { SV.carros.push(pr.id); salva(); }
     const e = prog(fase.id).estrelas, leve = pend && pend.pos > 4 && SV.op.nivel !== 'facil', prox = FASES.find((f) => f.numero === fase.numero + 1), sobra = NOMES[ORDEM[fase.numero]]; const falta = !e[2] ? 'Falta achar o tesouro escondido.' : !e[1] ? 'Falta chegar entre os três primeiros.' : `${fase.nome} completa!`;
-    abre('fim', `<section class="folha pequena"><h2>${fase.nome}</h2>${estrelas(e, 'grande')}<p>${falta}${!prox && sobra ? ` A próxima parada, ${sobra}, está em construção.` : ''}</p>${leve ? '<button data-ir="passeio">Correr no modo Passeio, com ajuda na direção</button>' : ''}${fase.regiao === 'final' && SV.festa ? '<button data-ir="festa">Rever a festa</button>' : ''}${prox ? `<button class="principal" data-vai="${prox.id}" data-foco>Próxima parada: ${prox.nome}</button><button data-ir="largar">Correr de novo</button>` : '<button class="principal" data-ir="largar" data-foco>Correr de novo</button>'}<button data-ir="mapa">Mapa do Brasil</button><div class="par"><button data-ir="album">Álbum</button><button data-ir="garagem">Garagem</button></div><button class="fraco" data-ir="sair">Início</button></section>`); jogo.modo === 'fim' && som.toca(REGIOES[fase.regiao].musicaMenu || 'viola');
+    abre('fim', `<section class="folha pequena"><h2>${fase.nome}</h2>${estrelas(e, 'grande')}<p>${pr ? `<b>Você ganhou um carro novo: ${pr.nome}!</b> ` : ''}${falta}${!prox && sobra ? ` A próxima parada, ${sobra}, está em construção.` : ''}</p>${leve ? '<button data-ir="passeio">Correr no modo Passeio, com ajuda na direção</button>' : ''}${fase.regiao === 'final' && SV.festa ? '<button data-ir="festa">Rever a festa</button>' : ''}${prox ? `<button class="principal" data-vai="${prox.id}" data-foco>Próxima parada: ${prox.nome}</button><button data-ir="largar">Correr de novo</button>` : '<button class="principal" data-ir="largar" data-foco>Correr de novo</button>'}<button data-ir="mapa">Mapa do Brasil</button><div class="par"><button data-ir="album">Álbum</button><button data-ir="garagem">Garagem</button></div><button class="fraco" data-ir="sair">Início</button></section>`); jogo.modo === 'fim' && som.toca(REGIOES[fase.regiao].musicaMenu || 'viola');
   },
   passeio() { SV.op.nivel = 'facil'; salva(); IR.largar(); },
   album(id) {
     const f = (id && acha(id)) || fase, F = f.figurinhas, tem = (q) => SV.figurinhas.includes(q.id);
     abre('album', `<section class="folha"><header class="linha"><h2>Álbum</h2><p>${f.nome}: ${F.filter(tem).length} de ${F.length}</p></header>${FASES.length > 1 ? `<div class="cidades">${FASES.map((q) => `<button data-album="${q.id}" aria-pressed="${q === f}" class="${aberta(q) ? '' : 'fechada'}">${q.nome}<em>${q.figurinhas.filter(tem).length}/${q.figurinhas.length}</em></button>`).join('')}</div>` : ''}<div class="cromos">${F.map((q) => cromo(q, tem(q))).join('')}</div><footer><button class="principal" data-ir="${jogo.modo === 'menu' ? 'inicio' : 'sair'}" data-foco>Voltar</button></footer></section>`); fotos(); const s = tela.querySelector('.cidades [aria-pressed=true]'); s && s.scrollIntoView({ inline: 'center', block: 'nearest' }); SV.vistas = [...SV.figurinhas]; salva();
   },
-  garagem(ver) {
-    if (jogo.modo !== 'menu') jogo.prepara('menu'); jogo.vitrine = true; const c = CARROS.find((k) => k.id === (ver || SV.carro)); garagem = c.id; const tem = SV.carros.includes(c.id), b = (n, v) => `<li><span>${n}</span><i><b style="width:${v}%"></b></i></li>`; const vit = { carro: SV.carro };
-    SV.carro = c.id; jogo.trocaCarro(); if (!tem) SV.carro = vit.carro;
-    abre('garagem', `<section class="folha lateral"><header class="linha"><h2>Garagem</h2>${moeda(SV.moedas)}</header><div class="escolhe">${CARROS.map((k) => `<button data-carro="${k.id}" aria-pressed="${k.id === c.id}">${k.nome}<em>${SV.carros.includes(k.id) ? (k.id === SV.carro ? 'Em uso' : 'Seu') : moeda(k.preco)}</em></button>`).join('')}</div>
-    <p>${c.d}</p><ul class="barras">${b('Velocidade', 40 + (c.st.v - .985) * 900)}${b('Curva', 35 + (c.st.g - .98) * 480)}${b('Turbo', 40 + (c.st.t - 1) * 300)}${b('Terra', 30 + (c.st.terra - .9) * 160)}</ul>
-    ${tem ? '' : `<button class="principal" data-compra="${c.id}" ${SV.moedas < c.preco ? 'disabled' : ''}>${SV.moedas < c.preco ? `Faltam ${c.preco - SV.moedas} moedas` : `Comprar por ${c.preco} moedas`}</button>`}
-    <h3>Pintura</h3><div class="tintas">${PINTURAS.map((q) => `<button data-cor="${q.id}" aria-pressed="${q.id === SV.cor}" aria-label="${q.nome}${SV.cores.includes(q.id) ? '' : `, ${q.preco} moedas`}" ${!SV.cores.includes(q.id) && SV.moedas < q.preco ? 'disabled' : ''}><i style="background:${hexa(q.cor)}"></i>${SV.cores.includes(q.id) ? '' : `<small>${q.preco}</small>`}</button>`).join('')}</div>
-    <footer><button class="${tem ? 'principal' : ''}" data-ir="sairGaragem">Pronto</button></footer></section>`);
-  },
+  garagem() { if (jogo.modo !== 'menu') jogo.prepara('menu'); jogo.vitrine = true; abreGaragem({ abre, moeda, fotos, padrao, jogo: () => jogo }); },
   sairGaragem() { jogo.trocaCarro(); jogo.modo = 'nada'; IR.inicio(); },
   ajustes() { const o = SV.op, L = (k, n, d) => `<button role="switch" aria-checked="${!!o[k]}" data-op="${k}"><span>${n}<em>${d}</em></span><i></i></button>`; abre('ajustes', `<section class="folha pequena"><h2>Ajustes</h2>${L('som', 'Som', 'Tudo: motor, efeitos e música')}${L('musica', 'Música', 'Só a trilha')}${L('gira', 'Câmera gira com o carro', 'Desligue se a tela girando incomodar')}${L('alta', 'Câmera alta', 'Vê a pista mais de cima')}${L('leve', 'Gráficos leves', 'Ligue se o jogo engasgar no seu aparelho')}${L('auto', 'Acelerar sozinho', 'No celular já é assim')}${L('tremor', 'Tela treme nas batidas', 'Desligue para uma imagem mais calma')}${L('vibra', 'Vibração', 'Só em aparelhos Android')}<button class="fraco" data-ir="apagar">Apagar meu progresso</button><footer><button class="principal" data-ir="inicio" data-foco>Pronto</button></footer></section>`); },
   apagar() { abre('ajustes', `<section class="folha pequena"><h2>Apagar tudo?</h2><p>Moedas, carrinhos, estrelas e figurinhas voltam ao começo. Não dá para desfazer.</p><button class="principal" data-ir="ajustes" data-foco>Manter meu progresso</button><button data-ir="apagaJa">Apagar meu progresso</button></section>`); },
   apagaJa() { apaga(); som.op.som = SV.op.som; som.op.musica = SV.op.musica; som.aplica(); jogo.trocaCarro(); IR.inicio(); },
 };
-let garagem = '';
 function cromo(f, tem, i = 0) { return `<article class="cromo ${tem ? '' : 'falta'} ${f.tesouro ? 'ouro' : ''}" style="--i:${i}"><div>${tem ? FIGURAS[f.id] || `<img data-m="${f.m}" data-t="${f.tipo}" alt="">` : '<span>?</span>'}</div><p class="tipo">${f.tipo}</p><h3>${tem ? f.nome : f.tesouro ? 'Tesouro escondido' : 'Ainda não colada'}</h3><p>${tem ? f.t : f.tesouro ? 'Ache o tesouro durante a corrida.' : 'Termine a corrida para ganhar.'}</p></article>`; }
 function premia(r) {
   const p = prog(fase.id), antes = [...p.estrelas], ganho = [1, r.pos <= 3 ? 1 : 0, r.tesouro ? 1 : 0]; p.estrelas = p.estrelas.map((v, i) => v || ganho[i] ? 1 : 0); const rec = !p.recorde || r.tempo < p.recorde; const novoRec = rec && p.vezes > 0; if (rec) p.recorde = +r.tempo.toFixed(2); p.vezes++;
-  const premio = PREMIO[r.pos - 1], tes = r.tesouro && !antes[2] ? 50 : 0, total = r.moedas + premio + tes; SV.moedas += total; const novas = fase.figurinhas.filter((f) => (!f.tesouro || r.tesouro) && !SV.figurinhas.includes(f.id)).map((f) => f.id); SV.figurinhas.push(...novas); salva(); pend = { novas, pos: r.pos };
+  const premio = Math.round(PREMIO[r.pos - 1] * (SV.op.nivel === 'dificil' ? 1.5 : 1)), tes = r.tesouro && !antes[2] ? 50 : 0, total = r.moedas + premio + tes; SV.moedas += total; const novas = fase.figurinhas.filter((f) => (!f.tesouro || r.tesouro) && !SV.figurinhas.includes(f.id)).map((f) => f.id); SV.figurinhas.push(...novas); salva(); pend = { novas, pos: r.pos };
   const nomes = ['Terminar', 'Pódio', 'Tesouro']; hud.hidden = true;
   abre('resultado', `<section class="folha larga"><div class="lugar"><strong>${r.pos}<small>º</small></strong><p>${r.pos === 1 ? 'Vitória em ' + fase.nome + '!' : r.pos <= 3 ? 'Você subiu ao pódio!' : 'Chegou! O pódio vai até o 3º lugar.'}</p><div class="tres">${nomes.map((n, i) => `<div class="${p.estrelas[i] ? 'on' : ''} ${p.estrelas[i] && !antes[i] ? 'nova' : ''}" style="--i:${i}">${FIGURAS.estrela}<span>${n}</span></div>`).join('')}</div></div>
   <div class="contas"><ol>${r.rank.map((c, i) => `<li class="${c.eu ? 'eu' : ''}"><b>${i + 1}</b><i style="background:${hexa(c.cor)}"></i><span>${c.nome}</span><em>${tempo(c.tempo)}</em></li>`).join('')}</ol><dl><dt>Melhor volta</dt><dd>${tempo(r.melhorVolta)}</dd>${novoRec ? '<dt>Recorde novo</dt><dd>' + tempo(r.tempo) + '</dd>' : ''}<dt>Coletadas na pista</dt><dd>${r.moedas}</dd><dt>Prêmio pelo ${r.pos}º lugar</dt><dd>${premio}</dd>${tes ? '<dt>Tesouro</dt><dd>50</dd>' : ''}<dt class="tot">Total</dt><dd class="tot">${moeda(total)}</dd></dl><footer><button class="principal" data-ir="pergunta" data-foco>Continuar</button></footer></div></section>`);
@@ -118,23 +113,20 @@ tela.addEventListener('click', (e) => {
   if (d.ir) IR[d.ir](); else if (d.vai) vai(d.vai, IR.cartao); else if (d.reg) { escolhida = ''; IR.mapa(d.reg); } else if (d.album) IR.album(d.album); else if (d.nivel) { SV.op.nivel = d.nivel; salva(); for (const o of tela.querySelectorAll('[data-nivel]')) o.setAttribute('aria-checked', o === b); }
   else if (d.op) { SV.op[d.op] = !SV.op[d.op]; b.setAttribute('aria-checked', SV.op[d.op]); salva(); if (d.op === 'leve') jogo.qualidade(); som.op.som = SV.op.som; som.op.musica = SV.op.musica; som.aplica(); }
   else if (d.som) { SV.op.som = !SV.op.som; som.op.som = SV.op.som; som.aplica(); salva(); b.textContent = SV.op.som ? 'Desligar o som' : 'Ligar o som'; }
-  else if (d.carro) { if (SV.carros.includes(d.carro)) { SV.carro = d.carro; salva(); } mantem(() => IR.garagem(d.carro)); }
-  else if (d.compra) { const c = CARROS.find((k) => k.id === d.compra); if (SV.moedas >= c.preco) { SV.moedas -= c.preco; SV.carros.push(c.id); SV.carro = c.id; salva(); som.fx.certo(); IR.garagem(c.id); } }
-  else if (d.cor) { const q = PINTURAS.find((k) => k.id === d.cor); if (!SV.cores.includes(q.id)) { if (SV.moedas < q.preco) return; SV.moedas -= q.preco; SV.cores.push(q.id); som.fx.certo(); } SV.cor = q.id; salva(); mantem(() => IR.garagem(garagem)); }
+  else clica(d);
 });
 tela.addEventListener('click', (e) => { const g = e.target.closest('.pino'); if (!g) return; som.acorda(); som.fx.toque(); escolhida = g.dataset.cidade; IR.mapa(Object.keys(REGIOES).find((k) => REGIOES[k].cidades.includes(escolhida))); });
-function mantem(f) { const y = tela.firstElementChild.scrollTop; f(); tela.firstElementChild.scrollTop = y; }
 
 // ---- controles ----
-const TEC = { ArrowUp: 'cima', KeyW: 'cima', ArrowDown: 'baixo', KeyS: 'baixo', ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir', Space: 'turbo' };
-const soltaTudo = () => { jogo.tecla = {}; jogo.toque = { e: 0, d: 0, turbo: 0, freio: 0 }; for (const b of document.querySelectorAll('.ctl')) b.classList.remove('on'); dedos.clear(); };
+const TEC = { ArrowUp: 'cima', KeyW: 'cima', ArrowDown: 'baixo', KeyS: 'baixo', ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir', Space: 'turbo', KeyN: 'nitro', ShiftLeft: 'nitro', ShiftRight: 'nitro' };
+const soltaTudo = () => { jogo.tecla = {}; jogo.toque = { e: 0, d: 0, turbo: 0, freio: 0, nitro: 0 }; for (const b of document.querySelectorAll('.ctl')) b.classList.remove('on'); dedos.clear(); };
 addEventListener('keydown', (e) => { som.acorda(); const correndo = !atual; if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); if (e.repeat) return; if (atual === 'pausa') IR.continua(); else if (correndo) IR.pausa(); return; } if (!correndo) return; if (e.code === 'KeyR' && !e.repeat) jogo.tecla.volta = 1; const k = TEC[e.code]; if (k) { e.preventDefault(); jogo.tecla[k] = 1; if (jogo.ehToque && !matchMedia('(pointer:coarse)').matches) modoToque(false); } });
 addEventListener('keyup', (e) => { const k = TEC[e.code]; if (k) jogo.tecla[k] = 0; });
 const dedos = new Map();
 function modoToque(v) { jogo.ehToque = v; document.body.classList.toggle('toque', v); }
 function onde(x, y) { // área generosa: metade esquerda dirige, direita tem turbo e freio
   for (const b of document.querySelectorAll('.ctl')) { const r = b.getBoundingClientRect(), f = 14; if (x > r.left - f && x < r.right + f && y > r.top - f && y < r.bottom + f) return b.dataset.c; } const e = el.bEsq.getBoundingClientRect(), d = el.bDir.getBoundingClientRect(); if (y > e.top - 90 && x < d.right + 60) return x < (e.right + d.left) / 2 ? 'e' : 'd'; return null; }
-function mapa() { const t = { e: 0, d: 0, turbo: 0, freio: 0 }; for (const v of dedos.values()) if (v) t[v] = 1; jogo.toque = t; for (const b of document.querySelectorAll('.ctl')) b.classList.toggle('on', !!t[b.dataset.c]); }
+function mapa() { const t = { e: 0, d: 0, turbo: 0, freio: 0, nitro: 0 }; for (const v of dedos.values()) if (v) t[v] = 1; jogo.toque = t; for (const b of document.querySelectorAll('.ctl')) b.classList.toggle('on', !!t[b.dataset.c]); }
 hud.addEventListener('pointerdown', (e) => { som.acorda(); if (e.target.closest('.real')) return; if (e.pointerType !== 'mouse') modoToque(true); else return; e.preventDefault(); dedos.set(e.pointerId, onde(e.clientX, e.clientY)); mapa(); });
 addEventListener('pointermove', (e) => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, onde(e.clientX, e.clientY)); mapa(); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (dedos.delete(e.pointerId)) mapa(); });
@@ -148,7 +140,7 @@ async function comeca() {
   try { await Promise.race([Promise.all([document.fonts.load('40px Shrikhand'), document.fonts.load('600 16px Barlow')]), new Promise((r) => setTimeout(r, 1500))]); } catch (e) {}
   som.op.som = SV.op.som; som.op.musica = SV.op.musica;
   try { jogo = new Jogo($('#jogo'), ui); } catch (e) { el.carrega.innerHTML = '<p>Este navegador não conseguiu ligar os gráficos do jogo. Abra no Chrome ou no Safari atualizado e confira se a aceleração de vídeo está ligada.</p>'; return; }
-  modoToque(matchMedia('(pointer:coarse)').matches); window.__rota = { get jogo() { return jogo; }, IR, get SV() { return SV; }, ui, FASES };
+  modoToque(matchMedia('(pointer:coarse)').matches); window.__rota = { get jogo() { return jogo; }, IR, get SV() { return SV; }, ui, FASES, CARROS, oficina };
   fase = (SV.fase && acha(SV.fase) && aberta(acha(SV.fase)) && acha(SV.fase)) || fase; const px = venceu(fase) && FASES.find((f) => aberta(f) && !venceu(f)); if (px) fase = px;
   window.__rota.vai = vai; Object.defineProperty(window.__rota, 'fase', { get: () => fase }); jogo.carrega(fase); IR.inicio(); el.carrega.remove(); let ant = performance.now(); if (/[?&]teste/.test(location.search)) return; const q = (t) => { const d = Math.max(0, (t - ant) / 1000); ant = t; jogo.quadro(d); requestAnimationFrame(q); }; requestAnimationFrame(q);
 }

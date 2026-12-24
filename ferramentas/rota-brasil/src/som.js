@@ -66,6 +66,7 @@ export const fx = {
   moeda(k = 0) { if (!ac) return; const t = ac.currentTime, b = 988 * 2 ** ((k % 8) / 12); tom(b, t, .09, .1, 'square'); tom(b * 1.5, t + .05, .16, .09, 'square'); },
   especial() { if (!ac) return; const t = ac.currentTime;[72, 76, 79, 84].forEach((n, i) => tom(hz(n), t + i * .06, .2, .14, 'square')); },
   turbo() { if (!ac) return; const t = ac.currentTime; chiado(t, .8, .5, 500, .8, 'bandpass', 3200); tom(90, t, .5, .3, 'sawtooth', 240); },
+  nitro() { if (!ac) return; const t = ac.currentTime; chiado(t, .12, .5, 3800, .9); chiado(t + .06, 1.5, .55, 380, .7, 'bandpass', 4200); tom(60, t + .05, .9, .34, 'sawtooth', 320); tom(1400, t, .1, .1, 'sine', 500); },
   impulso(n = 1) { if (!ac) return; chiado(ac.currentTime, .25 + n * .1, .28, 900, .8, 'bandpass', 2600); },
   nivel(n) { if (!ac) return; tom(hz(71 + n * 5), ac.currentTime, .14, .12, 'square'); },
   bate(f = 10) { if (!ac) return; const t = ac.currentTime, v = Math.min(.5, .12 + f / 60); tom(150, t, .18, v, 'sine', 50); chiado(t, .14, v, 600, .7); },

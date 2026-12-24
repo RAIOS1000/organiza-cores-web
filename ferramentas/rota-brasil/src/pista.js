@@ -71,9 +71,9 @@ export const FIS = { vmax: 35, freio: 34, re: 9, giro: 1.62, giroDerrapa: 2.02, 
 
 export class Carro {
   constructor(o = {}) {
-    Object.assign(this, { x: 0, z: 0, y: 0, vy: 0, h: 0, vx: 0, vz: 0, dir: 0, st: { v: 1, g: 1, t: 1, terra: 1 }, fator: 1, turbo: 0, impulso: 0, derrapa: 0, tDerrapa: 0, nivel: 0, tVira: 0, tSolta: 0, s: 0, prog: 0, voltaS: 0, moedas: 0, fora: 0, perdido: 0, fim: 0, batida: 0, usaTurbo: false, vel: 0, piso: 'pista', desvio: 0, nome: '', eu: false }, o);
+    Object.assign(this, { x: 0, z: 0, y: 0, vy: 0, h: 0, vx: 0, vz: 0, dir: 0, st: { v: 1, g: 1, t: 1, terra: 1 }, fator: 1, turbo: 0, nitro: 0, tNitro: 0, impulso: 0, derrapa: 0, tDerrapa: 0, nivel: 0, tVira: 0, tSolta: 0, s: 0, prog: 0, voltaS: 0, moedas: 0, fora: 0, perdido: 0, fim: 0, batida: 0, usaTurbo: false, vel: 0, piso: 'pista', desvio: 0, nome: '', eu: false }, o);
   }
-  zera(p, prog, lado) { const q = p.ponto(prog, lado); this.x = q.x; this.z = q.z; this.h = q.h; this.vx = this.vz = this.vy = this.y = 0; this.derrapa = this.tDerrapa = this.nivel = this.impulso = this.dir = this.desvio = 0; this.prog = prog; this.s = ((prog % p.L) + p.L) % p.L; this.perdido = 0; }
+  zera(p, prog, lado) { const q = p.ponto(prog, lado); this.x = q.x; this.z = q.z; this.h = q.h; this.vx = this.vz = this.vy = this.y = 0; this.derrapa = this.tDerrapa = this.nivel = this.impulso = this.tNitro = this.dir = this.desvio = 0; this.prog = prog; this.s = ((prog % p.L) + p.L) % p.L; this.perdido = 0; }
   passo(c, p, dt, ev) { // c = {acel, freio, vira, turbo}
     const F = FIS, st = this.st; let fx = Math.sin(this.h), fz = -Math.cos(this.h), rx = -fz, rz = fx;
     let vf = this.vx * fx + this.vz * fz, vl = this.vx * rx + this.vz * rz;
@@ -86,13 +86,14 @@ export class Carro {
     // turbo
     const quer = c.turbo && this.turbo > (this.usaTurbo ? 0 : .06) && !ar;
     if (quer && !this.usaTurbo) ev && ev('turbo', this);
-    this.usaTurbo = quer; if (quer) this.turbo = Math.max(0, this.turbo - dt * .42);
+    this.usaTurbo = quer; if (quer) this.turbo = Math.max(0, this.turbo - dt * .42 * (st.gasto || 1));
+    if (c.nitro && !this.ndedo && this.nitro > 0 && this.tNitro <= 0 && !ar) { this.nitro--; this.tNitro = st.nd; ev && ev('nitro', this); } this.ndedo = c.nitro; if (this.tNitro > 0) this.tNitro -= dt;
     if (this.impulso > 0) this.impulso -= dt;
-    const forte = quer || this.impulso > 0; if (forte) vmax *= (F.turboV - 1) * (.7 + .3 * st.t) * st.t + 1;
+    const gas = this.tNitro > 0, forte = quer || gas || this.impulso > 0; if (forte) vmax *= Math.max(quer || this.impulso > 0 ? (F.turboV - 1) * (.7 + .3 * st.t) * st.t + 1 : 1, gas ? st.nf + (quer ? .04 : 0) : 1);
     // aceleração
     if (!ar) {
-      if (c.freio) vf = vf > .5 ? Math.max(0, vf - F.freio * dt) : Math.max(-F.re, vf - 14 * dt);
-      else if (c.acel) { if (vf < vmax) vf = Math.min(vmax, vf + (forte ? 40 : 21) * (1.08 - .8 * Math.max(0, vf) / vmax) * dt); }
+      if (c.freio) vf = vf > .5 ? Math.max(0, vf - F.freio * (st.fr || 1) * dt) : Math.max(-F.re, vf - 14 * dt);
+      else if (c.acel) { if (vf < vmax) vf = Math.min(vmax, vf + (gas ? 58 : forte ? 40 : 21) * (st.ac || 1) * (1.08 - .8 * Math.max(0, vf) / vmax) * dt); }
       else vf -= vf * .7 * dt;
       if (vf > vmax) vf = Math.max(vmax, vf - (piso === 'grama' ? 26 : 15) * dt);
     }
@@ -121,7 +122,7 @@ export class Carro {
     if (!vira && !this.derrapa && !ar && piso === 'pista' && vf > 8) { const d = difAng(p.em(q.s + 4).h, this.h); if (Math.abs(d) < .5) w += lim(d * 2.6, -.7, .7); }
     this.h += w * dt; this.desvio = mist(this.desvio, this.derrapa * .2, 1 - Math.exp(-dt * 7));
     // aderência: a velocidade vai virando para a frente do carro
-    const vel0 = Math.hypot(vf, vl), ad = ar ? 0 : (this.derrapa ? F.aderenciaDerrapa : F.aderencia) * (piso === 'terra' || piso === 'grama' ? .7 : 1) * (this.liso || 1);
+    const vel0 = Math.hypot(vf, vl), ad = ar ? 0 : (this.derrapa ? F.aderenciaDerrapa : F.aderencia) * (st.ad || 1) * (piso === 'terra' || piso === 'grama' ? .7 : 1) * (this.liso || 1);
     this.vx = fx * vf + rx * vl; this.vz = fz * vf + rz * vl; fx = Math.sin(this.h); fz = -Math.cos(this.h); rx = -fz; rz = fx;
     vf = this.vx * fx + this.vz * fz; vl = this.vx * rx + this.vz * rz; vl *= Math.exp(-ad * dt);
     if (this.derrapa && vf > 0) vf = Math.min(Math.sqrt(Math.max(0, vel0 * vel0 - vl * vl)), vf + 14 * dt) * (1 - .035 * dt);
