@@ -1,0 +1,31 @@
+# Gera src/continente.js: contorno dos países (Natural Earth 1:50m, domínio público) na mesma projeção de brasil.js. python3 mapa-continente.py paises.geojson
+import json,sys,math
+sys.setrecursionlimit(99999)
+d=json.load(open(sys.argv[1]));E=20
+def pr(lo,la):return ((lo+74.2)*E,(5.5-la)*E*1.02)
+def simp(p,t):
+    if len(p)<3:return p
+    (ax,ay),(bx,by)=p[0],p[-1];L=math.hypot(bx-ax,by-ay);m=0;k=0
+    for i in range(1,len(p)-1):
+        x,y=p[i];e=abs((x-ax)*(by-ay)-(y-ay)*(bx-ax))/L if L>1e-9 else math.hypot(x-ax,y-ay)
+        if e>m:m,k=e,i
+    if m<t:return [p[0],p[-1]]
+    return simp(p[:k+1],t)[:-1]+simp(p[k:],t)
+P='ARG URY CHL PRY BOL PER ECU COL VEN GUY SUR BRA FRA FLK'.split();out={}
+for f in d['features']:
+    a=f['properties'].get('ADM0_A3') or f['properties']['adm0_a3']
+    if a not in P:continue
+    g=f['geometry'];ps=g['coordinates'] if g['type']=='MultiPolygon' else [g['coordinates']];s=''
+    for q in ps:
+        lo,la=q[0][0][:2]
+        if not(-83<lo<-33 and -57<la<14):continue
+        r=[pr(*c[:2]) for c in q[0]];xs=[a for a,_ in r];ys=[b for _,b in r]
+        if (max(xs)-min(xs))*(max(ys)-min(ys))<60:continue
+        h=len(r)//2;z=simp(r[:h+1],1.2)[:-1]+simp(r[h:],1.2)
+        if len(z)>3:s+='M'+'L'.join(f'{a:.0f} {b:.0f}' for a,b in z[:-1])+'z'
+    out['GUF' if a=='FRA' else a]=s
+C={'puerto-iguazu':(-54.57,-25.6),'buenos-aires':(-58.38,-34.6),'mendoza':(-68.84,-32.89),'bariloche':(-71.3,-41.13),'ushuaia':(-68.3,-54.8),
+'montevideo':(-56.19,-34.9),'colonia':(-57.84,-34.47),'punta-del-este':(-54.95,-34.96),'santiago':(-70.65,-33.44),'valparaiso':(-71.62,-33.05),'atacama':(-68.2,-22.91),'puerto-natales':(-72.5,-51.73)}
+c={k:[round(v,1) for v in pr(*q)] for k,q in C.items()}
+open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
+print({k:len(v) for k,v in out.items()},c)

@@ -8,6 +8,7 @@ import nordeste from './cidades/nordeste.js';
 import sudeste from './cidades/sudeste.js';
 import sul from './cidades/sul.js';
 import final from './cidades/final.js';
+import argentina from './cidades/argentina.js';
 
 const CORES = { ceu: 0xdcebf0, ceuAlto: 0x2f8fdc, chao: 0xcdb765, chao2: 0x9db154, mato: 0x86b545, terra: 0xb4532f, calcada: 0xe9d6b0, asfalto: 0x4b4c52, zebraA: 0xfff4dc, zebraB: 0xd2452e, sol: 0xfff0cf, sombra: 0xb8a58a };
 export const REGIOES = { // cores próprias de cada região; a cidade ainda pode trocar as dela
@@ -20,8 +21,10 @@ export const REGIOES = { // cores próprias de cada região; a cidade ainda pode
   sudeste: { nome: 'Sudeste', musica: 'samba', ufs: ['ES', 'MG', 'RJ', 'SP'], cidades: ['vitoria', 'belo-horizonte', 'rio-de-janeiro', 'sao-paulo'], cores: { ...CORES, ceu: 0xdbe9f2, ceuAlto: 0x3a86cf, chao: 0x9fb45c, chao2: 0x7fa64e, mato: 0x5f9a44, terra: 0xa8603c, calcada: 0xdcd6c8, sombra: 0xa9b0a4, zebraB: 0xd2452e, agua: 0x1f6f96, raso: 0x6fc4c4, areia: 0xeeddb0 } },
   sul: { nome: 'Sul', musica: 'vanera', ufs: ['PR', 'SC', 'RS'], cidades: ['curitiba', 'florianopolis', 'porto-alegre'], cores: { ...CORES, ceu: 0xdfe8ee, ceuAlto: 0x4a8fc4, chao: 0x8fb45a, chao2: 0x6fa050, mato: 0x4f8f48, terra: 0x9c5a3c, calcada: 0xd8d4cc, sombra: 0x9fb0b0, zebraB: 0x2f6f4e, agua: 0x2a6f94, raso: 0x7ac0c0, areia: 0xe6dab8 } },
   final: { nome: 'Final', musica: 'final', ufs: ['DF', 'GO'], cidades: ['brasilia'], cores: { ...CORES } },
+  // América do Sul: cada país é uma viagem à parte. A primeira cidade já começa aberta.
+  argentina: { nome: 'Argentina', art: 'a', pais: 'ARG', bandeira: '<svg viewBox="0 0 30 20"><path fill="#74acdf" d="M0 0h30v20H0z"/><path fill="#fff" d="M0 6.7h30v6.6H0z"/><circle cx="15" cy="10" r="2.6" fill="#f6b40e"/></svg>', musica: 'tango', musicaMenu: 'zamba', ufs: ['ARG'], cidades: ['buenos-aires', 'puerto-iguazu', 'mendoza', 'bariloche', 'ushuaia'], cores: { ...CORES, ceu: 0xdbe8f2, ceuAlto: 0x3f88cc, chao: 0xb5b866, chao2: 0x86a650, mato: 0x6f9e48, terra: 0xa06a48, calcada: 0xdcd6ca, sombra: 0xa9b0b0, zebraA: 0xffffff, zebraB: 0x5b9fd8, agua: 0x2a6f94, raso: 0x7ac0c8, areia: 0xe6dab8 } },
 };
-export const ORDEM = Object.values(REGIOES).flatMap((r) => r.cidades);
+export const ORDEM = Object.values(REGIOES).filter((r) => !r.pais).flatMap((r) => r.cidades);
 export const NOMES = { goiania: 'Goiânia', 'campo-grande': 'Campo Grande', cuiaba: 'Cuiabá', palmas: 'Palmas', belem: 'Belém', macapa: 'Macapá', manaus: 'Manaus', 'boa-vista': 'Boa Vista', 'porto-velho': 'Porto Velho', 'rio-branco': 'Rio Branco', 'sao-luis': 'São Luís', teresina: 'Teresina', fortaleza: 'Fortaleza', natal: 'Natal', 'joao-pessoa': 'João Pessoa', recife: 'Recife', maceio: 'Maceió', aracaju: 'Aracaju', salvador: 'Salvador', vitoria: 'Vitória', 'belo-horizonte': 'Belo Horizonte', 'rio-de-janeiro': 'Rio de Janeiro', 'sao-paulo': 'São Paulo', curitiba: 'Curitiba', florianopolis: 'Florianópolis', 'porto-alegre': 'Porto Alegre', brasilia: 'Brasília' };
 
 export const FASES = [
@@ -96,4 +99,7 @@ export const FASES = [
     ],
   },
   ...centroOeste, ...norte, ...nordeste, ...sudeste, ...sul, ...final,
+  ...argentina,
 ];
+for (const [k, r] of Object.entries(REGIOES)) if (r.pais) for (const f of FASES) if (f.regiao === k) { f.pais = k; f.parada = r.cidades.indexOf(f.id) + 1; } // numero das cidades de fora segue contando depois da 27
+export const BRASIL = FASES.filter((f) => !f.pais);

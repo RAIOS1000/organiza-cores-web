@@ -23,7 +23,7 @@ const mistura = (l) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { co
 let D, origem = 'inicio', cid = '', quiz = null, relendo = false, relogio = 0;
 export const liga = (aj) => { D = aj; };
 export const superDe = (id) => CARROS.find((c) => c.super === id && !SV.carros.includes(c.id)); // supercarro que ainda dá para ganhar nesta cidade
-const cidade = (id) => D.fases.find((f) => f.id === id), proxima = () => D.fases.find((f) => D.aberta(f) && (!sabida(f.id) || superDe(f.id)));
+const cidade = (id) => D.fases.find((f) => f.id === id), proxima = () => [...D.fases].sort((a, b) => (b.pais === D.fase().pais) - (a.pais === D.fase().pais)).find((f) => D.aberta(f) && (!sabida(f.id) || superDe(f.id)));
 // ---- ouvir: lê a tela em voz alta e marca a frase da vez ----
 let frases = []; const limpa = (t) => t.replace(/<[^>]+>/g, '');
 const emFrases = (t) => t.match(/[^.!?]+[.!?]+/g).map((q) => q.trim()); // as histórias não têm ponto no meio de número
@@ -47,12 +47,12 @@ function quadro(i, depois) {
 const lembra = (de) => { if (['inicio', 'cartao', 'garagem', 'fim', 'mapa'].includes(de)) origem = de; };
 export function historias(de) {
   prova = null; voz.desliga();  lembra(de); if (contaComo('historias')) return;
-  const p = proxima(), algum = D.fases.some((f) => sabida(f.id)), feita = SV.revisao === hoje(), ab = D.fases.filter(D.aberta), fe = D.fases.length - ab.length;
+  const p = proxima(), algum = D.fases.some((f) => sabida(f.id)), feita = SV.revisao === hoje(), ab = D.fases.filter(D.aberta).sort((a, b) => (b.pais === D.fase().pais) - (a.pais === D.fase().pais)), fe = D.fases.length - ab.length;
   D.abre('historias', `<section class="folha"><header class="linha"><h2>Histórias</h2>${ouro(SV.ouro)}</header>
-  <div class="recado"><i>${filo({ olha: 2 })}</i><p>${p ? 'Leia ou ouça, responda e leve o ouro. Cinco cidades escondem supercarros!' : fe ? 'Você já sabe tudo daqui! Corra para abrir a próxima capital.' : 'Você conhece o Brasil inteiro. Que orgulho!'}</p><button class="fraco" data-ir="comoFunciona">Como funciona?</button></div>
+  <div class="recado"><i>${filo({ olha: 2 })}</i><p>${p ? 'Leia ou ouça, responda e leve o ouro. Cinco cidades escondem supercarros!' : fe ? 'Você já sabe tudo daqui! Corra para abrir a próxima cidade.' : 'Você já sabe a história de todas as cidades. Que orgulho!'}</p><button class="fraco" data-ir="comoFunciona">Como funciona?</button></div>
   <button class="revisa" data-ir="revisao" ${algum && !feita ? '' : 'disabled'}><span>Desafio do dia<em>${feita ? 'Feito! Amanhã tem outro.' : algum ? 'Cinco perguntas do que você já leu' : 'Abre quando você completar um quiz'}</em></span>${feita ? '' : ouro('+' + 5 * POR_REVISAO)}</button>
   <div class="estante">${ab.map((f) => { const s = sabida(f.id); return `<button data-hist="${f.id}" class="${s ? 'lida' : ''} ${f === p ? 'vez' : ''}"><span>${f.nome}<em>${s ? 'Completa. Ler de novo' : bits(f.id) & TENTOU ? `Acertou ${certas(f.id)} de 4` : 'História nova'}</em>${superDe(f.id) ? `<b class="vale">Vale ${o(superDe(f.id))} ${superDe(f.id).nome}</b>` : ''}</span>${superDe(f.id) ? premioC(superDe(f.id)) : ''}<u class="certos">${[0, 1, 2, 3].map((i) => `<i class="${bits(f.id) >> i & 1 ? 'on' : ''}"></i>`).join('')}</u></button>`; }).join('')}</div>
-  ${fe ? `<p class="faltam">${fe > 1 ? `Mais ${fe} histórias abrem` : 'Mais uma história abre'} quando você corre e destrava as próximas capitais.</p>` : ''}
+  ${fe ? `<p class="faltam">${fe > 1 ? `Mais ${fe} histórias abrem` : 'Mais uma história abre'} quando você corre e destrava as próximas cidades.</p>` : ''}
   <footer><button class="fraco" data-ir="voltaLeitura">Voltar</button>${p ? `<button class="principal" data-hist="${p.id}" data-foco>Ler ${p.nome}</button>` : ''}</footer></section>`); D.fotos();
 }
 export const voltaLeitura = () => D.ir(origem);

@@ -1,3 +1,4 @@
+import { REGIOES } from './fases.js';
 // A garagem: escolher carro, comprar peças, regular, trocar rodas e visual. Tocar mostra no carro; comprar é outro toque.
 import { CARROS, PINTURAS } from './carros.js';
 import { fabrica, PECAS, REGULA, RODAS, CORES_RODA, AROS, VISUAL, ACABA, temItem, ganhaItem, temCarro, nomeRegiao, nivel, monta, visual, efeitos, potencia, acha } from './oficina.js';
@@ -18,6 +19,7 @@ const cartao = (g, q, dentro = '', extra = '') => { const m = monta(SV.carro), u
 const grade = (g, l, f = () => '', cl = '') => `<div class="escolhe ${cl}">${l.map((q) => cartao(g, q, f(q))).join('')}</div>`;
 const amostra = (q) => q.cor === undefined ? '<i class="cor vazia"></i>' : `<i class="cor" style="background:${q.cor2 === undefined ? hexa(q.cor) : `linear-gradient(120deg,${hexa(q.cor)} 25%,${hexa(q.cor2)} 78%)`}"></i>`;
 
+const todasDe = (r) => (REGIOES[r].pais ? `todas as cidades d${REGIOES[r].art || 'o'} ` : 'todas as capitais do ') + nomeRegiao(r);
 const ordem = (c) => c.super ? 1 : c.premio ? 3 : c.preco ? 2 : 0;
 const CONTEUDO = {
   carros() {
@@ -42,7 +44,7 @@ const CONTEUDO = {
 };
 function pe() { // botão de compra sempre à vista
   let c = '', p = 0, n = '';
-  if (aba === 'carros' && !temCarro(ver)) { const q = CARROS.find((k) => k.id === ver); if (q.super) { const f = D.cidadeDe(q.super); return f.aberta ? `<button class="principal" data-hist="${q.super}">Fazer a prova de ${f.nome}</button>` : `<p class="ganhe">Chegue a ${f.nome} no mapa para fazer a prova deste carro.</p>`; } if (q.premio) return `<p class="ganhe">Vença ${q.premio === 'final' ? 'a grande final' : 'todas as capitais do ' + nomeRegiao(q.premio)} para ganhar.</p>`; c = `data-compra="${q.id}"`; p = q.preco; n = q.nome; }
+  if (aba === 'carros' && !temCarro(ver)) { const q = CARROS.find((k) => k.id === ver); if (q.super) { const f = D.cidadeDe(q.super); return f.aberta ? `<button class="principal" data-hist="${q.super}">Fazer a prova de ${f.nome}</button>` : `<p class="ganhe">Chegue a ${f.nome} no mapa para fazer a prova deste carro.</p>`; } if (q.premio) return `<p class="ganhe">Vença ${q.premio === 'final' ? 'a grande final' : todasDe(q.premio)} para ganhar.</p>`; c = `data-compra="${q.id}"`; p = q.preco; n = q.nome; }
   if (prova) { const q = acha(prova.g, prova.id); c = 'data-leva="1"'; p = q.preco; }
   if (!c) return ''; const falta = p - SV.ouro; return falta > 0 ? `<button class="principal" data-ir="historias">${D.ouro(`Faltam ${falta}`)} <span>Ler e ganhar</span></button>` : `<button class="principal" ${c}>Comprar por ${D.ouro(p)}</button>`;
 }

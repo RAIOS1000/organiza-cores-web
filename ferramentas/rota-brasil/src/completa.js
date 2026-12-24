@@ -12,7 +12,7 @@ export function completa(f) {
   const boca = p.atalhos.flatMap((a) => [a.s0 / L, a.s1 / L]);
   const acha = (n, raio, ok, afasta = .5 / n) => { const o = []; for (let t = 0; t < 900 && o.length < n; t++) { const s = .03 + r() * .93; if (usados.some(([u, w]) => Math.abs(u - s) * L < w + raio) || o.some((u) => Math.abs(u - s) < afasta * (1 - t / 900)) || !ok(s)) continue; o.push(s); usados.push([s, raio]); } return o.sort(); };
   const seco = (s) => p.agua(p.em(s * L).x, p.em(s * L).z) < -4, plano = (s) => { const q = p.em(s * L); return Math.abs(p.alt(p.em(s * L + 5).x, p.em(s * L + 5).z) - p.alt(p.em(s * L - 5).x, p.em(s * L - 5).z)) < .25 && q; };
-  const nv = f.numero / 27;
+  const nv = f.dif ?? f.numero / 27;
   f.rampas = acha(f.nRampas || 0, 26, (s) => kmax(s, -26, 44) < .012 && plano(s) && boca.every((b) => Math.abs(b - s) * L > 40)).map((s) => ({ s, lado: (r() - .5) * .8 }));
   f.faixasTurbo = acha(f.nTurbo ?? 3, 12, (s) => kmax(s, -8, 34) < .016).map((s) => ({ s, lado: +((r() - .5) * .9).toFixed(2) }));
   f.lombadas = acha(f.nLombadas ?? 1, 10, (s) => kmax(s, -10, 14) < .012 && plano(s)).map((s) => ({ s }));

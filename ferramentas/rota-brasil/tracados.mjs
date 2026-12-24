@@ -18,4 +18,10 @@ export const PEDE = {
   florianopolis: { larg: 11.8, L: 1330, raio: 14, fixos: vert(-140, 10), aguas: [{ tipo: 'mar', ang: 270, dist: 164, onda: 4 }, { tipo: 'mar', ang: 90, dist: 190, onda: 6 }], caixa: [-141, -170, 168, 155] },
   'porto-alegre': { larg: 11.7, L: 1340, raio: 14, fixos: vert(-146, -10), aguas: [{ tipo: 'mar', ang: 270, dist: 168, onda: 4 }], caixa: [-147, -170, 175, 155] },
   brasilia: { larg: 12.6, L: 1480, raio: 14, fixos: [[-150, 60], [-70, 60], [20, 60], [100, 60]], aguas: [{ tipo: 'mar', ang: 90, dist: 196, onda: 7 }], caixa: [-200, -175, 172, 155] },
+  // Argentina
+  'buenos-aires': { larg: 13, L: 1290, raio: 16, fixos: vert(144, 0), aguas: [{ tipo: 'mar', ang: 90, dist: 166, onda: 2 }], caixa: [-195, -170, 145, 155] },
+  'puerto-iguazu': { larg: 12.6, L: 1300, raio: 15, fixos: hor(-146, -20), aguas: [{ tipo: 'mar', ang: 0, dist: 168, onda: 7 }], caixa: [-190, -147, 165, 155] },
+  mendoza: { larg: 12.6, L: 1330, raio: 15, fixos: hor(136, 0, -1), aguas: [], caixa: [-195, -170, 168, 150] },
+  bariloche: { larg: 12.3, L: 1330, raio: 14.5, fixos: hor(-144, 20), aguas: [{ tipo: 'mar', ang: 0, dist: 166, onda: 6 }], caixa: [-190, -145, 168, 155] },
+  ushuaia: { larg: 12.2, L: 1330, raio: 14.5, fixos: hor(138, 0, -1), aguas: [{ tipo: 'mar', ang: 180, dist: 158, onda: 5 }], caixa: [-190, -170, 168, 139] },
 };
