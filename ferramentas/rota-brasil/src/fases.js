@@ -59,7 +59,7 @@ export const FASES = [
       { tipo: 'estacao', x: 66, z: -174, rot: 180 },
       { tipo: 'trampolim', x: -122, z: 50 },
     ],
-    portico: { s: 0 }, paineis: ['ROTA BRASIL', 'GOIÂNIA', 'CERRADO', 'TERRA DO PEQUI'],
+    portico: { s: 0 }, paineis: ['ATLAS GT', 'GOIÂNIA', 'CERRADO', 'TERRA DO PEQUI'],
     predios: { semente: 7, n: 120, cores: [0xf3dfb6, 0xe8b98f, 0xb9d6c2, 0xf0c9b4, 0xd9cbe0, 0xf6e7c8, 0xc8d9e6] },
     ruaArborizada: { passo: 15, especies: ['ipe', 'mangueira', 'ipeRosa', 'mangueira'] },
     bosques: [

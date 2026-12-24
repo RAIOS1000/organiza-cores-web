@@ -24,4 +24,14 @@ export const PEDE = {
   mendoza: { larg: 12.6, L: 1330, raio: 15, fixos: hor(136, 0, -1), aguas: [], caixa: [-195, -170, 168, 150] },
   bariloche: { larg: 12.3, L: 1330, raio: 14.5, fixos: hor(-144, 20), aguas: [{ tipo: 'mar', ang: 0, dist: 166, onda: 6 }], caixa: [-190, -145, 168, 155] },
   ushuaia: { larg: 12.2, L: 1330, raio: 14.5, fixos: hor(138, 0, -1), aguas: [{ tipo: 'mar', ang: 180, dist: 158, onda: 5 }], caixa: [-190, -170, 168, 139] },
+  // Uruguai
+  montevideo: { larg: 12.9, L: 1290, raio: 15.5, fixos: hor(138, 0, -1), aguas: [{ tipo: 'mar', ang: 180, dist: 158, onda: 4 }], caixa: [-190, -170, 168, 139] },
+  colonia: { larg: 12.5, L: 1300, raio: 15, fixos: vert(-144, 0), aguas: [{ tipo: 'mar', ang: 270, dist: 166, onda: 5 }], caixa: [-145, -170, 170, 155] },
+  'punta-del-este': { larg: 12.3, L: 1320, raio: 14.5, fixos: vert(144, 0), aguas: [{ tipo: 'mar', ang: 90, dist: 166, onda: 4 }, { tipo: 'mar', ang: 270, dist: 206, onda: 6 }], caixa: [-185, -170, 145, 155] },
+  // Chile
+  santiago: { larg: 12.8, L: 1310, raio: 15.5, fixos: hor(-146, -10), aguas: [], caixa: [-190, -147, 168, 155] },
+  valparaiso: { larg: 12.2, L: 1330, raio: 14, fixos: vert(-144, 0), aguas: [{ tipo: 'mar', ang: 270, dist: 166, onda: 5 }], caixa: [-145, -170, 170, 155] },
+  atacama: { larg: 12.8, L: 1340, raio: 15, fixos: hor(136, 10, -1), aguas: [], caixa: [-195, -170, 168, 150] },
+  'puerto-natales': { larg: 12.2, L: 1330, raio: 14.5, fixos: hor(-144, 0), aguas: [{ tipo: 'mar', ang: 0, dist: 166, onda: 6 }], caixa: [-190, -145, 168, 155] },
+  'ilha-de-pascoa': { larg: 12.2, L: 1340, raio: 14, fixos: vert(144, 10), aguas: [{ tipo: 'mar', ang: 90, dist: 166, onda: 6 }, { tipo: 'mar', ang: 180, dist: 186, onda: 5 }], caixa: [-190, -170, 145, 150] },
 };
