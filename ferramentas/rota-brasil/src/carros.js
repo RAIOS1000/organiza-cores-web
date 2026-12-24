@@ -28,6 +28,7 @@ export const CARROS = [
   { id: 'candango', nome: 'Candango Futuro', preco: 0, premio: 'final', st: { v: 1.05, g: 1.08, t: 1.12, terra: 1.05, ac: 1.12 }, d: 'O carro dos anos 60 como sonhavam que seria hoje.' },
   { id: 'hornero', nome: 'Hornero', preco: 0, premio: 'argentina', st: { v: 1.045, g: 1.09, t: 1.1, terra: 1.15, ac: 1.1 }, d: 'Nome do joão-de-barro, a ave nacional da Argentina.' },
   { id: 'tero', nome: 'Tero', preco: 0, premio: 'uruguai', st: { v: 1.055, g: 1.12, t: 1.08, terra: 1.08, ac: 1.14 }, d: 'Nome do quero-quero, a ave nacional do Uruguai. Leve e ligeiro.' },
+  { id: 'condor', nome: 'Cóndor', preco: 0, premio: 'chile', st: { v: 1.06, g: 1.1, t: 1.17, terra: 1.12, ac: 1.12 }, d: 'Tem o nome da ave que está no brasão do Chile. Plana na reta e sobe serra sem cansar.' },
   // supercarros: não se compram; só saem para quem passa na prova da história da cidade (prova.js)
   { id: 'lobo', nome: 'Lobo-Guará', preco: 0, super: 'goiania', st: { v: 1.072, g: 1.1, t: 1.14, terra: 1.15, ac: 1.22 }, d: 'Pernas longas e corpo cor de Cerrado. Dispara na reta e ainda encara a terra.' },
   { id: 'boiuna', nome: 'Boiúna', preco: 0, super: 'manaus', art: 'a', st: { v: 1.078, g: 1.13, t: 1.15, terra: 1, ac: 1.18 }, d: 'A cobra-grande dos rios em forma de supercarro. Desliza pelas curvas.' },
@@ -63,6 +64,9 @@ export const PINTURAS = [
   { id: 'penas', nome: 'Penas do tero', cor: 0x8f8a92, cor2: 0x15151c, fio: '#ff5a44', preco: 0, so: 'tero' },
   { id: 'ceibo', nome: 'Flor de ceibo', cor: 0xe01f3c, cor2: 0x5a0a22, fio: '#ffb0a0', preco: 0, so: 'tero' },
   { id: 'solmaio', nome: 'Sol de maio', cor: 0xffc21a, cor2: 0x2f6fd0, fio: '#ffffff', preco: 0, so: 'tero' },
+  { id: 'lava', nome: 'Lava acesa', cor: 0xff4a12, cor2: 0x241318, fio: '#ffc21a', preco: 0, so: 'condor' },
+  { id: 'copihue', nome: 'Copihue', cor: 0xd01846, cor2: 0x1f6a3e, fio: '#ffd0dc', preco: 0, so: 'condor' },
+  { id: 'deserto', nome: 'Noite do deserto', cor: 0x2a2a7a, cor2: 0xe88a5a, fio: '#fff0b0', preco: 0, so: 'condor' },
 ];
 
 
@@ -93,6 +97,7 @@ export const FORMA = {
   gralha: { lan: 'barra', f: -2.45, t: 2.4, w: 1.1, teto: 1.4, capo: .92, bico: .68, cauda: 1.08, cab: [-.95, -.2, .95, 1.75], ei: [-1.5, 1.45], rr: .47, para: .1, n: '46', asa: 3, faixa: 'xadrez' },
   hornero: { lan: 'redonda', f: -2.4, t: 2.42, w: 1.12, teto: 1.28, capo: .84, bico: .6, cauda: 1.04, cab: [-.95, -.2, .7, 1.6], ei: [-1.5, 1.42], rr: .47, para: .13, n: '30', asa: 4, faixa: 'dupla', bocal: 1, fab: { cor: 'barro' } },
   tero: { farol: 'fita', lan: 'barra', f: -2.5, t: 2.35, w: 1.13, teto: 1.18, capo: .78, bico: .5, cauda: 1, cab: [-1.2, -.3, .45, 1.55], ei: [-1.54, 1.44], rr: .46, para: .14, n: '35', asa: 5, faixa: 'cunha', boca: 1, bocal: 1, barbatana: .5, fab: { cor: 'ceibo' } },
+  condor: { farol: 'fita', lan: 'tripla', f: -2.6, t: 2.4, w: 1.15, teto: 1.22, capo: .86, bico: .56, cauda: 1.02, cab: [-.75, -.05, .6, 1.7], ei: [-1.6, 1.44], rr: .48, para: .16, n: '40', asa: 3, faixa: 'dupla', boca: 1, grelha: 1, canard: 1, fab: { cor: 'lava' } },
   candango: { liso: 'cromo', farol: 'redondo', lan: 'redonda', f: -2.55, t: 2.6, w: 1.08, teto: 1.26, capo: .84, bico: .66, cauda: .96, cab: [-1, -.3, .5, 1.5], ei: [-1.55, 1.5], rr: .45, para: .1, n: '60', asa: 0, faixa: 'saia', aletas: 1 },
   lobo: { farol: 'fita', lan: 'barra', f: -2.55, t: 2.35, w: 1.18, teto: 1.14, capo: .76, bico: .46, cauda: .98, cab: [-1.3, -.35, .35, 1.6], ei: [-1.56, 1.44], rr: .48, para: .16, n: '64', asa: 7, faixa: 'corte', fio: '#ffc629', boca: 1, grelha: 1, led: 1, canard: 1, fab: { cor: 'cerrado', roda: 'forquilha', corRoda: 'preta', acaba: 'metalica' } },
   boiuna: { farol: 'fita', lan: 'barra', f: -2.7, t: 2.7, w: 1.17, teto: 1.1, capo: .68, bico: .4, cauda: .84, cab: [-1.25, -.4, .3, 1.9], ei: [-1.62, 1.5], rr: .46, para: .2, n: '92', asa: 0, faixa: 'corte', fio: '#6ff0b0', boca: 1, led: 2, canard: 1, tuneis: 1, escama: 1, fab: { neon: 'verde', cor: 'escama', roda: 'catavento', corRoda: 'ouro', acaba: 'metalica' } },
