@@ -39,7 +39,7 @@ export const ACABA = [I('brilhante', 'Brilhante', 0), I('metalica', 'Metálica',
 const GRUPO = { roda: RODAS, corRoda: CORES_RODA, aro: AROS, acaba: ACABA, cor: PINTURAS }; for (const g of VISUAL) GRUPO[g.id] = g.itens;
 export const itensDe = (g) => GRUPO[g];
 export const acha = (g, id) => GRUPO[g].find((q) => q.id === id) || GRUPO[g][0];
-export const temItem = (g, id) => { const q = GRUPO[g].find((k) => k.id === id); return !!q && (!q.preco || (g === 'cor' ? SV.cores.includes(id) : SV.itens.includes(g + ':' + id))); };
+export const temItem = (g, id) => { const q = GRUPO[g].find((k) => k.id === id); return !!q && (!q.preco || (FORMA[SV.carro]?.fab || {})[g] === id || (g === 'cor' ? SV.cores.includes(id) : SV.itens.includes(g + ':' + id))); };
 export const ganhaItem = (g, id) => { if (temItem(g, id)) return; g === 'cor' ? SV.cores.push(id) : SV.itens.push(g + ':' + id); };
 // Carros de prêmio: vêm ao vencer todas as capitais de uma região.
 export const regiaoFeita = (r) => { const l = FASES.filter((f) => f.regiao === r); return l.length > 0 && l.every((f) => SV.fases[f.id]?.estrelas?.[0]); };
@@ -47,8 +47,9 @@ export const temCarro = (id) => { const c = CARROS.find((k) => k.id === id); ret
 export const nomeRegiao = (r) => REGIOES[r].nome;
 export const nivel = (p) => Math.max(0, Math.min(3, SV.pecas[p] | 0));
 export const monta = (id) => { const m = SV.montagem[id]; return m && typeof m === 'object' ? m : SV.montagem[id] = {}; };
+export const fabrica = (id) => FORMA[id].fab || {}; // supercarros já saem com roda, cor e acabamento próprios
 export function visual(id, prova = {}) { // o que aparece no carro; "prova" mostra um item antes de comprar
-  const m = { ...monta(id), ...prova }, p = acha('cor', m.cor || SV.cor), v = { cor: p.cor, acaba: m.acaba || (p.brilho ? 'metalica' : 'brilhante'), num: m.num ?? FORMA[id].n, altura: m.altura };
+  const m = { ...fabrica(id), ...monta(id), ...prova }, dele = (q) => FORMA[id].fab ? q.so === id : !q.so, q0 = acha('cor', m.cor || SV.cor), p = dele(q0) ? q0 : acha('cor', FORMA[id].fab ? FORMA[id].fab.cor : 'terra'), v = { cor: p.cor, cor2: p.cor2, fio: p.fio, acaba: m.acaba || (p.brilho ? 'metalica' : 'brilhante'), num: m.num ?? FORMA[id].n, altura: m.altura };
   for (const k of ['roda', 'asa', 'faixa', 'capo', 'escape', 'neon', 'chama', 'vidro', 'aro']) v[k] = acha(k, m[k]).id; v.corRoda = acha('corRoda', m.corRoda).cor; v.neonCor = acha('neon', m.neon).cor; v.vidroCor = acha('vidro', m.vidro).cor; const c = acha('chama', m.chama); v.chamas = [c.cor, c.c2]; return v;
 }
 export function efeitos(id, mais = {}) { // desempenho final: carro + peças + regulagem

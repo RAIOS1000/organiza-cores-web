@@ -12,7 +12,8 @@ export function acorda() {
   }
   if (ac.state !== 'running') ac.resume().catch(() => {});
 }
-export function aplica() { if (!ac) return; mestre.gain.value = op.som ? .85 : 0; gMus.gain.value = op.musica ? .5 : 0; gFx.gain.value = .8; }
+export function aplica() { if (!ac) return; mestre.gain.value = op.som ? .85 : 0; gMus.gain.value = op.musica ? (baixo ? .1 : .5) : 0; gFx.gain.value = .8; }
+let baixo = false; export function abaixa(v) { if (baixo !== v) { baixo = v; aplica(); } } // música baixinha enquanto a história é lida
 export function dorme(s) { if (!ac) return; if (s) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); }
 function env(g, t, a, v, d) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
 function tom(f, t, d, v, tipo = 'triangle', para = 0, saida = gFx) { const o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (para) o.frequency.exponentialRampToValueAtTime(para, t + d); env(g, t, .006, v, d); o.connect(g).connect(saida); o.start(t); o.stop(t + d + .05); }

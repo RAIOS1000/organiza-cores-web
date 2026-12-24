@@ -118,3 +118,12 @@ dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:0 10px}dd{te
 .livro .arte svg{overflow:visible}.botoes{display:grid;gap:12px}
 @media(max-height:480px){.quiz .folha{width:min(760px,100%)}.quiz .opcoes{grid-template-columns:repeat(3,1fr)}.quiz .opcoes button{font-size:17px;padding:10px 12px;line-height:1.2;min-height:76px}.festaH{width:min(720px,100%)!important}.botoes{display:flex;justify-content:center;flex-wrap:wrap}.botoes button{padding:9px 16px;font-size:17px!important}.fila.carros img{aspect-ratio:1.75!important}}
 .livro .arte .legenda{inset:auto auto 10px 10px;width:auto;height:auto;background:rgba(18,50,74,.82);color:#fff;font-size:15px;font-weight:600;padding:3px 10px;border-radius:8px}
+
+/* supercarros e voz */
+#tela .ouvir{flex:none;gap:7px;min-height:44px;padding:6px 14px;font-size:17px;background:var(--placa);color:#fff;margin-left:auto}.ouvir svg{width:22px;height:22px;fill:currentColor}#tela .ouvir[aria-pressed=true]{background:var(--terra)}#tela .ouvir:disabled{opacity:.7}.lendo{background:#ffe48f;border-radius:5px;box-shadow:0 0 0 3px #ffe48f}
+#tela .super{background:linear-gradient(100deg,#ffd766,#ffb52e)}.lerja.super i{width:86px;height:56px;border-radius:9px;overflow:hidden}.lerja.super img,.estante img{width:100%;height:100%;object-fit:cover;display:block}.estante img{width:74px;height:50px;border-radius:8px;flex:none}.estante button{padding:9px 14px}.vale{color:#8a3412;font-size:15px}.estante .lida .vale{display:block}
+.escolhe .super:not([aria-pressed=true]){background:#ffd766!important}.passos{padding-left:1.3em;display:grid;gap:7px;font-size:18px;line-height:1.35}.lacuna u{display:inline-block;min-width:3.2em;border-bottom:4px solid var(--terra);text-decoration:none;color:var(--placa);line-height:1}
+.ganhou{position:relative}
+@media(max-height:480px){.passos{font-size:16px;gap:3px}.lerja.super i{width:64px;height:42px}#tela .ouvir{min-height:40px;padding:4px 12px}}
+.livro .texto{padding-bottom:0}.livro footer{position:sticky;bottom:0;background:var(--creme);padding:8px 0 20px;margin-top:auto}
+@media(max-height:480px){.livro footer{padding:6px 0 12px}.livro .texto{gap:8px}}

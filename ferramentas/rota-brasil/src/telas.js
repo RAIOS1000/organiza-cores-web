@@ -5,6 +5,7 @@ import { CARROS } from './carros.js';
 import { abreGaragem, clica, padrao } from './garagem.js';
 import * as oficina from './oficina.js';
 import * as ler from './leitura.js';
+import * as voz from './voz.js';
 import { FIGURAS } from './figuras.js';
 import * as som from './som.js';
 import { SV, salva, apaga } from './salvo.js';
@@ -43,14 +44,14 @@ const ui = {
   resultado(r) { premia(r); },
 };
 // ---- navegação ----
-function abre(nome, html, classe = '') { atual = nome.split(' ')[0]; tela.className = `aberta ${nome} ${classe}`; tela.innerHTML = html; tela.scrollTop = 0; const f = tela.querySelector('[data-foco]'); if (f && !jogo.ehToque) f.focus({ preventScroll: true }); }
-function fecha() { atual = ''; tela.className = ''; tela.innerHTML = ''; }
+function abre(nome, html, classe = '') { voz.cala(); atual = nome.split(' ')[0]; tela.className = `aberta ${nome} ${classe}`; tela.innerHTML = html; tela.scrollTop = 0; const f = tela.querySelector('[data-foco]'); if (f && !jogo.ehToque) f.focus({ preventScroll: true }); }
+function fecha() { voz.cala(); atual = ''; tela.className = ''; tela.innerHTML = ''; }
 const IR = {
   inicio() {
     hud.hidden = true; jogo.vitrine = false; if (jogo.modo !== 'menu') jogo.prepara('menu'); som.toca(REGIOES[fase.regiao].musicaMenu || 'viola'); som.ritmo(.86); const p = prog(fase.id), feitas = FASES.filter(venceu).length;
     abre('inicio', `<div class="placaRota"><h1>Rota Brasil</h1><p>De Goiânia às 27 capitais</p></div>
     <nav><button class="principal" data-ir="cartao" data-foco><span>Correr em ${fase.nome}</span>${p.vezes ? estrelas(p.estrelas) : `<em>${fase.numero === 1 ? 'Fase 1, primeira parada' : `Parada ${fase.numero} de 27`}</em>`}</button>
-    <button class="historiasB" data-ir="historias"><span>Histórias<em>Leia e ganhe ouro: ${ler.resumo()}</em></span>${ler.ouro(SV.ouro)}</button><div class="trio quatro"><button data-ir="mapa">Mapa<em>${feitas} de 27</em></button><button data-ir="album">Álbum<em>${totalFig()} de ${FASES.reduce((s, f) => s + f.figurinhas.length, 0)}</em></button><button data-ir="garagem">Garagem<em>${moeda(SV.moedas)}</em></button><button data-ir="ajustes">Ajustes<em>Som e mais</em></button></div></nav>`);
+    <button class="historiasB" data-ir="historias"><span>Histórias<em>Ouro e supercarros: ${ler.resumo()}</em></span>${ler.ouro(SV.ouro)}</button><div class="trio quatro"><button data-ir="mapa">Mapa<em>${feitas} de 27</em></button><button data-ir="album">Álbum<em>${totalFig()} de ${FASES.reduce((s, f) => s + f.figurinhas.length, 0)}</em></button><button data-ir="garagem">Garagem<em>${moeda(SV.moedas)}</em></button><button data-ir="ajustes">Ajustes<em>Som e mais</em></button></div></nav>`);
   },
   mapa(reg) {
     if (!reg || reg === 'mapa') reg = fase.regiao; const R = REGIOES[reg]; regiaoVista = reg; const c = (id) => CAPITAIS[id.replace(/-/g, '_')], alvo = escolhida && REGIOES[reg].cidades.includes(escolhida) ? escolhida : R.cidades.find((id) => { const f = acha(id); return f && aberta(f) && !venceu(f); }) || R.cidades.find((id) => acha(id)) || R.cidades[0]; escolhida = alvo;
@@ -64,7 +65,7 @@ const IR = {
     abre('cartao', `<section class="folha verde"><header><p>${fase.estado}, ${fase.regiao === 'final' ? 'a grande final' : 'região ' + REGIOES[fase.regiao].nome}</p><h2>${fase.saudacao || 'Bem-vindo a'} ${fase.nome}</h2></header>
     ${ler.convite(fase.id)}<ul class="curio">${fase.cartao.map((t) => `<li>${t}</li>`).join('')}</ul><p class="pistaTes"><b>Tesouro cultural:</b> ${fase.dicaTesouro}</p>
     <div class="niveis" role="radiogroup" aria-label="Dificuldade">${[['facil', 'Passeio', 'O carro ajuda a ficar na pista'], ['normal', 'Corrida', 'Disputa equilibrada'], ['dificil', 'Craque', 'Rivais bem mais rápidos']].map(([k, n, d]) => `<button role="radio" aria-checked="${SV.op.nivel === k}" data-nivel="${k}">${n}<em>${d}</em></button>`).join('')}</div>
-    <footer><button class="fraco" data-ir="inicio">Voltar</button><button class="principal" data-ir="largar" data-foco>Largar</button></footer></section>`);
+    <footer><button class="fraco" data-ir="inicio">Voltar</button><button class="principal" data-ir="largar" data-foco>Largar</button></footer></section>`); fotos();
   },
   largar() { fecha(); som.paraMusica(); hud.hidden = false; hud.classList.remove('acabou'); for (const k of ['p', 'v', 'n', 'ch', 'pl', 'so']) ui[k] = null; el.placa.classList.remove('mostra'); el.socorro.hidden = true; el.aviso.className = ''; el.hMoedas.innerHTML = moeda(0); jogo.tecla = {}; jogo.vitrine = false; jogo.pos = 6; document.activeElement && document.activeElement.blur(); jogo.prepara('contagem'); },
   pausa() { if (jogo.modo !== 'corrida' && jogo.modo !== 'contagem') return; jogo.pausado = true; soltaTudo(); som.carro(-1); som.dorme(true); abre('pausa', `<section class="folha pequena"><h2>Pausa</h2><button class="principal" data-ir="continua" data-foco>Continuar</button><button data-ir="deNovo">Recomeçar a corrida</button><button data-som="som">${SV.op.som ? 'Desligar o som' : 'Ligar o som'}</button><button data-ir="sair">Sair para o início</button></section>`); },
@@ -84,7 +85,7 @@ const IR = {
   fim() {
     const pr = CARROS.find((c) => c.premio === fase.regiao && oficina.regiaoFeita(c.premio) && !SV.carros.includes(c.id)); if (pr) { SV.carros.push(pr.id); salva(); }
     const e = prog(fase.id).estrelas, leve = pend && pend.pos > 4 && SV.op.nivel !== 'facil', prox = FASES.find((f) => f.numero === fase.numero + 1), sobra = NOMES[ORDEM[fase.numero]]; const falta = !e[2] ? 'Falta achar o tesouro escondido.' : !e[1] ? 'Falta chegar entre os três primeiros.' : `${fase.nome} completa!`;
-    abre('fim', `<section class="folha pequena"><h2>${fase.nome}</h2>${estrelas(e, 'grande')}<p>${pr ? `<b>Você ganhou um carro novo: ${pr.nome}!</b> ` : ''}${falta}${!prox && sobra ? ` A próxima parada, ${sobra}, está em construção.` : ''}</p>${leve ? '<button data-ir="passeio">Correr no modo Passeio, com ajuda na direção</button>' : ''}${ler.convite(fase.id)}${fase.regiao === 'final' && SV.festa ? '<button data-ir="festa">Rever a festa</button>' : ''}${prox ? `<button class="principal" data-vai="${prox.id}" data-foco>Próxima parada: ${prox.nome}</button><button data-ir="largar">Correr de novo</button>` : '<button class="principal" data-ir="largar" data-foco>Correr de novo</button>'}<button data-ir="mapa">Mapa do Brasil</button><div class="par"><button data-ir="album">Álbum</button><button data-ir="garagem">Garagem</button></div><button class="fraco" data-ir="sair">Início</button></section>`); jogo.modo === 'fim' && som.toca(REGIOES[fase.regiao].musicaMenu || 'viola');
+    abre('fim', `<section class="folha pequena"><h2>${fase.nome}</h2>${estrelas(e, 'grande')}<p>${pr ? `<b>Você ganhou um carro novo: ${pr.nome}!</b> ` : ''}${falta}${!prox && sobra ? ` A próxima parada, ${sobra}, está em construção.` : ''}</p>${leve ? '<button data-ir="passeio">Correr no modo Passeio, com ajuda na direção</button>' : ''}${ler.convite(fase.id)}${fase.regiao === 'final' && SV.festa ? '<button data-ir="festa">Rever a festa</button>' : ''}${prox ? `<button class="principal" data-vai="${prox.id}" data-foco>Próxima parada: ${prox.nome}</button><button data-ir="largar">Correr de novo</button>` : '<button class="principal" data-ir="largar" data-foco>Correr de novo</button>'}<button data-ir="mapa">Mapa do Brasil</button><div class="par"><button data-ir="album">Álbum</button><button data-ir="garagem">Garagem</button></div><button class="fraco" data-ir="sair">Início</button></section>`); fotos(); jogo.modo === 'fim' && som.toca(REGIOES[fase.regiao].musicaMenu || 'viola');
   },
   passeio() { SV.op.nivel = 'facil'; salva(); IR.largar(); },
   album(id) {
@@ -92,7 +93,7 @@ const IR = {
     abre('album', `<section class="folha"><header class="linha"><h2>Álbum</h2><p>${f.nome}: ${F.filter(tem).length} de ${F.length}</p></header>${FASES.length > 1 ? `<div class="cidades">${FASES.map((q) => `<button data-album="${q.id}" aria-pressed="${q === f}" class="${aberta(q) ? '' : 'fechada'}">${q.nome}<em>${q.figurinhas.filter(tem).length}/${q.figurinhas.length}</em></button>`).join('')}</div>` : ''}<div class="cromos">${F.map((q) => cromo(q, tem(q))).join('')}</div><footer><button class="principal" data-ir="${jogo.modo === 'menu' ? 'inicio' : 'sair'}" data-foco>Voltar</button></footer></section>`); fotos(); const s = tela.querySelector('.cidades [aria-pressed=true]'); s && s.scrollIntoView({ inline: 'center', block: 'nearest' }); SV.vistas = [...SV.figurinhas]; salva();
   },
   historias() { ler.historias(atual); }, revisao: ler.revisao, segueQuiz: ler.segueQuiz, voltaLeitura: ler.voltaLeitura, comoFunciona: ler.comoFunciona,
-  garagem() { if (ler.contaComo('garagem')) return; if (jogo.modo !== 'menu') jogo.prepara('menu'); jogo.vitrine = true; abreGaragem({ abre, moeda, ouro: ler.ouro, fotos, padrao, jogo: () => jogo }); },
+  garagem() { if (ler.contaComo('garagem')) return; if (jogo.modo !== 'menu') jogo.prepara('menu'); jogo.vitrine = true; abreGaragem({ abre, moeda, cidadeDe: (id) => { const f = acha(id); return { nome: f.nome, aberta: aberta(f) }; }, ouro: ler.ouro, fotos, padrao, jogo: () => jogo }); },
   sairGaragem() { jogo.trocaCarro(); jogo.modo = 'nada'; IR.inicio(); },
   ajustes() { const o = SV.op, L = (k, n, d) => `<button role="switch" aria-checked="${!!o[k]}" data-op="${k}"><span>${n}<em>${d}</em></span><i></i></button>`; abre('ajustes', `<section class="folha pequena"><h2>Ajustes</h2>${L('som', 'Som', 'Tudo: motor, efeitos e música')}${L('musica', 'Música', 'Só a trilha')}${L('gira', 'Câmera gira com o carro', 'Desligue se a tela girando incomodar')}${L('alta', 'Câmera alta', 'Vê a pista mais de cima')}${L('leve', 'Gráficos leves', 'Ligue se o jogo engasgar no seu aparelho')}${L('auto', 'Acelerar sozinho', 'No celular já é assim')}${L('tremor', 'Tela treme nas batidas', 'Desligue para uma imagem mais calma')}${L('vibra', 'Vibração', 'Só em aparelhos Android')}<button class="fraco" data-ir="apagar">Apagar meu progresso</button><footer><button class="principal" data-ir="inicio" data-foco>Pronto</button></footer></section>`); },
   apagar() { abre('ajustes', `<section class="folha pequena"><h2>Apagar tudo?</h2><p>Ouro, moedas, carrinhos, estrelas e figurinhas voltam ao começo. Não dá para desfazer.</p><button class="principal" data-ir="ajustes" data-foco>Manter meu progresso</button><button data-ir="apagaJa">Apagar meu progresso</button></section>`); },
