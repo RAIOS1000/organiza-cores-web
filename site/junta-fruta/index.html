@@ -8,7 +8,7 @@ if(localStorage.getItem(M)!==v&&a!==v){if((a===null&&doAntigo)||confirm("Trazer 
 var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.replaceState(null,"",location.pathname+location.search+h)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#d6283b">
-<meta name="description" content="Corra no ritmo da música com as frutas do Brasil em 50 fases de um toque só, ou junte frutas iguais no caixote da feira. Para todas as idades.">
+<meta name="description" content="Corra no ritmo da música com as frutas do Brasil em 60 fases de um toque só, ou junte frutas iguais no caixote da feira. Para todas as idades.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Junta Fruta">
 <title>Junta Fruta</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -39,7 +39,8 @@ var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.
   <div class="acoes">
     <div id="mNivel" role="group" aria-label="Nível do jogo"><button data-nivel="0">Fácil</button><button data-nivel="1">Médio</button><button data-nivel="2">Difícil</button><small id="mNivelS" role="status"></small></div>
     <button class="grande" id="bFugir"><b>A Grande Fuga</b><small id="mFuga"></small></button>
-    <button class="grande caixote" data-jogar="feira"><b id="mFeira">Caixote</b><small id="mFeiraS"></small></button>
+    <div class="dupla"><button class="grande avesso" id="bAvesso"><b>Mundo Avesso</b><small>O chão vira teto</small></button>
+    <button class="grande caixote" data-jogar="feira"><b id="mFeira">Caixote</b><small id="mFeiraS"></small></button></div>
     <div class="par tres"><button class="medio" data-jogar="dia"><b>Do Dia</b><small id="mDiaS"></small></button>
     <button class="medio" data-jogar="calma"><b>Sem Pressa</b><small>nunca perde</small></button>
     <button class="medio" data-jogar="dois"><b>De Dois</b><small>um por vez</small></button></div>

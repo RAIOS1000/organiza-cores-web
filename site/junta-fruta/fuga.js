@@ -2,7 +2,7 @@
 // Tudo o que se mexe depende só de quanto a frutinha já andou: a fase é sempre igual e dá para aprender.
 (function (G) {
 'use strict';
-const C = 40, R = 15, GRAV = 2300, PULO = 760, PULO2 = 660, MOLA = 1010, CANHAO = 1400, DEGRAU = 20, DT = 1 / 120, INV = 1.1, EMBALO = 3.5, TOPO = 10;
+const C = 40, R = 15, GRAV = 2300, PULO = 760, PULO2 = 660, MOLA = 1010, CANHAO = 1400, DEGRAU = 20, DT = 1 / 120, INV = 1.1, EMBALO = 3.5, TOPO = 10, PUXA = 1500;
 // A corrida anda sempre 240 por segundo de música: 1 casa = 1/16, 4 casas = 1 tempo, e o pulo cheio dura 1 tempo.
 // O que deixa a fase mais rápida é o andamento (ritmo), que acelera a música e a corrida juntas.
 const V = 240;
@@ -11,6 +11,7 @@ const V = 240;
    # caixote   - tábua (só por cima)   ^ espinho   o fruta igual   x fruta diferente   c moeda   M mola
    B bicho (dá para pisar)   R rolando   P pula do buraco   F cai do alto   V sobe e desce   m tábua que se mexe   G portão
    T bloco firme (anda em cima, bate no teto, trava de lado)   z y corda da tirolesa, descendo   K canhão
+   I e J começo e fim do corredor em que o toque troca o chão pelo teto; v espinho pendurado no teto   VIRA portal que vira o mundo de ponta-cabeça
    Na linha do chão, / sobe meia casa e > desce meia casa. */
 const T = {
   reta:    ['   c c c  ', '==========',],
@@ -96,6 +97,20 @@ const VOO = {
 };
 const voo = (...l) => ['ini', ...l, 'fim'].map(n => VOO[n]).reduce((a, b) => a.map((x, i) => x + b[i]));
 Object.assign(T, { voo1: voo('onda', 'baixo', 'cima'), voo2: voo('cima', 'alto', 'baixo', 'desce'), voo3: voo('pipa', 'desce', 'fresta'), voo4: voo('baixo', 'alto', 'cima', 'pipa'), voo5: voo('fresta', 'desce', 'baixo', 'alto', 'cima') });
+// Corredores do Mundo Avesso: cada toque troca o chão pelo teto. Duas linhas bastam, a de cima (teto) e a de baixo (chão), com 5 casas de altura.
+const ALTO = 5;
+const giro = (teto, chao, meio) => { const f = '        ', n = Math.ceil(Math.max(teto.length, chao.length) / 4) * 4, L = [f + teto.padEnd(n) + '           ', '', (f + (meio || '')).padEnd(n + 19), '', '  I     ' + chao.padEnd(n) + '  J        ']; L[1] = L[3] = ' '.repeat(n + 19); return [...L, '='.repeat(n + 19)]; };
+Object.assign(T, {
+  gira1: giro('   c      vv      o c   ', '  ^^      c c     ^^    '),
+  gira2: giro('  c c     vv    c o     ', '  ^^^^      o     ^^^^  '),
+  gira3: giro('   c c c     vvvv       c o c   ', '  ^^^^^^      o      ^^^^^^     '),
+  gira4: giro('  c   v   c   v   o   v ', '  ^   c   ^   c   ^   c '),
+  gira5: giro('   o c      x     vvv      c   c', '  ^^^       c      o      ^^    x'),
+  gira6: giro('  c   vvvv      o c   vvvv  ', '  ^^    c c   ^^^^^^    c   ', '    c       c       c'),
+  gira7: giro('  c c     vvvvvv      c o   ', '     R      c c       R     '),
+  gira8: giro('  c   v   o   v   c   vv  c c v     ', '  ^   c   ^   c   ^      ^^^    o   '),
+  gira9: giro('   c     vvv        o  c       x  vvv     c', '  ^^     c c      ^^^^^^^^        o      ^^^'),
+});
 const MUNDOS = [
   { id: 'feira', nome: 'Feira', v: [1.2, 1.34], n: [9, 16], novos: [['igual1', 'caixa1', 'espinho1'], ['ladeira1', 'buraco1', 'lombo1'], ['esc1', 'escolha1', 'buraco2', 'degrau1'], ['portao1', 'caixa2'], ['tun1', 'mola1'], ['bicho1', 'escolha2'], ['canhao1', 'tabua1', 'espinho2'], ['salto2', 'mola2', 'muro1'], ['tirol1', 'ritmo1', 'bicho2'], []],
     fases: ['Fora do caixote', 'Olha o buraco', 'Igual ou diferente', 'O portão pergunta', 'Toldo que pula', 'Espremedor à solta', 'Corredor das bancas', 'Salto duplo', 'Hora do movimento', 'O Liquidificador'] },
@@ -119,6 +134,7 @@ function fase(k, nivel = 1) {
   const id = nivel === 1 || typeof k === 'string' ? k : k + 'n' + nivel, dif = nivel === 2;
   if (cache[id]) return cache[id];
   if (typeof k === 'string') return cache[k] = doDia(k);
+  if (k >= TOTAL) return cache[id] = doAvesso(k, nivel);
   const w = Math.floor(k / 10), p = k % 10, M = MUNDOS[w], u = dado(k * 7919 + 17 + ((dif ? REFAZ2 : REFAZ)[k] || 0) * 101 + (dif ? 500009 : 0));
   const ritmo = +(M.v[0] + (M.v[1] - M.v[0]) * p / 9).toFixed(3), n = Math.round(M.n[0] + (M.n[1] - M.n[0]) * p / 9) - (p === 9 ? 5 : 0) + (dif ? 2 : 0);
   const velhos = [], novos = M.novos[p];
@@ -141,11 +157,27 @@ function fase(k, nivel = 1) {
   lista.forEach((x, i) => { if (vezes(x) < 3 && x !== lista[i - 1]) return; const l = todos.filter(y => vezes(y) < 2 && y !== lista[i - 1] && y !== lista[i + 1] && !(y.startsWith('voo') && lista.some(z => z.startsWith('voo')))), g = l.filter(y => GRANDES.test(y)), m = GRANDES.test(x) && g.length ? g : l; if (m.length) lista[i] = tira(m); });
   if (p === 9) { const q = Math.floor(n / 5); for (let i = 4; i >= 0; i--) lista.splice(i * q + 2, 0, 'pimenta'); for (let i = 3; i < lista.length; i += 6) lista.splice(i, 0, 'gelo1'); }
   const N = NIVEIS[nivel], m = monta(lista, w, u, 0, p, p === 9, dif ? PULA_OURO2[k] : PULA_OURO[k]);
-  if (nivel === 0) {
+  if (nivel === 0) facil(m);
+  return cache[id] = Object.assign(m, { k, w, p, nivel, v: V, ritmo: +(ritmo * N.vel).toFixed(3), ritmo2: +(ritmo * N.vel * 1.06).toFixed(3), chefe: p === 9, nome: M.fases[p] });
+}
+function facil(m) {
     let q = 0; m.E = m.E.filter((e, i) => !'^FRVPB'.includes(e.t) || m.E.some(o => o !== e && o.t === e.t && Math.abs(o.x - e.x) < 50) || q++ % 3 !== 1);   // tira um a cada três perigos isolados
     m.E.forEach((e, i) => { e.i = i; }); m.salvos = m.partes.slice(1).map(P => P.x).filter(x => Math.abs(x - m.marco) > 600);
-  }
-  return cache[id] = Object.assign(m, { k, w, p, nivel, v: V, ritmo: +(ritmo * N.vel).toFixed(3), ritmo2: +(ritmo * N.vel * 1.06).toFixed(3), chefe: p === 9, nome: M.fases[p] });
+}
+/* Mundo Avesso: dez fases à parte (50 a 59), em que portais viram a tela e, nos corredores, o toque troca o chão pelo teto.
+   As regras são as mesmas dos dois lados: só o desenho vira, e por isso o percurso continua possível. */
+const AVESSO = { nome: 'Mundo Avesso', n: 10, fases: ['De ponta-cabeça', 'O teto é o chão', 'Maré ao contrário', 'Rio no céu', 'Fogueira pendurada', 'Feira do avesso', 'Queda para cima', 'Frevo no teto', 'Lua no chão', 'O mundo dá voltas'] };
+const REAVESSO = [{}, {}, {}], PULA_AVESSO = [{}, {}, {}];   // sorteio e moedas de cada nível, escolhidos pelo jogador automático
+function doAvesso(k, nivel) {
+  const p = k - TOTAL, w = p % 5, N = NIVEIS[nivel], dif = nivel === 2, u = dado(k * 7919 + 31 + (REAVESSO[nivel][p] || 0) * 101 + (dif ? 500009 : 0));
+  const ordem = MUNDOS.flatMap(M => M.novos.flat()).filter(x => !/^(portao|ponte|cobre)/.test(x)), ate = Math.min(ordem.length, 11 + p * 5 + (dif ? 8 : 0)), pool = ordem.slice(Math.max(0, ate - 24), ate), giros = Object.keys(T).filter(x => /^gira/.test(x)).slice(p < 3 ? 0 : p < 6 ? 1 : 3, 2 + p + (dif ? 1 : 0));
+  const lista = [], usado = {}, tira = l => { let c, g = 0; do c = l[Math.floor(u() * l.length)]; while ((usado[c] || c.startsWith('voo') && lista.some(x => x.startsWith('voo'))) && ++g < 30); usado[c] = 1; if (l === giros && giros.every(x => usado[x])) for (const x of giros) if (x !== c) usado[x] = 0; return c; };
+  // Blocos: a de ponta-cabeça e corredor depois; b corredor antes; c corredor já com a tela virada; d portais em sequência.
+  const T1 = () => tira(pool), BL = { a: () => ['VIRA', T1(), T1(), T1(), 'VIRA', tira(giros), T1()], b: () => [tira(giros), 'VIRA', T1(), T1(), T1(), 'VIRA', T1()], c: () => ['VIRA', T1(), tira(giros), T1(), 'VIRA', T1()], d: () => ['VIRA', 'reta', 'VIRA', 'reta', 'VIRA', T1(), T1(), 'VIRA', tira(giros)] };
+  if (p === 0) { lista.push('igual1', 'espinho1'); usado.igual1 = usado.espinho1 = 1; } else lista.push(T1(), T1());   // a primeira fase começa ensinando a pular
+  for (const q of ['aba', 'bac', 'adb', 'cbd', 'acbd', 'bdca', 'cadb', 'dcba', 'bcdc', 'dacdc'][p]) lista.push(...BL[q]());
+  const ritmo = 1.22 + p * .042, m = monta(lista, w, u, 0, p, false, PULA_AVESSO[nivel][p]); if (nivel === 0) facil(m);
+  return Object.assign(m, { k, w, p, nivel, v: V, ritmo: +(ritmo * N.vel).toFixed(3), ritmo2: +(ritmo * N.vel * 1.06).toFixed(3), chefe: false, avesso: true, nome: AVESSO.fases[p] });
 }
 // Corrida do Dia: o mesmo percurso para todo mundo, cada vez mais rápido e misturado, sem ponto salvo.
 function doDia(chave) {
@@ -171,7 +203,7 @@ const AMBIENTES = [
 // Altura do chão no ponto x. Vale também em cima dos buracos.
 function piso(alt, x) { const q = x / C, i = Math.max(0, Math.min(alt.length - 2, Math.floor(q))); return alt[i] + (alt[i + 1] - alt[i]) * Math.max(0, Math.min(1, q - i)); }
 function monta(lista, w, u, semMarco, p, chefe, pula) {
-  const n = lista.length, chao = [], alt = [0], E = [], partes = [], tuneis = []; let marco = 0, h = 0;
+  const n = lista.length, chao = [], alt = [0], E = [], partes = [], tuneis = [], giros = [], corr = []; let marco = 0, h = 0;
   const casa = (cheio, sobe) => { chao.push(cheio); h += (sobe || 0) * DEGRAU; alt.push(h); }, plano = q => { for (let i = 0; i < q; i++) casa(1); }, ate = m => plano((m - chao.length % m) % m);
   const quantas = semMarco ? 16 : 4, ambs = [];
   if (semMarco) { const l = AMBIENTES.flat(); while (ambs.length < quantas) { const a = l[Math.floor(u() * l.length)]; if (!ambs.length || ambs[ambs.length - 1] !== a) ambs.push(a); } }
@@ -182,6 +214,7 @@ function monta(lista, w, u, semMarco, p, chefe, pula) {
     if (muda) { if (i) { plano(1); ate(4); } partes.push({ x: i ? chao.length * C : 0, amb: ambs[q][0] }); const falta = (ambs[q][1] - h) / DEGRAU; for (let z = 0; z < Math.abs(falta); z++) casa(1, Math.sign(falta)); if (i) plano(2); }
     if (meio) { plano(2); ate(16); marco = chao.length * C; plano(8); }
     else if (i && !muda && i % 4 === 0) plano(2);
+    if (nome === 'VIRA') { plano(3); ate(4); const x = chao.length * C; giros.push(x); E.push({ t: 'W', x, y: h * DEGRAU, h: h * DEGRAU, alt }); plano(8); return; }
     plano(((Math.floor(2 - centro(nome) - chao.length) % 4) + 4) % 4);
     const L = T[nome], x0 = chao.length, lins = L.length - 2, h0 = h;
     for (const ch of L[L.length - 1]) casa(ch === ' ' ? 0 : 1, ch === '/' ? 1 : ch === '>' ? -1 : 0);
@@ -192,9 +225,11 @@ function monta(lista, w, u, semMarco, p, chefe, pula) {
       if (ch === 'V') e.f = u() < .5 ? 1 : -1;
       if (ch === 'x') e.d = 1 + Math.floor(u() * 3);
       if (ch === 'G') { const a = Math.floor(u() * 9), dif = w < 1 ? 3 : w < 3 ? 2 : 1; let b = a + (u() < .5 ? -1 : 1) * (dif + Math.floor(u() * 2)); if (b < 0) b = a + dif; if (b > TOPO) b = a - dif; e.cima = a; e.baixo = b; e.maior = u() < .5; e.certo = (a > b) === e.maior ? 1 : 0; }
+      if (nome.startsWith('gira')) e.corr = 1;
       E.push(e);
     }
     if (/^tun\d/.test(nome)) { const l = L.find(l => l.includes('T')), a = l.indexOf('T'), b = l.lastIndexOf('T') + 1; tuneis.push({ x: (x0 + a) * C, x2: (x0 + b) * C, h: h0, teto: (lins - L.indexOf(l)) * C }); }
+    if (/^gira/.test(nome)) { const l = L[L.length - 2]; corr.push({ x: (x0 + l.indexOf('I')) * C, x2: (x0 + l.indexOf('J') + 1) * C, h: piso(alt, x0 * C), teto: ALTO * C }); }
     plano(w < 1 ? 2 : 1);
   });
   plano(6); ate(16); const fim = chao.length * C; plano(20);
@@ -203,7 +238,7 @@ function monta(lista, w, u, semMarco, p, chefe, pula) {
     let m = null; for (const e of E) if (e.t === 'c' && e.x >= fim * q / 3 && e.x < fim * (q + 1) / 3 && !(pula || []).includes(e.i) && (!m || e.y - e.h > m.y - m.h)) m = e;
     if (m) { m.t = 'D'; m.q = q; } else { const o = E.find(e => e.t === 'o' && e.x >= fim * q / 3 && e.x < fim * (q + 1) / 3); if (o) E.push({ t: 'D', q, x: o.x + 60, y: o.h + 110, h: o.h, alt }); }
   }
-  arruma(); return { chao, alt, partes, tuneis, E, marco: marco || 1e9, fim, iguais: E.filter(e => e.t === 'o').length, ouros: E.filter(e => e.t === 'D').length, lista };
+  arruma(); return { chao, alt, partes, tuneis, giros, corr, E, marco: marco || 1e9, fim, iguais: E.filter(e => e.t === 'o').length, ouros: E.filter(e => e.t === 'D').length, lista };
 }
 const PULA_OURO = {};                         // moedas que o jogador automático não conseguiu pegar
 const PULA_OURO2 = {}, REFAZ2 = {0:27,1:7,2:1,3:10,4:5,5:2,6:18,7:1,8:44,9:4,12:1,13:25,14:12,15:12,16:1,20:6,21:1,22:2,23:29,24:3,25:1,26:49,28:3,29:1,31:4,32:12,35:31,36:20,37:40,39:8,40:1,42:8,45:2,47:9,48:10};                     // o mesmo, para o percurso do Difícil
@@ -228,7 +263,7 @@ const corda = (e, x) => e.y + (e.t === 'z' ? 20 : 0) - (x - (e.x - C / 2)) * .5;
 const andamento = (f, x, emb) => (f.dia ? f.ritmo + (f.ritmo2 - f.ritmo) * Math.min(1, x / f.fim) : x < f.marco ? f.ritmo : x < f.fim * .85 ? f.ritmo2 : f.ritmo2 * 1.05) * (emb ? 1.1 : 1);
 class Corrida {
   constructor(k, nivel = 1) { this.f = fase(k, nivel); this.n0 = this.f.dia ? 3 : NIVEIS[nivel].n; this.ev = []; this.tentativas = 1; this.guarda = null; this.auto = true; this.zera(); }
-  zera() { Object.assign(this, { x: 60, y: R, vy: 0, chao: true, ar: 0, pulos: 1, preso: false, buf: 0, n: this.n0, ns: 0, inv: 0, emb: 0, seq: 0, voo: false, pim: 0, v: this.f.v, fora: new Set(), pegos: 0, moedas: 0, batidas: 0, t: 0, passou: false, morto: false, ganhou: false, raspou: -1, quase: null, de: 0, tiro: -1, corda: false, ouro: 0, sozinho: false, podeAuto: false, desde: -1 }); }
+  zera() { Object.assign(this, { x: 60, y: R, vy: 0, chao: true, ar: 0, pulos: 1, preso: false, buf: 0, n: this.n0, ns: 0, inv: 0, emb: 0, seq: 0, voo: false, pim: 0, v: this.f.v, fora: new Set(), pegos: 0, moedas: 0, batidas: 0, t: 0, passou: false, morto: false, ganhou: false, raspou: -1, quase: null, de: 0, tiro: -1, corda: false, ouro: 0, sozinho: false, podeAuto: false, desde: -1, gira: false, cima: false }); }
   deNovo() {                                  // volta do marco, ou do começo
     this.tentativas++; const g = this.guarda; this.zera();
     if (g) { Object.assign(this, g, { fora: new Set(g.fora) }); this.batidas = g.batidas; this.inv = .8; }
@@ -248,20 +283,22 @@ class Corrida {
     if (this.morto || this.ganhou) return;
     const f = this.f; this.t += DT; this.x += this.v * DT;
     if (this.inv > 0) this.inv -= DT; if (this.emb > 0) this.emb -= DT;
-    if (this.voo) this.buf = 0; else if (this.auto && this.podeAuto && this.preso && this.chao && this.buf <= 0) this.buf = .03, this.sozinho = true, this.desde = this.t;   // segurar: pula de novo ao pousar
-    if (this.buf > 0) {
+    if (this.gira) this._vira(); else if (this.voo) this.buf = 0; else if (this.auto && this.podeAuto && this.preso && this.chao && this.buf <= 0) this.buf = .03, this.sozinho = true, this.desde = this.t;   // segurar: pula de novo ao pousar
+    if (this.buf > 0 && !this.gira) {
       this.buf -= DT;
       if (this.chao || this.ar < .09) { this.vy = PULO; this.pulos = 1; this.chao = false; this.ar = 1; this.buf = 0; this.corta = true; this.ev.push({ t: 'pulou', auto: this.sozinho }); }
       else if (this.pulos > 0) { this.vy = PULO2; this.pulos--; this.buf = 0; this.corta = true; this.ev.push({ t: 'pulou', dois: 1 }); }
       if (!this.buf && !this.preso) { this.vy *= .6; this.corta = false; }
     }
     const ya = this.y;
-    if (this.voo) { this.vy = Math.max(-270, Math.min(290, this.vy + (this.preso ? 1500 : -1250) * DT)); this.y += this.vy * DT; const b = piso(f.alt, this.x); if (this.y < b + R) { this.y = b + R; this.vy = 0; } if (this.y > b + 235) { this.y = b + 235; this.vy = 0; } }
+    let noChao = false;
+    if (this.gira) { const b = piso(f.alt, this.x), teto = b + ALTO * C - R; this.vy = Math.max(-700, Math.min(700, this.vy + (this.cima ? PUXA : -PUXA) * DT)); this.y += this.vy * DT; const bate = Math.abs(this.vy) > 300; if (this.y <= b + R) { this.y = b + R; noChao = !this.cima; if (this.vy < 0) this.vy = 0; } if (this.y >= teto) { this.y = teto; noChao = this.cima; if (this.vy > 0) this.vy = 0; } if (noChao && !this.chao && bate) this.ev.push({ t: 'pousou' }); }
+    else if (this.voo) { this.vy = Math.max(-270, Math.min(290, this.vy + (this.preso ? 1500 : -1250) * DT)); this.y += this.vy * DT; const b = piso(f.alt, this.x); if (this.y < b + R) { this.y = b + R; this.vy = 0; } if (this.y > b + 235) { this.y = b + 235; this.vy = 0; } }
     else { this.vy = Math.max(-980, this.vy - GRAV * DT); this.y += this.vy * DT; }
     if (this.quase !== null && this.x > this.quaseX) { this.raspou = this.quase; this.quase = null; this.moedas++; this.ev.push({ t: 'triz', x: this.x, y: this.y }); }
-    let noChao = false; const x = this.x;
+    const x = this.x;
     const base = piso(f.alt, x), colado = this.chao && this.vy <= 0;   // colado: acompanha ladeira e corda descendo, sem quicar
-    if (this.temChao(x) && this.vy <= 0 && this.y < base + R + (colado ? 4 : 0) && this.y > base + R - 14) { this.y = base + R; noChao = true; } this.corda = false;
+    if (!this.gira && this.temChao(x) && this.vy <= 0 && this.y < base + R + (colado ? 4 : 0) && this.y > base + R - 14) { this.y = base + R; noChao = true; } this.corda = false;
     const E = f.E; let i = this.de || 0; while (i < E.length && E[i].x < x - 140) i++; this.de = i;
     for (; i < E.length && E[i].x < x + 330; i++) {
       const e = E[i]; if (this.fora.has(e.i)) continue;
@@ -294,6 +331,7 @@ class Corrida {
         case 'D': if (Math.hypot(dx, dy) < 38) { this.fora.add(e.i); this.ouro |= 1 << e.q; this.moedas += 5; this.ev.push({ t: 'ouro', x: ex, y: ey }); } break;
         case 'M': if (dx < 28 && by < 22 && this.vy <= 0) { this.vy = MOLA; this.pulos = 1; this.chao = false; this.ar = 1; noChao = false; this.corta = false; this.ev.push({ t: 'mola', x: ex }); return this._resto(false); } break;
         case '^': { const q = this.y - R - (ey - 20); if (q < -30) break; if (dx < 11 + R - 5 && q < 24) this._some(e, ex, ey, '^'); else if (dx < 8 && q < 34) this._triz(e, ex, ey); break; }
+        case 'v': { const q = ey + 20 - this.y - R; if (dx < 11 + R - 5 && q < 24) this._some(e, ex, ey, 'v'); else if (dx < 8 && q < 34) this._triz(e, ex, ey); break; }
         case 'F': if (dx < 14 + R - 6 && Math.abs(dy) < 15 + R - 5) this._some(e, ex, ey, 'F'); break;
         case 'R': case 'V': case 'P': { const q = Math.hypot(dx, dy); if (q < 17 + R - 6) this._some(e, ex, ey, e.t); else if (q < 17 + R + 2) this._triz(e, ex, ey); break; }
         case 'B': if (dx < 17 + R - 4 && Math.abs(dy) < 15 + R - 2) {
@@ -309,12 +347,17 @@ class Corrida {
         case 'c': if (Math.hypot(dx, dy) < 34) { this.fora.add(e.i); this.moedas++; this.ev.push({ t: 'moeda', x: ex, y: ey }); } break;
         case 'p': if (Math.hypot(dx, dy) < 40) { this.fora.add(e.i); this.pim++; if (this.n < TOPO) this.n++; this.ev.push({ t: 'pimenta', x: ex, y: ey }); } break;
         case 'A': case 'Z': if (x >= ex) { this.fora.add(e.i); this.voo = e.t === 'A'; if (this.voo) this.vy = Math.max(this.vy, 120); else { this.pulos = 1; this.ar = 1; this.corta = false; this.podeAuto = false; } this.ev.push({ t: this.voo ? 'voou' : 'desceu' }); } break;
+        case 'I': case 'J': if (x >= ex) { this.fora.add(e.i); this.gira = e.t === 'I'; this.cima = false; this.pulos = 1; this.corta = false; this.podeAuto = false; this.buf = 0; if (!this.gira) this.ar = 1; this.ev.push({ t: this.gira ? 'corredor' : 'saiu' }); } break;
+        case 'W': if (x >= ex) { this.fora.add(e.i); this.ev.push({ t: 'virou' }); } break;
         case 'G': if (x >= ex) { this.fora.add(e.i); const certo = (this.y - e.h > 84 ? 1 : 0) === e.certo; this.ev.push({ t: 'portao', certo, x: ex }); if (certo) this.moedas += 3; else this._bate('G'); } break;
       }
       if (this.morto) return;
     }
     this._resto(noChao);
   }
+  // no corredor, o toque puxa a frutinha para o outro lado; só vale com ela encostada (o toque adiantado espera um instante)
+  _vira() { if (this.buf <= 0) return; this.buf -= DT; if (!this.chao) return; this.buf = 0; this.cima = !this.cima; this.vy = this.cima ? 130 : -130; this.chao = false; this.ev.push({ t: 'girou', cima: this.cima }); }
+  deCabeca(x = this.x) { let n = 0; for (const g of this.f.giros) if (x >= g) n++; return n % 2 === 1; }   // a tela está virada neste ponto?
   _some(e, x, y, por) { if (this.inv > 0) return; if (this.emb > 0) { this.fora.add(e.i); this.moedas++; this.ev.push({ t: 'quebrou', x, y }); return; } this._bate(por); }
   // passou raspando: só vale depois que o perigo ficou para trás sem encostar
   _triz(e, x, y) { if (this.raspou === e.i || this.inv > 0 || this.emb > 0) return; this.quase = e.i; this.quaseX = this.x + 34; }
@@ -330,12 +373,12 @@ class Corrida {
     if (this.y < piso(f.alt, this.x) - 110) { this.morto = true; this.ev.push({ t: 'morreu', por: ' ' }); return; }
     if (!this.passou && this.x >= f.marco) { this.passou = true; this._salva(); }
     const s = f.salvos && f.salvos[this.ns];
-    if (s && this.x >= s) { if (this.x > s + 240) this.ns++; else if (this.chao && !this.voo && this.inv <= 0) { this.ns++; this._salva(); } }
+    if (s && this.x >= s) { if (this.x > s + 240) this.ns++; else if (this.chao && !this.voo && !this.gira && this.inv <= 0) { this.ns++; this._salva(); } }
     if (this.x >= f.fim) { this.ganhou = true; this.ev.push({ t: 'ganhou' }); }
   }
   _salva() { this.n = Math.max(Math.min(2, this.n0), this.n); const g = {}; for (const c of ['x', 'n', 'ns', 'pegos', 'moedas', 'batidas', 't', 'passou', 'pim', 'ouro', 'y']) g[c] = this[c]; g.fora = [...this.fora]; this.guarda = g; this.ev.push({ t: 'marco' }); }
   estrelas() { return 1 + ((this.f.chefe ? this.pim >= 4 : this.pegos >= Math.ceil(this.f.iguais * .7)) ? 1 : 0) + (this.batidas === 0 ? 1 : 0); }
 }
-const F = { V, NIVEIS, REFAZ2, PULA_OURO2, andamento, piso, corda, GRANDES, PULA_OURO, AMBIENTES, C, R, DT, TOPO, EMBALO, MUNDOS, TOTAL, REFAZ, T, fase, lugar, Corrida, cache };
+const F = { AVESSO, REAVESSO, PULA_AVESSO, ALTO, V, NIVEIS, REFAZ2, PULA_OURO2, andamento, piso, corda, GRANDES, PULA_OURO, AMBIENTES, C, R, DT, TOPO, EMBALO, MUNDOS, TOTAL, REFAZ, T, fase, lugar, Corrida, cache };
 if (typeof module !== 'undefined') module.exports = F; else G.Fuga = F;
 })(this);

@@ -129,3 +129,9 @@ h2{font-family:Sansita;font-weight:800;font-size:1.9rem;line-height:1.05;text-al
 .mundo h3{gap:10px}.mundo h3 small{text-align:right}
 @media (orientation:landscape) and (max-height:500px){#nivel .papel{max-width:760px}#nivelLista{grid-template-columns:repeat(3,1fr)}}
 @media (orientation:landscape) and (max-height:500px){#ajudaF{top:calc(var(--sa) + 66px);display:flex}}
+
+.grande.avesso{background:#4a1f9e;box-shadow:0 4px 0 #26104f;color:#fff}.mundo.avesso{background:#e9defc}.mundo.avesso>p{padding:2px 14px 0;font-size:1rem}
+.dupla{display:grid;gap:inherit;row-gap:10px}
+@media (max-height:700px){.dupla{grid-template-columns:1fr 1fr;gap:8px}.dupla .grande{padding:8px 6px}.dupla .grande b{font-size:1.3rem}.dupla .grande small{font-size:.875rem}}
+#fuga.virado #ajudaF{top:auto;bottom:calc(var(--sb) + 20px)}#fuga.virado #avisoF{top:72%}
+#avisoF:not([hidden])~#ajudaF{display:none}

@@ -1,24 +1,27 @@
 // Som e música feitos na hora pelo aparelho, sem arquivo de áudio.
 (function (G) {
 'use strict';
-let ctx = null, sai = null, mus = null, pista = null, veu = null, saida = null, ligS = true, ligM = true, relogio = 0, passo = 0, prox = 0, tom = 0, tempo = 0.19, ruidoB = null;
+let ctx = null, sai = null, mus = null, pista = null, veu = null, saida = null, bomba = null, eco = null, lead = null, ligS = true, ligM = true, relogio = 0, passo = 0, prox = 0, tom = 0, tempo = 0.19, ruidoB = null;
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 function inicia() {
   if (ctx) { if (ctx.state !== 'running') ctx.resume().catch(() => {}); return; }
   const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   ctx = new A();
   const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination);
   sai = ctx.createGain(); sai.gain.value = .55; sai.connect(comp);
   mus = ctx.createGain(); mus.gain.value = .2; mus.connect(comp);
   saida = comp; via();
-  ruidoB = ctx.createBuffer(1, ctx.sampleRate * .3, ctx.sampleRate); const d = ruidoB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  ruidoB = ctx.createBuffer(1, ctx.sampleRate * 1.2, ctx.sampleRate); const d = ruidoB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   ctx.resume().catch(() => {}); musica(ligM);
 }
 // Cada tentativa toca numa via nova: o que sobrou da anterior some junto com a via velha.
 function via() {
   const t = ctx.currentTime; if (pista) { const v = pista; v.gain.cancelScheduledValues(t); v.gain.setTargetAtTime(.0001, t, .02); setTimeout(() => v.disconnect(), 200); }
-  pista = ctx.createGain(); pista.gain.value = .34; veu = ctx.createBiquadFilter(); veu.type = 'lowpass'; veu.frequency.value = 16000; veu.connect(pista); pista.connect(saida);
+  pista = ctx.createGain(); pista.gain.value = .34; veu = ctx.createBiquadFilter(); veu.type = 'lowpass'; veu.frequency.value = 16000; { const alto = ctx.createBiquadFilter(); alto.type = 'highshelf'; alto.frequency.value = 2600; alto.gain.value = 6; veu.connect(alto); alto.connect(pista); }   // brilho: em alto-falante de celular o grave some, e a melodia tem de aparecer
+  pista.connect(saida);
+  bomba = ctx.createGain(); bomba.connect(veu); lead = ctx.createGain(); lead.connect(veu);   // bomba: baixo e acordes, que abaixam a cada batida; lead: melodia, com eco
+  eco = ctx.createDelay(1); const volta = ctx.createGain(), manda = ctx.createGain(); volta.gain.value = .32; manda.gain.value = .22; eco.delayTime.value = .3; lead.connect(manda); manda.connect(eco); eco.connect(volta); volta.connect(eco); eco.connect(veu);
 }
 function nota(dest, t, f, dur, vol, tipo, f2, filtro) {
   const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t);
@@ -49,6 +52,7 @@ const S = {
   quebra: t => { chia(sai, t, .12, .5, 1400); nota(sai, t, 180, .1, .3, 'sine', 70); },
   bate: t => { nota(sai, t, 240, .22, .3, 'sawtooth', 80, 1200); chia(sai, t, .08, .3, 900); },
   liquida: t => { nota(sai, t, 90, .7, .34, 'sawtooth', 320, 1600); chia(sai, t, .3, .5, 2400); },
+  vira: t => { nota(sai, t, 180, .34, .3, 'triangle', 1300); nota(sai, t + .05, 1300, .4, .12, 'sawtooth', 160, 2600); chia(sai, t, .3, .3, 3200); },
   toque: t => nota(sai, t, 700, .05, .1, 'sine', 900),
 };
 function toca(q, a, b) { if (!ctx || !ligS || ctx.state !== 'running') return; S[q](ctx.currentTime + .005, a, b); }
@@ -75,44 +79,126 @@ function musica(l) { ligM = l; clearInterval(relogio); relogio = 0; if (l && ctx
 
 // ---------- a música da corrida
 // Quem manda no compasso é a posição da frutinha: 1 casa da pista = 1 semicolcheia, 4 casas = 1 tempo, 16 casas = 1 compasso.
-// Cada lugar tem harmonia, melodia e batucada próprias. A melodia é escrita em graus da escala de cada acorde:
-// 0 = nota do acorde, 2 = terça, 4 = quinta, 7 = oitava, z = um grau abaixo. Ponto = silêncio ou nota que continua.
+// Cada fase tem a sua canção: um refrão e uma estrofe de dois compassos, harmonia, batida, timbre e tom próprios.
+// Melodia em graus da escala de cinco notas do tom (0 = tônica, 5 = tônica de cima). Ponto = silêncio ou nota que continua.
 const MODO = { M: [0, 2, 4, 5, 7, 9, 11], 7: [0, 2, 4, 5, 7, 9, 10], m: [0, 2, 3, 5, 7, 9, 10], d: [0, 2, 3, 5, 6, 8, 9] };
-const junto = l => l.map(x => x.replace(/ /g, ''));
-const MUSICAS = [
-  { // Feira: choro
-    A: ['0M', '97', '2m', '77', '0M', '97', '2m', '77'], B: ['5M', '6d', '0M', '97', '27', '77', '0M', '77'],
-    a: ['.024 7.64 5.4. 2...', '.024 6.54 2.4. 2...', '7.54 2.42 0.2. 4...', '4.2. z.1. 2..z 0...'], b: ['7..7 .7.5 4..2 ....', '6..6 .5.4 2..0 ....', '4.5. 4.2. 4.5. 7...', '.z01 2.42 1.z. 0...'],
-    baixo: '0... 4... 0..4 6.4.', harm: '..5. 53.5 ..5. 53.5', bumbo: '6... 8... 6... 8..5', caixa: '..3. ..3. ..3. ..35', chique: '7354 7354 7354 7354', sino: '.... ..5. .... .5..' },
-  { // Praia: samba-canção de beira-mar
-    A: ['0M', '9m', '2m', '77', '4m', '97', '2m', '77'], B: ['5M', '5m', '4m', '97', '2m', '77', '0M', '77'],
-    a: ['4... ..2. 4..5 ..4.', '2... .... ..0. 2...', '4... ..2. 4..6 ..5.', '4... .... .4.2 .4..'], b: ['7..6 ..4. 5... 4...', '2... ..4. 2... ....', '6..5 ..4. 2..4 ....', '2... 1... 0... ....'],
-    baixo: '0..4 4..0 0..4 4..0', harm: '5..5 ..5. ..5. .5..', bumbo: '4..4 8..4 4..4 8..4', caixa: '6..6 ..6. ..6. .6..', chique: '6352 6352 6352 6352', sino: '5.5. .5.5 .5.5 5.5.' },
-  { // Olinda: frevo
-    A: ['0m', '77', '0m', '77', '5m', '0m', '77', '0m'], B: ['3M', 'a7', '3M', 'a7', '5m', '0m', '77', '0m'],
-    a: ['0.24 .420 2.4. 7...', '6.54 .424 2.1. z...', '0240 2402 4.7. 4...', '7654 3210 z.1. 0...'], b: ['4..4 ..4. 5.4. 2...', '2..2 ..2. 4.2. 0...', '7.6. 5.4. 5.4. 2.1.', '0.2. 4.2. 0... ....'],
-    baixo: '0... 4... 0... 4.2.', harm: '..7. ..7. ..7. .77.', bumbo: '8... 6... 8... 6..6', caixa: '6337 3363 6337 3373', chique: '..5. ..5. ..5. ..5.', sino: '7... 7... 7... 7.7.' },
-  { // Amazônia: carimbó
-    A: ['0M', '77', '77', '0M', '0M', '5M', '77', '0M'], B: ['5M', '0M', '77', '0M', '5M', '0M', '77', '0M'],
-    a: ['0.0. 2.4. 4.2. 0...', '.4.4 .2.0 2... ....', '4.4. 5.4. 2.0. 2...', '.2.2 .1.z 0... ....'], b: ['7... 7.5. 4... 4.2.', '5... 5.4. 2... ....', '4.5. 4.2. 4.5. 4.2.', '1.2. 1.z. 0... ....'],
-    baixo: '0..0 4.4. 0..0 4.2.', harm: '..6. ..6. ..6. ..6.', bumbo: '8..5 6.6. 8..5 6.6.', caixa: '..5. 5..5 ..5. 5..5', chique: '7466 7466 7466 7466', sino: '5..5 ..5. 5..5 ..5.' },
-  { // São João: baião
-    A: ['07', '07', 'aM', '07', '57', '07', 'aM', '07'], B: ['5M', '07', '5M', '07', 'aM', '5M', '07', '07'],
-    a: ['4.4. .4.5 6.5. 4...', '4.2. .2.4 2.0. 0...', '7.7. .6.5 4.5. 6...', '4.2. .0.z 0... ....'], b: ['0..2 ..4. 6..5 ..4.', '2..4 ..5. 4... ....', '7..6 ..5. 4..5 ..4.', '2.0. z.0. 0... ....'],
-    baixo: '0..0 ..4. 0..0 ..4.', harm: '..6. .6.. ..6. .6..', bumbo: '9..7 .... 9..7 ....', caixa: '.... ..7. .... ..7.', chique: '4483 4483 4483 4483', sino: '.... 5... .... 5.5.' },
+const CINCO = [[0, 2, 4, 7, 9], [0, 3, 5, 7, 10]];
+// Harmonias de quatro compassos: raiz (em semitons, hexadecimal) e tipo do acorde. Maiúscula = tom maior, minúscula = tom menor.
+const HARM = {
+  A: '0M 77 9m 5M', B: '5M 77 0M 9m', C: '9m 5M 0M 77', D: '0M 5M 9m 77', E: '0M aM 5M 0M', F: '2m 77 0M 9m', G: '5M 0M 77 0M', H: '0M 0M 5M 77',
+  a: '0m 8M 3M a7', b: '0m aM 8M 77', c: '0m 5m 8M 77', d: '0m 3M aM 5M', e: '8M aM 0m 0m', f: '5m 0m 77 0m', g: '0m 0m 8M a7',
+};
+/* Batidas. b bumbo, k caixa ou palma, x chique fechado, X chique aberto, p percussão do lugar (tipo em P), g baixo em graus do acorde, h acordes curtos. */
+const BATIDA = {
+  casa:   { b: '9... 9... 9... 9...', k: '.... 8... .... 8...', x: '5.25 5.25 5.25 5.25', X: '..6. ..6. ..6. ..6.', p: '6.6. .6.6 .6.6 .66.', P: 'tamborim', g: '..00 ..0. ..00 ..4.', h: '..7. .7.. ..7. .7..' },
+  samba:  { b: '6..5 9..5 6..5 9..5', k: '5.35 .53. 5.35 .57.', x: '6345 6345 6345 6345', X: '.... ..5. .... ..5.', p: '6.6. .6.6 6.6. 6.6.', P: 'agogo', g: '0..0 4..4 0..0 4..7', h: '7..7 ..7. .7.. 7.7.' },
+  frevo:  { b: '9... 8... 9... 8..6', k: '6337 3373 6337 3777', x: '..6. ..6. ..6. ..6.', X: '.... .... .... ....', p: '7... 7... 7... 7.7.', P: 'agogo', g: '0.0. 4.4. 0.0. 4.2.', h: '..8. ..8. ..8. .88.' },
+  baile:  { b: '9..9 ..9. ...9 ....', k: '.... 7..8 ..7. 8...', x: '4.4. 4.4. 4.4. 4.4.', X: '.... .... .... ..5.', p: '7..7 .7.. 7..7 .77.', P: 'conga', g: '0..0 ..0. ...0 ..0.', h: '.... 7... .... 7.7.' },
+  carimbo:{ b: '9... 9... 9... 9...', k: '..6. ..67 ..6. ..67', x: '7355 7355 7355 7355', X: '.... ..5. .... ..5.', p: '8..5 7.7. 8..5 7.7.', P: 'conga', g: '0..0 4.0. 0..0 4.2.', h: '..7. ..7. ..7. ..7.' },
+  baiao:  { b: '9..8 ..5. 9..8 ..5.', k: '.... 7..5 .... 7.5.', x: '3383 3383 3383 3383', X: '.... .... .... ....', p: '4484 4484 4484 4484', P: 'triangulo', g: '0..0 ..4. 0..0 ..6.', h: '..7. .7.. ..7. .7.7' },
+  disco:  { b: '9... 9... 9... 9...', k: '.... 9... .... 9...', x: '4.25 4.25 4.25 4.25', X: '..8. ..8. ..8. ..8.', p: '..5. .5.. 5... 5.5.', P: 'agogo', g: '0.7. 0.7. 0.7. 0.77', h: '7... ..7. ..7. ....' },
+  bloco:  { b: '9..9 ..9. 8..8 ..86', k: '..7. ..7. ..7. 7777', x: '5454 5454 5454 5454', X: '.... .... .... ....', p: '..7. 7... ..7. 7.7.', P: 'surdo', g: '0..0 ..0. 4..4 ..4.', h: '.7.. 7..7 .7.. 7...' },
+  quebra: { b: '9... ..9. ..9. ....', k: '.... 9..4 .4.. 9..5', x: '6363 6363 6363 6363', X: '.... .... .... ..6.', p: '.... .... .... ....', P: 'tamborim', g: '0... ..0. ..0. 4.7.', h: '7... .... ..7. ....' },
+  neon:   { b: '9... 9... 9... 9...', k: '.... 9... .... 9...', x: '..5. ..5. ..5. ..55', X: '..5. ..5. ..5. ..5.', p: '.... ..5. .... .5..', P: 'surdo', g: '0000 0000 0000 0077', h: '7... .... ...7 ....' },
+  praia:  { b: '9... 9... 9... 9...', k: '...7 ..7. ...7 ..7.', x: '5.5. 5.5. 5.5. 5.5.', X: '.... ..4. .... ..4.', p: '6..6 ..6. 6..6 ..6.', P: 'conga', g: '0..0 ..0. 0..4 ..7.', h: '7..7 ..7. 7..7 ..7.' },
+};
+/* As canções: tom, harmonia da estrofe e do refrão, timbre, batida, refrão, estrofe. Uma por fase, na ordem do mapa.
+   Timbres: 0 cavaquinho, 1 metais, 2 sanfona, 3 flauta, 4 marimba, 5 sintetizador largo, 6 eletrônico seco, 7 assobio. */
+const CANCOES = [
+  // Feira
+  [0, 'D', 'A', 0, 'casa', '5.53 .5.7 .5.3 2...', '5.53 .5.7 8.7. 5...', '0.2. 3..3 .2.0 ....', '0.2. 3..4 .3.. ....'],
+  [-2, 'H', 'D', 1, 'samba', '7..7 ..5. 7..8 ..7.', '5..5 ..3. 5... ....', '2..2 ..3. 4.3. 2...', '0..0 ..2. 3... ....'],
+  [2, 'C', 'B', 4, 'disco', '3.5. 3.5. 7.75 .3..', '4.5. 4.5. 8.87 .5..', '5... 4... 3..2 ..3.', '5... 4... 3... ....'],
+  [-3, 'A', 'E', 6, 'praia', '5.6. 7... ..7. 7.6.', '5.6. 3... ..3. 3.4.', '0..2 ..0. 3... ....', '0..2 ..0. 4... 3...'],
+  [3, 'G', 'D', 0, 'disco', '0.5. 2.7. 3.8. 7.5.', '0.5. 2.7. 8.7. 5...', '3..2 ..3. 5... ....', '3..2 ..3. 0... ....'],
+  [-1, 'E', 'H', 1, 'baile', '5555 ..7. 5..3 ..4.', '5555 ..7. 8... 7...', '0.0. ..2. 0... ....', '0.0. ..3. 2... ....'],
+  [1, 'D', 'C', 4, 'samba', '8.75 .7.5 3.53 .2..', '8.75 .7.5 7... 8...', '5..3 ..2. 3... ....', '5..3 ..2. 0... ....'],
+  [-4, 'B', 'A', 7, 'casa', '5.5. ..7. 7... 8.8.', '..7. 7... 5.3. 5...', '2.3. ..2. 3... ....', '2.3. ..5. 3... ....'],
+  [4, 'F', 'H', 1, 'frevo', '7875 7875 3535 7...', '7875 7875 8.8. 8...', '3.33 .5.3 2... ....', '3.33 .5.3 5... ....'],
+  [-3, 'g', 'b', 5, 'quebra', '5..5 ..5. 6..5 ..4.', '5..5 ..5. 8... 7.6.', '0..0 ..0. 1... 0...', '0..0 ..0. 4... 3...'],
+  // Praia
+  [2, 'A', 'D', 4, 'praia', '7..5 ..7. 8..7 ..5.', '4..5 ..7. 5... ....', '3... ..2. 3..5 ....', '3... ..2. 0... ....'],
+  [-1, 'H', 'B', 7, 'samba', '5.7. 8..8 .7.5 7...', '5.7. 8..9 .8.7 5...', '3..5 .... 3..2 ....', '3..5 .... 7... ....'],
+  [0, 'C', 'A', 0, 'bloco', '8.8. 7.5. .7.. 5...', '8.8. 7.5. .3.. 5...', '2.2. 3... 2.0. ....', '2.2. 3... 5... ....'],
+  [-3, 'G', 'C', 6, 'baile', '7.77 .7.5 .... 5.7.', '8.88 .8.7 .... 7.5.', '0..3 ..3. 2..2 ..0.', '0..3 ..3. 4... 3...'],
+  [3, 'D', 'B', 5, 'casa', '5... 7... 8..7 ..5.', '4... 5... 7... ..8.', '3... 5... 4..3 ....', '2... 3... 5... ....'],
+  [1, 'F', 'E', 1, 'praia', '5.35 .5.7 5.35 .5..', '5.35 .5.7 9.87 .5..', '0.0. 2.0. 3... ....', '0.0. 2.0. 4... ....'],
+  [-2, 'B', 'D', 4, 'disco', '7.8. ..7. 5... 3.5.', '7.8. ..9. 8... 7...', '3.2. ..3. 0... ....', '3.2. ..3. 5... ....'],
+  [4, 'A', 'H', 6, 'carimbo', '5..7 ..5. 8.7. 5.3.', '5..7 ..8. 7.5. 5...', '2..3 ..2. 0... 2...', '2..3 ..5. 3... ....'],
+  [0, 'E', 'A', 7, 'bloco', '3.5. 7.8. 7... 5.7.', '3.5. 7.8. 9... 8...', '5..5 .4.3 ..2. ....', '5..5 .4.3 ..5. ....'],
+  [-4, 'c', 'e', 5, 'quebra', '8..7 ..5. 8..7 ..5.', '6.7. 8.9. 8... 5...', '3..3 ..1. 0... ....', '3..3 ..4. 5... ....'],
+  // Olinda
+  [0, 'c', 'a', 1, 'frevo', '5.78 .7.5 8.75 7...', '5.78 .7.5 6.54 5...', '0.13 .1.0 3... ....', '0.13 .1.0 4.3. ....'],
+  [-3, 'A', 'B', 7, 'bloco', '8... 7.5. 7..8 ....', '9... 8.7. 8... 5...', '5... 3.2. 3... ....', '5... 3.2. 0... ....'],
+  [2, 'f', 'd', 6, 'baile', '5..5 ..4. 5..6 ..5.', '3..3 ..4. 5... ....', '0..0 1..1 3... ....', '0..0 1..1 0... ....'],
+  [-2, 'D', 'H', 1, 'frevo', '3535 7... 5757 8...', '7875 3.5. 7... 5...', '0.2. 3.2. 0.2. 3...', '0.2. 3.2. 5... ....'],
+  [3, 'b', 'e', 0, 'casa', '7.65 .6.7 .8.7 ....', '7.65 .6.5 .4.5 ....', '3.1. ..3. 4... 3...', '3.1. ..0. 1... ....'],
+  [-1, 'C', 'A', 5, 'disco', '5.7. 5.8. 5.7. 5.3.', '4.7. 4.8. 7... 5...', '3... 2... 3... 5...', '4... 3... 2... ....'],
+  [1, 'a', 'c', 1, 'bloco', '8.88 .7.8 .... 5.7.', '8.88 .7.5 .... 5...', '3.33 .1.0 .... ....', '3.33 .4.5 .... ....'],
+  [4, 'H', 'D', 4, 'frevo', '9875 9875 7.5. 7...', '9875 9875 3.5. 5...', '5..3 ..5. 4... ....', '5..3 ..2. 0... ....'],
+  [-4, 'd', 'a', 6, 'bloco', '5.5. 6.5. 8.8. 7.5.', '5.5. 6.5. 4... 5...', '0.0. 1.0. 3... ....', '0.0. 1.0. 4... 5...'],
+  [-2, 'g', 'b', 5, 'neon', '5.5. 5.6. 5.4. 3...', '5.5. 5.6. 8.7. 5...', '0... 0.1. 0... z...', '0... 0.1. 3... 1...'],
+  // Amazônia
+  [2, 'H', 'G', 3, 'carimbo', '7.7. 5.7. 8.7. 5...', '7.7. 5.7. 3.4. 5...', '0.0. 2.3. 3.2. 0...', '0.0. 2.3. 5... ....'],
+  [-2, 'D', 'A', 4, 'carimbo', '5..5 7..7 8.7. 5...', '4..4 5..5 7.5. 3...', '3... 5... 3.2. ....', '2... 3... 0... ....'],
+  [0, 'B', 'C', 7, 'praia', '8..8 ..9. 8..7 ..5.', '7..7 ..8. 7... 5...', '5... ..4. 3... ....', '5... ..4. 5... ....'],
+  [-4, 'c', 'g', 6, 'baile', '5.55 .4.5 7.5. ....', '5.55 .4.5 3.1. ....', '0..0 ..1. 0..z ....', '0..0 ..1. 3... ....'],
+  [3, 'G', 'H', 2, 'carimbo', '5.75 .7.8 .7.5 7...', '5.75 .7.8 .9.8 8...', '3.3. 2.0. 2... ....', '3.3. 2.0. 3... ....'],
+  [-1, 'e', 'a', 3, 'casa', '5... 6.7. 8... 7.6.', '5... 4.3. 5... ....', '3... ..4. 5... ....', '3... ..1. 0... ....'],
+  [1, 'A', 'E', 4, 'bloco', '7.5. 7.8. ..7. 5...', '7.5. 7.8. ..9. 8...', '2.0. 2.3. .... 2...', '2.0. 2.3. .... 5...'],
+  [-3, 'b', 'd', 6, 'quebra', '8.7. 5..5 ..7. 5...', '8.7. 5..5 ..4. 5...', '3... 1... 0..1 ....', '3... 4... 5... ....'],
+  [4, 'C', 'D', 5, 'carimbo', '5.7. 8.8. 9.8. 7...', '5.7. 8.8. 7.5. 5...', '3..3 ..2. 3... 5...', '3..3 ..2. 0... ....'],
+  [-3, 'c', 'f', 5, 'neon', '8... 7... 6.7. 5...', '8... 7... 9... 8...', '0.0. 3.0. 4.0. 3...', '0.0. 3.0. 1.0. z...'],
+  // São João
+  [0, 'E', 'H', 2, 'baiao', '5.5. 7.5. 8.7. 5...', '4.4. 5.4. 3... 5...', '3.3. .3.4 3.2. 0...', '3.3. .3.4 5... ....'],
+  [-2, 'G', 'E', 2, 'baiao', '8..8 ..7. 5..7 ....', '8..8 ..7. 9... 8...', '0..2 ..3. 4..3 ....', '0..2 ..3. 0... ....'],
+  [3, 'H', 'D', 1, 'frevo', '5.7. 8.7. 5.7. 5...', '3.5. 7.5. 3.4. 5...', '3... 2.3. 5... 3...', '3... 2.3. 0... ....'],
+  [-4, 'D', 'A', 0, 'baiao', '7.8. 7.5. .5.7 ....', '7.8. 7.5. .3.5 ....', '2.3. 2.0. .... 0.2.', '2.3. 5.3. .... ....'],
+  [1, 'A', 'G', 2, 'casa', '5.75 .5.7 8.98 .7..', '5.75 .5.7 5.43 .5..', '0..0 2..2 3... ....', '0..0 2..2 5... ....'],
+  [-1, 'f', 'a', 3, 'baiao', '8.76 .5.. 6.7. 8...', '8.76 .5.. 4.3. 5...', '3... 4.3. 1... ....', '3... 4.3. 5... ....'],
+  [4, 'B', 'H', 2, 'bloco', '7..7 .8.7 ..5. 7...', '7..7 .8.7 ..3. 5...', '3..3 .4.3 .... 2...', '3..3 .4.3 .... 0...'],
+  [-3, 'E', 'E', 6, 'baile', '5..7 .5.4 5... 5...', '5..7 .8.7 5... 5...', '0.0. .2.0 3... ....', '0.0. .2.0 z... ....'],
+  [2, 'C', 'D', 2, 'baiao', '5.57 .7.8 .8.9 .8..', '5.57 .7.8 .7.5 .5..', '3... 3.2. 3.5. ....', '3... 3.2. 0... ....'],
+  [-4, 'g', 'c', 5, 'neon', '5.55 6.55 7.55 6.5.', '5.55 6.55 9.87 8...', '0..0 ..1. 3..1 ..0.', '0..0 ..1. 4... 5...'],
+  // Mundo Avesso
+  [0, 'a', 'b', 5, 'neon', '5..8 ..7. 5..6 ..5.', '5..8 ..9. 8... 7...', '0.3. 5.3. 0.3. 5...', '0.3. 5.3. 4.3. 1...'],
+  [3, 'e', 'a', 6, 'casa', '8.5. 8.5. 7.5. 6.5.', '8.5. 8.5. 9.8. 7...', '3... 0... 1... 3...', '3... 0... 4... ....'],
+  [-2, 'c', 'g', 4, 'quebra', '5.6. 8... 7.5. ....', '5.6. 8... 9.8. ....', '0..1 ..3. ..1. 0...', '0..1 ..3. ..4. 5...'],
+  [1, 'd', 'e', 5, 'disco', '7.7. 6.5. ..6. 7...', '8.8. 7.6. ..7. 5...', '3.1. 0... 3.1. 0...', '3.1. 0... 4.5. ....'],
+  [-4, 'g', 'd', 6, 'baile', '5.5. .5.6 ..5. 3.4.', '5.5. .5.6 ..8. 7...', '0... .0.1 ..0. ....', '0... .0.1 ..3. ....'],
+  [2, 'b', 'c', 7, 'neon', '8..7 .5.. 8..7 .9..', '8..7 .5.. 6..7 .5..', '5... 3... 4... 1...', '5... 3... 0... ....'],
+  [-1, 'f', 'a', 5, 'bloco', '5678 .8.7 5... 5...', '5678 .8.9 8... 8...', '0.1. 3... 1.0. ....', '0.1. 3... 5... ....'],
+  [4, 'e', 'b', 1, 'casa', '5.5. 8.8. 7.7. 6.5.', '4.4. 7.7. 6.6. 5...', '0... 3.3. .... 1.1.', '0... 3.3. .... 5...'],
+  [-3, 'a', 'd', 4, 'frevo', '8785 8785 6.7. 8...', '8785 8785 9.7. 8...', '3.13 .1.0 .... 0...', '3.13 .1.0 .... 5...'],
+  [0, 'c', 'e', 5, 'quebra', '9..8 ..7. 5.7. 8...', '9..8 ..7. 8.6. 5...', '0.0. 3.3. 4.4. 3...', '0.0. 3.3. 1.1. 0...'],
 ];
-const CHEFE = { A: ['0m', '0m', '8M', '77', '0m', '3M', '5m', '77'], B: ['8M', 'aM', '0m', '0m', '5m', '0m', '27', '77'],
-  a: ['0..0 ..0. 2..1 ..z.', '0..0 ..2. 4... ....', '4..4 ..4. 5..4 ..2.', '1... 2... 4... 6...'], b: ['7... 4... 2... 4...', '7.6. 5.4. 2... ....', '0.2. 4.2. 0.2. 4.7.', '6... 4... 2... 1...'], baixo: '0.0. 0.0. 0.0. 0.4.' };
-for (const m of [...MUSICAS, CHEFE]) for (const q in m) m[q] = Array.isArray(m[q]) ? junto(m[q]) : junto([m[q]])[0];
-const TONS = [0, -2, -3, 2, 0], VARIA = [0, 2, -1, 3, 1, -2, 4, 2, 5, 0];
-let R = null;                                 // a corrida que está tocando
-const grau = ch => ch === 'z' ? -1 : ch === 'y' ? -2 : parseInt(ch, 16);
+const junta = s => s.replace(/ /g, '');
+for (const q in HARM) HARM[q] = HARM[q].split(' ');
+for (const n in BATIDA) for (const q in BATIDA[n]) if (q !== 'P') BATIDA[n][q] = junta(BATIDA[n][q]);
+const FECHOS = ['7.5.3.5.5...5...', '5.7.8.7.5...5.7.', '8.8.7.7.5.5.7.8.'];   // como a frase termina na quarta vez
+function cancao(k) { const [tom, he, hr, voz, bat, a, b, c, d] = CANCOES[k]; return { tom, he: HARM[he], hr: HARM[hr], menor: hr > 'Z' ? 1 : 0, voz, B: BATIDA[bat], r: [junta(a), junta(b)], e: [junta(c), junta(d)], fecho: FECHOS[k % 3] }; }
+let R = null, ultima = null, fraco = false;   // fraco: aparelho simples, a banda toca com menos camadas
+// R é a corrida que está tocando; ultima, a batida que o chão desenha
 function altura(ac, g) { const raiz = parseInt(ac[0], 16), E = MODO[ac[1]], o = Math.floor(g / 7); return (raiz > 6 ? raiz - 12 : raiz) + o * 12 + E[g - o * 7]; }
-function acorde(passo) { const M = R.M, comp = Math.floor(passo / 16), parte = Math.floor(comp / 8) % 4; return (parte === (R.p % 2 ? 1 : 2) ? M.B : M.A)[comp % 8]; }
-function corre(w, p, chefe, marco) {                 // prepara a música de uma fase
-  R = { M: chefe ? { ...MUSICAS[w], ...CHEFE } : MUSICAS[w], w, p, chefe, marco: marco / 40, medo: false, tom: TONS[w] + VARIA[p] - (chefe ? 3 : 0), passo: 0, xs: null, ta: 0, voz: chefe ? 2 : (w + p) % 3 };
+const nota5 = (menor, ch) => { const g = ch === 'z' ? -1 : ch === 'y' ? -2 : +ch, o = Math.floor(g / 5); return o * 12 + CINCO[menor][g - o * 5]; };
+/* A forma: estrofe, um compasso de subida e refrão, quantas vezes couber. Até o ponto salvo ela é medida de trás para a frente,
+   para a subida cair no último compasso e a fase voltar já no refrão. */
+function forma(m) {
+  const L = [], bloco = (q, n, v) => { for (let i = 0; i < n; i++) L.push({ q, i: q === 'r' ? i % 8 : i, v }); };
+  if (!(m > 5 && m < 200)) return L; const voltas = Math.max(1, Math.floor((m - 4) / 13)), R8 = Math.min(16, Math.max(4, Math.floor((m - 4 - 4 * voltas) / voltas / 4) * 4)); let e = m - voltas * R8 - voltas - 1;
+  for (let v = 0; v <= voltas; v++) { const n = Math.floor(e / (voltas + 1 - v)); e -= n; bloco('e', n, v); bloco('s', 1, v); if (v < voltas) bloco('r', R8, v); } return L;
+}
+function parte(comp) {
+  if (comp < R.forma.length) return R.forma[Math.max(0, comp)]; const m = R.marco / 16, depois = comp >= m, c = depois ? comp - m + 4 : comp, i = c % 12, v = Math.floor(c / 12) + (depois ? 1 : 0);
+  return i < 3 ? { q: 'e', i, v } : i === 3 ? { q: 's', i: 0, v } : { q: 'r', i: i - 4, v };
+}
+function acorde(passo) { const comp = Math.floor(passo / 16), P = parte(comp); return P.q === 'r' ? R.C.hr[P.i % 4] : R.C.he[P.q === 's' ? 3 : P.i % 4]; }
+function corre(w, p, chefe, marco, k) {        // prepara a música de uma fase; na Corrida do Dia, a data escolhe a canção
+  if (typeof k !== 'number') { let s = 0; for (const c of String(k || '')) s = (s * 31 + c.charCodeAt(0)) >>> 0; k = k ? s % 60 : w * 10 + p; if (k % 10 === 9) k -= 1; if (chefe) k = w * 10 + 9; }
+  const C = cancao(k); R = { C, k, w, p, chefe, marco: marco / 40, medo: false, tom: C.tom, passo: 0, xs: null, ta: 0, forma: forma(marco / 640) }; ultima = C.B;
   if (ctx) via();
 }
+const FORCA = q => { if (!ultima || q < 0) return 0; const s = q % 16; return Math.max(+ultima.b[s] || 0, (+ultima.k[s] || 0) * .8, (+ultima.h[s] || 0) * .55) / 9; };
 function guia(x, v, nivel, voo, medo) {       // chamada a cada quadro: agenda o que vem logo à frente da frutinha
   if (!R || !ctx || ctx.state !== 'running') return; const t = ctx.currentTime;
   if (R.xs === null || x < R.ult - 40 || Math.abs(x - R.xs - v * (t - R.ta)) > v * .09) { const novo = R.xs === null || x < R.ult - 40, q = Math.ceil(x / 40); R.xs = x; R.passo = novo ? q : Math.max(R.passo, q); } else { R.xs += v * (t - R.ta); R.xs += (x - R.xs) * .08; }
@@ -121,32 +207,70 @@ function guia(x, v, nivel, voo, medo) {       // chamada a cada quadro: agenda o
   const atraso = Math.min(.12, ctx.outputLatency || ctx.baseLatency || 0), limite = R.xs + v * (.12 + atraso);
   while (R.passo * 40 < limite) { const q = t + (R.passo * 40 - R.xs) / v - atraso; if (q > t - .02) compasso(R.passo, Math.max(t + .002, q), 40 / v, nivel, voo); R.passo++; }
 }
-function compasso(n, t, dur, nivel, voo) {
-  const M = R.M, s = n % 16, comp = Math.floor(n / 16), ac = acorde(n), b = 48 + R.tom, vol = q => (+q || 0) / 9, sobe = R.voz, B = Math.floor(comp / 8) % 4 === (R.p % 2 ? 1 : 2), vira = comp % 8 === 7 && s >= 8;
-  // a virada antes do ponto salvo: a banda para um tempo, a caixa rufa e tudo volta junto
-  const falta = R.marco - n; if (falta > 0 && falta <= 4) { for (const q of [0, .5]) chia(veu, t + dur * q, .05, .16 + (4 - falta) * .07, 1900); return; }
-  if (falta === 0) { chia(veu, t, .3, .5, 5200); nota(veu, t, 130, .5, 1, 'sine', 40); }
-  // batucada
-  if (!voo) {
-    const q = vol(M.bumbo[s]); if (q) { nota(veu, t, 118, .2, q * .95, 'sine', 46); }
-    const k = vol(M.caixa[s]) * (vira ? 1.3 : 1); if (k && (nivel > 0 || comp > 1)) { chia(veu, t, .07, k * .4, 1900); nota(veu, t, 230, .05, k * .22, 'triangle', 150); }
-    if (vira && nivel > 0) nota(veu, t, 240 - (s - 8) * 14, .09, .2, 'sine', 120);
-  }
-  const c = vol(M.chique[s]); if (c && (dur > .122 || s % 2 === 0 || nivel > 2)) chia(veu, t, .035, c * (voo ? .12 : .2), 8200);
-  if (nivel > 1) { const a = vol(M.sino[s]); if (a) nota(veu, t, hz(b + 36 + altura(ac, s % 8 < 4 ? 4 : 0) % 12), .1, a * .2, 'square', 0, 3400); }
-  // baixo
-  const g = M.baixo[s]; if (g !== '.') { const f = hz(b - 12 + altura(ac, grau(g))); nota(veu, t, f, dur * (voo ? 5 : 2.6), .6, 'triangle', 0, 900); if (nivel > 0 && !voo) nota(veu, t, f * 2, dur * 1.6, .12, 'sawtooth', 0, 700); }
-  // harmonia
-  if (voo) { const arp = [0, 2, 4, 7, 9, 7, 4, 2][s % 8]; nota(veu, t, hz(b + 12 + altura(ac, arp)), dur * 3, .17, 'triangle'); if (s === 0) for (const q of [0, 2, 4]) nota(veu, t, hz(b + altura(ac, q)), dur * 15, .09, 'sawtooth', 0, 1100); }
-  else { const h = vol(M.harm[s]); if (h && comp > 0) for (const q of [2, 4, 6]) nota(veu, t, hz(b + 12 + altura(ac, q) % 12), dur * 1.5, h * .17, 'sawtooth', 0, 1500); }
-  // melodia
-  if (comp < 1) return; const l = (B ? M.b : M.a)[comp % 4], m = l[s]; if (m === '.') return;
-  let u = s + 1; while (u < 16 && l[u] === '.') u++; const d = dur * Math.min(5, u - s) * .95, f = hz(b + 24 + altura(ac, grau(m)));
-  if (sobe === 0) { nota(veu, t, f, d + .08, .3, 'triangle', 0, 4200); nota(veu, t, f * 2, .06, .07, 'square', 0, 5000); }
-  else if (sobe === 1) nota(veu, t, f, d, .24, 'square', 0, 2300);
-  else { nota(veu, t, f * 1.004, d, .16, 'sawtooth', 0, 2700); nota(veu, t, f * .996, d, .16, 'sawtooth', 0, 2700); }
-  if (nivel > 2) nota(veu, t, f * 2, d * .8, .1, 'triangle');
+// Nota sustentada: sobe rápido, segura e solta. det abre duas vozes, uma de cada lado da afinação.
+function longa(dest, t, f, d, vol, tipo, filtro, det, vibra) {
+  const g = ctx.createGain(), q = ctx.createBiquadFilter(); q.type = 'lowpass'; q.frequency.setValueAtTime(filtro, t); q.frequency.exponentialRampToValueAtTime(filtro * .55, t + d); q.Q.value = 1.2;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.setValueAtTime(vol, t + Math.max(.013, d * .5)); g.gain.exponentialRampToValueAtTime(.0001, t + d + .05); q.connect(g); g.connect(dest);
+  for (const s of det && !fraco ? [1 + det, 1 - det] : [1]) { const o = ctx.createOscillator(); o.type = tipo; o.frequency.setValueAtTime(f * s, t); if (vibra && d > .2) for (let i = 1; i * .045 < d; i++) o.frequency.linearRampToValueAtTime(f * s * (1 + (i % 2 ? vibra : -vibra) * Math.min(1, i / 4)), t + i * .045); o.connect(q); o.start(t); o.stop(t + d + .07); }
 }
+function canta5(voz, t, f, d, v) {            // a voz que canta a melodia
+  const L = lead; if (voz !== 3 && voz !== 7) v *= 1.5;
+  if (voz === 0) { nota(L, t, f, Math.min(.5, d + .16), v * .62, 'sawtooth', 0, 5200); nota(L, t, f * 2, .12, v * .22, 'square', 0, 5200); }
+  else if (voz === 1) { longa(L, t, f, d, v * .4, 'sawtooth', 3400, .004); nota(L, t, f * 1.5, .05, v * .12, 'square', 0, 3000); }
+  else if (voz === 2) { longa(L, t, f, d, v * .32, 'square', 2600, .007); longa(L, t, f * 2, d, v * .13, 'sawtooth', 4200, .005); }
+  else if (voz === 3) { longa(L, t, f, d, v * .8, 'triangle', 5200, 0, .012); chia(L, t, .05, v * .16, 4200); }
+  else if (voz === 4) { nota(L, t, f, .34, v * .95, 'sine'); nota(L, t, f * 4, .07, v * .32, 'sine'); nota(L, t, f * 2, .16, v * .25, 'triangle'); }
+  else if (voz === 5) { longa(L, t, f, d, v * .27, 'sawtooth', 5200, .009); longa(L, t, f / 2, d, v * .15, 'square', 2000, .003); }
+  else if (voz === 6) nota(L, t, f, Math.max(.16, d * .9), v * .52, 'square', 0, 4600);
+  else longa(L, t, f, d, v * .85, 'sine', 9000, 0, .016);
+}
+function bate(tipo, t, v) {                   // a percussão de cada lugar
+  if (tipo === 'tamborim') { nota(veu, t, 760, .05, v * .2, 'triangle', 560); chia(veu, t, .03, v * .14, 3600); }
+  else if (tipo === 'agogo') { nota(veu, t, v > .7 ? 830 : 620, .11, v * .13, 'square', 0, 3400); }
+  else if (tipo === 'conga') nota(veu, t, v > .7 ? 210 : 300, .13, v * .34, 'sine', v > .7 ? 150 : 230);
+  else if (tipo === 'triangulo') { chia(veu, t, v > .7 ? .16 : .04, v * .1, 9000); nota(veu, t, 5200, v > .7 ? .2 : .04, v * .035, 'sine'); }
+  else nota(veu, t, 92, .24, v * .5, 'sine', 58);
+}
+// A melodia cede à harmonia: nota longa que raspa numa nota do acorde (meio tom) desliza para ela.
+function afina(ac, m, u) { for (const z of [0, 2, 4]) { const d = ((m - altura(ac, z)) % 12 + 12) % 12; if (d === 0) return m; } for (const z of [0, 2, 4]) { const d = ((m - altura(ac, z)) % 12 + 12) % 12; if (z === 0 && d === 11) continue; if ((d === 1 || d === 11) && (u > 2 || z === 2)) return d === 1 ? m - 1 : m + 1; } return m; }
+function coro(t, f, v) { for (const [m, z] of [[620, 1], [1150, .7], [2500, .25]]) { const g = ctx.createGain(), q = ctx.createBiquadFilter(); q.type = 'bandpass'; q.frequency.value = m; q.Q.value = 5; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v * z, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .24); q.connect(g); g.connect(lead); for (const s of [1, 1.013, .494]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * s * .94, t); o.frequency.linearRampToValueAtTime(f * s, t + .06); o.connect(q); o.start(t); o.stop(t + .27); } } }   // "ei!" da torcida
+function compasso(n, t, dur, nivel, voo) {
+  const C = R.C, M = C.B, s = n % 16, comp = Math.floor(n / 16), P = parte(comp), ref = P.q === 'r', sobe = P.q === 's', ac = acorde(n), b = 48 + R.tom, vol = q => (+q || 0) / 9, vira = ref && P.i % 4 === 3 && s >= 12;
+  eco.delayTime.setTargetAtTime(Math.min(.9, dur * 3), t, .05);
+  // a virada antes do ponto salvo: a banda para um tempo, a caixa rufa e tudo volta junto
+  const falta = R.marco - n; if (falta > 0 && falta <= 4) { for (const q of [0, .5]) chia(veu, t + dur * q, .05, .2 + (4 - falta) * .08, 1900); return; }
+  if (falta === 0 || (ref && P.i === 0 && s === 0)) { chia(veu, t, 1.1, .34, 6200); nota(veu, t, 120, .55, .9, 'sine', 34); }
+  // batucada
+  const q = sobe ? (s < 8 ? (s % 4 ? 0 : 1) : s % 2 ? 0 : 1) * .8 : vol(M.b[s]);
+  if (q && !(voo && s % 8)) {
+    nota(veu, t, 168, .2, q, 'sine', 44); nota(veu, t, 900, .018, q * .18, 'square', 200);
+    bomba.gain.cancelScheduledValues(t); bomba.gain.setValueAtTime(1 - .62 * q, t); bomba.gain.linearRampToValueAtTime(1, t + dur * 3.2);   // tudo respira com o bumbo
+  }
+  if (sobe) { const z = s / 16; if (s < 8 ? s % 2 === 0 : 1) { chia(veu, t, .06, .16 + z * .3, 1700 + z * 1500); nota(veu, t, 200 + z * 160, .05, .1 + z * .1, 'triangle', 140); } if (s === 0) sopro(t, dur * 16); }
+  else {
+    const k = vol(M.k[s]) * (P.q === 'e' && !P.v && !P.i ? .6 : 1); if (k && !voo) { chia(veu, t, k > .7 ? .13 : .06, k * .46, 1750); if (k > .7) { chia(veu, t + .011, .09, k * .24, 2600); nota(veu, t, 210, .08, k * .3, 'triangle', 130); } }
+    if (vira) nota(veu, t, 260 - (s - 12) * 34, .13, .42, 'sine', 90);
+  }
+  const x = vol(M.x[s]); if (x && (dur > .1 || s % 2 === 0)) chia(veu, t, .03, x * (ref ? .4 : .28), 9500); const X = vol(M.X[s]); if (X && ref && !voo) chia(veu, t, dur * 1.3, X * .34, 8200);
+  const pq = vol(M.p[s]); if (pq && (nivel > 0 || ref || comp > 1) && !sobe) bate(M.P, t, pq * (voo ? .6 : 1));
+  // baixo: corpo com brilho e um grave puro por baixo
+  const g = M.g[s], peso = ref ? 1 : .78; if (g !== '.' && !(sobe && s > 11)) { const f = hz(b - 12 + altura(ac, +g)); let u = 1; while (u < 4 && s + u < 16 && M.g[s + u] === '.') u++; const d = dur * Math.min(3, u) * .92; nota(bomba, t, f, d, .62 * peso, 'sine'); longa(bomba, t, f, d, ref ? .19 : .14, 'sawtooth', ref ? 1300 : 760); }
+  // harmonia: cama longa, acordes curtos e o arpejo do refrão
+  if (s === 0 || (ref && s === 8)) for (const z of [0, 2, 4]) longa(bomba, t, hz(b + 12 + altura(ac, z) % 12), dur * (ref ? 7.6 : 15), ref || voo ? .055 : .035, 'sawtooth', ref ? 2200 : 1300, .006);
+  const h = vol(M.h[s]); if (h && !voo && !sobe && (ref || comp > 0)) for (const z of ref ? [0, 2, 4, 7] : [2, 4]) nota(bomba, t, hz(b + 12 + altura(ac, z)), dur * 1.7, h * (ref ? .13 : .1), 'sawtooth', 0, ref ? 3200 : 1900);
+  if (voo || sobe && !fraco || (ref && !fraco && (nivel > 0 || P.v))) { const z = [0, 2, 4, 7, 9, 7, 4, 2, 0, 4, 7, 9, 11, 9, 7, 4][s]; nota(lead, t, hz(b + 24 + altura(ac, z)), dur * 1.4, voo ? .15 : .075, 'square', 0, voo ? 2400 : 1500 + (sobe ? s * 160 : 900)); }
+  // melodia
+  let l, i = s, voz = C.voz, v = .34;
+  if (ref) { l = P.i % 4 === 3 && P.i > 3 ? C.fecho : C.r[P.i % 2]; v = .42; }
+  else if (sobe) { l = C.r[0].slice(0, 4).repeat(4); v = .2 + s * .013; }
+  else { l = comp < 1 && nivel < 1 ? C.r[0] : C.e[P.i % 2]; if (P.v % 2) voz = voz === 4 ? 7 : 4; v = .34; }
+  const m = l[i]; if (m !== '.') {
+    let u = i + 1; while (u < 16 && l[u] === '.') u++; const d = dur * Math.min(5, u - i) * .92, f = hz(b + 12 + afina(ac, nota5(C.menor, m), u - i)); canta5(voz, t, f, d, v);
+    if (ref && !fraco) { if (P.i > 3 || nivel > 1) canta5(voz === 4 ? 0 : 4, t, f * 2, d, .13); if (nivel > 1 || P.v) nota(lead, t, hz(b + 12 + afina(ac, nota5(C.menor, String(Math.max(0, (m === 'z' ? -1 : +m) - 2))), 9)), d, .1, 'triangle'); }
+  }
+  if (ref && P.i % 2 === 1 && (s === 12 || (nivel > 1 && s === 14)) && !voo) coro(t, hz(b + 12 + altura(ac, 0) % 12), .3);
+}
+function sopro(t, d) { const s = ctx.createBufferSource(), g = ctx.createGain(), q = ctx.createBiquadFilter(); s.buffer = ruidoB; s.loop = true; q.type = 'bandpass'; q.Q.value = 1.4; q.frequency.setValueAtTime(400, t); q.frequency.exponentialRampToValueAtTime(7500, t + d); g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.2, t + d * .95); g.gain.linearRampToValueAtTime(.0001, t + d); s.connect(q); q.connect(g); g.connect(veu); s.start(t); s.stop(t + d); }   // vento que sobe antes do refrão
 // as frutas e moedas cantam dentro do acorde do momento, subindo conforme a sequência
 function canta(tipo, seq, x) {
   if (!R || !ctx || !ligS || ctx.state !== 'running') return; const t = ctx.currentTime + .004, ac = acorde(Math.max(0, Math.round(x / 40))), b = 60 + R.tom, f = g => hz(b + altura(ac, g));
@@ -159,6 +283,6 @@ function canta(tipo, seq, x) {
 function silencia(rapido) { if (pista) { const t = ctx.currentTime; pista.gain.cancelScheduledValues(t); pista.gain.setTargetAtTime(.0001, t, rapido ? .02 : .15); } if (R) { R.xs = null; } }
 function retoma() { if (ctx) via(); if (R) { R.xs = null; R.medo = false; } }
 function fimCorrida() { if (!R) return; R = null; if (pista) pista.gain.setTargetAtTime(.0001, ctx.currentTime, .12); prox = 0; passo = 0; }
-G.Som = { inicia, toca, musica, corre, guia, canta, silencia, retoma, fimCorrida, sons: l => { ligS = l; }, clima: (t, v) => { tom = t; tempo = v; },
-  pausa: () => { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); }, volta: () => { if (ctx) ctx.resume().catch(() => {}); }, _ctx: () => ctx, _R: () => R, _MUSICAS: MUSICAS, _CHEFE: CHEFE };
+G.Som = { inicia, toca, musica, corre, guia, canta, silencia, retoma, fimCorrida, leve: l => { fraco = l; }, sons: l => { ligS = l; }, clima: (t, v) => { tom = t; tempo = v; },
+  pausa: () => { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); }, volta: () => { if (ctx) ctx.resume().catch(() => {}); }, _ctx: () => ctx, _R: () => R, forca: FORCA, _CANCOES: CANCOES };
 })(window);
