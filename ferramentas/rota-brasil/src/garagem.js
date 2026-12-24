@@ -14,7 +14,7 @@ function barras(e, f) { // f: como ficaria com a compra
   const L = [['Velocidade', 'v', .96, 1.11], ['Arrancada', 'ac', .75, 1.95], ['Curva', 'g', .93, 1.21], ['Turbo', 't', .9, 1.5], ['Terra', 'terra', .75, 1.95]];
   return `<ul class="barras">${L.map(([n, k, a, b]) => `<li><span>${n}</span><i>${f && f[k] > e[k] + .001 ? `<b class="mais" style="width:${n01(f[k], a, b)}%"></b>` : ''}<b style="width:${n01(Math.min(e[k], f ? f[k] : 9), a, b)}%"></b></i></li>`).join('')}</ul>`;
 }
-const cartao = (g, q, dentro = '', extra = '') => { const m = monta(SV.carro), usado = (prova?.g === g ? prova.id : g === 'cor' ? m.cor || SV.cor : g === 'acaba' ? visual(SV.carro).acaba : m[g] || D.padrao(g)) === q.id, tem = temItem(g, q.id); return `<button data-item="${g}:${q.id}" aria-pressed="${usado}" class="${tem ? '' : 'loja'} ${extra}">${dentro}<span>${q.nome}</span>${tem ? '' : D.moeda(q.preco)}</button>`; };
+const cartao = (g, q, dentro = '', extra = '') => { const m = monta(SV.carro), usado = (prova?.g === g ? prova.id : g === 'cor' ? m.cor || SV.cor : g === 'acaba' ? visual(SV.carro).acaba : m[g] || D.padrao(g)) === q.id, tem = temItem(g, q.id); return `<button data-item="${g}:${q.id}" aria-pressed="${usado}" class="${tem ? '' : 'loja'} ${extra}">${dentro}<span>${q.nome}</span>${tem ? '' : D.ouro(q.preco)}</button>`; };
 const grade = (g, l, f = () => '', cl = '') => `<div class="escolhe ${cl}">${l.map((q) => cartao(g, q, f(q))).join('')}</div>`;
 const amostra = (q) => q.cor === undefined ? '<i class="cor vazia"></i>' : `<i class="cor" style="background:${hexa(q.cor)}"></i>`;
 
@@ -22,10 +22,10 @@ const CONTEUDO = {
   carros() {
     const c = CARROS.find((k) => k.id === ver), l = [...CARROS].sort((a, b) => (a.premio ? 1 : 0) - (b.premio ? 1 : 0) || a.preco - b.preco);
     return `<div class="resumo"><h3>${c.nome}</h3><b>${potencia(efeitos(c.id))} cv</b></div>
-    <div class="escolhe carros fila">${l.map((k) => { const t = temCarro(k.id); return `<button data-carro="${k.id}" aria-pressed="${k.id === ver}" class="${t ? '' : 'loja'}"><img data-m="${montada(k.id)}" alt=""><span>${k.nome}</span>${t ? `<em>${k.id === SV.carro ? 'Em uso' : 'Seu'}</em>` : k.premio ? '<em>Prêmio</em>' : D.moeda(k.preco)}</button>`; }).join('')}</div>${barras(efeitos(c.id))}<p>${c.d}</p>`;
+    <div class="escolhe carros fila">${l.map((k) => { const t = temCarro(k.id); return `<button data-carro="${k.id}" aria-pressed="${k.id === ver}" class="${t ? '' : 'loja'}"><img data-m="${montada(k.id)}" alt=""><span>${k.nome}</span>${t ? `<em>${k.id === SV.carro ? 'Em uso' : 'Seu'}</em>` : k.premio ? '<em>Prêmio</em>' : D.ouro(k.preco)}</button>`; }).join('')}</div>${barras(efeitos(c.id))}<p>${c.d}</p>`;
   },
   pecas() {
-    const e = efeitos(SV.carro); return `<div class="resumo"><h3>${CARROS.find((k) => k.id === SV.carro).nome}</h3><b>${potencia(e)} cv</b></div><p>As peças servem em todos os seus carros.</p>
+    const e = efeitos(SV.carro); return `<div class="resumo"><h3>${CARROS.find((k) => k.id === SV.carro).nome}</h3><b>${potencia(e)} cv</b></div><p>Moedas da corrida compram peças. Elas servem em todos os seus carros.</p>
     <div class="pecas">${PECAS.map((q) => { const n = nivel(q.id), p = q.preco[n]; return `<div><span><b>${q.nome}</b><em>${q.id === 'nitro' ? `${n + 1} por corrida` : q.d}</em><i class="pinos">${[0, 1, 2].map((i) => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</i></span>${p ? `<button data-peca="${q.id}" ${SV.moedas < p ? 'disabled' : ''} aria-label="${q.nome}, nível ${n + 1}, ${p} moedas">${D.moeda(p)}</button>` : '<em class="cheio">No máximo</em>'}</div>`; }).join('')}</div>`;
   },
   regula() {
@@ -43,20 +43,20 @@ function pe() { // botão de compra sempre à vista
   let c = '', p = 0, n = '';
   if (aba === 'carros' && !temCarro(ver)) { const q = CARROS.find((k) => k.id === ver); if (q.premio) return `<p class="ganhe">Vença ${q.premio === 'final' ? 'a grande final' : 'todas as capitais do ' + nomeRegiao(q.premio)} para ganhar.</p>`; c = `data-compra="${q.id}"`; p = q.preco; n = q.nome; }
   if (prova) { const q = acha(prova.g, prova.id); c = 'data-leva="1"'; p = q.preco; }
-  if (!c) return ''; const falta = p - SV.moedas; return `<button class="principal" ${c} ${falta > 0 ? 'disabled' : ''}>${falta > 0 ? `Faltam ${falta} moedas` : `Comprar por ${p}`}</button>`;
+  if (!c) return ''; const falta = p - SV.ouro; return falta > 0 ? `<button class="principal" data-ir="historias">${D.ouro(`Faltam ${falta}`)} <span>Ler e ganhar</span></button>` : `<button class="principal" ${c}>Comprar por ${D.ouro(p)}</button>`;
 }
 export function desenha(guarda) {
   const f = document.querySelector('#tela.garagem .folha'), y = guarda && f ? f.scrollTop : 0, xs = guarda && f ? [...f.querySelectorAll('.abas,.cidades,.fila')].map((q) => q.scrollLeft) : [];
   D.jogo().trocaCarro(aba === 'carros' ? ver : SV.carro, prova ? { [prova.g]: prova.id } : undefined);
-  D.abre('garagem', `<section class="folha lateral"><header class="linha"><h2>Garagem</h2>${D.moeda(SV.moedas)}<button class="sai" data-ir="sairGaragem">Pronto</button></header><nav class="abas" role="tablist">${ABAS.map(([k, n]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${n}</button>`).join('')}</nav>${CONTEUDO[aba]()}${(() => { const b = pe(); return b && `<footer>${b}</footer>`; })()}</section>`);
+  D.abre('garagem', `<section class="folha lateral"><header class="linha"><h2>Garagem</h2><button class="saldo" data-ir="historias" aria-label="${SV.ouro} de ouro. Ganhar mais lendo">${D.ouro(SV.ouro)}</button><span class="saldo">${D.moeda(SV.moedas)}</span><button class="sai" data-ir="sairGaragem">Pronto</button></header><nav class="abas" role="tablist">${ABAS.map(([k, n]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${n}</button>`).join('')}</nav>${CONTEUDO[aba]()}${(() => { const b = pe(); return b && `<footer>${b}</footer>`; })()}</section>`);
   const g = document.querySelector('#tela .folha'); g.scrollTop = y; const c = [...g.querySelectorAll('.abas,.cidades,.fila')]; c.forEach((q, i) => { q.scrollLeft = xs[i] || 0; const s = !guarda && q.querySelector('[aria-selected=true],[aria-pressed=true]'); if (s) { const a = s.offsetLeft - q.offsetLeft; if (a < q.scrollLeft || a + s.offsetWidth > q.scrollLeft + q.clientWidth) q.scrollLeft = a - 40; } }); D.fotos();
 }
-const paga = (p) => { if (SV.moedas < p) return false; SV.moedas -= p; som.fx.certo(); return true; };
+const paga = (p, com = 'ouro') => { if (SV[com] < p) return false; SV[com] -= p; som.fx.certo(); return true; };
 export function clica(d) { // devolve true se o toque era da garagem
   if (d.aba) { aba = d.aba; prova = null; ver = SV.carro; desenha(); document.querySelector('#tela .folha').scrollTop = 0; }
   else if (d.carro) { ver = d.carro; if (temCarro(ver)) { SV.carro = ver; salva(); } desenha(true); }
   else if (d.compra) { const c = CARROS.find((k) => k.id === d.compra); if (!temCarro(c.id) && !c.premio && paga(c.preco)) { SV.carros.push(c.id); SV.carro = c.id; salva(); desenha(true); } }
-  else if (d.peca) { const q = PECAS.find((k) => k.id === d.peca), n = nivel(q.id); if (n < 3 && paga(q.preco[n])) { SV.pecas[q.id] = n + 1; salva(); desenha(true); } }
+  else if (d.peca) { const q = PECAS.find((k) => k.id === d.peca), n = nivel(q.id); if (n < 3 && paga(q.preco[n], 'moedas')) { SV.pecas[q.id] = n + 1; salva(); desenha(true); } }
   else if (d.regula) { const [g, id] = d.regula.split(':'); monta(SV.carro)[g] = id; salva(); desenha(true); }
   else if (d.grupo) { grupo = d.grupo; prova = null; desenha(true); }
   else if (d.num) { const m = monta(SV.carro), a = +(m.num ?? visual(SV.carro).num); m.num = String((a + +d.num + 100) % 100); salva(); desenha(true); }
