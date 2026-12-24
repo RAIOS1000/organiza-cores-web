@@ -43,3 +43,8 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 - `site/atlas-gt/index.html`: Atlas GT (antigo Rota Brasil), corrida pelas capitais do Brasil e cidades do mundo, um arquivo só. `site/rota-brasil/` só leva ao endereço novo.
 - O código fica em `ferramentas/rota-brasil/`. As cidades são dados em `src/fases.js`. Para gerar: `npm i && node build.mjs`, depois copie `dist/index.html` para `site/atlas-gt/` e aumente o número em `CACHE` no `sw.js`.
 - Testes: `node uso.cjs` (teclado, toque, salvamento) e, para medir a dificuldade, `npx esbuild src/robo-teste.js --bundle --format=iife --outfile=/tmp/dedo.js && node mede.cjs normal` (robôs que dirigem com atraso de reação).
+
+## Pracinha (bate-papo com vídeo)
+
+- Não mora neste ramo: é o projeto `pracinha-vitrine` do Netlify, com servidor e banco próprios. O `site/_redirects` repassa `/pracinha/` para lá; não apague essa linha nem crie `site/pracinha/`.
+- O código está em `/mnt/project-files/pracinha/` (e o endereço de publicação, no README de lá).
