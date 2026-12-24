@@ -37,7 +37,7 @@ export const CARROS = [
   { id: 'boiuna', nome: 'Boiúna', preco: 0, super: 'manaus', art: 'a', st: { v: 1.078, g: 1.13, t: 1.15, terra: 1, ac: 1.18 }, d: 'A cobra-grande dos rios em forma de supercarro. Desliza pelas curvas.' },
   { id: 'dende', nome: 'Dendê', preco: 0, super: 'salvador', st: { v: 1.084, g: 1.1, t: 1.26, terra: .98, ac: 1.22 }, d: 'Ferve no turbo como azeite na panela.' },
   { id: 'tesourao', nome: 'Tesourão', preco: 0, super: 'rio-de-janeiro', st: { v: 1.09, g: 1.14, t: 1.14, terra: .95, ac: 1.22 }, d: 'Tem o nome da ave que plana sobre o mar do Rio. Asa dupla e muita aderência.' },
-  { id: 'geada', nome: 'Geada', preco: 0, super: 'curitiba', art: 'a', st: { v: 1.098, g: 1.12, t: 1.16, terra: .98, ac: 1.4 }, d: 'Carro elétrico, silencioso e gelado. O mais veloz do Brasil.' },
+  { id: 'geada', nome: 'Geada', preco: 0, super: 'curitiba', art: 'a', maximo: 1, foguete: 1, st: { v: 1.125, g: 1.19, t: 1.27, terra: 1.04, ac: 1.62 }, d: 'O mais potente de todos. Já vem com todas as peças no máximo, empina na arrancada e o turbo é um foguete.' },
 ];
 export const PINTURAS = [
   { id: 'terra', nome: 'Vermelho-terra', cor: 0xd8412f, preco: 0 }, { id: 'ipe', nome: 'Amarelo-ipê', cor: 0xffc21a, preco: 0 },

@@ -93,7 +93,7 @@ export class Carro {
     // aceleração
     if (!ar) {
       if (c.freio) vf = vf > .5 ? Math.max(0, vf - F.freio * (st.fr || 1) * dt) : Math.max(-F.re, vf - 14 * dt);
-      else if (c.acel) { if (vf < vmax) vf = Math.min(vmax, vf + (gas ? 58 : forte ? 40 : 21) * (st.ac || 1) * (1.08 - .8 * Math.max(0, vf) / vmax) * dt); }
+      else if (c.acel) { if (vf < vmax) vf = Math.min(vmax, vf + ((gas || quer) && st.foguete ? 84 : gas ? 58 : forte ? 40 : 21) * (st.ac || 1) * (1.08 - .8 * Math.max(0, vf) / vmax) * dt); }
       else vf -= vf * .7 * dt;
       if (vf > vmax) vf = Math.max(vmax, vf - (piso === 'grama' ? 26 : 15) * dt);
     }

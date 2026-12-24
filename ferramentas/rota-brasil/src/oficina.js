@@ -53,14 +53,14 @@ export function visual(id, prova = {}) { // o que aparece no carro; "prova" most
   for (const k of ['roda', 'asa', 'faixa', 'capo', 'escape', 'neon', 'chama', 'vidro', 'aro']) v[k] = acha(k, m[k]).id; v.corRoda = acha('corRoda', m.corRoda).cor; v.neonCor = acha('neon', m.neon).cor; v.vidroCor = acha('vidro', m.vidro).cor; const c = acha('chama', m.chama); v.chamas = [c.cor, c.c2]; return v;
 }
 export function efeitos(id, mais = {}) { // desempenho final: carro + peças + regulagem
-  const c = (CARROS.find((k) => k.id === id) || CARROS[0]).st, m = { ...monta(id), ...mais }, n = (p) => mais.pecas?.[p] ?? nivel(p), q = (k, a, b) => m[k] === a[0] ? a[1] : m[k] === b[0] ? b[1] : 1;
+  const carro = CARROS.find((k) => k.id === id) || CARROS[0], c = carro.st, m = { ...monta(id), ...mais }, n = (p) => carro.maximo ? 3 : mais.pecas?.[p] ?? nivel(p), q = (k, a, b) => m[k] === a[0] ? a[1] : m[k] === b[0] ? b[1] : 1;
   return {
     v: c.v * (1 + .01 * n('motor')) * q('marcha', ['curta', .988], ['longa', 1.012]),
     ac: (c.ac || 1) * (1 + .09 * n('cambio') + .04 * n('peso')) * q('marcha', ['curta', 1.2], ['longa', .86]),
     g: c.g * (1 + .02 * n('pneus') + .01 * n('peso')) * q('altura', ['baixa', 1.025], ['alta', .975]), ad: 1 + .07 * n('pneus'),
     t: c.t * (1 + .045 * n('turbina')) * q('sopro', ['estouro', 1.09], ['folego', .93]), gasto: q('sopro', ['estouro', 1.3], ['folego', .76]),
     terra: c.terra * (1 + .06 * n('suspensao')) * q('altura', ['baixa', .92], ['alta', 1.1]), fr: 1 + .14 * n('freio'),
-    garrafas: 1 + n('nitro'), nd: q('gas', ['soco', .62], ['longo', 1.55]) * 2.1, nf: m.gas === 'soco' ? 1.62 : m.gas === 'longo' ? 1.38 : 1.48,
+    garrafas: 1 + n('nitro'), nd: q('gas', ['soco', .62], ['longo', 1.55]) * 2.1, nf: (m.gas === 'soco' ? 1.62 : m.gas === 'longo' ? 1.38 : 1.48) + (carro.foguete ? .14 : 0), foguete: carro.foguete || 0,
   };
 }
 export const potencia = (e) => Math.round(200 + (e.v - .97) * 3000 + (e.t - 1) * 420 + (e.ac - 1) * 160 + (e.g - 1) * 260 + (e.garrafas - 1) * 18);

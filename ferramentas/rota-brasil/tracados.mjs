@@ -45,4 +45,8 @@ export const PEDE = {
   cusco: { larg: 12.4, L: 1320, raio: 14.5, fixos: vert(142, 0, 1), aguas: [], caixa: [-190, -170, 143, 155] },
   'machu-picchu': { larg: 12.2, L: 1320, raio: 14.5, fixos: hor(138, 0, 1), aguas: [], caixa: [-190, -165, 168, 139] },
   nazca: { larg: 13, L: 1340, raio: 15, fixos: hor(-142, 20, -1), aguas: [], caixa: [-190, -143, 168, 155] },
+  quito: { larg: 12.6, L: 1330, raio: 15, fixos: vert(-146, 0), aguas: [], caixa: [-147, -170, 170, 155] },
+  galapagos: { larg: 12.8, L: 1320, raio: 15, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 162, onda: 6 }, { tipo: 'mar', ang: 180, dist: 176, onda: 7 }], caixa: [-190, -139, 165, 150] },
+  banos: { larg: 12.2, L: 1320, raio: 14.5, fixos: vert(144, 0, 1), aguas: [], caixa: [-190, -170, 145, 155] },
+  cuenca: { larg: 12.4, L: 1320, raio: 14.5, fixos: hor(140, 0, 1), aguas: [], caixa: [-190, -165, 168, 141] },
 };

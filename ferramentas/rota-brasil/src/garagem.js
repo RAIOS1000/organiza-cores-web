@@ -28,7 +28,7 @@ const CONTEUDO = {
     <div class="escolhe carros fila">${l.map((k) => { const t = temCarro(k.id); return `<button data-carro="${k.id}" aria-pressed="${k.id === ver}" class="${t ? '' : 'loja'} ${k.super ? 'super' : ''}"><img data-m="${montada(k.id)}" alt=""><span>${k.nome}</span>${t ? `<em>${k.id === SV.carro ? 'Em uso' : 'Seu'}</em>` : k.super ? '<em>Só na prova</em>' : k.premio ? '<em>Prêmio</em>' : D.ouro(k.preco)}</button>`; }).join('')}</div>${barras(efeitos(c.id))}<p>${c.d}</p>`;
   },
   pecas() {
-    const e = efeitos(SV.carro); return `<div class="resumo"><h3>${CARROS.find((k) => k.id === SV.carro).nome}</h3><b>${potencia(e)} cv</b></div><p>Moedas da corrida compram peças. Elas servem em todos os seus carros.</p>
+    const e = efeitos(SV.carro), cr = CARROS.find((k) => k.id === SV.carro); return `<div class="resumo"><h3>${cr.nome}</h3><b>${potencia(e)} cv</b></div><p>${cr.maximo ? `${cr.nome} já tem tudo no máximo. As peças daqui servem nos seus outros carros.` : 'Moedas da corrida compram peças. Elas servem em todos os seus carros.'}</p>
     <div class="pecas">${PECAS.map((q) => { const n = nivel(q.id), p = q.preco[n]; return `<div><span><b>${q.nome}</b><em>${q.id === 'nitro' ? `${n + 1} por corrida` : q.d}</em><i class="pinos">${[0, 1, 2].map((i) => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</i></span>${p ? `<button data-peca="${q.id}" ${SV.moedas < p ? 'disabled' : ''} aria-label="${q.nome}, nível ${n + 1}, ${p} moedas">${D.moeda(p)}</button>` : '<em class="cheio">No máximo</em>'}</div>`; }).join('')}</div>`;
   },
   regula() {
