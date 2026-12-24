@@ -4,21 +4,23 @@
 'use strict';
 const { W, clamp, lerp, rnd, som, treme, fx, escreve, sprite, poe, sorteio, degrade, luz, calmo } = K;
 const TAU = Math.PI * 2, CASA = '#6d3be0', CASA2 = '#ffd23e';
-let fase, gols, erros, pontos, seguida, t, traco, voo, gol, bola, barreira, alvo, goleiro, craque, espera, msg, torc, J = null;
+let fase, gols, erros, pontos, seguida, t, traco, voo, gol, bola, barreira, alvo, goleiro, craque, espera, msg, torc, vento, prazo, resta, manha, J = null; // manha: para que lado o goleiro já espera o seu chute (de -1 a 1)
 const hor = () => K.H * .26, bolaY = () => K.H - 118, CAM = () => bolaY() - hor();
 const esc = y => (y - hor()) / CAM();
 const chaoDe = s => hor() + CAM() * s;          // chão na profundidade s
 const telaY = (h, s) => hor() + (CAM() - h) * s; // altura h na profundidade s
 
 // ---------- regras ----------
-function novo() { fase = 0; gols = erros = pontos = seguida = 0; t = 0; torc = 0; monta(); }
+function novo() { fase = 0; gols = erros = pontos = seguida = 0; t = 0; torc = 0; manha = 0; monta(); }
 function monta() {
-  const d = Math.min(1, fase / 14), y = K.H * lerp(.44, .41, d), s = esc(y); gol = { y, s, x: W / 2 + (fase > 2 ? rnd(-22, 22) : 0), w: 930 * s, h: 365 * s, sf: s * .86 };
-  bola = { x: fase < 2 ? W / 2 : rnd(.24, .76) * W, y: bolaY() }; traco = []; voo = null; espera = 0; msg = null;
-  const n = fase < 1 ? 0 : Math.min(5, 1 + Math.ceil(fase / 2.4)), by = lerp(bola.y, y, .56), bs = esc(by), pw = 58 * bs, cx = lerp(bola.x, gol.x + rnd(-40, 40), .56);
-  barreira = { y: by, s: bs, pw, h: 215 * bs, pula: fase > 7 ? 46 * bs : fase > 4 ? 22 * bs : 0, j: Array.from({ length: n }, (_, i) => cx + (i - (n - 1) / 2) * pw), q: Array.from({ length: n }, (_, i) => (i + fase) % 5), alt: 0 };
-  const lados = [[-.36, .72], [.36, .72], [-.37, .29], [.37, .29], [.3, .5], [-.3, .5]], a = lados[Math.random() * lados.length | 0]; alvo = { x: gol.x + a[0] * gol.w, y: gol.y - a[1] * gol.h, r: lerp(100, 88, d) * s, move: fase > 9 ? 1 : 0, bx: gol.x + a[0] * gol.w };
-  const f = clamp((fase - 5) / 6, 0, 1); /* no fim da partida o goleiro cresce */ goleiro = { x: gol.x, dx: 0, vel: gol.w * lerp(.16, 1, d) * (1 + .3 * f), reac: lerp(.47, .22, d) - .05 * f, le: lerp(.3, .85, d), estica: lerp(.42, .97, Math.min(1, d * 1.6)), corrige: Math.min(1, lerp(.5, 1, Math.min(1, d * 1.5)) * rnd(.72 + .16 * f, 1.18)), vira: lerp(.76, .56, d), ang: 0, pulo: 0, alt: 84, caido: 0 };
+  const d = fase ? Math.min(1, (fase + 2) / 11) : 0, y = K.H * lerp(.44, .41, d), s = esc(y); gol = { y, s, x: W / 2 + (fase > 1 ? rnd(-22, 22) : 0), w: 930 * s, h: 365 * s, sf: s * .86 };
+  bola = { x: fase < 1 ? W / 2 : rnd(.24, .76) * W, y: bolaY() }; traco = []; voo = null; espera = 0; msg = null;
+  const n = fase < 1 ? 0 : Math.min(5, 2 + Math.floor(fase / 2)), by = lerp(bola.y, y, .56), bs = esc(by), pw = 58 * bs, cx = lerp(bola.x, gol.x + rnd(-40, 40), .56);
+  barreira = { y: by, s: bs, pw, h: 215 * bs, pula: fase > 5 ? 46 * bs : fase > 2 ? 24 * bs : 0, anda: fase > 4 ? Math.min(30, 12 + fase * 2) * bs : 0, j: Array.from({ length: n }, (_, i) => cx + (i - (n - 1) / 2) * pw), q: Array.from({ length: n }, (_, i) => (i + fase) % 5), alt: 0 }; barreira.j0 = barreira.j.slice();
+  // o vento empurra a bola no fim do caminho; o juiz apita se demorar
+  const fv = fase < 2 ? 0 : Math.min(3, 1 + (Math.random() * (1 + fase / 3) | 0)); vento = { n: fv, lado: Math.random() < .5 ? -1 : 1 }; vento.x = vento.lado * fv * 13; prazo = resta = fase < 4 ? 0 : Math.max(4.5, 8.5 - (fase - 4) * .45);
+  const lados = [[-.39, .75], [.39, .75], [-.4, .27], [.4, .27], [.38, .5], [-.38, .5]], a = lados[Math.random() * lados.length | 0]; alvo = { x: gol.x + a[0] * gol.w, y: gol.y - a[1] * gol.h, r: lerp(100, 72, d) * s, move: fase > 5 ? 1 : 0, bx: gol.x + a[0] * gol.w };
+  const f = clamp((fase - 9) / 12, 0, 1); goleiro = { x: gol.x, dx: 0, vel: gol.w * lerp(.3, .8, d) * (1 + .2 * f), reac: lerp(.4, .25, d) - .03 * f, le: lerp(.4, .85, d), estica: lerp(.6, .97, Math.min(1, d * 1.6)), corrige: Math.min(1, lerp(.55, .86, d) * rnd(.6 + .1 * f, 1.15)), vira: lerp(.74, .62, d), teto: lerp(128, 168, d), ang: 0, pulo: 0, alt: 84, caido: 0 };
   const meio = Math.abs(bola.x - W / 2) < 30, lado = (meio ? alvo.x < bola.x : bola.x < W / 2) ? 1 : -1; /* longe do caminho da bola */ craque = { lado, x: clamp(bola.x + lado * 96, 22, W - 22), perto: 0, chute: 0, festa: 0 };
   redeParada = null;
 }
@@ -33,6 +35,7 @@ function chuta(dur) {
   const ac = [0]; for (let i = 1; i < p.length; i++) ac.push(ac[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
   const forca = clamp(ac[ac.length - 1] / Math.max(.12, dur) / 1500, 0, 1); voo = { p, ac, tot: ac[ac.length - 1], q: 0, dur: lerp(1.25, .66, forca), forca, rot: 0, rastro: [], idade: 0 };
   const erro = Math.max(0, forca - .72) * 54; if (erro) { const ex = rnd(-erro, erro), ey = rnd(-erro, erro) * .6; p.forEach((q, i) => { const k = (ac[i] / voo.tot) ** 2; q[0] += ex * k; q[1] += ey * k; }); }
+  if (vento.x) p.forEach((q, i) => { q[0] += vento.x * (ac[i] / voo.tot) ** 2; });
   const c0 = em(.12), c1 = em(.4), k = (gol.y - c0[1]) / Math.min(-1, c1[1] - c0[1]); voo.le = c0[0] + (c1[0] - c0[0]) * Math.min(k, 3);
   voo.leH = lerp(150, clamp((gol.y - em(1)[1]) / gol.s, 20, 340), goleiro.le);
   craque.chute = .001; som.baque(); som.chia(1800, .12, .3); treme(25); fx.solta(bola.x, bola.y + 14, 14, ['#7fd05c', '#3c8a34', '#2a6a2a'], 150); fx.treme(3 + forca * 4); barreira.alt = 0;
@@ -62,11 +65,16 @@ function naBarreira(b) {
   for (const x of w.j) { const dx = Math.abs(b.x - x), topo = pes - w.h; if (b.y - r > pes) continue; if (b.y > pes - w.h * .76 ? dx < w.pw * .5 + r * .5 : b.y > topo - r * .5 && dx < 22 * w.s + r) return 1; }
   if (w.alt > 8 && b.y > pes && w.j.some(x => Math.abs(b.x - x) < w.pw * .5)) voo.baixo = 1; return 0;
 }
+function relogio(dt) {
+  const a = resta; resta -= dt; if (resta < 3 && Math.ceil(a) !== Math.ceil(resta) && resta > 0) som.nota(880, .06, .1, 'sine'); if (resta > 0) return 0;
+  if (traco.length > 2) { chuta((performance.now() - traco.t) / 1000); if (voo) return 1; } // já estava riscando: vale o chute
+  traco = []; erros++; seguida = 0; resta = prazo; som.nota(2300, .35, .2, 'square', 2200); som.erro(); treme(60); fx.texto(W / 2, hor() - 50, 'O juiz apitou!', '#ffb3a3', 30); return 1;
+}
 function passo(dt) {
   t += dt; torc = Math.max(0, torc - dt); if (alvo.move) alvo.x = alvo.bx + Math.sin(t * 1.4) * 22;
   const c = craque; c.perto = clamp(c.perto + (voo || traco.length > 1 ? dt * 6 : -dt * 4), 0, 1); if (c.chute) c.chute = Math.min(1, c.chute + dt * 2.2);
   if (!voo && erros >= 3) return acabou();
-  if (!voo) { goleiro.x = gol.x + Math.sin(t * 1.6) * 9; if (msg && (espera += dt) > 1.5) { msg = null; espera = 0; } return; }
+  if (!voo) { goleiro.x = gol.x + manha * gol.w * lerp(.1, .2, Math.min(1, fase / 9)) + Math.sin(t * 1.6) * 9; if (barreira.anda) { const o = Math.sin(t * 1.5) * barreira.anda; barreira.j = barreira.j0.map(x => x + o); } if (prazo && relogio(dt)) return; if (msg && (espera += dt) > 1.5) { msg = null; espera = 0; } return; }
   voo.idade += dt;
   if (voo.fim) { espera -= dt; cai(dt); const g = goleiro; if (Math.abs(g.ang) > .45) { g.ang += (Math.sign(g.ang) * 1.5 - g.ang) * dt * 6; g.alt += (24 - g.alt) * dt * 7; } else { g.alt += (84 - g.alt) * dt * 6; if (!g.pega) g.pulo = Math.max(0, g.pulo - dt * 2); } g.caido = Math.min(1, g.caido + dt * 2);
     barreira.alt = Math.max(0, barreira.alt - 160 * barreira.s * dt); if (voo.gol) c.festa = Math.min(1, c.festa + dt * 4);
@@ -75,11 +83,11 @@ function passo(dt) {
   const tq = voo.q * voo.dur, g = goleiro; barreira.alt = barreira.pula * Math.sin(clamp(voo.q / .75, 0, 1) * Math.PI);
   if (tq > g.reac) { // corre, se estica na direção que leu e corrige no fim
     const pre = voo.q > g.vira ? lerp(voo.le, em(1)[0], g.corrige) : voo.le, lx = gol.w / 2 - 8, ax = clamp(pre, gol.x - lx, gol.x + lx), alc = 140 * KG(), falta = ax - g.x, corre = Math.sign(falta) * Math.max(0, Math.abs(falta) - alc * .55), dx = clamp(corre, -g.vel * dt, g.vel * dt); g.x += dx; g.dx = dx / dt;
-    const a = Math.asin(clamp(falta / alc, -g.estica, g.estica)); g.pulo = Math.min(1, g.pulo + dt * 3); g.ang += (a - g.ang) * Math.min(1, dt * 6); g.alt += (clamp(voo.leH / 1.1 - Math.cos(g.ang) * 138, 30, 128) - g.alt) * Math.min(1, dt * 6); }
+    const a = Math.asin(clamp(falta / alc, -g.estica, g.estica)); g.pulo = Math.min(1, g.pulo + dt * 3); g.ang += (a - g.ang) * Math.min(1, dt * 6); g.alt += (clamp(voo.leH / 1.1 - Math.cos(g.ang) * 138, 30, g.teto) - g.alt) * Math.min(1, dt * 6); }
   if (antes > barreira.s && b.s <= barreira.s && naBarreira(b)) return acaba('Na barreira!', 0, b, 1);
   if (voo.q > .7 && Math.abs(em(1)[0] - gol.x) < gol.w / 2 && em(1)[1] > gol.y - gol.h) J.vagar(.45);
   if (voo.q >= 1) {
-    const x = b.x, y = b.y, gx = Math.abs(x - gol.x), hw = gol.w / 2, tr = 5.6;
+    const x = b.x, y = b.y; manha = clamp(manha * .62 + clamp((x - gol.x) / gol.w * 3, -1, 1) * .5, -1, 1); const gx = Math.abs(x - gol.x), hw = gol.w / 2, tr = 5.6;
     const trave = (Math.abs(gx - hw) < tr && y > gol.y - gol.h - tr) || (Math.abs(y - (gol.y - gol.h)) < tr && gx < hw + tr);
     if (trave) return acaba('Na trave!', 0, b, 2); if (gx > hw || y < gol.y - gol.h) return acaba('Pra fora!', 0, b, 3);
     if (defende(x, y)) return acaba(goleiro.pega ? 'Agarrou!' : 'Defendeu!', 0, b, 4);
@@ -241,7 +249,13 @@ function linhas(c) {
 }
 function espuma(c) { // spray do juiz: bola e barreira
   c.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i <= 12; i++) { const a = Math.PI * (.08 + i / 12 * .84); c.beginPath(); c.ellipse(bola.x + Math.cos(a) * 31, bola.y + 13 + Math.sin(a) * 11, 4 + (i * 7 % 3) * .7, 2.7, 0, 0, TAU); c.fill(); }
-  const b = barreira, n = b.j.length; if (!n) return; const x0 = b.j[0] - b.pw * .7, x1 = b.j[n - 1] + b.pw * .7, m = Math.round((x1 - x0) / 5); for (let i = 0; i <= m; i++) { c.beginPath(); c.ellipse(lerp(x0, x1, i / m), b.y + 9 + Math.sin(i * 2.1) * .9, 3.6 + (i * 5 % 3) * .5, 2.1, 0, 0, TAU); c.fill(); }
+  const b = barreira, n = b.j.length; if (!n) return; const x0 = b.j0[0] - b.pw * .7, x1 = b.j0[n - 1] + b.pw * .7, m = Math.round((x1 - x0) / 5); for (let i = 0; i <= m; i++) { c.beginPath(); c.ellipse(lerp(x0, x1, i / m), b.y + 9 + Math.sin(i * 2.1) * .9, 3.6 + (i * 5 % 3) * .5, 2.1, 0, 0, TAU); c.fill(); }
+}
+// placa do vento no lado livre do gramado e relógio do juiz em volta da bola
+function quadros(c) {
+  if (!J || J.estado() === 'inicio' || J.estado() === 'fim') return;
+  if (vento.n) { const a = Math.min(bola.x, craque.x) - 40, b = Math.max(bola.x, craque.x) + 40, x = a > W - b ? Math.max(56, a / 2) : Math.min(W - 56, (b + W) / 2), y = bola.y + 4, L = vento.lado; c.globalAlpha = voo ? .55 : 1; c.fillStyle = 'rgba(12,8,44,.84)'; c.beginPath(); c.roundRect(x - 48, y - 27, 96, 54, 12); c.fill(); c.fillStyle = '#fff'; c.font = '700 15px Gabarito,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Vento', x, y - 13); c.lineCap = c.lineJoin = 'round'; c.lineWidth = 4.5; for (let i = 0; i < 3; i++) { const k = L > 0 ? i : 2 - i, on = k < vento.n, z = x + (i - 1) * 20 + (on && !calmo ? Math.sin(t * 5 - k) * 1.8 : 0) * L; c.strokeStyle = on ? '#ffe14a' : 'rgba(255,255,255,.22)'; c.beginPath(); c.moveTo(z - 4 * L, y + 3); c.lineTo(z + 4 * L, y + 11); c.lineTo(z - 4 * L, y + 19); c.stroke(); } c.globalAlpha = 1; }
+  if (prazo && !voo && resta > 0) { const k = resta / prazo, pr = resta < 3; c.lineCap = 'round'; c.lineWidth = 9; c.strokeStyle = 'rgba(12,8,44,.6)'; c.beginPath(); c.arc(bola.x, bola.y, 33, 0, TAU); c.stroke(); c.lineWidth = 5; c.strokeStyle = pr ? '#ff6b5a' : '#fff'; c.beginPath(); c.arc(bola.x, bola.y, 33, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); }
 }
 function sombra(c, x, y, k) { c.drawImage(art.somb, x - 60 * k, y - 17 * k, 120 * k, 34 * k); }
 function poseCraque() {
@@ -268,6 +282,7 @@ function desenhaBola(c) {
 }
 function caminho(c, ps, al) { if (ps.length < 2) return; const f = () => { c.beginPath(); ps.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); }; c.lineCap = c.lineJoin = 'round'; c.globalAlpha = al * .3; c.strokeStyle = '#ffe14a'; c.lineWidth = 15; f(); c.globalAlpha = al * .85; c.strokeStyle = '#1c1540'; c.lineWidth = 8; f(); c.globalAlpha = al; c.strokeStyle = '#ffe14a'; c.lineWidth = 4.5; f(); c.globalAlpha = 1; }
 function mao(c, x, y) { c.save(); c.translate(x, y); c.rotate(-.35); c.lineJoin = 'round'; c.beginPath(); c.moveTo(-5, 4); c.quadraticCurveTo(-5, -3, 0, -3); c.quadraticCurveTo(5, -3, 5, 4); c.lineTo(5, 17); c.lineTo(17, 20); c.quadraticCurveTo(22, 22, 21, 28); c.lineTo(18, 42); c.lineTo(-3, 42); c.lineTo(-13, 27); c.quadraticCurveTo(-14, 21, -5, 24); c.closePath(); c.strokeStyle = '#1c1540'; c.lineWidth = 5; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.restore(); }
+const dica = () => fase > 1 && Math.abs(manha) > .6 ? 'Ele já espera nesse canto. Mude!' : ['Risque da bola até o alvo', 'Faça a curva por fora da barreira', 'Olhe o vento e mire contra ele', 'O goleiro lê o começo: engane!', 'Chute antes de o juiz apitar', 'A barreira anda: espere a hora', 'Acertos seguidos valem mais'][fase];
 function desenha(c) {
   if (!art.fundo) return; if (!redeParada) fazRede(); const A = art, g = gol, py = placaY(), fy = fitaY(), rp = redeParada, noGol = voo && voo.gol, fora = voo && voo.tipo === 3 && voo.cai;
   poe(c, A.fundo, 0, 0);
@@ -284,7 +299,7 @@ function desenha(c) {
   if (!noGol || !re) { const pu = calmo ? 1 : 1 + Math.sin(t * 3) * .035, r = alvo.r * pu; c.globalAlpha = .8; c.drawImage(A.alvo, alvo.x - r * 1.06, alvo.y - r * 1.06, r * 2.12, r * 2.12); c.globalAlpha = 1; }
   if (re) { const q = voo.rede, amp = 15 * Math.exp(-q * 2.6) * (.62 + .38 * Math.cos(q * 15)) * Math.min(1, q * 22); redeCaminho(c, 1, voo.imp, amp); c.strokeStyle = 'rgba(236,241,255,.6)'; c.lineWidth = .9; c.stroke(); }
   if (noGol) desenhaBola(c); desenhaGoleiro(c); poe(c, rp.traves, rp.ox, rp.oy);
-  espuma(c); const b = voo && (voo.cai || voo.b), bs = b ? b.s : 1, tr = noGol || fora && voo.cai.s < g.s * .97;
+  quadros(c); espuma(c); const b = voo && (voo.cai || voo.b), bs = b ? b.s : 1, tr = noGol || fora && voo.cai.s < g.s * .97;
   if (!tr && bs < barreira.s) { desenhaBola(c); desenhaBarreira(c); desenhaCraque(c); } else { desenhaBarreira(c); desenhaCraque(c); if (!tr) desenhaBola(c); }
   if (traco.length > 1 && !voo) { caminho(c, [[bola.x, bola.y], ...traco], 1); const u = traco[traco.length - 1]; c.fillStyle = '#fff'; c.beginPath(); c.arc(u[0], u[1], 6, 0, TAU); c.fill(); } else if (voo && voo.idade < .5) caminho(c, voo.p, .8 * (1 - voo.idade / .5));
   const jogo = J && J.estado() === 'jogo';
@@ -292,16 +307,16 @@ function desenha(c) {
   if (msg && voo) { const v = clamp(Math.min(espera * 3, ((voo.gol ? 1.9 : 1.45) - espera) * 5), 0, 1), y0 = hor() - 104; c.globalAlpha = v; c.fillStyle = degrade(c, 0, y0, 0, y0 + 132, 'rgba(12,8,44,0)', 'rgba(12,8,44,.8)', 'rgba(12,8,44,.8)', 'rgba(12,8,44,0)'); c.fillRect(-14, y0, W + 28, 132); c.globalAlpha = 1; }
   fx.parts(c); fx.textos(c);
   if (msg && voo) { const k = clamp((voo.gol ? 1.9 : 1.45) - espera, 0, .16) / .16; escreve(c, msg[0], W / 2, hor() - 56, 37 * (calmo ? 1 : 1.12 - .12 * k), msg[1]); if (msg[2]) escreve(c, msg[2], W / 2, hor() - 21, 23, '#fff'); }
-  else if (msg) escreve(c, msg[0], W / 2, K.H - 52, 20, msg[1]); else if (!voo && jogo && fase < 5) escreve(c, ['Risque da bola até o alvo', 'Faça a curva por fora da barreira', 'O goleiro lê o começo: engane!', 'Risco rápido, chute forte', 'Acertos seguidos valem mais'][fase], W / 2, K.H - 52, 16.5);
+  else if (msg) escreve(c, msg[0], W / 2, K.H - 52, 20, msg[1]); else if (!voo && jogo) { const d = dica(); if (d) escreve(c, d, W / 2, K.H - 52, 16.5); }
 }
 let fontes = 0;
-J = K.Jogo({ id: 'falta', nome: 'Falta de Craque', unidade: 'Pontos', como: 'Risque com o dedo o caminho da bola até o gol. Ela faz a curva que você desenhar. Drible a barreira e engane o goleiro.', novo, passo, desenha, ocioso: dt => { t += dt; torc = Math.max(0, torc - dt); }, mede: () => { const mudou = arruma(); if (gol && mudou) { if (J) J.vagar(1); monta(); } },
+J = K.Jogo({ id: 'falta2', nome: 'Falta de Craque', unidade: 'Pontos', como: 'Risque com o dedo o caminho da bola até o gol. Ela faz a curva que você desenhar. Drible a barreira, vença o vento e engane o goleiro, que decora o seu canto.', novo, passo, desenha, ocioso: dt => { t += dt; torc = Math.max(0, torc - dt); }, mede: () => { const mudou = arruma(); if (gol && mudou) { if (J) J.vagar(1); monta(); } },
   hud: () => [[gols === 1 ? 'gol' : 'gols', gols], ['pontos', pontos], ['erros', erros + ' de 3']],
   desce: (x, y) => { if (voo || y < K.H * .5) return; traco = [[x, y]]; traco.t = performance.now(); traco.off = [x - bola.x, y - bola.y]; if (Math.hypot(...traco.off) > 95) { traco = []; msg = ['Comece pela bola', '#fff']; espera = 0; } else { traco[0] = [bola.x, bola.y]; msg = null; } },
   move: (x, y) => { if (voo || !traco.length) return; const k = clamp((bola.y - y) / 160, 0, 1); traco.push([x - traco.off[0] * (1 - k), y - traco.off[1] * (1 - k)]); if (y < gol.y - gol.h * 1.4) { chuta((performance.now() - traco.t) / 1000); } },
   sobe: () => { if (J.estado() !== 'jogo') traco = []; else if (!voo && traco.length) chuta((performance.now() - traco.t) / 1000); } });
 if (document.fonts) document.fonts.load('20px Bungee').then(() => { fontes = 1; arruma(); }).catch(() => {});
 addEventListener('pointercancel', () => { traco = []; }, true); // ligação ou aviso do celular não vira chute
-J.t = () => ({ fase, gols, erros, pontos, bola, gol, alvo, barreira, goleiro, voo, livre: !voo });
+J.t = () => ({ fase, gols, erros, pontos, bola, gol, alvo, barreira, goleiro, voo, vento, resta, prazo, manha, livre: !voo });
 J.risca = (pts, dur) => { traco = pts; traco.t = 0; chuta(dur); };
 })();
