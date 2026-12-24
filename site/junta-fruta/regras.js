@@ -39,6 +39,8 @@ function faixaDoPedido(k) {                   // o que o freguês número k pode
 // Depois de atendido (ou de ir embora), o próximo freguês demora algumas soltas para chegar.
 // Sem isso, vender esvazia o caixote e a partida nunca acaba (medido em partidas automáticas).
 const AJ = { g0: 6, gk: 0.7, gmax: 36, esp: 7 };
+// Níveis do caixote: ferramentas no começo, quantas soltas à frente começa o sorteio, paciência do freguês e tempo acima da borda.
+const NIVEIS = [{ poder: 3, avanca: 0, pac: 1.4, limite: 4 }, { poder: 1, avanca: 0, pac: 1, limite: TEMPO_LIMITE }, { poder: 0, avanca: 45, pac: .7, limite: 1.6 }];
 const demora = k => Math.min(AJ.gmax, Math.round(AJ.g0 + k * AJ.gk));
 
 class Partida {
@@ -46,13 +48,13 @@ class Partida {
     op = op || {};
     const sem = (op.semente == null ? (Math.random() * 4294967296) : op.semente) >>> 0;
     this.modo = op.modo || 'feira';           // feira | dia | calma | dois
-    this.chave = op.chave || '';
+    this.chave = op.chave || ''; this.nivel = this.modo === 'feira' && op.nivel != null ? op.nivel : 1;
     this.sF = sorteio(sem); this.sP = sorteio(sem ^ 0x9E3779B9);
     this.frutas = []; this.ev = [];
     this.id = 1; this.t = 0; this.soltas = 0; this.nPedidos = 0; this.vendidos = 0;
     this.pontos = 0; this.moedas = 0; this.seguidas = 0; this.dia = 1;
     this.combo = 0; this.tCombo = 0; this.espera = 0; this.maior = 0; this.jacas = 0;
-    this.poder = { chacoalha: 1, colher: 1 };
+    this.poder = { chacoalha: NIVEIS[this.nivel].poder, colher: NIVEIS[this.nivel].poder };
     this.vez = 0; this.placar = [0, 0]; this.dono = 0;
     this.fim = false; this.perigo = 0;
     this.atual = this._sorteiaFruta(); this.proxima = this._sorteiaFruta(1);
@@ -60,7 +62,7 @@ class Partida {
     this.fila[0].vem = 0; this.fila[1].vem = 6;
   }
   _sorteiaFruta(extra) {
-    const p = pesoDaSolta(this.soltas + (extra || 0));
+    const p = pesoDaSolta(this.soltas + (extra || 0) + NIVEIS[this.nivel].avanca);
     let u = this.sF.n() * p.reduce((a, b) => a + b, 0);
     for (let i = 0; i < p.length; i++) { u -= p[i]; if (u < 0) return i; }
     return 0;
@@ -72,7 +74,7 @@ class Partida {
     if (n === this.ultPedido) n = n === f[1] ? f[0] : n + 1;
     while (quem === this.ultQuem || quem === this.penQuem) quem = (quem + 1) % FREGUESES;
     this.penQuem = this.ultQuem; this.ultQuem = quem; this.ultPedido = n;
-    const pac = 14 + n * 5;
+    const pac = Math.round((14 + n * 5) * NIVEIS[this.nivel].pac);
     return { k, n, quem, pac, max: pac, vem: demora(k) };
   }
   _pontua(v, quem) { this.pontos += v; if (this.modo === 'dois') this.placar[quem] += v; }
@@ -253,8 +255,8 @@ class Partida {
       if (f.idade > 1 && f.y - f.r < 0) f.acima += dt; else f.acima = Math.max(0, f.acima - dt * 3);
       if (f.acima > pior) pior = f.acima;
     }
-    this.perigo = Math.min(1, pior / TEMPO_LIMITE);
-    if (pior < TEMPO_LIMITE) return;
+    this.perigo = Math.min(1, pior / NIVEIS[this.nivel].limite);
+    if (pior < NIVEIS[this.nivel].limite) return;
     if (this.modo === 'calma') {              // no Sem Pressa, a feirante abre espaço e o jogo segue
       const fora = this.frutas.slice().sort((a, b) => a.n - b.n).slice(0, Math.max(6, this.frutas.length >> 1));
       for (const f of fora) { this.ev.push({ t: 'sumiu', n: f.n, x: f.x, y: f.y }); this.frutas.splice(this.frutas.indexOf(f), 1); }
@@ -264,7 +266,7 @@ class Partida {
   }
 
   guarda() {
-    const o = {}, k = ['modo', 'chave', 'id', 't', 'soltas', 'nPedidos', 'vendidos', 'pontos', 'moedas', 'seguidas', 'dia', 'maior', 'jacas',
+    const o = {}, k = ['modo', 'nivel', 'chave', 'id', 't', 'soltas', 'nPedidos', 'vendidos', 'pontos', 'moedas', 'seguidas', 'dia', 'maior', 'jacas',
       'poder', 'vez', 'placar', 'dono', 'atual', 'proxima', 'fila', 'ultPedido', 'ultQuem', 'penQuem'];
     for (const c of k) o[c] = this[c];
     o.sF = this.sF.e; o.sP = this.sP.e;
@@ -280,6 +282,6 @@ class Partida {
     return p;
   }
 }
-const R = { AJ, W, H, RAIO, PONTOS, ULTIMA, Partida, sorteio, FREGUESES, FREGUESES_POR_DIA, MAX_PODER };
+const R = { NIVEIS, AJ, W, H, RAIO, PONTOS, ULTIMA, Partida, sorteio, FREGUESES, FREGUESES_POR_DIA, MAX_PODER };
 if (typeof module !== 'undefined') module.exports = R; else G.Regras = R;
 })(this);

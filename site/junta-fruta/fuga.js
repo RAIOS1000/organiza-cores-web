@@ -109,17 +109,21 @@ const MUNDOS = [
     fases: ['Barril ladeira abaixo', 'Pula a fogueira', 'Quadrilha', 'Chapéu voador', 'Balancê', 'Olha a chuva', 'É mentira', 'Caminho da roça', 'Grande roda', 'Tirar da tomada'] },
 ];
 const TOTAL = 50;
+/* Níveis. vel: andamento da corrida (como tudo depende só da posição, o percurso continua possível). n: batidas que aguenta no começo.
+   Fácil: percurso do Médio com menos perigos e três pontos salvos. Difícil: percurso próprio, mais longo e com os trechos de fases adiante. */
+const NIVEIS = [{ nome: 'Fácil', vel: .78, n: 3 }, { nome: 'Médio', vel: 1, n: 1 }, { nome: 'Difícil', vel: 1.15, n: 0 }];
 function dado(s) { return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 const cache = {};
-function fase(k) {
-  if (cache[k]) return cache[k];
+function fase(k, nivel = 1) {
+  const id = nivel === 1 || typeof k === 'string' ? k : k + 'n' + nivel, dif = nivel === 2;
+  if (cache[id]) return cache[id];
   if (typeof k === 'string') return cache[k] = doDia(k);
-  const w = Math.floor(k / 10), p = k % 10, M = MUNDOS[w], u = dado(k * 7919 + 17 + (REFAZ[k] || 0) * 101);
-  const ritmo = +(M.v[0] + (M.v[1] - M.v[0]) * p / 9).toFixed(3), n = Math.round(M.n[0] + (M.n[1] - M.n[0]) * p / 9) - (p === 9 ? 5 : 0);
+  const w = Math.floor(k / 10), p = k % 10, M = MUNDOS[w], u = dado(k * 7919 + 17 + ((dif ? REFAZ2 : REFAZ)[k] || 0) * 101 + (dif ? 500009 : 0));
+  const ritmo = +(M.v[0] + (M.v[1] - M.v[0]) * p / 9).toFixed(3), n = Math.round(M.n[0] + (M.n[1] - M.n[0]) * p / 9) - (p === 9 ? 5 : 0) + (dif ? 2 : 0);
   const velhos = [], novos = M.novos[p];
   for (let i = 0; i < w; i++) for (const l of MUNDOS[i].novos) velhos.push(...l);
-  const desteMundo = []; for (let i = 0; i < p; i++) desteMundo.push(...M.novos[i]);
+  const desteMundo = []; for (let i = 0; i < Math.min(9, p + (dif ? 3 : 0)); i++) if (i !== p) desteMundo.push(...M.novos[i]);
   const lista = []; let ant = '';
   const tira = l => l[Math.floor(u() * l.length)];
   // Cada fase é montada como uma canção: frases A B A C. O que volta é o que a pessoa aprende.
@@ -136,7 +140,12 @@ function fase(k) {
   const todos = [...new Set([...novos, ...desteMundo, ...(w > 1 ? velhos.slice(6) : velhos)])], vezes = x => lista.filter(y => y === x).length;
   lista.forEach((x, i) => { if (vezes(x) < 3 && x !== lista[i - 1]) return; const l = todos.filter(y => vezes(y) < 2 && y !== lista[i - 1] && y !== lista[i + 1] && !(y.startsWith('voo') && lista.some(z => z.startsWith('voo')))), g = l.filter(y => GRANDES.test(y)), m = GRANDES.test(x) && g.length ? g : l; if (m.length) lista[i] = tira(m); });
   if (p === 9) { const q = Math.floor(n / 5); for (let i = 4; i >= 0; i--) lista.splice(i * q + 2, 0, 'pimenta'); for (let i = 3; i < lista.length; i += 6) lista.splice(i, 0, 'gelo1'); }
-  return cache[k] = Object.assign(monta(lista, w, u, 0, p, p === 9), { k, w, p, v: V, ritmo, ritmo2: +(ritmo * 1.06).toFixed(3), chefe: p === 9, nome: M.fases[p] });
+  const N = NIVEIS[nivel], m = monta(lista, w, u, 0, p, p === 9, dif ? PULA_OURO2[k] : PULA_OURO[k]);
+  if (nivel === 0) {
+    let q = 0; m.E = m.E.filter((e, i) => !'^FRVPB'.includes(e.t) || m.E.some(o => o !== e && o.t === e.t && Math.abs(o.x - e.x) < 50) || q++ % 3 !== 1);   // tira um a cada três perigos isolados
+    m.E.forEach((e, i) => { e.i = i; }); m.salvos = m.partes.slice(1).map(P => P.x).filter(x => Math.abs(x - m.marco) > 600);
+  }
+  return cache[id] = Object.assign(m, { k, w, p, nivel, v: V, ritmo: +(ritmo * N.vel).toFixed(3), ritmo2: +(ritmo * N.vel * 1.06).toFixed(3), chefe: p === 9, nome: M.fases[p] });
 }
 // Corrida do Dia: o mesmo percurso para todo mundo, cada vez mais rápido e misturado, sem ponto salvo.
 function doDia(chave) {
@@ -161,7 +170,7 @@ const AMBIENTES = [
 ];
 // Altura do chão no ponto x. Vale também em cima dos buracos.
 function piso(alt, x) { const q = x / C, i = Math.max(0, Math.min(alt.length - 2, Math.floor(q))); return alt[i] + (alt[i + 1] - alt[i]) * Math.max(0, Math.min(1, q - i)); }
-function monta(lista, w, u, semMarco, p, chefe) {
+function monta(lista, w, u, semMarco, p, chefe, pula) {
   const n = lista.length, chao = [], alt = [0], E = [], partes = [], tuneis = []; let marco = 0, h = 0;
   const casa = (cheio, sobe) => { chao.push(cheio); h += (sobe || 0) * DEGRAU; alt.push(h); }, plano = q => { for (let i = 0; i < q; i++) casa(1); }, ate = m => plano((m - chao.length % m) % m);
   const quantas = semMarco ? 16 : 4, ambs = [];
@@ -191,12 +200,13 @@ function monta(lista, w, u, semMarco, p, chefe) {
   plano(6); ate(16); const fim = chao.length * C; plano(20);
   const arruma = () => { E.sort((a, b) => a.x - b.x); E.forEach((e, i) => { e.i = i; }); }; arruma();
   if (!semMarco) for (let q = 0; q < 3; q++) { // três moedas de ouro: em cada terço da fase, a moeda mais alta vira ouro
-    let m = null; for (const e of E) if (e.t === 'c' && e.x >= fim * q / 3 && e.x < fim * (q + 1) / 3 && !(PULA_OURO[p + w * 10] || []).includes(e.i) && (!m || e.y - e.h > m.y - m.h)) m = e;
+    let m = null; for (const e of E) if (e.t === 'c' && e.x >= fim * q / 3 && e.x < fim * (q + 1) / 3 && !(pula || []).includes(e.i) && (!m || e.y - e.h > m.y - m.h)) m = e;
     if (m) { m.t = 'D'; m.q = q; } else { const o = E.find(e => e.t === 'o' && e.x >= fim * q / 3 && e.x < fim * (q + 1) / 3); if (o) E.push({ t: 'D', q, x: o.x + 60, y: o.h + 110, h: o.h, alt }); }
   }
   arruma(); return { chao, alt, partes, tuneis, E, marco: marco || 1e9, fim, iguais: E.filter(e => e.t === 'o').length, ouros: E.filter(e => e.t === 'D').length, lista };
 }
 const PULA_OURO = {};                         // moedas que o jogador automático não conseguiu pegar
+const PULA_OURO2 = {}, REFAZ2 = {0:27,1:7,2:1,3:10,4:5,5:2,6:18,7:1,8:44,9:4,12:1,13:25,14:12,15:12,16:1,20:6,21:1,22:2,23:29,24:3,25:1,26:49,28:3,29:1,31:4,32:12,35:31,36:20,37:40,39:8,40:1,42:8,45:2,47:9,48:10};                     // o mesmo, para o percurso do Difícil
 const GRANDES = /^(ladeira|esc[1-3]|muro|andar|tun[1-4]|tirol|canhao)/;
 const REFAZ = {4:1,8:1,9:1,10:1,19:1};                             // fases que precisaram de outro sorteio (conferido pelo jogador automático)
 
@@ -217,8 +227,8 @@ const corda = (e, x) => e.y + (e.t === 'z' ? 20 : 0) - (x - (e.x - C / 2)) * .5;
 // o andamento sobe no ponto salvo e de novo na reta final; no embalo a frutinha dispara
 const andamento = (f, x, emb) => (f.dia ? f.ritmo + (f.ritmo2 - f.ritmo) * Math.min(1, x / f.fim) : x < f.marco ? f.ritmo : x < f.fim * .85 ? f.ritmo2 : f.ritmo2 * 1.05) * (emb ? 1.1 : 1);
 class Corrida {
-  constructor(k) { this.f = fase(k); this.ev = []; this.tentativas = 1; this.guarda = null; this.auto = true; this.zera(); }
-  zera() { Object.assign(this, { x: 60, y: R, vy: 0, chao: true, ar: 0, pulos: 1, preso: false, buf: 0, n: this.f.dia ? 3 : 1, inv: 0, emb: 0, seq: 0, voo: false, pim: 0, v: this.f.v, fora: new Set(), pegos: 0, moedas: 0, batidas: 0, t: 0, passou: false, morto: false, ganhou: false, raspou: -1, quase: null, de: 0, tiro: -1, corda: false, ouro: 0, sozinho: false, podeAuto: false, desde: -1 }); }
+  constructor(k, nivel = 1) { this.f = fase(k, nivel); this.n0 = this.f.dia ? 3 : NIVEIS[nivel].n; this.ev = []; this.tentativas = 1; this.guarda = null; this.auto = true; this.zera(); }
+  zera() { Object.assign(this, { x: 60, y: R, vy: 0, chao: true, ar: 0, pulos: 1, preso: false, buf: 0, n: this.n0, ns: 0, inv: 0, emb: 0, seq: 0, voo: false, pim: 0, v: this.f.v, fora: new Set(), pegos: 0, moedas: 0, batidas: 0, t: 0, passou: false, morto: false, ganhou: false, raspou: -1, quase: null, de: 0, tiro: -1, corda: false, ouro: 0, sozinho: false, podeAuto: false, desde: -1 }); }
   deNovo() {                                  // volta do marco, ou do começo
     this.tentativas++; const g = this.guarda; this.zera();
     if (g) { Object.assign(this, g, { fora: new Set(g.fora) }); this.batidas = g.batidas; this.inv = .8; }
@@ -311,12 +321,21 @@ class Corrida {
   _resto(noChao) {
     const f = this.f;
     if (noChao) { if (!this.chao && this.vy < -300) this.ev.push({ t: 'pousou' }); this.vy = 0; this.chao = true; this.ar = 0; this.pulos = 1; } else { if (this.chao) this.chao = false; this.ar += DT; }
+    if (this.y < piso(f.alt, this.x) - 110 && f.nivel === 0 && this.n > 0) {   // no Fácil, o tombo gasta uma proteção e a frutinha volta para antes do buraco
+      this.n--; this.batidas++; this.seq = 0; this.inv = INV;
+      const q = f.chao; let i = Math.floor(this.x / C); while (i > 3 && !(q[i] && q[i - 1] && q[i - 2])) i--;   // o último chão firme antes do buraco
+      for (let z = 0; z < 2 && q[i - 3]; z++) i--;
+      this.x = (i - 1.5) * C; this.y = piso(f.alt, this.x) + R; this.vy = 0; this.pulos = 1; this.ar = 0; this.buf = 0; this.podeAuto = false; this.corta = false; this.chao = true; this.de = 0; this.tiro = -1; this.ev.push({ t: 'voltou' });
+    }
     if (this.y < piso(f.alt, this.x) - 110) { this.morto = true; this.ev.push({ t: 'morreu', por: ' ' }); return; }
-    if (!this.passou && this.x >= f.marco) { this.passou = true; this.n = Math.max(1, this.n); const g = {}; for (const c of ['x', 'n', 'pegos', 'moedas', 'batidas', 't', 'passou', 'pim', 'ouro', 'y']) g[c] = this[c]; g.fora = [...this.fora]; this.guarda = g; this.ev.push({ t: 'marco' }); }
+    if (!this.passou && this.x >= f.marco) { this.passou = true; this._salva(); }
+    const s = f.salvos && f.salvos[this.ns];
+    if (s && this.x >= s) { if (this.x > s + 240) this.ns++; else if (this.chao && !this.voo && this.inv <= 0) { this.ns++; this._salva(); } }
     if (this.x >= f.fim) { this.ganhou = true; this.ev.push({ t: 'ganhou' }); }
   }
+  _salva() { this.n = Math.max(Math.min(2, this.n0), this.n); const g = {}; for (const c of ['x', 'n', 'ns', 'pegos', 'moedas', 'batidas', 't', 'passou', 'pim', 'ouro', 'y']) g[c] = this[c]; g.fora = [...this.fora]; this.guarda = g; this.ev.push({ t: 'marco' }); }
   estrelas() { return 1 + ((this.f.chefe ? this.pim >= 4 : this.pegos >= Math.ceil(this.f.iguais * .7)) ? 1 : 0) + (this.batidas === 0 ? 1 : 0); }
 }
-const F = { V, andamento, piso, corda, GRANDES, PULA_OURO, AMBIENTES, C, R, DT, TOPO, EMBALO, MUNDOS, TOTAL, REFAZ, T, fase, lugar, Corrida, cache };
+const F = { V, NIVEIS, REFAZ2, PULA_OURO2, andamento, piso, corda, GRANDES, PULA_OURO, AMBIENTES, C, R, DT, TOPO, EMBALO, MUNDOS, TOTAL, REFAZ, T, fase, lugar, Corrida, cache };
 if (typeof module !== 'undefined') module.exports = F; else G.Fuga = F;
 })(this);

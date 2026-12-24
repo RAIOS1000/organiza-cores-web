@@ -21,12 +21,14 @@ const LINK = 'https://vitrine-de-jogos.netlify.app/junta-fruta/';
 
 // ---------- o que fica guardado no aparelho
 const CHAVE = 'junta_fruta_v1';
-const NOVO = () => ({ moedas: 0, rec: 0, recCalma: 0, dia: { data: '', pts: 0, vezes: 0 }, seguidos: 0, ultimoDia: '', cenas: ['feira'], cena: 'feira', roupas: [], roupa: '', maior: -1, tut: {}, partidas: 0, salvo: {},
+const NOVO = () => ({ moedas: 0, rec: 0, recCalma: 0, dia: { data: '', pts: 0, vezes: 0 }, seguidos: 0, ultimoDia: '', cenas: ['feira'], cena: 'feira', roupas: [], roupa: '', maior: -1, tut: {}, partidas: 0, salvo: {}, nivel: 1, escolheu: false, recN: {},
   op: { sons: true, musica: true, vibra: true, numeros: false, grande: false, segura: true, calmo: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) } });
 let SV = NOVO();
-try { const o = JSON.parse(localStorage.getItem(CHAVE)); if (o) { const n = NOVO(); const m = NOVO(); for (const q in m) if (o[q] == null || typeof o[q] !== typeof m[q] || Array.isArray(o[q]) !== Array.isArray(m[q])) delete o[q]; if (o.fuga) for (const q of ['ouro', 'pct']) if (typeof o.fuga[q] !== 'object') delete o.fuga[q]; SV = Object.assign(n, o, { op: Object.assign(m.op, o.op) }); if (!Arte.CENAS.some(c => c.id === SV.cena)) SV.cena = 'feira'; } } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem(CHAVE)); if (o) { const n = NOVO(); const m = NOVO(); for (const q in m) if (o[q] == null || typeof o[q] !== typeof m[q] || Array.isArray(o[q]) !== Array.isArray(m[q])) delete o[q]; if (o.fuga) for (const q of ['ouro', 'pct']) if (typeof o.fuga[q] !== 'object') delete o.fuga[q]; SV = Object.assign(n, o, { op: Object.assign(m.op, o.op) }); if (!Arte.CENAS.some(c => c.id === SV.cena)) SV.cena = 'feira'; if (![0, 1, 2].includes(SV.nivel)) SV.nivel = 1; if (SV.op.lento) { SV.nivel = 0; const f = SV.fuga; if (f && f.est && !f.nv) f.nv = { 0: { est: { ...f.est }, pct: { ...f.pct }, cor: { ...f.cor } } }; SV.recN[0] = SV.rec; if (SV.salvo.feira) { SV.salvo.feira0 = { ...SV.salvo.feira, nivel: 0 }; delete SV.salvo.feira; } } delete SV.op.lento; } } catch (e) {}
 function grava() { try { localStorage.setItem(CHAVE, JSON.stringify(SV)); } catch (e) {} }
-function guardaPartida() { if (P && !P.fim && P.soltas) SV.salvo[P.modo] = P.guarda(); grava(); }
+// o caixote de cada nível tem a sua partida guardada e o seu recorde; o Médio usa o que já existia
+const gaveta = modo => modo === 'feira' && SV.nivel !== 1 ? 'feira' + SV.nivel : modo, recFeira = () => SV.nivel === 1 ? SV.rec : +SV.recN[SV.nivel] || 0;
+function guardaPartida() { if (P && !P.fim && P.soltas) SV.salvo[gaveta(P.modo)] = P.guarda(); grava(); }
 
 const dataDe = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const hoje = () => dataDe(new Date());
@@ -122,7 +124,7 @@ function quadro(agora) {
   if (P.modo !== 'dois' && pontosV !== P.pontos) { pontosV += Math.max(1, (P.pontos - pontosV) * .2); if (pontosV > P.pontos) pontosV = P.pontos; $('pontos').textContent = fmt(pontosV); if (P.modo !== 'calma' && pontosV > alvoRec()) $('recorde').textContent = fmt(pontosV); }
   desenha(agora);
 }
-const alvoRec = () => P.modo === 'dia' ? (SV.dia.data === P.chave ? SV.dia.pts : 0) : P.modo === 'calma' ? SV.recCalma : SV.rec;
+const alvoRec = () => P.modo === 'dia' ? (SV.dia.data === P.chave ? SV.dia.pts : 0) : P.modo === 'calma' ? SV.recCalma : recFeira();
 
 function eventos(agora) {
   const L = P.ev; P.ev = [];
@@ -208,11 +210,11 @@ function faixa(t, s, ms, leve) { const f = $('faixa'); f.hidden = true; f.classN
 
 // ---------- começar, pausar, terminar
 function abreJogo(modo, zerar) {
-  const s = SV.salvo[modo]; let nova = true; const dataHoje = hoje();
+  const cx0 = gaveta(modo), s = SV.salvo[cx0]; let nova = true; const dataHoje = hoje();
   P = null;
   if (s && !zerar && (modo !== 'dia' || s.chave === dataHoje)) { try { P = Partida.abre(s); nova = false; } catch (e) { P = null; } }
-  if (!P) P = new Partida({ modo, chave: modo === 'dia' ? dataHoje : '', semente: modo === 'dia' ? semente('feira ' + dataHoje) : undefined });
-  delete SV.salvo[modo]; if (!nova) SV.salvo[modo] = s;
+  if (!P) P = new Partida({ modo, nivel: SV.nivel, chave: modo === 'dia' ? dataHoje : '', semente: modo === 'dia' ? semente('feira ' + dataHoje) : undefined });
+  delete SV.salvo[cx0]; if (!nova) SV.salvo[cx0] = s;
   if (nova) { SV.partidas++; if (modo === 'dia') { if (SV.dia.data !== dataHoje) SV.dia = { data: dataHoje, pts: 0, vezes: 0 }; SV.dia.vezes++; if (SV.ultimoDia !== dataHoje) { SV.seguidos = SV.ultimoDia === ontem() ? SV.seguidos + 1 : 1; SV.ultimoDia = dataHoje; } } }
   grava(); for (const t of document.querySelectorAll('.tela')) t.hidden = true; $('jogo').hidden = false; $('faixa').hidden = true;
   gotas = []; textos = []; pisca = {}; tirando = false; mirando = false; tremor = 0; sobra = 0; fimEm = 0; felizAte = [0, 0]; mira = W / 2; pontosV = P.pontos; dicaSome();
@@ -224,12 +226,12 @@ function abreJogo(modo, zerar) {
 function pausa() { if (!rodando || P.fim) return; rodando = false; mirando = false; guardaPartida(); mostra('pausa'); }
 function mostra(id) { $(id).hidden = false; const b = $(id).querySelector('button'); if (b) b.focus({ preventScroll: true }); }
 function mostraFim() {
-  rodando = false; delete SV.salvo[P.modo]; const m = P.modo, cx2 = $('fimPontos'); let txt = '';
+  rodando = false; delete SV.salvo[gaveta(P.modo)]; const m = P.modo, cx2 = $('fimPontos'); let txt = '';
   cx2.className = m === 'dois' ? 'dupla' : '';
   if (m === 'dois') { cx2.innerHTML = '<div><small>Amarelo</small>' + fmt(P.placar[0]) + '</div><div><small>Azul</small>' + fmt(P.placar[1]) + '</div>'; const d = P.placar[0] - P.placar[1]; txt = d === 0 ? 'Empate! Tem que ter revanche.' : 'Vitória do ' + (d > 0 ? 'Amarelo' : 'Azul') + ' por ' + fmt(Math.abs(d)) + ' pontos.'; }
   else {
     cx2.textContent = fmt(P.pontos); const antes = alvoRec();
-    if (P.pontos > antes) { txt = antes ? 'Novo recorde' + (m === 'dia' ? ' de hoje' : '') + '! Passou o anterior por ' + fmt(P.pontos - antes) + '.' : 'Primeira marca registrada. Agora é bater essa.'; if (m === 'dia') SV.dia.pts = P.pontos; else SV.rec = P.pontos; Som.toca('dia'); }
+    if (P.pontos > antes) { txt = antes ? 'Novo recorde' + (m === 'dia' ? ' de hoje' : '') + '! Passou o anterior por ' + fmt(P.pontos - antes) + '.' : 'Primeira marca registrada. Agora é bater essa.'; if (m === 'dia') SV.dia.pts = P.pontos; else if (SV.nivel === 1) SV.rec = P.pontos; else SV.recN[SV.nivel] = P.pontos; Som.toca('dia'); }
     else txt = 'Faltaram ' + fmt(antes - P.pontos + 1) + ' pontos para ' + (m === 'dia' ? 'a melhor marca de hoje.' : 'o recorde.');
     if (m === 'dia' && SV.seguidos > 1) txt += ' Você joga há ' + SV.seguidos + ' dias seguidos.';
   }
@@ -240,9 +242,18 @@ function mostraFim() {
 }
 function menu() {
   if (P && rodando) guardaPartida(); rodando = false; P = null; for (const t of document.querySelectorAll('.tela')) t.hidden = true; $('jogo').hidden = true; $('menu').hidden = false;
-  if (window.Corre) { Corre.sai(); $('mFuga').textContent = Corre.rotulo(); } pintaFundo(); $('mFeiraS').textContent = SV.salvo.feira ? 'Continuar com ' + fmt(SV.salvo.feira.pontos) + ' pontos' : SV.rec ? 'Recorde: ' + fmt(SV.rec) : 'Junte as frutas iguais'; $('mFeiraS').hidden = !$('mFeiraS').textContent;
+  if (window.Corre) { Corre.sai(); $('mFuga').textContent = Corre.rotulo(); } pintaFundo(); pintaNivel(); const g = SV.salvo[gaveta('feira')]; $('mFeiraS').textContent = g ? 'Continuar com ' + fmt(g.pontos) + ' pontos' : recFeira() ? 'Recorde: ' + fmt(recFeira()) : 'Junte as frutas iguais'; $('mFeiraS').hidden = !$('mFeiraS').textContent;
   $('mDiaS').textContent = SV.dia.data === hoje() && SV.dia.pts ? 'Hoje: ' + fmt(SV.dia.pts) : 'igual para todos'; pintaMonte();
 }
+// ---------- nível: fácil, médio ou difícil
+const NIVEL = [['Fácil', 'Mais devagar e com menos perigos. Aguenta três batidas ou tombos.'], ['Médio', 'Velocidade normal. Aguenta uma batida.'], ['Difícil', 'Mais rápido, com percursos próprios e moedas da corrida em dobro. Começa sem proteção.']];
+function pintaNivel() { for (const b of document.querySelectorAll('#mNivel button')) b.setAttribute('aria-pressed', +b.dataset.nivel === SV.nivel); $('mNivelS').textContent = NIVEL[SV.nivel][1]; }
+function pedeNivel(depois) {
+  $('nivelLista').replaceChildren(...NIVEL.map(([n, s], i) => { const b = document.createElement('button'), t = document.createElement('b'), m = document.createElement('small'); b.className = 'nivel n' + i; b.setAttribute('aria-pressed', i === SV.nivel); t.textContent = n; m.textContent = s; b.append(t, m);
+    b.onclick = () => { Som.toca('toque'); SV.nivel = i; SV.escolheu = true; grava(); $('nivel').hidden = true; depois(); }; return b; }));
+  $('nivelAviso').hidden = true; mostra('nivel'); $('nivelLista').children[SV.nivel].focus({ preventScroll: true });
+}
+for (const b of document.querySelectorAll('#mNivel button')) b.onclick = () => { Som.toca('toque'); SV.nivel = +b.dataset.nivel; SV.escolheu = true; grava(); menu(); };
 function pintaMonte() {
   const v = $('monte'), b = v.getBoundingClientRect(), d = Math.min(2.5, devicePixelRatio || 1); if (b.height < 30) { v.width = v.height = 1; return; } v.width = b.width * d; v.height = b.height * d; const c = v.getContext('2d'); c.scale(d, d);
   const u = Math.min(b.width / 330, b.height / 215); c.translate(b.width / 2, b.height - 6 * u); c.scale(u, u);
@@ -276,7 +287,7 @@ function cenarios() {
     b.onclick = () => { if (!tem) { SV.moedas -= C.preco; SV.cenas.push(C.id); Som.toca('dia'); } else Som.toca('toque'); SV.cena = C.id; grava(); pintaFundo(); cenarios(); }; return b;
   }));
 }
-const OPC = [['sons', 'Sons', ''], ['musica', 'Música', ''], ['vibra', 'Vibração', 'Só em celular Android'], ['numeros', 'Número nas frutas', 'Ajuda quem confunde as cores'], ['grande', 'Letras maiores', ''], ['segura', 'Pulo automático', 'Segure o dedo e a frutinha pula de novo assim que pousa. Vale da fase 2 em diante'], ['lento', 'Corrida mais lenta', 'Deixa a Grande Fuga mais fácil'], ['calmo', 'Menos movimento', 'Sem tremor e com menos respingos']];
+const OPC = [['sons', 'Sons', ''], ['musica', 'Música', ''], ['vibra', 'Vibração', 'Só em celular Android'], ['numeros', 'Número nas frutas', 'Ajuda quem confunde as cores'], ['grande', 'Letras maiores', ''], ['segura', 'Pulo automático', 'Segure o dedo e a frutinha pula de novo assim que pousa. Vale da fase 2 em diante'], ['calmo', 'Menos movimento', 'Sem tremor e com menos respingos']];
 function aplica() { Som.sons(SV.op.sons); Som.musica(SV.op.musica); document.documentElement.classList.toggle('letras', SV.op.grande); document.body.classList.toggle('parado', SV.op.calmo); }
 function ajustes() {
   $('ajLista').replaceChildren(...OPC.filter(o => o[0] !== 'vibra' || navigator.vibrate).map(([k, n, s]) => { const b = document.createElement('button'); b.className = 'lig'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', SV.op[k]); const t = document.createElement('span'), x = document.createElement('b'); x.textContent = n; t.append(x); if (s) { const m = document.createElement('small'); m.textContent = s; t.append(m); } b.append(t, document.createElement('i'));
@@ -296,19 +307,19 @@ tela.addEventListener('pointermove', e => { if (!rodando) return; if (mirando ? 
 tela.addEventListener('pointerup', e => { if (!mirando || e.pointerId !== segura) return; mirando = false; if (!rodando) return; mira = xDe(e); P.solta(mira); if (P.soltas % 5 === 0) guardaPartida(); });
 tela.addEventListener('pointercancel', () => { mirando = false; });
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { for (const id of ['album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; e.stopImmediatePropagation(); return; } if (rodando) pausa(); else if (!$('pausa').hidden) continua(); return; }
+  if (e.key === 'Escape') { for (const id of ['nivel', 'album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; e.stopImmediatePropagation(); return; } if (rodando) pausa(); else if (!$('pausa').hidden) continua(); return; }
   if (!rodando || e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
   if (e.key === 'ArrowLeft') mira = P.limita(mira - 12, P.atual); else if (e.key === 'ArrowRight') mira = P.limita(mira + 12, P.atual); else if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); P.solta(mira); } else if (e.key === '1' || e.key === '2') vende(+e.key - 1);
 });
 function continua() { $('pausa').hidden = true; rodando = true; if (document.activeElement) document.activeElement.blur(); }
 $('freg0').onclick = () => vende(0); $('freg1').onclick = () => vende(1);
 $('bPausa').onclick = pausa; $('bVolta').onclick = continua; $('bRecomeca').onclick = () => abreJogo(P.modo, true); $('bDeNovo').onclick = () => abreJogo(P.modo, true); $('bManda').onclick = manda;
-$('bSacode').onclick = () => { if (rodando && !P.chacoalha() && P.frutas.length) faixa('Acabou!', 'Atenda 5 fregueses para ganhar mais', 1500); };
-$('bColher').onclick = () => { if (!rodando || P.fim) return; if (!P.poder.colher) return faixa('Acabou!', 'Atenda 5 fregueses para ganhar mais', 1500); if (!P.frutas.length) return; tirando = !tirando; marcaPoder(); };
+$('bSacode').onclick = () => { if (rodando && !P.chacoalha() && P.frutas.length) faixa(P.nivel === 2 && P.dia === 1 ? 'Ainda não tem!' : 'Acabou!', 'Atenda 5 fregueses para ganhar mais', 1500); };
+$('bColher').onclick = () => { if (!rodando || P.fim) return; if (!P.poder.colher) return faixa(P.nivel === 2 && P.dia === 1 ? 'Ainda não tem!' : 'Acabou!', 'Atenda 5 fregueses para ganhar mais', 1500); if (!P.frutas.length) return; tirando = !tirando; marcaPoder(); };
 $('bApaga').onclick = () => { const b = $('bApaga'); if (!b.dataset.c) { b.dataset.c = 1; b.firstChild.textContent = 'Toque de novo para apagar tudo'; return; } SV = NOVO(); grava(); aplica(); pintaFundo(); menu(); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; Som.inicia();
-  if (b.dataset.jogar) { Som.toca('toque'); abreJogo(b.dataset.jogar); } else if (b.dataset.abre) { ABRE[b.dataset.abre](); mostra(b.dataset.abre); } else if ('fecha' in b.dataset) b.closest('.tela').hidden = true; else if ('menu' in b.dataset) { menu(); }
+  if (b.dataset.jogar) { Som.toca('toque'); const m = b.dataset.jogar; if (m === 'feira' && !SV.escolheu) pedeNivel(() => abreJogo(m)); else abreJogo(m); } else if (b.dataset.abre) { ABRE[b.dataset.abre](); mostra(b.dataset.abre); } else if ('fecha' in b.dataset) b.closest('.tela').hidden = true; else if ('menu' in b.dataset) { menu(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (rodando) { if (P.fim) return; pausa(); } Som.pausa(); } else Som.volta(); });
 addEventListener('pagehide', () => { if (P && !P.fim) guardaPartida(); });
@@ -317,6 +328,6 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 
 aplica(); menu(); addEventListener('load', () => { if (!$('menu').hidden) menu(); }); document.fonts && document.fonts.ready.then(() => { if (!$('menu').hidden) pintaMonte(); }); requestAnimationFrame(quadro);
 // Para o aplicativo Android (botão voltar) e para os testes.
-window.jfVoltar = () => { for (const id of ['album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; return true; } if (window.Corre && Corre.voltar()) return true; if (rodando) { pausa(); return true; } if ($('menu').hidden) { menu(); return true; } return false; };
-window.JF = { get P() { return P; }, get SV() { return SV; }, abreJogo, menu, grava, hoje, link: LINK, nomes: NOMES, get esc() { return { esc, ox, oy }; } };
+window.jfVoltar = () => { for (const id of ['nivel', 'album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; return true; } if (window.Corre && Corre.voltar()) return true; if (rodando) { pausa(); return true; } if ($('menu').hidden) { menu(); return true; } return false; };
+window.JF = { pedeNivel, get P() { return P; }, get SV() { return SV; }, abreJogo, menu, grava, hoje, link: LINK, nomes: NOMES, get esc() { return { esc, ox, oy }; } };
 })();
