@@ -135,3 +135,4 @@ h2{font-family:Sansita;font-weight:800;font-size:1.9rem;line-height:1.05;text-al
 @media (max-height:700px){.dupla{grid-template-columns:1fr 1fr;gap:8px}.dupla .grande{padding:8px 6px}.dupla .grande b{font-size:1.3rem}.dupla .grande small{font-size:.875rem}}
 #fuga.virado #ajudaF{top:auto;bottom:calc(var(--sb) + 20px)}#fuga.virado #avisoF{top:72%}
 #avisoF:not([hidden])~#ajudaF{display:none}
+@media (orientation:landscape) and (max-height:500px){body #menu{padding-top:calc(var(--sa) + 10px)}}

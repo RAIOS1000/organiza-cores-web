@@ -52,6 +52,7 @@ const S = {
   quebra: t => { chia(sai, t, .12, .5, 1400); nota(sai, t, 180, .1, .3, 'sine', 70); },
   bate: t => { nota(sai, t, 240, .22, .3, 'sawtooth', 80, 1200); chia(sai, t, .08, .3, 900); },
   liquida: t => { nota(sai, t, 90, .7, .34, 'sawtooth', 320, 1600); chia(sai, t, .3, .5, 2400); },
+  jato: t => { nota(sai, t, 620, .2, .2, 'sawtooth', 150, 2200); chia(sai, t, .14, .22, 1800); },
   vira: t => { nota(sai, t, 180, .34, .3, 'triangle', 1300); nota(sai, t + .05, 1300, .4, .12, 'sawtooth', 160, 2600); chia(sai, t, .3, .3, 3200); },
   toque: t => nota(sai, t, 700, .05, .1, 'sine', 900),
 };

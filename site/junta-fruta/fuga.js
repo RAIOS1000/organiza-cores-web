@@ -2,7 +2,7 @@
 // Tudo o que se mexe depende só de quanto a frutinha já andou: a fase é sempre igual e dá para aprender.
 (function (G) {
 'use strict';
-const C = 40, R = 15, GRAV = 2300, PULO = 760, PULO2 = 660, MOLA = 1010, CANHAO = 1400, DEGRAU = 20, DT = 1 / 120, INV = 1.1, EMBALO = 3.5, TOPO = 10, PUXA = 1500;
+const C = 40, R = 15, GRAV = 2300, PULO = 760, PULO2 = 660, MOLA = 1010, CANHAO = 1400, DEGRAU = 20, DT = 1 / 120, INV = 1.1, EMBALO = 3.5, TOPO = 10, PUXA = 1500, JATO = 70;
 // A corrida anda sempre 240 por segundo de música: 1 casa = 1/16, 4 casas = 1 tempo, e o pulo cheio dura 1 tempo.
 // O que deixa a fase mais rápida é o andamento (ritmo), que acelera a música e a corrida juntas.
 const V = 240;
@@ -11,7 +11,7 @@ const V = 240;
    # caixote   - tábua (só por cima)   ^ espinho   o fruta igual   x fruta diferente   c moeda   M mola
    B bicho (dá para pisar)   R rolando   P pula do buraco   F cai do alto   V sobe e desce   m tábua que se mexe   G portão
    T bloco firme (anda em cima, bate no teto, trava de lado)   z y corda da tirolesa, descendo   K canhão
-   I e J começo e fim do corredor em que o toque troca o chão pelo teto; v espinho pendurado no teto   VIRA portal que vira o mundo de ponta-cabeça
+   I e J começo e fim do corredor em que o toque troca o chão pelo teto; v espinho pendurado no teto; Q q jato do chefão pelo chão ou pelo teto   VIRA portal que vira o mundo de ponta-cabeça
    Na linha do chão, / sobe meia casa e > desce meia casa. */
 const T = {
   reta:    ['   c c c  ', '==========',],
@@ -110,6 +110,10 @@ Object.assign(T, {
   gira7: giro('  c c     vvvvvv      c o   ', '     R      c c       R     '),
   gira8: giro('  c   v   o   v   c   vv  c c v     ', '  ^   c   ^   c   ^      ^^^    o   '),
   gira9: giro('   c     vvv        o  c       x  vvv     c', '  ^^     c c      ^^^^^^^^        o      ^^^'),
+  // corredores do chefão: Q e q são os jatos que ele cospe, rente ao chão ou ao teto
+  chefe1: giro('      c       q       p       q', '      Q       c       Q       o'),
+  chefe2: giro('      c        q  q        p      c      qq        o', '      Q  Q      c         Q     ^^^      p        Q'),
+  chefe3: giro('      c     q     o     q        p        vvv      c    q     c     q               o', '      Q     c     Q     c      Q  Q       o       Q     c     Q     c     Q       QQQQQQ        p'),   // acaba num jatão comprido e na última pimenta
 });
 const MUNDOS = [
   { id: 'feira', nome: 'Feira', v: [1.2, 1.34], n: [9, 16], novos: [['igual1', 'caixa1', 'espinho1'], ['ladeira1', 'buraco1', 'lombo1'], ['esc1', 'escolha1', 'buraco2', 'degrau1'], ['portao1', 'caixa2'], ['tun1', 'mola1'], ['bicho1', 'escolha2'], ['canhao1', 'tabua1', 'espinho2'], ['salto2', 'mola2', 'muro1'], ['tirol1', 'ritmo1', 'bicho2'], []],
@@ -166,7 +170,7 @@ function facil(m) {
 }
 /* Mundo Avesso: dez fases à parte (50 a 59), em que portais viram a tela e, nos corredores, o toque troca o chão pelo teto.
    As regras são as mesmas dos dois lados: só o desenho vira, e por isso o percurso continua possível. */
-const AVESSO = { nome: 'Mundo Avesso', n: 10, fases: ['De ponta-cabeça', 'O teto é o chão', 'Maré ao contrário', 'Rio no céu', 'Fogueira pendurada', 'Feira do avesso', 'Queda para cima', 'Frevo no teto', 'Lua no chão', 'O mundo dá voltas'] };
+const AVESSO = { nome: 'Mundo Avesso', n: 10, fases: ['De ponta-cabeça', 'O teto é o chão', 'Maré ao contrário', 'Rio no céu', 'Fogueira pendurada', 'Feira do avesso', 'Queda para cima', 'Frevo no teto', 'Lua no chão', 'Chefão'] };
 const REAVESSO = [{}, {}, {}], PULA_AVESSO = [{}, {}, {}];   // sorteio e moedas de cada nível, escolhidos pelo jogador automático
 function doAvesso(k, nivel) {
   const p = k - TOTAL, w = p % 5, N = NIVEIS[nivel], dif = nivel === 2, u = dado(k * 7919 + 31 + (REAVESSO[nivel][p] || 0) * 101 + (dif ? 500009 : 0));
@@ -175,9 +179,10 @@ function doAvesso(k, nivel) {
   // Blocos: a de ponta-cabeça e corredor depois; b corredor antes; c corredor já com a tela virada; d portais em sequência.
   const T1 = () => tira(pool), BL = { a: () => ['VIRA', T1(), T1(), T1(), 'VIRA', tira(giros), T1()], b: () => [tira(giros), 'VIRA', T1(), T1(), T1(), 'VIRA', T1()], c: () => ['VIRA', T1(), tira(giros), T1(), 'VIRA', T1()], d: () => ['VIRA', 'reta', 'VIRA', 'reta', 'VIRA', T1(), T1(), 'VIRA', tira(giros)] };
   if (p === 0) { lista.push('igual1', 'espinho1'); usado.igual1 = usado.espinho1 = 1; } else lista.push(T1(), T1());   // a primeira fase começa ensinando a pular
-  for (const q of ['aba', 'bac', 'adb', 'cbd', 'acbd', 'bdca', 'cadb', 'dcba', 'bcdc', 'dacdc'][p]) lista.push(...BL[q]());
-  const ritmo = 1.22 + p * .042, m = monta(lista, w, u, 0, p, false, PULA_AVESSO[nivel][p]); if (nivel === 0) facil(m);
-  return Object.assign(m, { k, w, p, nivel, v: V, ritmo: +(ritmo * N.vel).toFixed(3), ritmo2: +(ritmo * N.vel * 1.06).toFixed(3), chefe: false, avesso: true, nome: AVESSO.fases[p] });
+  for (const q of ['aba', 'bac', 'adb', 'cbd', 'acbd', 'bdca', 'cadb', 'dcba', 'bcdc', ''][p]) lista.push(...BL[q]());
+  if (p === 9) lista.push('chefe1', T1(), 'VIRA', T1(), T1(), 'chefe2', T1(), 'VIRA', tira(giros), T1(), T1(), 'VIRA', T1(), 'reta', 'VIRA', 'chefe3');   // o chefão aparece três vezes, a segunda com a tela virada
+  const ritmo = 1.22 + p * .042, m = monta(lista, w, u, 0, p, p === 9, PULA_AVESSO[nivel][p]); if (nivel === 0) facil(m);
+  return Object.assign(m, { k, w, p, nivel, v: V, ritmo: +(ritmo * N.vel).toFixed(3), ritmo2: +(ritmo * N.vel * 1.06).toFixed(3), chefe: p === 9, avesso: true, nome: AVESSO.fases[p] });
 }
 // Corrida do Dia: o mesmo percurso para todo mundo, cada vez mais rápido e misturado, sem ponto salvo.
 function doDia(chave) {
@@ -225,11 +230,11 @@ function monta(lista, w, u, semMarco, p, chefe, pula) {
       if (ch === 'V') e.f = u() < .5 ? 1 : -1;
       if (ch === 'x') e.d = 1 + Math.floor(u() * 3);
       if (ch === 'G') { const a = Math.floor(u() * 9), dif = w < 1 ? 3 : w < 3 ? 2 : 1; let b = a + (u() < .5 ? -1 : 1) * (dif + Math.floor(u() * 2)); if (b < 0) b = a + dif; if (b > TOPO) b = a - dif; e.cima = a; e.baixo = b; e.maior = u() < .5; e.certo = (a > b) === e.maior ? 1 : 0; }
-      if (nome.startsWith('gira')) e.corr = 1;
+      if (/^(gira|chefe)/.test(nome)) e.corr = 1;
       E.push(e);
     }
     if (/^tun\d/.test(nome)) { const l = L.find(l => l.includes('T')), a = l.indexOf('T'), b = l.lastIndexOf('T') + 1; tuneis.push({ x: (x0 + a) * C, x2: (x0 + b) * C, h: h0, teto: (lins - L.indexOf(l)) * C }); }
-    if (/^gira/.test(nome)) { const l = L[L.length - 2]; corr.push({ x: (x0 + l.indexOf('I')) * C, x2: (x0 + l.indexOf('J') + 1) * C, h: piso(alt, x0 * C), teto: ALTO * C }); }
+    if (/^(gira|chefe)/.test(nome)) { const l = L[L.length - 2]; corr.push({ x: (x0 + l.indexOf('I')) * C, x2: (x0 + l.indexOf('J') + 1) * C, h: piso(alt, x0 * C), teto: ALTO * C, chefe: nome.startsWith('chefe') }); }
     plano(w < 1 ? 2 : 1);
   });
   plano(6); ate(16); const fim = chao.length * C; plano(20);
@@ -250,6 +255,7 @@ function lugar(e, px, v) {                    // onde está o que se mexe quando
   switch (e.t) {
     case 'B': { const x = e.x + Math.max(-60, Math.min(560, d)) * 55 / v; return [x, piso(e.alt, x) + 17]; }
     case 'R': { const x = e.x + Math.max(-60, Math.min(560, d)) * 110 / v; return [x, piso(e.alt, x) + 18]; }
+    case 'Q': case 'q': return [e.x + Math.max(-90, Math.min(560, d)) * JATO / v, h + (e.t === 'Q' ? 20 : ALTO * C - 20)];
     case 'P': return [e.x, h - 45 + 175 * Math.abs(Math.sin(Math.PI * d / 330))];
     case 'V': return [e.x, h + 66 + 56 * Math.sin(e.f * Math.PI / 2 + d / v * 3.1)];
     case 'F': { const q = Math.max(0, (190 - d) / v); return [e.x, h + Math.max(16, 250 - 1500 * q * q)]; }
@@ -333,7 +339,7 @@ class Corrida {
         case '^': { const q = this.y - R - (ey - 20); if (q < -30) break; if (dx < 11 + R - 5 && q < 24) this._some(e, ex, ey, '^'); else if (dx < 8 && q < 34) this._triz(e, ex, ey); break; }
         case 'v': { const q = ey + 20 - this.y - R; if (dx < 11 + R - 5 && q < 24) this._some(e, ex, ey, 'v'); else if (dx < 8 && q < 34) this._triz(e, ex, ey); break; }
         case 'F': if (dx < 14 + R - 6 && Math.abs(dy) < 15 + R - 5) this._some(e, ex, ey, 'F'); break;
-        case 'R': case 'V': case 'P': { const q = Math.hypot(dx, dy); if (q < 17 + R - 6) this._some(e, ex, ey, e.t); else if (q < 17 + R + 2) this._triz(e, ex, ey); break; }
+        case 'R': case 'V': case 'P': case 'Q': case 'q': { const q = Math.hypot(dx, dy); if (q < 17 + R - 6) this._some(e, ex, ey, e.t); else if (q < 17 + R + 2) this._triz(e, ex, ey); break; }
         case 'B': if (dx < 17 + R - 4 && Math.abs(dy) < 15 + R - 2) {
           if (this.vy < 0 && this.y > ey + 8) { this.fora.add(e.i); this.vy = 600; this.pulos = 1; this.ar = 1; this.corta = false; this.moedas += 2; noChao = false; this.ev.push({ t: 'pisou', x: ex, y: ey }); return this._resto(false); }
           this._some(e, ex, ey, 'B');
@@ -379,6 +385,6 @@ class Corrida {
   _salva() { this.n = Math.max(Math.min(2, this.n0), this.n); const g = {}; for (const c of ['x', 'n', 'ns', 'pegos', 'moedas', 'batidas', 't', 'passou', 'pim', 'ouro', 'y']) g[c] = this[c]; g.fora = [...this.fora]; this.guarda = g; this.ev.push({ t: 'marco' }); }
   estrelas() { return 1 + ((this.f.chefe ? this.pim >= 4 : this.pegos >= Math.ceil(this.f.iguais * .7)) ? 1 : 0) + (this.batidas === 0 ? 1 : 0); }
 }
-const F = { AVESSO, REAVESSO, PULA_AVESSO, ALTO, V, NIVEIS, REFAZ2, PULA_OURO2, andamento, piso, corda, GRANDES, PULA_OURO, AMBIENTES, C, R, DT, TOPO, EMBALO, MUNDOS, TOTAL, REFAZ, T, fase, lugar, Corrida, cache };
+const F = { JATO, AVESSO, REAVESSO, PULA_AVESSO, ALTO, V, NIVEIS, REFAZ2, PULA_OURO2, andamento, piso, corda, GRANDES, PULA_OURO, AMBIENTES, C, R, DT, TOPO, EMBALO, MUNDOS, TOTAL, REFAZ, T, fase, lugar, Corrida, cache };
 if (typeof module !== 'undefined') module.exports = F; else G.Fuga = F;
 })(this);
