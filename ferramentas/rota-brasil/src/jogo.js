@@ -55,11 +55,14 @@ export class Jogo {
   vistaDe(t) { return vistaDe(t); }
   fotoCarro(id, prova) { const v = visual(id, prova), g = fazCarro(id, v.cor, v), lixo = g.userData; this.espelha(g);  for (const q of [...g.children]) if (q.material?.type === 'ShaderMaterial') g.remove(q); const u = this.foto(g, 0xe9dcb8, -2.55, .24, .56); lixo.solta(); return u; }
   fotoRoda(id, cor = 0xaeb2bb, aro) { const g = new THREE.Group(); g.add(new THREE.Mesh(roda(.44, .34, id, cor, aro), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .25, side: THREE.DoubleSide }))); return this.foto(g, 0xe9dcb8, -1.2, .1, .8); }
-  retrato(nome, fundo = 0xf3e3bd) { // fotografa um modelo para a figurinha
+  monumento(nome) { // monta um modelo sozinho, fora da cidade; quem pede descarta o lixo
     const m = new Massa(), lixo = [], tex = (c, o) => { const t = texNova(c, o); lixo.push(t); return t; }; let gr, giro = -.5, alto = .32;
     if (nome.startsWith('planta:')) { const q = planta3d(nome.slice(7)); gr = new THREE.Group(); if (q.tronco) gr.add(new THREE.Mesh(q.tronco, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 }))); gr.add(new THREE.Mesh(q.folha, new THREE.MeshLambertMaterial({ map: tex(folhas(q.tx), { fixa: 1 }), vertexColors: true, alphaTest: .42, side: THREE.DoubleSide }))); alto = .15; }
     else { const p = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, envMapIntensity: .7, side: THREE.DoubleSide, ...o }), mats = { parede: p({ map: tex(reboco()) }), azulejo: p({ map: tex(azulejo()) }), telha: p({ map: tex(telha()) }), vidro: p({ roughness: .12, metalness: .3 }), luzinha: p() }; if (MODELOS[nome]) { MODELOS[nome](m); mats.parede.map = null; } else if (MARCOS2[nome]) MARCOS2[nome].faz(m, {}); else MARCOS[nome](m, { solido() {} }, { x: 0, z: 0 }); gr = m.malhas(mats); if (MARCOS2[nome]?.gira !== undefined) giro = MARCOS2[nome].gira; }
-    const u = this.foto(gr, fundo, giro, alto, MODELOS[nome] ? .84 : .72); for (const t of lixo) t.dispose(); return u;
+    return { gr, lixo, giro, alto };
+  }
+  retrato(nome, fundo = 0xf3e3bd) { // fotografa um modelo para a figurinha
+    const { gr, lixo, giro, alto } = this.monumento(nome), u = this.foto(gr, fundo, giro, alto, MODELOS[nome] ? .84 : .72); for (const t of lixo) t.dispose(); return u;
   }
   foto(gr, fundo, giro, alto, folga) {
     const W = 384, H = 284, cn = new THREE.Scene(), g = new THREE.Group(), cor = new THREE.Color(fundo);
@@ -242,12 +245,14 @@ export class Jogo {
     this.trem = Math.max(0, this.trem - dt * 1.4); const s = SV.op.tremor ? this.trem * this.trem * 1.2 : 0; const yc = this.modo === 'menu' ? this.pista.alt(lx, lz) : (this.yCam = mist(this.yCam ?? (c.ya || 0), c.ya || 0, 1 - Math.exp(-dt * 7))); cy += Math.max(yc, this.pista.alt(cx, cz) - cy + 2); ly += this.modo === 'menu' ? yc : mist(yc, this.pista.alt(lx, lz), .6); cam.position.set(cx + (Math.random() - .5) * s, cy + (Math.random() - .5) * s, cz + (Math.random() - .5) * s); cam.lookAt(lx, ly, lz); this.mundo.ceu.position.copy(cam.position); if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
   }
   quadro(dt) {
-    if (this.palco) { som.quadro(); return this.palco.quadro(dt, this.r3); }
+    if (this.palco) { som.quadro(); this.palco.quadro(dt, this.r3); if (this.palco?.mar) this.adapta(dt); return; }
     if (this.modo === 'nada') return; const real = dt; dt = Math.min(dt, .1);
     if (!this.pausado) { this.ac += dt; let n = 0; while (this.ac >= 1 / 60 && n++ < 7) { this.passo(1 / 60); this.ac -= 1 / 60; } if (n >= 7) this.ac = 0; this.camera(dt); som.quadro();
       const c = this.eu, corre = this.modo === 'corrida' || this.modo === 'contagem'; som.carro(corre ? c.vel / FIS.vmax : -1, c.usaTurbo || c.impulso > 0 || c.tNitro > 0, corre && c.derrapa && c.y < .1, corre && (c.piso === 'terra' || c.piso === 'grama')); if (this.modo === 'corrida' || this.modo === 'contagem') this.ui.hud(this); }
     this.r3.render(this.cena, this.cam);
-    // se o aparelho não aguenta, baixa a resolução em vez de engasgar
+    this.adapta(real);
+  }
+  adapta(real) { // se o aparelho não aguenta, baixa a resolução em vez de engasgar
     if (real < .2 && !this.pausado && !this.fixa) { this.media = mist(this.media || .016, real, .04); if (this.media > .0215) this.lentos += real; else this.lentos = Math.max(0, this.lentos - real); if (this.lentos > 2.5 && this.escala > this.piso()) { this.prova = { m: this.media, e: this.escala, t: 0 }; this.escala = Math.max(this.piso(), this.escala * .85); this.lentos = 0; this.tamanho(); }
       // baixou e não adiantou (por exemplo, iPhone no modo pouca energia, preso em 30 quadros): devolve a nitidez e não mexe mais
       const pr = this.prova; if (pr && (pr.t += real) > 2) { this.prova = null; if (this.media > pr.m * .93) { this.escala = pr.e; this.fixa = true; this.tamanho(); } } }
