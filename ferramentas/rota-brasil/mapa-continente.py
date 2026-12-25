@@ -88,7 +88,7 @@ for f in d['features']:
         h=len(r)//2;z=simp(r[:h+1],1)[:-1]+simp(r[h:],1)
         if len(z)>3:s+='M'+'L'.join(f'{x:.0f} {y:.0f}' for x,y in z[:-1])+'z'
     if s:A2[a]=s
-CA={'gize':(31.13,29.98),'luxor':(32.64,25.7),'marrakech':(-7.99,31.63),'chefchaouen':(-5.26,35.17)}
+CA={'gize':(31.13,29.98),'luxor':(32.64,25.7),'marrakech':(-7.99,31.63),'chefchaouen':(-5.26,35.17),'masai-mara':(35.1,-1.5),'kilimanjaro':(37.35,-3.07),'zanzibar':(39.2,-6.16),'cidade-do-cabo':(18.42,-33.92),'cataratas-vitoria':(25.86,-17.92)}
 c.update({k:[round(v,1) for v in pa(*q)] for k,q in CA.items()})
 open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const NORTE = '+json.dumps(N2)+';\nexport const AFRICA = '+json.dumps(A2)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
 print({k:len(v) for k,v in out.items()},c)

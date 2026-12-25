@@ -59,7 +59,7 @@ export const MARCOS = {
     for (const s of [-1, 1]) m.caixa(-1.6 + s * 1.2, 8, 1.8, .1, .8, 5.6, c);
   },
 };
-const RAIO = { parreira: 1.6, alamo: .45, cipreste: .45, oliveira: .6, mangueira: .7, ipe: .55, ipeRosa: .55, buriti: .5, cerrado: .5, arbusto: .4 };
+const RAIO = { baoba: 1.4, acacia: .5, parreira: 1.6, alamo: .45, cipreste: .45, oliveira: .6, mangueira: .7, ipe: .55, ipeRosa: .55, buriti: .5, cerrado: .5, arbusto: .4 };
 
 let ALT = () => 0;
 // Fita que acompanha um caminho, de um lado (a) a outro (b)

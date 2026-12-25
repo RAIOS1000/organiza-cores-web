@@ -96,4 +96,9 @@ export const PEDE = {
   luxor: { larg: 12.6, L: 1330, raio: 15, fixos: vert(144, 0, 1), aguas: [{ tipo: 'mar', ang: 90, dist: 164, onda: 1 }], caixa: [-190, -155, 145, 170] },
   marrakech: { larg: 12.4, L: 1320, raio: 15, fixos: vert(-140, 0), aguas: [], caixa: [-142, -165, 180, 165] },
   chefchaouen: { larg: 12.2, L: 1300, raio: 14.5, fixos: hor(-130, 0), aguas: [], caixa: [-175, -132, 175, 160] },
+  'masai-mara': { larg: 12.8, L: 1360, raio: 15, fixos: hor(-134, 0, -1), aguas: [], caixa: [-190, -136, 185, 160] },
+  kilimanjaro: { larg: 12.4, L: 1330, raio: 15, fixos: vert(144, 0), aguas: [], caixa: [-190, -165, 146, 165] },
+  zanzibar: { larg: 12.4, L: 1320, raio: 15, fixos: vert(-144, 0, 1), aguas: [{ tipo: 'mar', ang: 270, dist: 164, onda: 2 }], caixa: [-145, -170, 190, 155] },
+  'cidade-do-cabo': { larg: 12.8, L: 1350, raio: 15, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 164, onda: 4 }], caixa: [-190, -139, 175, 160] },
+  'cataratas-vitoria': { larg: 12.6, L: 1350, raio: 15, fixos: hor(140, 0, 1), aguas: [{ tipo: 'mar', ang: 180, dist: 164, onda: 2 }], caixa: [-190, -170, 175, 141] },
 };
