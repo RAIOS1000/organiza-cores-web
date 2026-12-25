@@ -5,10 +5,14 @@ import { constroi, MARCOS } from './mundo.js';
 import { usando, rastro, festa } from './enfeites.js';
 import { MARCOS2 } from './marcos.js';
 import { planta3d } from './plantas.js';
-import { tex, folhas, reboco, telha, azulejo } from './textura.js';
+import { tex as texNova, folhas, reboco, telha, azulejo } from './textura.js';
 import { CARROS, fazCarro, roda, matSombra, sombraDe } from './carros.js';
 import { visual, efeitos, RODAS } from './oficina.js';
-import { TEMPO, reflexos } from './luz.js';
+import { TEMPO, NOITE, reflexos } from './luz.js';
+import { Hora } from './hora.js';
+import { rostoDe, nome as nomePiloto, daTurma } from './piloto.js';
+import { BATIDA } from './led.js';
+import { musicaDe } from './radio.js';
 import { Massa } from './massa.js';
 import { MODELOS, CARRINHOS, VOAM, caixote } from './objetos.js';
 import { completa } from './completa.js';
@@ -37,13 +41,13 @@ export class Jogo {
   extras(v) { this.temExtras = v; this.mundo?.cena.traverse((o) => { if (o.userData.extra) o.visible = v; if (o.userData.troca) o.material = o.userData.troca[v ? 0 : 1]; }); }
   tamanho() { const w = innerWidth, h = innerHeight; this.r3.setPixelRatio(this.escala); this.r3.setSize(w, h, false); if (this.mPt) this.mPt.material.uniforms.alt.value = h * this.escala / 2; this.cam.aspect = w / h; this.pe = w < h; this.cam.updateProjectionMatrix(); }
   carrega(fase) {
-    this.solta3d(); completa(fase); this.fase = fase; const r0 = REGIOES[fase.regiao], reg = { ...r0, cores: { ...r0.cores, ...fase.cores } }; this.cena.clear(); this.camPos = null; this.pista = new Pista(fase); const p = this.pista;
+    this.hora?.solta(); this.solta3d(); completa(fase); NOITE.value = 0; this.fase = fase; const r0 = REGIOES[fase.regiao], reg = { ...r0, cores: { ...r0.cores, ...fase.cores } }; this.cena.clear(); this.camPos = null; this.pista = new Pista(fase); const p = this.pista;
     this.cena.fog = new THREE.Fog(reg.cores.nevoa ?? reg.cores.ceu, ...(this.nevoa0 = fase.nevoa || [90, 420]));
     const m = constroi(fase, p, reg, this.r3.capabilities.maxTextureSize >= 8192 ? 4096 : 2048, this.r3); this.cena.add(m.cena); this.reg = reg; this.mundo = m; matSombra(m.dir, p.morros); this.cena.environment = reflexos(this.r3, reg.cores, m.dir); this.cena.environmentIntensity = .62; this.extras(!SV.op.leve);
     this.objetos(); this.particulas(); this.marcas(); this.torcida();
-    this.carros = [this.novo({ eu: true, nome: 'Você' }, SV.carro, visual(SV.carro), efeitos(SV.carro))];
-    RIVAIS.map((q, i) => ({ ...q, ...fase.pilotos?.[i] })).forEach((q, i) => { const n = fase.numero * 5 + i, r = RODAS[(n * 7 + 1) % RODAS.length].id, c = this.novo({ nome: q.nome, cor: q.cor, base: q.v }, fase.numero === 1 ? q.carro : FROTA[(n * 3 + (n / 20 | 0)) % FROTA.length], { cor: q.cor, roda: r, corRoda: [0xaeb2bb, 0x3b3d45, 0xd9a02c, 0xf2f0ea, 0xaeb2bb][(n + i) % 5], num: String((n * 13 + 5) % 98 + 1) }, CARROS.find((k) => k.id === q.carro).st); c.pil = new Piloto({ sem: i + 3, lado: q.lado, usaAtalho: q.atalho, limT: .45 + i * .08, garra: 1.04, erro: .1 + i * .04 }); this.carros.push(c); });
-    this.eu = this.carros[0]; this.pilEu = new Piloto({ sem: 21, lado: 0, limT: .6 }); this.mini();
+    this.carros = [this.novo({ eu: true, nome: nomePiloto() }, SV.carro, visual(SV.carro), efeitos(SV.carro))];
+    RIVAIS.map((q, i) => ({ ...q, ...fase.pilotos?.[i] })).forEach((q, i) => { const n = fase.numero * 5 + i, r = RODAS[(n * 7 + 1) % RODAS.length].id, c = this.novo({ nome: q.nome, cor: q.cor, base: q.v }, fase.numero === 1 ? q.carro : FROTA[(n * 3 + (n / 20 | 0)) % FROTA.length], { cor: q.cor, roda: r, corRoda: [0xaeb2bb, 0x3b3d45, 0xd9a02c, 0xf2f0ea, 0xaeb2bb][(n + i) % 5], num: String((n * 13 + 5) % 98 + 1), ...(i % 2 ? {} : { neonCor: [0x2f9bff, 0xff4fa8, 0x38e07a, 0xff8a2a, 0x9a5cff][(n >> 1) % 5] }) }, CARROS.find((k) => k.id === q.carro).st); c.pil = new Piloto({ sem: i + 3, lado: q.lado, usaAtalho: q.atalho, limT: .45 + i * .08, garra: 1.04, erro: .1 + i * .04 }); this.carros.push(c); });
+    this.eu = this.carros[0]; this.pilEu = new Piloto({ sem: 21, lado: 0, limT: .6 }); this.mini(); this.rostos(); this.hora = new Hora(this); this.hora.poe(SV.op.hora);
   }
   solta3d() { // devolve a memória da cidade anterior
     this.cena.traverse((o) => { if (!o.geometry) return; o.geometry.dispose(); const l = Array.isArray(o.material) ? o.material : [o.material]; for (const m of l) { if (!m) continue; for (const k of ['map', 'normalMap', 'emissiveMap']) if (m[k]) m[k].dispose(); m.dispose(); } o.customDepthMaterial?.dispose(); o.dispose && o.isInstancedMesh && o.dispose(); if (o.userData.troca) for (const m of o.userData.troca) m.dispose(); }); this.cena.environment?.solta(); this.cidadeR?.dispose(); this.cidadeR = null; this.mundo?.sol.shadow.map?.dispose();
@@ -52,10 +56,10 @@ export class Jogo {
   fotoCarro(id, prova) { const v = visual(id, prova), g = fazCarro(id, v.cor, v), lixo = g.userData; this.espelha(g);  for (const q of [...g.children]) if (q.material?.type === 'ShaderMaterial') g.remove(q); const u = this.foto(g, 0xe9dcb8, -2.55, .24, .56); lixo.solta(); return u; }
   fotoRoda(id, cor = 0xaeb2bb, aro) { const g = new THREE.Group(); g.add(new THREE.Mesh(roda(.44, .34, id, cor, aro), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .25, side: THREE.DoubleSide }))); return this.foto(g, 0xe9dcb8, -1.2, .1, .8); }
   retrato(nome, fundo = 0xf3e3bd) { // fotografa um modelo para a figurinha
-    const m = new Massa(); let gr, giro = -.5, alto = .32;
+    const m = new Massa(), lixo = [], tex = (c, o) => { const t = texNova(c, o); lixo.push(t); return t; }; let gr, giro = -.5, alto = .32;
     if (nome.startsWith('planta:')) { const q = planta3d(nome.slice(7)); gr = new THREE.Group(); if (q.tronco) gr.add(new THREE.Mesh(q.tronco, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 }))); gr.add(new THREE.Mesh(q.folha, new THREE.MeshLambertMaterial({ map: tex(folhas(q.tx), { fixa: 1 }), vertexColors: true, alphaTest: .42, side: THREE.DoubleSide }))); alto = .15; }
     else { const p = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, envMapIntensity: .7, side: THREE.DoubleSide, ...o }), mats = { parede: p({ map: tex(reboco()) }), azulejo: p({ map: tex(azulejo()) }), telha: p({ map: tex(telha()) }), vidro: p({ roughness: .12, metalness: .3 }), luzinha: p() }; if (MODELOS[nome]) { MODELOS[nome](m); mats.parede.map = null; } else if (MARCOS2[nome]) MARCOS2[nome].faz(m, {}); else MARCOS[nome](m, { solido() {} }, { x: 0, z: 0 }); gr = m.malhas(mats); if (MARCOS2[nome]?.gira !== undefined) giro = MARCOS2[nome].gira; }
-    return this.foto(gr, fundo, giro, alto, MODELOS[nome] ? .84 : .72);
+    const u = this.foto(gr, fundo, giro, alto, MODELOS[nome] ? .84 : .72); for (const t of lixo) t.dispose(); return u;
   }
   foto(gr, fundo, giro, alto, folga) {
     const W = 384, H = 284, cn = new THREE.Scene(), g = new THREE.Group(), cor = new THREE.Color(fundo);
@@ -114,6 +118,9 @@ export class Jogo {
   }
   solta(x, y, z, vx, vy, vz, tam, vida, cor, g = 0, cresce = 0, tipo = cresce > 0 ? 0 : cresce < 0 ? 3 : g === 14 || cor === 0xffe08a ? 1 : 2) { const q = this.pt[this.ip]; COR.set(cor); const yb = this.pista.morros.length ? this.pista.alt(x, z) : 0; Object.assign(q, { x, y: y + yb, yb, z, vx, vy, vz, tam, vida, v: vida, g, cresce, tipo, r: COR.r, gg: COR.g, b: COR.b, a: Math.random() * 6, w: (Math.random() - .5) * 12 }); this.ip = (this.ip + 1) % this.np; }
   comemora(id, q, t = 3, raio) { this.festas = [{ id, q, t, raio }]; } // solta uma festa num ponto
+  rostos() { // o rosto de cada rival anda em cima do carro dele
+    for (const c of this.carros) { if (c.eu) continue; const cv = document.createElement('canvas'), t = new THREE.CanvasTexture(cv); cv.width = cv.height = 160; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const s = c.rosto = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false })); s.visible = false; s.scale.setScalar(1.5); s.renderOrder = 8; this.cena.add(s); const im = new Image(); im.onload = () => { const x = cv.getContext('2d'); x.beginPath(); x.arc(80, 80, 79, 0, 7); x.fillStyle = '#' + new THREE.Color(c.cor).getHexString(); x.fill(); x.drawImage(im, 7, 7, 146, 146); t.needsUpdate = true; s.pronto = 1; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rostoDe(c).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"')); }
+  }
   marcas() { this.nm = 900; this.im = 0; const g = this.gm = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.nm * 18), 3).setUsage(THREE.DynamicDrawUsage)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x1f1a26, transparent: true, opacity: .34, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 1; this.cena.add(m); }
   risca(c) { const fx = Math.sin(c.h + c.desvio), fz = -Math.cos(c.h + c.desvio), rx = -fz, rz = fx; const n = [-1, 1].map((s) => [c.x - fx * 1.2 + rx * s * .95, c.z - fz * 1.2 + rz * s * .95]); if (c.ult && Math.hypot(c.ult[0][0] - n[0][0], c.ult[0][1] - n[0][1]) < .7) return; if (c.ult && Math.hypot(c.ult[0][0] - n[0][0], c.ult[0][1] - n[0][1]) < 4) { const a = this.gm.attributes.position; for (let k = 0; k < 2; k++) { const [x0, z0] = c.ult[k], [x1, z1] = n[k], l = Math.hypot(x1 - x0, z1 - z0) || 1, px = -(z1 - z0) / l * .2, pz = (x1 - x0) / l * .2, y = .175 + (c.ya || 0); a.array.set([x0 - px, y, z0 - pz, x0 + px, y, z0 + pz, x1 - px, y, z1 - pz, x0 + px, y, z0 + pz, x1 + px, y, z1 + pz, x1 - px, y, z1 - pz], this.im * 18); this.im = (this.im + 1) % this.nm; } a.needsUpdate = true; } c.ult = n; }
 
@@ -134,7 +141,7 @@ export class Jogo {
     const p = this.pista, cs = this.carros, eu = this.eu, menu = this.modo === 'menu'; this.t += dt;
     if (menu && this.vitrine) { const q = p.ponto(-60, 0); for (const c of cs) c.m.visible = c.eu; Object.assign(eu, { x: q.x, z: q.z, y: 0, h: q.h, vx: 0, vz: 0, vel: 0, dir: .5, derrapa: 0, desvio: 0, usaTurbo: false, impulso: 0, tNitro: 0, piso: 'pista' }); for (const o of this.itens) o.on = false; this.anima(dt); return; }
     for (const o of this.moveis) { const q = o.q, u = .5 - .5 * Math.cos(this.t / q.tempo * Math.PI), a = p.ponto(q.s * p.L, mist(q.de, q.ate, u) * p.meia); o.x = a.x; o.z = a.z; o.h = a.h; }
-    if (this.modo === 'contagem') { this.tc += dt; const n = 3 - Math.floor(this.tc / .85); if (n !== this.contou) { this.contou = n; if (n > 0) { this.ui.conta(n); som.fx.conta(); } else { this.ui.conta('Vai!'); som.fx.ja(); som.fx.buzina(usando('buzina')); this.modo = 'corrida'; this.t = 0; som.toca(this.fase.musica || this.reg.musica); if (this.controle().acel) { eu.impulso = .5; } } } this.anima(dt); return; }
+    if (this.modo === 'contagem') { this.tc += dt; const n = 3 - Math.floor(this.tc / .85); if (n !== this.contou) { this.contou = n; if (n > 0) { this.ui.conta(n); som.fx.conta(); } else { this.ui.conta('Vai!'); som.fx.ja(); som.fx.buzina(usando('buzina')); this.modo = 'corrida'; this.t = 0; som.toca(musicaDe(SV.radio, this.fase.musica || this.reg.musica)); if (this.controle().acel) { eu.impulso = .5; } } } this.anima(dt); return; }
     if (this.modo === 'corrida' && this.dicas < 0 || menu || this.modo === 'fim' || this.modo === 'corrida') { /* segue */ }
     const lider = Math.max(...cs.map((c) => c.prog));
     for (const c of cs) {
@@ -155,11 +162,11 @@ export class Jogo {
     this.anima(dt);
   }
   resgata() { const c = this.eu; const v = c.voltas, t = c.turbo; c.zera(this.pista, c.prog, 0); c.voltas = v; c.turbo = t; this.camPos = null; this.camA = c.h; this.preso = this.mato = c.contra = 0; c.impulso = .4; }
-  posicoes() { this.rank = [...this.carros].sort((a, b) => (a.fim && b.fim ? a.fim - b.fim : a.fim ? -1 : b.fim ? 1 : b.prog - a.prog)); this.pos = this.rank.indexOf(this.eu) + 1; }
-  chegou(c) { c.fim = this.t; this.ordem.push(c); if (c.eu) { this.posicoes(); if (this.tur) this.pos = 1; const P = this.pos; som.ritmo(1); if (P <= 3) som.fx.vitoria(); else som.fx.torcida(2.4); this.ui.chegada(P); som.fx.buzina(usando('buzina')); const F = usando('festa'); if (P <= 3 && F !== 'confete') this.comemora(F, c, 4.5); else for (let i = 0; i < 90; i++) this.solta(c.x + (Math.random() - .5) * 16, 6 + Math.random() * 7, c.z + (Math.random() - .5) * 16, (Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4, .22, 2.4, [0xffc629, 0xd2452e, 0x2e9e5b, 0x2f7fb8, 0xf39cc0][i % 5], 7); this.modo = 'fim'; } }
+  posicoes() { this.rank = [...this.carros].sort((a, b) => (a.fim && b.fim ? a.fim - b.fim : a.fim ? -1 : b.fim ? 1 : b.prog - a.prog)); const p = this.rank.indexOf(this.eu) + 1, l = this.eu.m.userData.leds.painel; if (l && this.modo === 'corrida' && !this.tur && this.t > 2 && p < this.pos) l.diz('TCHAU!'); this.pos = p; }
+  chegou(c) { c.fim = this.t; this.ordem.push(c); if (c.eu) { this.posicoes(); if (this.tur) this.pos = 1; const P = this.pos; c.m.userData.leds.painel?.diz(P === 1 ? 'VENCI!' : P < 4 ? 'PODIO!' : 'VALEU!', '#7dffb0', 9); som.ritmo(1); if (P <= 3) som.fx.vitoria(); else som.fx.torcida(2.4); this.ui.chegada(P); som.fx.buzina(usando('buzina')); const F = usando('festa'); if (P <= 3 && F !== 'confete') this.comemora(F, c, 4.5); else for (let i = 0; i < 90; i++) this.solta(c.x + (Math.random() - .5) * 16, 6 + Math.random() * 7, c.z + (Math.random() - .5) * 16, (Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4, .22, 2.4, [0xffc629, 0xd2452e, 0x2e9e5b, 0x2f7fb8, 0xf39cc0][i % 5], 7); this.modo = 'fim'; } }
   fecha() { // termina a conta de quem ainda corre
     if (this.tur) { this.res = { passeio: 1, tesouro: this.pegouTes, moedas: this.eu.moedas, acenos: this.tur.acenos, l: this.tur.l.filter((q) => q.foto), de: this.tur.l.length }; return this.ui.resultado(this.res); }
-    const L = this.pista.L * this.fase.voltas; for (const c of this.carros) if (!c.fim) c.fim = this.t + (L - c.prog) / 29; this.posicoes(); this.res = { pos: this.pos, tempo: this.eu.fim, tesouro: this.pegouTes, moedas: this.eu.moedas, semNitro: !this.eu.nitro, rank: this.rank.map((c) => ({ nome: c.nome, eu: c.eu, tempo: c.fim, cor: c.cor })), melhorVolta: Math.min(...this.eu.voltas.map((t, i, a) => t - (i ? a[i - 1] : 0))), estat: this.estat }; this.ui.resultado(this.res);
+    const L = this.pista.L * this.fase.voltas; for (const c of this.carros) if (!c.fim) c.fim = this.t + (L - c.prog) / 29; this.posicoes(); this.res = { pos: this.pos, tempo: this.eu.fim, tesouro: this.pegouTes, moedas: this.eu.moedas, semNitro: !this.eu.nitro, rank: this.rank.map((c) => ({ nome: c.nome, fala: daTurma(c.nome)?.d, eu: c.eu, tempo: c.fim, cor: c.cor })), melhorVolta: Math.min(...this.eu.voltas.map((t, i, a) => t - (i ? a[i - 1] : 0))), estat: this.estat }; this.ui.resultado(this.res);
   }
   coleta(dt) {
     const c = this.eu; this.comboT -= dt; if (this.comboT <= 0) this.combo = 0;
@@ -183,10 +190,12 @@ export class Jogo {
 
   // ---------- aparência ----------
   anima(dt) {
+    BATIDA.value = som.batida(this.t);
     for (const c of this.carros) {
+      if (c.rosto) { const s = c.rosto, d = Math.hypot(c.x - this.eu.x, c.z - this.eu.z); s.visible = !!s.pronto && c.m.visible && this.modo !== 'menu' && !SV.op.semRosto && d > 3 && d < 70; if (s.visible) { s.position.set(c.x, c.y + 2.75 + (c.ya || 0) + (c.m.userData.alto || 0), c.z); s.material.opacity = lim((70 - d) / 20, 0, 1) * lim((d - 3) / 3, 0, 1); } }
       const m = c.m, u = m.userData; const ya = c.ya = this.pista.alt(c.x, c.z); m.position.set(c.x, c.y + .13 + ya, c.z); m.rotation.y = -(c.h + c.desvio); if (this.pista.morros.length) { m.rotation.order = 'YXZ'; const sx = Math.sin(c.h) * 1.6, sz = -Math.cos(c.h) * 1.6, A = (x, z) => this.pista.alt(x, z); m.rotation.x = Math.atan((A(c.x + sx, c.z + sz) - A(c.x - sx, c.z - sz)) / 3.2); m.rotation.z = -Math.atan((A(c.x - sz, c.z + sx) - A(c.x + sz, c.z - sx)) / 3.2) * -1; } this.empina(c, m, u, dt); u.so.position.y = .08 - c.y; u.so.scale.setScalar(1 - Math.min(.35, c.y * .1));
       u.corpo.rotation.z = mist(u.corpo.rotation.z, c.dir * .028 * lim(c.vel / 20, 0, 1) + c.derrapa * .02, .15); u.corpo.rotation.x = mist(u.corpo.rotation.x, (c.tNitro > 0 ? .035 : c.usaTurbo || c.impulso > 0 ? .018 : 0) + lim(c.vy * .02, -.05, .06), .15); u.corpo.position.y = (u.alt || 0) + (c.piso === 'grama' ? Math.abs(Math.sin(this.t * 31)) * .05 * lim(c.vel / 14, 0, 1) : 0);
-      for (const r of u.rodas) { r.w.rotation.x -= c.vel * dt / u.rr; if (r.frente) r.p.rotation.y = -c.dir * .3 + c.desvio * .8; } const fr = c.eu ? this.cmd?.freio && this.modo === 'corrida' : c.vel < (c.velA ?? 0) - .15; c.velA = c.vel; u.luz.emissiveIntensity = mist(u.luz.emissiveIntensity, fr ? 2.6 : .9, .3);
+      for (const r of u.rodas) { r.w.rotation.x -= c.vel * dt / u.rr; if (r.frente) r.p.rotation.y = -c.dir * .3 + c.desvio * .8; } const fr = c.eu ? this.cmd?.freio && this.modo === 'corrida' : c.vel < (c.velA ?? 0) - .15; c.velA = c.vel; u.luz.emissiveIntensity = mist(u.luz.emissiveIntensity, fr ? 2.6 : this.hora.nome === 'noite' ? 1.5 : .9, .3); u.leds.anda(dt, { freia: fr && this.modo === 'corrida' && c.vel > 3, turbo: c.usaTurbo || c.tNitro > 0, rapido: c.vel > FIS.vmax * .72, nome: c.eu ? SV.piloto?.nome : c.nome });
       const fx = Math.sin(c.h + c.desvio), fz = -Math.cos(c.h + c.desvio), bx = c.x - fx * 1.9, bz = c.z - fz * 1.9;
       if (c.derrapa && c.y < .1) { this.risca(c); if (Math.random() < (c.eu ? .75 : .3)) for (const s of [-1, 1]) this.solta(bx - fz * s, .4, bz + fx * s, (Math.random() - .5) * 3, 1.2, (Math.random() - .5) * 3, .34, .5, 0xf3ead9, 0, 1.6); if (c.eu && c.nivel && Math.random() < .9) for (const s of [-1, 1]) this.solta(bx - fz * s * 1.05, .3, bz + fx * s * 1.05, -fx * 4 + (Math.random() - .5) * 7, 3 + Math.random() * 3, -fz * 4 + (Math.random() - .5) * 7, .26, .32, FAISCA[c.nivel], 14); } else c.ult = null;
       if (c.st.foguete) this.foguete(c, u, bx, bz, fx, fz, dt);
@@ -205,7 +214,7 @@ export class Jogo {
     TEMPO.value += dt; const ag = this.mundo.agua; if (ag) ag.normalMap.offset.set(this.gir * .013, this.gir * .021);
     if (this.temExtras && (this.tPet = (this.tPet || 0) - dt) < 0) { this.tPet = .07; for (let k = 0; k < 5; k++) { const f = this.floridas[Math.random() * this.floridas.length | 0]; if (!f || (f[0] - eu.x) ** 2 + (f[1] - eu.z) ** 2 > 3600) continue; this.solta(f[0] + (Math.random() - .5) * 5, 3.6 + Math.random() * 1.6, f[1] + (Math.random() - .5) * 5, 1 + Math.random() * 1.6, -.3, (Math.random() - .3) * 1.6, .17, 3.4, f[2], .35, 0, 2); break; } }
     if (this.festas?.length) { for (const f of this.festas) festa(this, f, dt); this.festas = this.festas.filter((f) => f.t > 0); }
-    const [bp, bc, bq] = this.bPt; this.pt.forEach((o, i) => { if (o.v > 0) { o.v -= dt; o.vy -= o.g * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; o.a += o.w * dt; if (!o.tipo) { o.vx *= .95; o.vz *= .95; } if (o.y < .1 + o.yb && o.g) { o.y = .2 + o.yb; o.vy *= -.4; o.vx *= .8; o.vz *= .8; } } const f = o.v > 0 ? o.v / o.vida : 0, s = f <= 0 ? 0 : o.tam * 1.35 * (o.tipo === 0 ? 1.3 + (1 - f) * o.cresce * 1.6 : o.tipo === 2 ? 1.2 : .7 + f * .9); bp.array[i * 3] = o.x || 0; bp.array[i * 3 + 1] = o.y || 0; bp.array[i * 3 + 2] = o.z || 0; bc.array[i * 3] = o.r; bc.array[i * 3 + 1] = o.gg; bc.array[i * 3 + 2] = o.b; bq.array[i * 4] = s; bq.array[i * 4 + 1] = o.tipo === 0 ? f * .8 : Math.min(1, f * 3); bq.array[i * 4 + 2] = o.tipo; bq.array[i * 4 + 3] = o.a; }); bp.needsUpdate = bc.needsUpdate = bq.needsUpdate = true;
+    this.hora.anda(); const [bp, bc, bq] = this.bPt; this.pt.forEach((o, i) => { if (o.v > 0) { o.v -= dt; o.vy -= o.g * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; o.a += o.w * dt; if (!o.tipo) { o.vx *= .95; o.vz *= .95; } if (o.y < .1 + o.yb && o.g) { o.y = .2 + o.yb; o.vy *= -.4; o.vx *= .8; o.vz *= .8; } } const f = o.v > 0 ? o.v / o.vida : 0, s = f <= 0 ? 0 : o.tam * 1.35 * (o.tipo === 0 ? 1.3 + (1 - f) * o.cresce * 1.6 : o.tipo === 2 ? 1.2 : .7 + f * .9); bp.array[i * 3] = o.x || 0; bp.array[i * 3 + 1] = o.y || 0; bp.array[i * 3 + 2] = o.z || 0; bc.array[i * 3] = o.r; bc.array[i * 3 + 1] = o.gg; bc.array[i * 3 + 2] = o.b; bq.array[i * 4] = s; bq.array[i * 4 + 1] = o.tipo === 0 ? f * .8 : Math.min(1, f * 3); bq.array[i * 4 + 2] = o.tipo; bq.array[i * 4 + 3] = o.a; }); bp.needsUpdate = bc.needsUpdate = bq.needsUpdate = true;
   }
   // o Geada empina: a frente sai do chão na arrancada e um tiquinho quando o foguete acende
   empina(c, m, u, dt) {

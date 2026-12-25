@@ -201,3 +201,25 @@ dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:0 10px}dd{te
 @media (max-height:480px){#bFoto{right:calc(max(16px,env(safe-area-inset-right)) + 82px);bottom:max(18px,env(safe-area-inset-bottom))}.folha.postal{padding:14px 18px}.postal figure{flex:1.05}.postal figure img{max-height:60vh}.postal .verso h2{font-size:24px}.postais{grid-template-columns:repeat(6,1fr)}.postais figcaption{font-size:12px}
 .pergunta .comFoto{display:grid;grid-template-columns:1fr 1fr;width:min(820px,100%);gap:8px 18px;align-content:center}.comFoto h2,.comFoto .retorno,.comFoto footer{grid-column:1/-1}.comFoto .fotoP{max-height:44vh}.comFoto .opcoes{align-content:center}}
 @media (max-height:480px){#tela.passeado dl{display:grid;grid-template-columns:1fr auto 1fr auto;column-gap:18px}}
+
+/* pilotos, hora da corrida e luzes */
+.rosto{display:block;width:100%;height:auto}
+.horas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.horas button{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:8px!important;padding:9px 6px!important;font-size:16px}.horas svg{width:26px;height:26px;fill:none;flex:none}.horas [aria-checked=true]{background:var(--noite)!important;color:#fff}
+.turma{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 8px;align-items:end}.turma p{grid-column:1/-1;margin:0}.turma figure{margin:0;text-align:center}.turma .rosto{max-width:74px;margin:0 auto}.turma figcaption{font-weight:600;font-size:14px;line-height:1.2;margin-top:3px}
+.contas li i.quemE{width:38px;height:38px;border-radius:50%;background:var(--c);padding:2.5px;flex:none}.disse{background:var(--areia);border-radius:12px;padding:8px 12px;font-size:15px;margin:0}
+.pilB{display:flex!important;flex-direction:row!important;align-items:center;gap:10px!important}.pilB .rosto{width:46px;flex:none}.pilB em{font-size:17px!important;font-style:normal;font-weight:700;opacity:1!important}
+#tela.piloto .folha{display:grid!important;grid-template-columns:minmax(200px,.8fr) 1.6fr;gap:20px;align-items:start;width:min(900px,100%)}
+.retrato{display:grid;gap:10px;position:sticky;top:0}.retrato .grande{filter:drop-shadow(0 5px 0 rgba(18,50,74,.18))}.retrato label{font-weight:600;font-size:15px;display:grid;gap:4px}.retrato input{font:600 18px Barlow,Arial;padding:10px 12px;border-radius:10px;border:2px solid #c9b98a;background:#fff;color:var(--noite);width:100%;min-width:0;user-select:text;-webkit-user-select:text}.retrato input:focus{outline:3px solid var(--ipe)}
+.monta{display:flex;flex-direction:column;gap:12px;min-width:0}.monta .rostos{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.monta .rostos .rosto{width:76px;margin:0 auto}.monta .cores{display:flex;flex-wrap:wrap}
+@media (orientation:portrait){#tela.piloto .folha{grid-template-columns:1fr;gap:12px}.retrato{grid-template-columns:112px 1fr;column-gap:14px;position:static;align-items:end}.retrato .grande{grid-row:1/3}}
+@media (max-height:480px){#tela.piloto .folha{grid-template-columns:170px 1fr}.retrato .grande{max-width:128px;margin:0 auto}}
+
+.inicio .pilB{background:var(--creme)!important;min-height:56px!important;padding:5px 18px!important}
+.garagem header.linha{gap:8px}.garagem header.linha h2{font-size:23px}.garagem header .saldo{font-size:17px;padding-inline:4px!important}.garagem header .sai{padding-inline:14px!important}
+@media (orientation:landscape) and (max-height:480px){.inicio .pilB{min-height:44px!important;padding:2px 12px!important}.pilB .rosto{width:36px}.inicio .duo .moeda b,.inicio .duo .ouro b{font-size:15px}.horas button{min-height:40px!important;padding:3px 6px!important}.cartao .folha{gap:7px}.sobreNivel{padding:6px 12px;font-size:15px}.turma{grid-template-columns:auto repeat(5,1fr);align-items:center}.turma p{grid-column:auto}.turma .rosto{max-width:52px}.contas li i.quemE{width:30px;height:30px}}
+
+.radioB{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;gap:14px!important;text-align:left}.radioB svg{width:28px;height:28px;fill:currentColor;flex:none}.radioB span{display:block;line-height:1.2}.radioB em{display:block}
+.estacoes{display:grid;gap:8px}.estacoes button{justify-content:flex-start!important;text-align:left;width:100%}.estacoes span{display:block;line-height:1.25}.estacoes em{display:block}.estacoes [aria-checked=true]{background:var(--noite)!important;color:#fff}
+@media (orientation:landscape){.estacoes{grid-template-columns:1fr 1fr}#tela.radio .folha{width:min(760px,100%)}}
+@media (max-width:460px){#tela.garagem .lateral header.linha{gap:8px!important}#tela.garagem .lateral header h2{font-size:19px}#tela.garagem .lateral header .saldo,#tela.garagem .lateral header .moeda{font-size:15px;gap:3px;padding-inline:0!important}#tela.garagem .lateral header .moeda svg,#tela.garagem .lateral header .moeda i{width:18px;height:18px}#tela.garagem .lateral header .sai{font-size:16px;padding-inline:11px!important}}
+@media (max-height:480px){#tela.garagem .lateral header.linha{gap:8px!important}#tela.garagem .lateral header h2{font-size:20px}}

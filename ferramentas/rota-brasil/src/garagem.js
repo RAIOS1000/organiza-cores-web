@@ -1,14 +1,14 @@
 import { REGIOES } from './fases.js';
 // A garagem: escolher carro, comprar peças, regular, trocar rodas e visual. Tocar mostra no carro; comprar é outro toque.
 import { CARROS, PINTURAS } from './carros.js';
-import { fabrica, PECAS, REGULA, RODAS, CORES_RODA, AROS, VISUAL, ACABA, temItem, ganhaItem, temCarro, nomeRegiao, nivel, monta, visual, efeitos, potencia, acha } from './oficina.js';
+import { fabrica, PECAS, REGULA, RODAS, CORES_RODA, AROS, VISUAL, LUZES, ACABA, temItem, ganhaItem, temCarro, nomeRegiao, nivel, monta, visual, efeitos, potencia, acha } from './oficina.js';
 import * as enf from './enfeites.js';
 import * as som from './som.js';
 import { SV, salva } from './salvo.js';
 
-const ABAS = [['carros', 'Carros'], ['pecas', 'Motor e nitro'], ['regula', 'Regulagem'], ['rodas', 'Rodas'], ['visual', 'Visual'], ['pintura', 'Pintura'], ['festa', 'Festa e buzina']];
+const ABAS = [['carros', 'Carros'], ['pecas', 'Motor e nitro'], ['regula', 'Regulagem'], ['rodas', 'Rodas'], ['luzes', 'Luzes de LED'], ['visual', 'Visual'], ['pintura', 'Pintura'], ['festa', 'Festa e buzina']];
 const hexa = (c) => '#' + c.toString(16).padStart(6, '0'), n01 = (v, a, b) => Math.max(4, Math.min(100, (v - a) / (b - a) * 100));
-let aba = 'carros', ver = '', grupo = 'asa', prova = null, sala = 'rastro', provaE = null, D; // provaE = enfeite de prata ainda não comprado; prova = { g, id } ainda não comprado
+let aba = 'carros', ver = '', grupo = 'asa', luz = 'friso', prova = null, sala = 'rastro', provaE = null, D; // provaE = enfeite de prata ainda não comprado; prova = { g, id } ainda não comprado
 export const montada = (id) => 'carro:' + id + '|' + JSON.stringify([monta(id), SV.cor]); // a foto muda quando o carro muda
 export const abreGaragem = (aj) => { D = aj; aba = 'carros'; ver = SV.carro; prova = provaE = null; desenha(); };
 
@@ -41,6 +41,9 @@ const CONTEUDO = {
     const g = VISUAL.find((q) => q.id === grupo) || VISUAL[0], m = monta(SV.carro), num = m.num ?? visual(SV.carro).num;
     return `<div class="cidades">${[...VISUAL, { id: 'numero', nome: 'Número' }].map((q) => `<button data-grupo="${q.id}" aria-pressed="${q.id === grupo}">${q.nome}</button>`).join('')}</div>${grupo === 'numero' ? `<div class="numero"><button data-num="-10" aria-label="Menos dez">−10</button><button data-num="-1" aria-label="Menos um">−1</button><strong>${num}</strong><button data-num="1" aria-label="Mais um">+1</button><button data-num="10" aria-label="Mais dez">+10</button></div><p>O número aparece na porta, no capô e na placa.</p>` : grade(g.id, g.itens, g.cores ? amostra : undefined, g.cores ? 'cores fila' : '')}`;
   },
+  luzes() {
+    const g = LUZES.find((q) => q.id === luz); return `<div class="cidades">${LUZES.map((q) => `<button data-luz="${q.id}" aria-pressed="${q.id === luz}">${q.nome}</button>`).join('')}</div>${grade(g.id, g.itens, g.cores ? amostra : undefined, g.cores ? 'cores fila' : 'fila')}${g.d ? `<p>${g.d}</p>` : ''}`;
+  },
   festa() { // tudo aqui é pago com prata
     const g = enf.ENFEITES.find((q) => q.id === sala), uso = provaE || enf.usando(sala);
     return `<div class="cidades">${enf.ENFEITES.map((q) => `<button data-sala="${q.id}" aria-pressed="${q.id === sala}">${q.nome}</button>`).join('')}</div><p>${g.d} Toque para experimentar.</p><div class="escolhe">${g.itens.map((q) => { const t = enf.temEnfeite(sala, q.id); return `<button data-enfeite="${q.id}" aria-pressed="${uso === q.id}" class="${t ? '' : 'loja'}"><span>${q.nome}</span>${t ? '' : D.moeda(q.preco)}</button>`; }).join('')}</div>`;
@@ -56,6 +59,7 @@ function pe() { // botão de compra sempre à vista
 }
 export function desenha(guarda) {
   const f = document.querySelector('#tela.garagem .folha'), y = guarda && f ? f.scrollTop : 0, xs = guarda && f ? [...f.querySelectorAll('.abas,.cidades,.fila')].map((q) => q.scrollLeft) : [];
+  D.jogo().hora.poe(aba === 'luzes' ? 'noite' : SV.op.hora); // luz se escolhe no escuro
   D.jogo().trocaCarro(aba === 'carros' ? ver : SV.carro, prova ? { [prova.g]: prova.id } : undefined);
   D.abre('garagem', `<section class="folha lateral"><header class="linha"><h2>Garagem</h2><button class="saldo" data-ir="historias" aria-label="${SV.ouro} de ouro. Ganhar mais lendo">${D.ouro(SV.ouro)}</button><span class="saldo">${D.moeda(SV.moedas)}</span><button class="sai" data-ir="sairGaragem">Pronto</button></header><nav class="abas" role="tablist">${ABAS.map(([k, n]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${n}</button>`).join('')}</nav>${CONTEUDO[aba]()}${(() => { const b = pe(); return b && `<footer>${b}</footer>`; })()}</section>`);
   const g = document.querySelector('#tela .folha'); g.scrollTop = y; const c = [...g.querySelectorAll('.abas,.cidades,.fila')]; c.forEach((q, i) => { q.scrollLeft = xs[i] || 0; const s = !guarda && q.querySelector('[aria-selected=true],[aria-pressed=true]'); if (s) { const a = s.offsetLeft - q.offsetLeft; if (a < q.scrollLeft || a + s.offsetWidth > q.scrollLeft + q.clientWidth) q.scrollLeft = a - 40; } }); D.fotos();
@@ -70,6 +74,7 @@ export function clica(d) { // devolve true se o toque era da garagem
   else if (d.enfeite) { if (enf.temEnfeite(sala, d.enfeite)) { provaE = null; enf.usa(sala, d.enfeite); } else provaE = d.enfeite; desenha(true); mostraE(d.enfeite); }
   else if (d.enfeita && provaE) { const id = provaE; if (enf.compra(sala, id)) { provaE = null; som.fx.certo(); desenha(true); mostraE(id); } }
   else if (d.regula) { const [g, id] = d.regula.split(':'); monta(SV.carro)[g] = id; salva(); desenha(true); }
+  else if (d.luz) { luz = d.luz; prova = null; desenha(true); }
   else if (d.grupo) { grupo = d.grupo; prova = null; desenha(true); }
   else if (d.num) { const m = monta(SV.carro), a = +(m.num ?? visual(SV.carro).num); m.num = String((a + +d.num + 100) % 100); salva(); desenha(true); }
   else if (d.item) { const [g, id] = d.item.split(':'); if (temItem(g, id)) { prova = null; poe(g, id); } else prova = { g, id }; desenha(true); }
@@ -78,4 +83,4 @@ export function clica(d) { // devolve true se o toque era da garagem
 }
 function mostraE(id) { const j = D.jogo(); if (sala === 'buzina') som.fx.buzina(id); else if (sala === 'rastro') j.provaRastro = { id, t: 2.6 }; else j.comemora(id, j.eu, 3, 4.5); }
 function poe(g, id) { const m = monta(SV.carro); m[g] = id; salva(); }
-export const padrao = (g) => ({ roda: 'serra', corRoda: 'prata', aro: 'medio', neon: 'nenhum', chama: 'fogo' }[g] || 'original');
+export const padrao = (g) => ({ roda: 'serra', corRoda: 'prata', aro: 'medio', neon: 'nenhum', chama: 'fogo', teto: 'nenhum', friso: 'nenhum', corLed: 'azul', efeito: 'fixo', aroLed: 'nenhum', painel: 'nenhum' }[g] || 'original');
