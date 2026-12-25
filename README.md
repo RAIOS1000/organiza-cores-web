@@ -52,6 +52,13 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 - Depois de mexer nas regras ou fases: `node ferramentas/testa-vitralia.cjs 12 par` (robôs jogam tudo e sugerem a tabela PAR das estrelas). Tela: `node ferramentas/tela-vitralia.cjs 0,1,4`.
 - Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
 
+## Pula Pandeiro
+
+- `site/pula-pandeiro/`: jogo de ritmo de um toque com editor de fases (na vitrine desde 25/12/2026). Tudo é medido em batidas: 4 casas valem 1 batida, então a fase fica no compasso em qualquer andamento.
+- `fisica.js` tem as regras, o robô que procura caminho e o código de compartilhar (a ordem de `TIPOS` entra no código: só acrescente no fim). `fases.js` tem os 8 folhetos, `musica.js` as 7 músicas e os instrumentos, `arte.js` os desenhos, `jogo.js` as telas e a corrida, `editor.js` a mesa de montagem e o batuque.
+- Mudou regra ou fase: `node ferramentas/pula-pandeiro/confere.cjs [número]` confere se dá para passar, se as 3 estrelas são alcançáveis e a folga de cada toque. Mudou música: `mixa.cjs`. Ícones e imagens da vitrine: `icones.cjs` e `vitrine.cjs`.
+- Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
+
 ## Rota Brasil
 
 - `site/atlas-gt/index.html`: Atlas GT (antigo Rota Brasil), corrida pelas capitais do Brasil e cidades do mundo, um arquivo só. `site/rota-brasil/` só leva ao endereço novo.

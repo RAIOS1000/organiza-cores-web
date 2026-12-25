@@ -1,0 +1,15 @@
+// Confere as fases do jogo: existe caminho, dá para pegar as 3 estrelas, os toques marcados funcionam e quanta folga cada um tem.
+const { Fis: F, Fases } = require('./carrega.cjs')('fisica.js', 'fases.js'); const so = process.argv[2];
+const corre = (f, toques) => { const s = F.nasce(f, 0); let i = 0; while (!s.morto && !s.fim) { while (i < toques.length && s.cx > toques[i] + 0.6) i++; F.passo(f, s, i < toques.length && s.cx >= toques[i] && s.cx <= toques[i] + 0.4); } return s; };
+const acha = (f) => { const g = F.resolve(f, 0, 500); let r; while (!(r = g.next()).done); return r.value; };
+const caminhar = (f, pts, atraso, tremor) => { const s = F.nasce(f, 0); let ap = false; const mud = []; for (let i = 1; i < pts.length; i++) if (pts[i][2] !== pts[i - 1][2]) mud.push([i * 4 - 4 + atraso + (Math.random() * 2 - 1) * tremor, pts[i][2]]); let k = 0; while (!s.morto && !s.fim) { while (k < mud.length && s.n >= mud[k][0]) ap = !!mud[k++][1]; F.passo(f, s, ap); } return s; };
+Fases.FASES.forEach((fa, n) => { if (so && +so !== n + 1) return; const f = F.monta(fa.objs), ms = 60000 / fa.bpm / 64;
+  const a = acha(f), e = { ...f, exige: 1 }, b = acha(e);
+  console.log(`\n${n + 1} ${fa.nome}: ${fa.objs.length} peças, ${(F.batidaDe(f, f.fim) * 60 / fa.bpm).toFixed(0)} s, estrelas ${f.estrelas.length}, passa ${a.ok}${a.ok ? '' : ' TRAVA EM ' + a.longe.toFixed(1)}, com todas as estrelas ${b.ok}${b.ok ? '' : ' TRAVA EM ' + b.longe.toFixed(1)}, código ${F.escreve(fa).length}`);
+  // folga de cada toque marcado: quanto pode adiantar e atrasar sem morrer nas 2,5 batidas seguintes (só nos trechos de pandeiro e pião)
+  const t = fa.toques; const vive = (i, d) => { const ini = t[i] - 4 > 0 ? t[i] - 4 : 0; const s = F.nasce(f, 0); if (!base[i]) return false; Object.assign(s, base[i]); let j = i; while (!s.morto && !s.fim && s.cx < t[i] + 9) { while (j < t.length && s.cx > t[j] + (j === i ? d : 0) + 0.45) j++; const w = j < t.length ? t[j] + (j === i ? d : 0) : 1e9; F.passo(f, s, s.cx >= w && s.cx <= w + 0.35); } return !s.morto; };
+  const base = []; { let s = F.nasce(f, 0), i = 0, j = 0; const p = []; while (s.cx < f.fim - 0.2) { while (i < t.length && s.cx >= t[i] - 1.6) base[i++] = { ...s }; while (j < t.length && s.cx > t[j] + 0.45) j++;
+    F.passo(f, s, j < t.length && s.cx >= t[j] && s.cx <= t[j] + 0.35); if (s.modo === 'pipa' || s.modo === 'peteca') { s = F.nasce(f, s.cx); s.cx += 0.05; s.morto = false; } if (s.morto) { p.push(s.cx.toFixed(1)); s = F.nasce(f, s.cx + 1.5); } } if (p.length) console.log('  morre seguindo os toques em', p.join(' ')); }
+  const r = t.map((_, i) => { if (!vive(i, 0)) return `${t[i]}:MORRE`; let m = 0, M = 0; while (m > -1.5 && vive(i, m - 0.05)) m -= 0.05; while (M < 1.5 && vive(i, M + 0.05)) M += 0.05; const k = 64 / 4 * ms; return [t[i], Math.round((M - m) * k), Math.round(-m * k), Math.round(M * k)]; });
+  console.log('  problema:', r.filter((x) => typeof x === 'string').join(' ') || 'nenhum', '| mais apertados (casa, janela ms, antes, depois):', r.filter(Array.isArray).sort((a, b) => a[1] - b[1]).slice(0, 5).map((x) => x.join('/')).join('  '));
+});

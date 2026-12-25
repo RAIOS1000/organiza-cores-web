@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
+<title>Pula Pandeiro</title>
+<meta name="description" content="Jogo de ritmo em folhetos de cordel: um toque, um pulo, no compasso do baião, do frevo e do samba. E um editor para criar e mandar as suas próprias fases.">
+<meta name="theme-color" content="#f1b9aa">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pula Pandeiro"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/londrina-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main class="cena" id="casa">
+  <canvas id="casaFundo" aria-hidden="true"></canvas>
+  <a class="vitrine" href="../" aria-label="Voltar para a Vitrine de jogos"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Vitrine</a>
+  <button class="redondo" id="bAjustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  <h1><span>Pula</span> <span>Pandeiro</span></h1>
+  <div id="varal" tabindex="-1"></div>
+  <div class="acoes">
+    <button class="principal" id="bCriar"><b>Criar minha fase</b><small>Monte, teste e mande para os amigos</small></button>
+    <div class="dupla"><button id="bMinhas">Minhas fases</button><button id="bPeles">Meu pandeiro</button></div>
+  </div>
+</main>
+
+<main class="cena" id="minhas" hidden>
+  <header><button class="redondo" data-ir="casa" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Minhas fases</h2></header>
+  <div class="rola"><div class="dupla"><button class="principal" id="bNova">Nova fase</button><button id="bColar">Tenho um código</button></div><div id="lista"></div></div>
+</main>
+
+<main class="cena" id="jogo" hidden>
+  <canvas id="tela" aria-label="Fase. Toque em qualquer lugar para pular."></canvas>
+  <div id="alto"><button class="redondo" id="bPausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button><div id="barra"><i></i><span id="barraE"></span></div><b id="pct">0%</b></div>
+  <div id="dica" role="status" hidden></div>
+</main>
+
+<main class="cena" id="editor" hidden>
+  <canvas id="mesa" aria-label="Mesa de montagem da fase"></canvas>
+  <div id="edAlto">
+    <button class="redondo" id="eSair" aria-label="Sair do editor"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="redondo" id="eDes" aria-label="Desfazer"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4.5 9H14a5.5 5.5 0 010 11h-3"/></svg></button>
+    <button class="redondo" id="eRef" aria-label="Refazer"><svg viewBox="0 0 24 24"><path d="M16 5l4 4-4 4M19.5 9H10a5.5 5.5 0 000 11h3"/></svg></button>
+    <button class="redondo" id="eMais" aria-label="Música, papel e mais opções"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    <button class="principal" id="eTesta"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Testar</button>
+  </div>
+  <canvas id="mapa" aria-label="Mapa da fase inteira. Arraste para andar."></canvas>
+  <div id="edDica" role="status" hidden></div>
+  <div id="edSel" hidden></div>
+  <div id="edBaixo"><div id="edFerr" role="toolbar" aria-label="Ferramentas"></div><div id="edAbas" role="tablist"></div><div id="edPecas"></div></div>
+</main>
+
+<div id="veu" hidden><div id="painel" role="dialog" aria-modal="true" aria-labelledby="pT"></div></div>
+<div id="aviso" role="status" hidden></div>
+<noscript>Ligue o JavaScript para jogar.</noscript>
+<script src="fisica.js"></script><script src="fases.js"></script><script src="musica.js"></script><script src="arte.js"></script><script src="jogo.js"></script><script src="editor.js"></script>
+</body>
+</html>
