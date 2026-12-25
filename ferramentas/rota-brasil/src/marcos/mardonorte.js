@@ -20,7 +20,7 @@ const casaCanal = (m, x, z, w, h, d, c, tipo, porta) => { const f = z + d / 2; m
 const listras = [0xae1c28, 0xffffff, 0x21468b], fachada = (m, x, y, z, w, h, n, c, q) => { for (let i = 0; i < n; i++) arco(m, x + ((i + .5) / n - .5) * w, y, z, w / n * .52, h, c, q); };
 export const MARNORTE = {
   // Londres
-  torreRelogio: { base: [42, 24], vista: 62, olha: 20, faz(m) {
+  torreLondres: { base: [42, 24], vista: 62, olha: 20, faz(m) {
     const p = 0xe4c48c, q = 0xcda868, o = 0xf0c040, v = 0x35505f, t = 0x52665e, x = -13; m.caixa(0, 0, 1, 48, .25, 30, 0xcac2b0);
     m.caixa(x, .25, 0, 8, 30, 8, p, { luz: .1 }); for (let i = 0; i < 5; i++) lados((s) => { m.caixa(x - 3.6 + i * 1.8, .25, s * 4.05, .5, 30, .3, q); m.caixa(x + s * 4.05, .25, -3.6 + i * 1.8, .3, 30, .5, q); }); for (let j = 0; j < 4; j++) { m.caixa(x, 6.4 + j * 6, 0, 8.5, .5, 8.5, q); for (let i = 0; i < 4; i++) m.caixa(x - 2.7 + i * 1.8, 2 + j * 6, 4.04, .7, 3.6, .1, v, L0); }
     m.caixa(x, 30, 0, 9.6, 9, 9.6, p, { luz: .1 }).caixa(x, 30, 0, 10.2, .7, 10.2, o).caixa(x, 38.6, 0, 10.3, .8, 10.3, q); const face = (dx, dz, ry) => { const e = { rx: PI / 2, rz: ry ? PI / 2 : 0, luz: 0 }; const D = (r, a, c) => ry ? m.poe('cil', x + dx * a, 34.6 - .08, dz * a, r, .16, r, c, { rz: PI / 2, luz: 0 }) : m.poe('cil', x + dx * a, 34.6 - .08, dz * a, r, .16, r, c, e); D(3.9, 4.86, o); D(3.6, 4.94, 0xfffdf0); D(.4, 5.06, 0x24303a); }; face(0, 1, 0); face(0, -1, 0); face(1, 0, 1); face(-1, 0, 1);

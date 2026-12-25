@@ -171,3 +171,33 @@ dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:0 10px}dd{te
 @media (orientation:landscape) and (max-height:480px){.fala{padding-top:10px;gap:6px}.fala .dito{font-size:18px}.fala button{min-height:46px;padding-block:6px}#tela.parada:not(.descanso) .fala{display:grid;grid-template-columns:1fr auto;column-gap:22px;width:min(780px,100%);align-content:start}.fala .quem{padding:1px 12px;justify-self:start}.fala .dito{grid-column:1;min-height:4.05em}#tela.parada:not(.descanso) footer{grid-column:2;grid-row:1/3;flex-direction:column-reverse;justify-content:center;gap:2px}.passos{display:none}.anel{width:64px}.fala .cimo{grid-template-columns:64px 1fr}.fala h2{font-size:23px}#pConta{font-size:17px}.fala .cimo p{font-size:15px}}
 #tela.cinema{background:var(--noite);align-items:stretch}.filme{display:flex;flex-direction:column;width:100%;height:100%}.filme video{flex:1;min-height:0;width:100%;object-fit:cover;background:var(--noite)}.filme .fala{width:100%;margin-top:-20px;position:relative}.filme .dito{min-height:0}
 @media (orientation:landscape){.filme video{object-fit:contain}.filme .fala{margin:0;border-radius:0;display:flex!important;flex-direction:row;align-items:center;width:100%!important;padding-block:10px}.filme .dito{flex:1;font-size:17px;min-height:0!important}.filme .fala footer{flex-direction:row!important;gap:14px!important;padding-bottom:5px}}
+
+/* níveis e passeio */
+.niveis{grid-template-columns:repeat(4,1fr)}
+.sobreNivel{background:var(--areia);border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.35}.sobreNivel .vale{white-space:nowrap}
+.tur #turboCx,.tur #bTurbo,.tur #bNitro{display:none!important}
+.tur #bFreio{right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom))!important}
+#bFoto{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 104px);width:116px;height:116px;border-radius:50%;background:var(--ipe);color:#3a2600;border:4px solid #fff;display:grid;place-items:center;align-content:center;font-weight:700;font-size:19px;line-height:1.1;touch-action:none;animation:chama 1s ease-in-out infinite alternate}
+#bFoto svg{width:50px;fill:#3a2600}
+@keyframes chama{to{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){#bFoto{animation:none}}
+#tela.postal{background:rgba(18,50,74,.6)}
+.folha.postal{flex-direction:row;align-items:stretch;gap:22px;width:min(900px,100%)}
+.postal figure{flex:1.25;min-width:0;background:#fff;padding:10px 10px 0;border-radius:6px;box-shadow:0 3px 0 rgba(18,50,74,.18);align-self:center}
+.postal figure img{width:100%;height:auto;display:block;border-radius:3px;aspect-ratio:4/3;object-fit:cover}
+.postal figcaption{font-family:Shrikhand,Georgia,serif;font-size:20px;padding:8px 4px 9px;color:var(--terra)}
+.postal .verso{flex:1;display:flex;flex-direction:column;gap:12px;justify-content:center}.postal .verso h2{font-size:clamp(25px,4.6vmin,34px)}
+.postal .conta{font-weight:600;font-size:16px;color:var(--placa)}
+.postal footer{position:static;margin:0;padding:4px 0 0;flex-wrap:wrap;justify-content:stretch;background:none}.postal footer button{flex:1 1 120px}.postal footer .principal{flex-basis:100%}
+.postais{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:4px}
+.postais figure{background:#fff;padding:6px 6px 0;border-radius:4px;box-shadow:0 3px 0 rgba(18,50,74,.18);transform:rotate(var(--g))}.postais img{width:100%;height:auto;display:block;border-radius:2px}.postais figcaption{font-weight:600;font-size:14px;line-height:1.2;padding:6px 2px 8px;text-align:center}
+.contas.so{display:block}.fotoP{width:100%;height:auto;border-radius:10px;display:block}
+.contas dt.fez{color:var(--placa);font-weight:700}.contas dt.naoFez{opacity:.75}
+@media (orientation:portrait){.niveis{grid-template-columns:1fr 1fr}.folha.postal{flex-direction:column}.postal figure{align-self:stretch;flex:none}.postal .verso{flex:none}.postais{grid-template-columns:1fr 1fr}.tur #bFreio{bottom:max(18px,env(safe-area-inset-bottom))!important}}
+@media (max-height:480px){#bFoto{width:98px;height:98px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 84px)}.postal .verso{gap:8px}.fotoP{max-height:32vh;object-fit:cover}}
+#tela.passeado .folha{flex-direction:column!important;gap:14px!important;align-items:stretch}#tela.passeado .contas{width:100%;display:block}#tela.passeado h2{text-align:left}
+@media (orientation:portrait){.postais{grid-template-columns:repeat(3,1fr);gap:9px}.postais figcaption{font-size:13px}.folha.postal{padding:16px 18px;gap:12px}.postal .verso{gap:9px}.tur #placa{left:14px;transform:translate(0,-20px);max-width:calc(100vw - 100px)}.tur #placa.mostra{transform:none}}
+@media (orientation:portrait) and (max-height:720px){.postal figure img{aspect-ratio:3/2}}
+@media (max-height:480px){#bFoto{right:calc(max(16px,env(safe-area-inset-right)) + 82px);bottom:max(18px,env(safe-area-inset-bottom))}.folha.postal{padding:14px 18px}.postal figure{flex:1.05}.postal figure img{max-height:60vh}.postal .verso h2{font-size:24px}.postais{grid-template-columns:repeat(6,1fr)}.postais figcaption{font-size:12px}
+.pergunta .comFoto{display:grid;grid-template-columns:1fr 1fr;width:min(820px,100%);gap:8px 18px;align-content:center}.comFoto h2,.comFoto .retorno,.comFoto footer{grid-column:1/-1}.comFoto .fotoP{max-height:44vh}.comFoto .opcoes{align-content:center}}
+@media (max-height:480px){#tela.passeado dl{display:grid;grid-template-columns:1fr auto 1fr auto;column-gap:18px}}

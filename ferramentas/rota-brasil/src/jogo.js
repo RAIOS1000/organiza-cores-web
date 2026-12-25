@@ -12,6 +12,7 @@ import { TEMPO, reflexos } from './luz.js';
 import { Massa } from './massa.js';
 import { MODELOS, CARRINHOS, VOAM, caixote } from './objetos.js';
 import { completa } from './completa.js';
+import * as passeio from './passeio.js';
 import * as som from './som.js';
 import { SV, salva } from './salvo.js';
 
@@ -19,7 +20,7 @@ const RIVAIS = [ // pilotos inventados
   { nome: 'Tião', carro: 'boiadeira', cor: 0x2e9e5b, v: 1.012, lado: .1, atalho: .25 }, { nome: 'Maíra', carro: 'faisca', cor: 0x7d4fc4, v: 1.0, lado: -.35, atalho: .5 },
   { nome: 'Juba', carro: 'poeira', cor: 0xf28a1e, v: .984, lado: .45, atalho: .35 }, { nome: 'Nina', carro: 'vento', cor: 0x25b3c0, v: .966, lado: -.1, atalho: .2 }, { nome: 'Beto', carro: 'cerradinho', cor: 0x9a6a45, v: .945, lado: .3, atalho: .1 },
 ];
-const NIVEL = { facil: { r: .9, atras: .1, frente: .03, linha: 1 }, normal: { r: 1.055, atras: .09, frente: .05, linha: 0 }, dificil: { r: 1.12, atras: .05, frente: .06, linha: 0 } };
+const NIVEL = { passeio: { r: 1, atras: 0, frente: 0, linha: 1 }, facil: { r: .9, atras: .1, frente: .03, linha: 1 }, normal: { r: 1.055, atras: .09, frente: .05, linha: 0 }, dificil: { r: 1.12, atras: .05, frente: .06, linha: 0 } };
 const FROTA = ['carcara', 'caatinga', 'calango', 'gralha', 'sagui', 'poeira', 'arraia', 'faisca', 'garoa', 'jangada', 'minuano', 'boiadeira', 'pantaneiro', 'boto', 'trio', 'onca', 'cerradinho', 'tatu', 'candango', 'vento']; // desfile de carros dos rivais, muda a cada cidade
 const FAISCA = [0xffffff, 0xffd23f, 0xff7a1a, 0xff4fa0];
 
@@ -119,12 +120,13 @@ export class Jogo {
   // ---------- corrida ----------
   prepara(modo) {
     this.festas = []; this.provaRastro = null;
-    this.espelha(); this.modo = modo; this.t = 0; for (const c of this.carros) c.m.visible = true; this.tc = 0; this.pausado = false; this.fimT = 0; this.ordem = []; this.res = null; this.ult = 0; this.tDica = 0; this.combo = 0; this.comboT = 0; this.pegouTes = false; this.jaPamonha = 0; this.estat = { itens: 0, turbos: 0, nitros: 0, derrapa: 0, caixas: 0 }; const n = NIVEL[SV.op.nivel];
+    this.espelha(); this.modo = modo; this.t = 0; for (const c of this.carros) c.m.visible = true; this.tc = 0; this.pausado = false; this.fimT = 0; this.ordem = []; this.res = null; this.ult = 0; this.tDica = 0; this.combo = 0; this.comboT = 0; this.pegouTes = false; this.jaPamonha = 0; this.estat = { itens: 0, turbos: 0, nitros: 0, derrapa: 0, caixas: 0, grama: 0 }; const n = NIVEL[SV.op.nivel];
     const g = this.carros.length; this.carros.forEach((c, i) => { const vaga = c.eu ? g - 1 : i - 1; Object.assign(c, { turbo: c.eu ? .25 : .1, nitro: c.eu ? c.st.garrafas : 0, tNitro: 0, fim: 0, moedas: 0, pagas: 0, ult: null, contra: 0, voltas: [], s: 0 }); c.zera(this.pista, -8 - vaga * 5, vaga % 2 ? 3.1 : -3.1); c.fator = 1; if (c.pil) { c.pil.volta = -1; c.pil.cam = null; } });
     for (const q of [...this.itens, ...this.especiais, ...this.caixas]) { q.on = true; q.t = 0; } for (const q of this.caixas) { q.x = q.x0; q.z = q.z0; q.y = q.y0; }
     this.tes.visible = true; this.niv = n; this.puxa = 1 + this.forca() * (this.eu.st.foguete ? .4 : .65); this.camA = this.eu.h; this.pilEu.volta = -1; this.pilEu.cam = null; this.gm.attributes.position.array.fill(0); this.gm.attributes.position.needsUpdate = true; this.ac = 0; this.dicas = this.fase.tutorial && !SV.tutorial ? 0 : -1; this.camPos = null; this.contou = 4; this.ui.nitro(this.eu.nitro);
+    passeio.guarda(this); this.tur = null; for (const c of this.carros) { c.passeia = 0; c.anda = passeio.ANDA; } if (modo !== 'menu' && SV.op.nivel === 'passeio') { this.dicas = -1; this.tur = passeio.comeca(this); }
   }
-  controle() { const k = this.tecla, t = this.toque; let v = (k.dir || t.d ? 1 : 0) - (k.esq || t.e ? 1 : 0); const freio = !!(k.baixo || t.freio); return { acel: !!(k.cima || (SV.op.auto || this.ehToque) && !freio), freio, vira: v, turbo: !!(k.turbo || t.turbo), nitro: !!(k.nitro || t.nitro) }; }
+  controle() { const k = this.tecla, t = this.toque; let v = (k.dir || t.d ? 1 : 0) - (k.esq || t.e ? 1 : 0); const freio = !!(k.baixo || t.freio); return { acel: !!(k.cima || (SV.op.auto || this.ehToque) && !freio), freio, vira: v, turbo: !this.tur && !!(k.turbo || t.turbo), nitro: !this.tur && !!(k.nitro || t.nitro) }; }
   ajuda(c, cmd) { // direção fácil: puxa de leve para a pista
     if (this.niv.linha === 0) return cmd; const p = this.pista, e = p.em(c.s + 13), d = difAng(Math.atan2(e.x - c.x, -(e.z - c.z)), c.h), ld = Math.abs(c.lado || 0) / p.meia; if (cmd.vira && Math.sign(cmd.vira) === Math.sign(d)) return cmd; const pesa = cmd.vira ? .35 : lim(.35 + ld * .5, 0, .8); return p.noAtalho(c.x, c.z) ? cmd : { ...cmd, vira: lim(cmd.vira * (1 - pesa * .5) + lim(d * 2, -.7, .7) * pesa, -1, 1) };
   }
@@ -137,26 +139,27 @@ export class Jogo {
     const lider = Math.max(...cs.map((c) => c.prog));
     for (const c of cs) {
       let cmd; if (c.eu && !menu && !c.fim) { cmd = this.robo ? this.robo.comando(c, p, cs, dt) : this.controle(); cmd = this.ajuda(c, cmd); this.cmd = cmd; } else cmd = (c.pil || this.pilEu).comando(c, p, cs, dt);
-      if (!c.eu && !menu) { const d = eu.prog - c.prog; c.fator = c.base * this.niv.r * this.puxa * this.fase.rivais * (1 + (d > 0 ? this.niv.atras * lim((d - 12) / 90, 0, 1) : -this.niv.frente * lim((-d - 12) / 80, 0, 1.6))); if (c.fim) c.fator = .7; } else c.fator = menu ? .8 : c.fim ? .75 : 1;
+      if (!c.eu && !menu) { const d = eu.prog - c.prog; c.fator = c.base * this.niv.r * this.puxa * this.fase.rivais * (1 + (d > 0 ? this.niv.atras * lim((d - 12) / 90, 0, 1) : -this.niv.frente * lim((-d - 12) / 80, 0, 1.6))); if (c.fim) c.fator = .7; if (this.tur) c.fator = c.passeia; } else c.fator = menu ? .8 : this.tur ? c.anda : c.fim ? .75 : 1;
       let liso = 1, arr = 1; for (const q of this.trechos) if (c.y < .1 && (q.x - c.x) ** 2 + (q.z - c.z) ** 2 < q.r * q.r) { if (q.tipo === 'poca') { liso = .16; if (c.vel > 10 && !menu) for (let i = 0; i < 2; i++) this.solta(c.x + (Math.random() - .5) * 2, .3, c.z + (Math.random() - .5) * 2, (Math.random() - .5) * 9, 3 + Math.random() * 3, (Math.random() - .5) * 9, .24, .45, 0xcfe6f2, 16, 0, 2); if (c.eu && !menu && !(this.tPoca > this.t)) { this.tPoca = this.t + 1; som.fx.agua(); } } else { arr = .66; if (c.vel > 8 && Math.random() < .5) this.solta(c.x, .4, c.z, (Math.random() - .5) * 4, 2, (Math.random() - .5) * 4, .4, .5, 0xf0d9a4, 0, 1.6); } } c.liso = liso * (this.fase.chuva && !menu ? .72 : 1); c.arrasto = arr;
       const antes = c.prog; c.passo(cmd, p, dt, this.ev); c.bate(p, this.ev);
       for (const o of this.moveis) { const dx = c.x - o.x, dz = c.z - o.z, d = Math.hypot(dx, dz); if (d < o.r + 1.5) c.empurra(dx / d, dz / d, o.r + 1.5 - d, this.ev); }
       for (const f of this.faixas) if (c.impulso < .5 && Math.hypot(c.x - f.x, c.z - f.z) < 3.6) { c.impulso = .95; if (c.eu && !menu) { som.fx.turbo(); this.trem = .25; } }
       for (const f of this.rampas) if (c.y === 0) { const a = ((c.s - f.s) % p.L + p.L) % p.L; if (a < 1.6 && Math.abs(c.lado - f.lado) < 3.1 && c.vel > 12) { c.vy = 4.5 + c.vel * .15; c.y = .9; c.turbo = Math.min(1, c.turbo + .08); if (c.eu && !menu) som.fx.impulso(2); } }
       for (const f of this.fase.lombadas) if (c.y === 0) { const d = c.prog - antes; const a = ((c.s - f.s * p.L) % p.L + p.L) % p.L; if (a < Math.max(.9, d * 1.5) && c.vel > 16 && !(c.pulou > this.t) && Math.abs(c.lado) < p.meia) { c.vy = 1.5 + c.vel * .035; c.y = .02; c.pulou = this.t + .8; } }
-      if (this.modo !== 'menu') { const v = Math.floor(c.prog / p.L), v0 = Math.floor(antes / p.L); if (v > v0 && v > (c.voltas.length) && !c.fim) { c.voltas.push(this.t); if (v >= this.fase.voltas) this.chegou(c); else if (c.eu) { this.ui.volta(v + 1, this.fase.voltas); som.fx.torcida(1.6); if (v + 1 === this.fase.voltas) som.ritmo(1.1); } } }
+      if (this.modo !== 'menu' && !this.tur) { const v = Math.floor(c.prog / p.L), v0 = Math.floor(antes / p.L); if (v > v0 && v > (c.voltas.length) && !c.fim) { c.voltas.push(this.t); if (v >= this.fase.voltas) this.chegou(c); else if (c.eu) { this.ui.volta(v + 1, this.fase.voltas); som.fx.torcida(1.6); if (v + 1 === this.fase.voltas) som.ritmo(1.1); } } }
     }
     entreCarros(cs, this.ev); if (menu) { this.anima(dt); return; }
     this.coleta(dt); this.posicoes();
-    if (!eu.fim) { if (eu.derrapa) this.estat.derrapa += dt; this.preso = Math.abs(eu.vel) < 2 && this.cmd.acel ? (this.preso || 0) + dt : 0; this.mato = eu.piso === 'grama' ? (this.mato || 0) + dt : 0; const caiu = eu.perdido > 2.6 || this.preso > 3.5 || this.mato > 6 || eu.contra > 4.5; this.ui.socorro(eu.contra > 1.1 ? 'contra' : this.preso > 2 || eu.perdido > 1 ? 'preso' : ''); if (caiu || this.tecla.volta) { this.tecla.volta = 0; this.resgata(); } this.dica(dt); if (this.dicas < 0 && !SV.dicaNitro) this.ui.placa(this.t > 9 && this.t < 24 ? (this.ehToque ? 'Aperte Nitro numa reta: é o empurrão mais forte que existe.' : 'Aperte N numa reta: o nitro é o empurrão mais forte que existe.') : ''); }
+    if (!eu.fim) { if (eu.derrapa) this.estat.derrapa += dt; this.preso = Math.abs(eu.vel) < 2 && this.cmd.acel ? (this.preso || 0) + dt : 0; this.mato = eu.piso === 'grama' ? (this.mato || 0) + dt : 0; const caiu = eu.perdido > 2.6 || this.preso > 3.5 || this.mato > 6 || eu.contra > 4.5; this.ui.socorro(eu.contra > 1.1 ? 'contra' : this.preso > 2 || eu.perdido > 1 ? 'preso' : ''); if (caiu || this.tecla.volta) { this.tecla.volta = 0; this.resgata(); } if (c0(this)) passeio.passo(this, dt); else { if (eu.piso === 'grama') this.estat.grama += dt; this.dica(dt); } if (this.dicas < 0 && !this.tur && this.t > 1 && this.t < 7 && this.desafio) this.ui.placa(`Desafio: ${this.desafio.t}.`); else if (this.dicas < 0 && !this.tur && this.t < 8) this.ui.placa(''); else if (this.dicas < 0 && !this.tur && !SV.dicaNitro) this.ui.placa(this.t > 9 && this.t < 24 ? (this.ehToque ? 'Aperte Nitro numa reta: é o empurrão mais forte que existe.' : 'Aperte N numa reta: o nitro é o empurrão mais forte que existe.') : ''); }
     else { this.fimT += dt; if (this.fimT > 2.6 && !this.res) this.fecha(); }
     this.anima(dt);
   }
   resgata() { const c = this.eu; const v = c.voltas, t = c.turbo; c.zera(this.pista, c.prog, 0); c.voltas = v; c.turbo = t; this.camPos = null; this.camA = c.h; this.preso = this.mato = c.contra = 0; c.impulso = .4; }
   posicoes() { this.rank = [...this.carros].sort((a, b) => (a.fim && b.fim ? a.fim - b.fim : a.fim ? -1 : b.fim ? 1 : b.prog - a.prog)); this.pos = this.rank.indexOf(this.eu) + 1; }
-  chegou(c) { c.fim = this.t; this.ordem.push(c); if (c.eu) { this.posicoes(); const P = this.pos; som.ritmo(1); if (P <= 3) som.fx.vitoria(); else som.fx.torcida(2.4); this.ui.chegada(P); som.fx.buzina(usando('buzina')); const F = usando('festa'); if (P <= 3 && F !== 'confete') this.comemora(F, c, 4.5); else for (let i = 0; i < 90; i++) this.solta(c.x + (Math.random() - .5) * 16, 6 + Math.random() * 7, c.z + (Math.random() - .5) * 16, (Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4, .22, 2.4, [0xffc629, 0xd2452e, 0x2e9e5b, 0x2f7fb8, 0xf39cc0][i % 5], 7); this.modo = 'fim'; } }
+  chegou(c) { c.fim = this.t; this.ordem.push(c); if (c.eu) { this.posicoes(); if (this.tur) this.pos = 1; const P = this.pos; som.ritmo(1); if (P <= 3) som.fx.vitoria(); else som.fx.torcida(2.4); this.ui.chegada(P); som.fx.buzina(usando('buzina')); const F = usando('festa'); if (P <= 3 && F !== 'confete') this.comemora(F, c, 4.5); else for (let i = 0; i < 90; i++) this.solta(c.x + (Math.random() - .5) * 16, 6 + Math.random() * 7, c.z + (Math.random() - .5) * 16, (Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4, .22, 2.4, [0xffc629, 0xd2452e, 0x2e9e5b, 0x2f7fb8, 0xf39cc0][i % 5], 7); this.modo = 'fim'; } }
   fecha() { // termina a conta de quem ainda corre
-    const L = this.pista.L * this.fase.voltas; for (const c of this.carros) if (!c.fim) c.fim = this.t + (L - c.prog) / 29; this.posicoes(); this.res = { pos: this.pos, tempo: this.eu.fim, tesouro: this.pegouTes, moedas: this.eu.moedas, rank: this.rank.map((c) => ({ nome: c.nome, eu: c.eu, tempo: c.fim, cor: c.cor })), melhorVolta: Math.min(...this.eu.voltas.map((t, i, a) => t - (i ? a[i - 1] : 0))), estat: this.estat }; this.ui.resultado(this.res);
+    if (this.tur) { this.res = { passeio: 1, tesouro: this.pegouTes, moedas: this.eu.moedas, acenos: this.tur.acenos, l: this.tur.l.filter((q) => q.foto), de: this.tur.l.length }; return this.ui.resultado(this.res); }
+    const L = this.pista.L * this.fase.voltas; for (const c of this.carros) if (!c.fim) c.fim = this.t + (L - c.prog) / 29; this.posicoes(); this.res = { pos: this.pos, tempo: this.eu.fim, tesouro: this.pegouTes, moedas: this.eu.moedas, semNitro: !this.eu.nitro, rank: this.rank.map((c) => ({ nome: c.nome, eu: c.eu, tempo: c.fim, cor: c.cor })), melhorVolta: Math.min(...this.eu.voltas.map((t, i, a) => t - (i ? a[i - 1] : 0))), estat: this.estat }; this.ui.resultado(this.res);
   }
   coleta(dt) {
     const c = this.eu; this.comboT -= dt; if (this.comboT <= 0) this.combo = 0;
@@ -226,6 +229,7 @@ export class Jogo {
       if (c.fim) { a += this.fimT * .35; rec = 14; alt = 9; fr = 0; } else if (this.modo === 'contagem') { const k = lim(1 - this.tc / 2.3, 0, 1), w = k * k * (3 - 2 * k); a += w * 1.5; alt = mist(alt, 9, w); rec = mist(rec, 13, w); fr = mist(fr, 2, w); }
       const v = lim(c.vel / FIS.vmax, 0, 1.4), fx = Math.sin(a), fz = -Math.cos(a); cx = c.x - fx * rec; cz = c.z - fz * rec; cy = alt; lx = c.x + fx * (fr + v * 2); lz = c.z + fz * (fr + v * 2); this.zoom = mist(this.zoom || 0, (c.st.foguete && (c.tNitro > 0 || c.usaTurbo) ? 19 : c.tNitro > 0 ? 15 : c.usaTurbo || c.impulso > 0 ? 9 : 0) + v * 3, 1 - Math.exp(-dt * 5)); fov += this.zoom * (baixa ? .8 : 1);
     }
+    if (this.tur && this.modo !== 'menu') [lx, lz] = passeio.vira(this, [cx, cz], [lx, lz]);
     this.trem = Math.max(0, this.trem - dt * 1.4); const s = SV.op.tremor ? this.trem * this.trem * 1.2 : 0; const yc = this.modo === 'menu' ? this.pista.alt(lx, lz) : (this.yCam = mist(this.yCam ?? (c.ya || 0), c.ya || 0, 1 - Math.exp(-dt * 7))); cy += Math.max(yc, this.pista.alt(cx, cz) - cy + 2); ly += this.modo === 'menu' ? yc : mist(yc, this.pista.alt(lx, lz), .6); cam.position.set(cx + (Math.random() - .5) * s, cy + (Math.random() - .5) * s, cz + (Math.random() - .5) * s); cam.lookAt(lx, ly, lz); this.mundo.ceu.position.copy(cam.position); if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
   }
   quadro(dt) {
@@ -241,6 +245,7 @@ export class Jogo {
   }
   mini() { const p = this.pista, c = document.createElement('canvas'), n = 220; c.width = c.height = n; const xs = p.eixo.am.map((a) => a.x), zs = p.eixo.am.map((a) => a.z), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), e = (n - 34) / Math.max(x1 - x0, z1 - z0); this.mt = (x, z) => [n / 2 + (x - (x0 + x1) / 2) * e, n / 2 + (z - (z0 + z1) / 2) * e]; const g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; const tr = (am, w, cor, f) => { g.beginPath(); am.forEach((a, i) => { const q = this.mt(a.x, a.z); i ? g.lineTo(...q) : g.moveTo(...q); }); if (f) g.closePath(); g.lineWidth = w; g.strokeStyle = cor; g.stroke(); }; if (p.aguas.length) { g.fillStyle = 'rgba(70,160,200,.55)'; for (let i = 0; i < n; i += 4) for (let j = 0; j < n; j += 4) { if (p.agua((i + 2 - n / 2) / e + (x0 + x1) / 2, (j + 2 - n / 2) / e + (z0 + z1) / 2) > 0 && Math.hypot(i - 108, j - 108) < 106) g.fillRect(i, j, 4, 4); } } tr(p.atalhos[0].am, 5, 'rgba(255,248,230,.55)'); tr(p.eixo.am, 15, 'rgba(18,50,74,.75)', 1); tr(p.eixo.am, 8, '#fff8e6', 1); const a = this.mt(p.em(0).x, p.em(0).z); g.fillStyle = '#d2452e'; g.fillRect(a[0] - 8, a[1] - 2.5, 16, 5); this.miniBase = c; }
 }
+const c0 = (j) => !!j.tur;
 let matAsa = null; const FOGO = [0xff7a1a, 0xffb52e];
 const geos = new Map(); // geometria de cada modelo, feita uma vez
 export const vistaDe = (t) => { const q = MARCOS2[t]; return q ? Math.min(90, q.vista || Math.max(24, q.base[0] * 1.1 + q.base[1] * .5 + 8)) : 34; };

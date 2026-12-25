@@ -82,6 +82,7 @@ export const fx = {
   impulso(n = 1) { if (!ac) return; chiado(ac.currentTime, .25 + n * .1, .28, 900, .8, 'bandpass', 2600); },
   nivel(n) { if (!ac) return; tom(hz(71 + n * 5), ac.currentTime, .14, .12, 'square'); },
   bate(f = 10) { if (!ac) return; const t = ac.currentTime, v = Math.min(.5, .12 + f / 60); tom(150, t, .18, v, 'sine', 50); chiado(t, .14, v, 600, .7); },
+  foto() { if (!ac) return; const t = ac.currentTime; chiado(t, .03, .5, 3200, 1.5); chiado(t + .09, .05, .4, 2100, 1.5); [79, 84].forEach((n, i) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = corda(n); g.gain.value = .3; s.connect(g).connect(gFx); s.start(t + .16 + i * .1); }); },
   caixa() { if (!ac) return; const t = ac.currentTime; for (let i = 0; i < 4; i++) chiado(t + i * .03, .07, .3, 700 + i * 380, 2.2); },
   agua() { if (!ac) return; const t = ac.currentTime; chiado(t, .45, .3, 2400, .6, 'bandpass', 700); },
   pousa() { if (!ac) return; const t = ac.currentTime; tom(95, t, .16, .32, 'sine', 45); chiado(t, .1, .12, 420); },
