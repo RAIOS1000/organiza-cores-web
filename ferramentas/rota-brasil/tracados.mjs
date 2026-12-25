@@ -107,4 +107,9 @@ export const PEDE = {
   quioto: { larg: 12.4, L: 1320, raio: 14.5, fixos: vert(-144, 0), aguas: [], caixa: [-146, -165, 185, 160] },
   'grande-muralha': { larg: 12.4, L: 1340, raio: 14.5, fixos: hor(136, 0, 1), aguas: [], caixa: [-185, -165, 185, 138] },
   pequim: { larg: 13, L: 1360, raio: 15, fixos: hor(-134, 0), aguas: [], caixa: [-185, -136, 185, 160] },
+  'taj-mahal': { larg: 13, L: 1350, raio: 15, fixos: hor(-134, 0), aguas: [], caixa: [-185, -136, 185, 160] },
+  petra: { larg: 12.4, L: 1330, raio: 14.5, fixos: vert(144, 0), aguas: [], caixa: [-190, -170, 146, 158] },
+  angkor: { larg: 12.6, L: 1340, raio: 15, fixos: hor(136, 0, 1), aguas: [], caixa: [-185, -165, 185, 138] },
+  sydney: { larg: 13, L: 1360, raio: 15, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 162, onda: 2 }], caixa: [-185, -140, 185, 160] },
+  rotorua: { larg: 12.6, L: 1330, raio: 15, fixos: vert(-144, 0, 1), aguas: [{ tipo: 'mar', ang: 270, dist: 164, onda: 1 }], caixa: [-145, -170, 190, 155] },
 };

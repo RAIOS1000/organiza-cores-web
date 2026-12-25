@@ -108,5 +108,21 @@ for f in d['features']:
 # a muralha é comprida: o pino fica num trecho da dinastia Ming perto de Yulin, para não cair em cima de Pequim
 CJ={'toquio':(139.7,35.7),'monte-fuji':(138.73,35.36),'quioto':(135.77,35.0),'grande-muralha':(109.7,38.35),'pequim':(116.4,39.9)}
 c.update({k:[round(v,1) for v in pj(*q)] for k,q in CJ.items()})
-open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const NORTE = '+json.dumps(N2)+';\nexport const AFRICA = '+json.dumps(A2)+';\nexport const ASIA = '+json.dumps(A3)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
+# Ásia do sul (na mesma projeção da Ásia) e Oceania
+c.update({k:[round(v,1) for v in pj(*q)] for k,q in {'taj-mahal':(78.04,27.17),'petra':(35.44,30.33),'angkor':(103.87,13.41)}.items()})
+def po(lo,la):return ((lo-110)*14,(-la)*14*1.15)
+O2={}
+for f in d['features']:
+    a=f['properties'].get('ADM0_A3') or f['properties']['adm0_a3']
+    if a not in 'AUS NZL PNG IDN TLS SLB VUT NCL FJI'.split():continue
+    g=f['geometry'];ps=g['coordinates'] if g['type']=='MultiPolygon' else [g['coordinates']];s=''
+    for q in ps:
+        if min(c_[1] for c_ in q[0])<-48 or max(c_[0] for c_ in q[0])<110 or min(c_[0] for c_ in q[0])<100:continue
+        r=[po(*c_[:2]) for c_ in q[0]];xs=[t for t,_ in r];ys=[t for _,t in r]
+        if (max(xs)-min(xs))*(max(ys)-min(ys))<30:continue
+        h=len(r)//2;z=simp(r[:h+1],.6)[:-1]+simp(r[h:],.6)
+        if len(z)>3:s+='M'+'L'.join(f'{x:.0f} {y:.0f}' for x,y in z[:-1])+'z'
+    if s:O2[a]=s
+c.update({k:[round(v,1) for v in po(*q)] for k,q in {'sydney':(151.21,-33.87),'rotorua':(176.25,-38.14)}.items()})
+open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const NORTE = '+json.dumps(N2)+';\nexport const AFRICA = '+json.dumps(A2)+';\nexport const ASIA = '+json.dumps(A3)+';\nexport const OCEANIA = '+json.dumps(O2)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
 print({k:len(v) for k,v in out.items()},c)
