@@ -48,5 +48,21 @@ for f in d['features']:
     if s:E2[a]=s
 CE={'lisboa':(-9.14,38.72),'porto':(-8.61,41.15),'barcelona':(2.17,41.39),'granada':(-3.6,37.18),'paris':(2.35,48.86),'mont-saint-michel':(-1.51,48.64),'roma':(12.5,41.9),'veneza':(12.33,45.44),'londres':(-.12,51.5),'stonehenge':(-1.83,51.18),'amsterda':(4.9,52.37),'kinderdijk':(4.3,51.35),'berlim':(13.4,52.52),'neuschwanstein':(10.75,47.56),'atenas':(23.73,37.98),'santorini':(25.43,36.39),'istambul':(28.98,41.01),'capadocia':(34.83,38.64),'geiranger':(7.2,62.1),'reykjavik':(-21.94,64.15)}
 c.update({k:[round(v,1) for v in pe(*q)] for k,q in CE.items()})
-open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
+# América do Norte e Central
+def pn(lo,la):return ((lo+125)*20,(50-la)*20*1.2)
+N2={}
+for f in d['features']:
+    a=f['properties'].get('ADM0_A3') or f['properties']['adm0_a3']
+    if a not in 'CAN USA MEX GTM BLZ HND SLV NIC CRI PAN CUB JAM HTI DOM PRI BHS TTO COL VEN GUY'.split():continue
+    g=f['geometry'];ps=g['coordinates'] if g['type']=='MultiPolygon' else [g['coordinates']];s=''
+    for q in ps:
+        if a=='USA' and min(c[0] for c in q[0])<-126:continue # sem Alasca e Havaí
+        r=[pn(max(-141,min(-52,c[0])),max(4,min(62,c[1]))) for c in q[0]];xs=[t for t,_ in r];ys=[t for _,t in r]
+        if (max(xs)-min(xs))*(max(ys)-min(ys))<60:continue
+        h=len(r)//2;z=simp(r[:h+1],1.4)[:-1]+simp(r[h:],1.4)
+        if len(z)>3:s+='M'+'L'.join(f'{x:.0f} {y:.0f}' for x,y in z[:-1])+'z'
+    if s:N2[a]=s
+CN={'cidade-do-mexico':(-99.13,19.43),'chichen-itza':(-88.57,20.68),'nova-york':(-74,40.71),'grand-canyon':(-112.1,36.06)}
+c.update({k:[round(v,1) for v in pn(*q)] for k,q in CN.items()})
+open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const NORTE = '+json.dumps(N2)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
 print({k:len(v) for k,v in out.items()},c)

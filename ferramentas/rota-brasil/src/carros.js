@@ -47,6 +47,8 @@ export const CARROS = [
   { id: 'meltemi', nome: 'Meltemi', preco: 0, premio: 'grecia', st: { v: 1.108, g: 1.16, t: 1.18, terra: 1.15, ac: 1.17 }, d: 'Nome do vento forte que sopra no mar Egeu no verão. Leve e cheio de turbo.' },
   { id: 'yildiz', nome: 'Yildiz', preco: 0, premio: 'turquia', st: { v: 1.116, g: 1.17, t: 1.17, terra: 1.16, ac: 1.16 }, d: 'Quer dizer estrela, em turco, como a da bandeira. Firme no asfalto e na poeira da Capadócia.' },
   { id: 'nordlys', nome: 'Nordlys', preco: 0, premio: 'nordicos', st: { v: 1.118, g: 1.18, t: 1.16, terra: 1.17, ac: 1.17 }, d: 'Quer dizer luz do norte: é o nome da aurora boreal em norueguês. Gruda na pista até no frio.' },
+  { id: 'quetzal', nome: 'Quetzal', preco: 0, premio: 'mexico', st: { v: 1.12, g: 1.17, t: 1.18, terra: 1.18, ac: 1.16 }, d: 'Tem o nome da ave sagrada de cauda verde e comprida. Leve na selva e rápido na avenida.' },
+  { id: 'havasu', nome: 'Havasu', preco: 0, premio: 'eua', st: { v: 1.122, g: 1.18, t: 1.17, terra: 1.19, ac: 1.16 }, d: 'Leva o nome da água azul-esverdeada do cânion. Nasceu para a poeira vermelha.' },
   // supercarros: não se compram; só saem para quem passa na prova da história da cidade (prova.js)
   { id: 'lobo', nome: 'Lobo-Guará', preco: 0, super: 'goiania', st: { v: 1.072, g: 1.1, t: 1.14, terra: 1.15, ac: 1.22 }, d: 'Pernas longas e corpo cor de Cerrado. Dispara na reta e ainda encara a terra.' },
   { id: 'boiuna', nome: 'Boiúna', preco: 0, super: 'manaus', art: 'a', st: { v: 1.078, g: 1.13, t: 1.15, terra: 1, ac: 1.18 }, d: 'A cobra-grande dos rios em forma de supercarro. Desliza pelas curvas.' },
@@ -136,6 +138,12 @@ export const PINTURAS = [
   { id: 'auroraboreal', nome: 'Aurora boreal', cor: 0x0c8a74, cor2: 0x7a3ad0, fio: '#7affc0', preco: 0, so: 'nordlys' },
   { id: 'gelofogo', nome: 'Gelo e fogo', cor: 0xd8f0fa, cor2: 0xf04a18, fio: '#ff9a4a', preco: 0, so: 'nordlys' },
   { id: 'basalto', nome: 'Basalto', cor: 0x3c4048, cor2: 0x8ad0e8, fio: '#a8e8ff', preco: 0, so: 'nordlys' },
+  { id: 'penaquetzal', nome: 'Pena de quetzal', cor: 0x087a58, cor2: 0xd0182c, fio: '#5affc4', preco: 0, so: 'quetzal' },
+  { id: 'cempasuchil', nome: 'Cempasúchil', cor: 0xf07a08, cor2: 0x9a1470, fio: '#ffe08a', preco: 0, so: 'quetzal' },
+  { id: 'obsidiana', nome: 'Obsidiana', cor: 0x16181c, cor2: 0x1aa6a0, fio: '#f4c440', preco: 0, so: 'quetzal' },
+  { id: 'aguahavasu', nome: 'Água do Havasu', cor: 0x12a8b4, cor2: 0xd8683a, fio: '#e8fffa', preco: 0, so: 'havasu' },
+  { id: 'poentecanion', nome: 'Poente no cânion', cor: 0xb03a28, cor2: 0xf4b46a, fio: '#fff0d0', preco: 0, so: 'havasu' },
+  { id: 'cobreverde', nome: 'Cobre da Liberdade', cor: 0x5cb09a, cor2: 0xa8582c, fio: '#d8fff0', preco: 0, so: 'havasu' },
 ];
 
 
@@ -184,6 +192,8 @@ export const FORMA = {
   meltemi: { farol: 'fita', lan: 'redonda', f: -2.5, t: 2.44, w: 1.18, teto: 1.1, capo: .73, bico: .46, cauda: 1.02, cab: [-.82, -.02, .7, 1.9], ei: [-1.54, 1.47], rr: .49, para: .2, n: '78', asa: 8, faixa: 'ondas', boca: 1, bocal: 1, led: 1, canard: 1, fab: { cor: 'azulegeu' } },
   yildiz: { farol: 'risco', lan: 'redonda', f: -2.58, t: 2.46, w: 1.18, teto: 1.11, capo: .74, bico: .46, cauda: 1.03, cab: [-.7, .06, .8, 2.0], ei: [-1.58, 1.47], rr: .495, para: .2, n: '79', asa: 6, faixa: 'saia', boca: 1, bocal: 1, led: 1, fab: { cor: 'azulbosforo' } },
   nordlys: { farol: 'fita', lan: 'fita', f: -2.64, t: 2.48, w: 1.19, teto: 1.08, capo: .72, bico: .45, cauda: 1.0, cab: [-.78, .0, .74, 1.96], ei: [-1.6, 1.48], rr: .5, para: .2, n: '82', asa: 8, faixa: 'ondas', boca: 1, bocal: 1, led: 1, canard: 1, fab: { cor: 'auroraboreal' } },
+  quetzal: { farol: 'risco', lan: 'fita', f: -2.62, t: 2.5, w: 1.19, teto: 1.09, capo: .72, bico: .44, cauda: 1.0, cab: [-.76, .02, .76, 2.0], ei: [-1.6, 1.49], rr: .5, para: .21, n: '83', asa: 8, faixa: 'ondas', boca: 1, bocal: 1, led: 1, canard: 1, fab: { cor: 'penaquetzal' } },
+  havasu: { farol: 'fita', lan: 'redonda', f: -2.58, t: 2.46, w: 1.2, teto: 1.12, capo: .75, bico: .47, cauda: 1.03, cab: [-.66, .1, .82, 2.02], ei: [-1.58, 1.47], rr: .51, para: .22, n: '86', asa: 7, faixa: 'saia', boca: 1, bocal: 1, led: 1, fab: { cor: 'aguahavasu' } },
   candango: { liso: 'cromo', farol: 'redondo', lan: 'redonda', f: -2.55, t: 2.6, w: 1.08, teto: 1.26, capo: .84, bico: .66, cauda: .96, cab: [-1, -.3, .5, 1.5], ei: [-1.55, 1.5], rr: .45, para: .1, n: '60', asa: 0, faixa: 'saia', aletas: 1 },
   lobo: { farol: 'fita', lan: 'barra', f: -2.55, t: 2.35, w: 1.18, teto: 1.14, capo: .76, bico: .46, cauda: .98, cab: [-1.3, -.35, .35, 1.6], ei: [-1.56, 1.44], rr: .48, para: .16, n: '64', asa: 7, faixa: 'corte', fio: '#ffc629', boca: 1, grelha: 1, led: 1, canard: 1, fab: { cor: 'cerrado', roda: 'forquilha', corRoda: 'preta', acaba: 'metalica' } },
   boiuna: { farol: 'fita', lan: 'barra', f: -2.7, t: 2.7, w: 1.17, teto: 1.1, capo: .68, bico: .4, cauda: .84, cab: [-1.25, -.4, .3, 1.9], ei: [-1.62, 1.5], rr: .46, para: .2, n: '92', asa: 0, faixa: 'corte', fio: '#6ff0b0', boca: 1, led: 2, canard: 1, tuneis: 1, escama: 1, fab: { neon: 'verde', cor: 'escama', roda: 'catavento', corRoda: 'ouro', acaba: 'metalica' } },

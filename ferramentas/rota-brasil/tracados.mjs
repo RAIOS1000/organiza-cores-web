@@ -83,4 +83,9 @@ export const PEDE = {
   capadocia: { larg: 12.4, L: 1330, raio: 15, fixos: vert(-146, 0), aguas: [], caixa: [-147, -170, 190, 155] },
   geiranger: { larg: 12.2, L: 1320, raio: 14.5, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 162, onda: 3 }], caixa: [-190, -139, 165, 160] },
   reykjavik: { larg: 12.6, L: 1340, raio: 15, fixos: hor(140, 0, 1), aguas: [{ tipo: 'mar', ang: 180, dist: 164, onda: 4 }], caixa: [-190, -170, 168, 141] },
+  // México e Estados Unidos
+  'cidade-do-mexico': { larg: 12.6, L: 1340, raio: 15, fixos: hor(-138, 0, -1), aguas: [], caixa: [-190, -139, 190, 160] },
+  'chichen-itza': { larg: 12.2, L: 1320, raio: 15, fixos: vert(150, 0, 1), aguas: [], caixa: [-190, -165, 151, 160] },
+  'nova-york': { larg: 13, L: 1350, raio: 15, fixos: vert(-144, 0), aguas: [{ tipo: 'mar', ang: 270, dist: 164, onda: 3 }], caixa: [-145, -170, 190, 155] },
+  'grand-canyon': { larg: 12.2, L: 1330, raio: 14.5, fixos: hor(140, 0, 1), aguas: [], caixa: [-190, -165, 190, 141] },
 };
