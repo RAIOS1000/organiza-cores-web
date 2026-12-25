@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff7a59"><meta name="robots" content="noindex">
+<title>Senha da Vitrine</title><link rel="stylesheet" href="estilo.css"></head><body><main>
+<h1>Senha da Vitrine</h1>
+<p id="estado" role="status">Conferindo…</p>
+<form id="f"><label>Sua senha de responsável da Pracinha<input name="resp" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100" required></label>
+<label>Nova senha da Vitrine<input name="nova" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="6" maxlength="100" required></label>
+<label class="ver"><input type="checkbox">Mostrar as senhas</label>
+<p class="recado" role="alert"></p><button>Salvar a senha nova</button>
+<button type="button" class="leve" id="desliga" hidden>Desligar a senha</button></form>
+<p>Ao trocar a senha, todos os aparelhos precisam entrar de novo. A senha fica guardada embaralhada e não aparece em lugar nenhum.</p>
+<a href="/">Ir para a Vitrine</a>
+<script src="envia.js"></script><script>
+const f=document.getElementById("f"),m=f.querySelector(".recado"),bs=f.querySelectorAll("button"),des=document.getElementById("desliga"),est=document.getElementById("estado");
+function mostra(l){est.textContent=l?"A senha está ligada. Só entra quem souber.":"A Vitrine está sem senha. Qualquer pessoa com o endereço entra.";des.hidden=!l}
+fetch("/entrada/api").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>mostra(d.ligada)).catch(()=>{est.textContent="Não consegui conferir agora. Recarregue a página."});
+f.querySelector("[type=checkbox]").onchange=e=>{for(const i of[f.resp,f.nova])i.type=e.target.checked?"text":"password"};
+async function faz(d,ok){bs.forEach(b=>b.disabled=true);m.textContent="Salvando…";try{mostra((await manda(d)).ligada);f.reset();f.resp.type=f.nova.type="password";m.textContent=ok}catch(x){m.textContent=x.message}bs.forEach(b=>b.disabled=false)}
+f.onsubmit=e=>{e.preventDefault();faz({op:"definir",resp:f.resp.value,nova:f.nova.value},"Pronto, a senha nova já vale. Este aparelho já está liberado.")};
+des.onclick=()=>{if(!f.resp.value){m.textContent="Escreva primeiro a sua senha de responsável.";f.resp.focus();return}faz({op:"desligar",resp:f.resp.value},"Senha desligada. A Vitrine está aberta.")};
+</script></main></body></html>

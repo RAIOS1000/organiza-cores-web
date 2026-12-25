@@ -1,2 +1,6 @@
 [build]
   publish = "site"
+  # Para a publicação se faltar a portaria (senha de entrada) ou o repasse da Pracinha.
+  command = "node netlify/confere.mjs"
+[functions]
+  directory = "netlify/functions"

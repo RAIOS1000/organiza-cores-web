@@ -6,6 +6,15 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 - `preparar.py` ajusta os jogos para esse endereço. Rode depois de copiar uma versão nova de um jogo para `site/<pasta>/`.
 - Este ramo (`netlify`) é a fonte do site. O ramo `gh-pages` só mantém o endereço antigo, que leva para o novo.
 
+## Senha de entrada
+
+- A Vitrine inteira pode pedir senha. A conferência é no servidor: `netlify/edge-functions/portaria.js` barra todo pedido sem o passe (cookie assinado, vale 1 ano por aparelho) e devolve a tela da senha com código 401. `netlify/functions/entrada.mjs` confere a senha e entrega o passe.
+- O responsável define, troca ou desliga a senha em `/entrada/`, provando quem é com a senha de responsável da Pracinha. A senha fica só embaralhada, no Netlify Blobs (`entrada`/`config`). Nunca escreva senha neste repositório nem em conversa.
+- Ficam abertos: `/pracinha/` (tem senhas próprias, e os avisos abrem direto nela), privacidade, ícones e manifestos.
+- PUBLICAR sempre com o ramo inteiro (`netlify/`, `package.json`, `netlify.toml` e `site/`). Só `site/` + `netlify.toml` deixaria tudo aberto; por isso `netlify/confere.mjs` para a publicação se faltar algo.
+- Com a senha ligada, conferir um jogo sem o passe responde 401: é o certo. Para conferir se cada pasta está no ar, use `/<jogo>/manifest.webmanifest` ou `/<jogo>/icon-192.png`, que respondem 200.
+- Testes: `npm i`, `node ferramentas/entrada/local.mjs` e, em outra janela, `node ferramentas/entrada/testa.cjs`.
+
 ## Botão "Vitrine"
 
 - Todo jogo tem na tela inicial um botão "Vitrine" que volta para a página dos jogos. `preparar.py` coloca o botão (configurado em `vitrine_botao.py`) em robo, monstrinho, guardiao, organiza-cores, junta-fruta, vitralia, universo e pack-rush: rode depois de copiar qualquer um deles. Missão Molhada, `novos/`, `mais-cinco/` e o Atlas GT têm o botão no próprio código.
