@@ -21,8 +21,8 @@ const LINK = 'https://vitrine-de-jogos.netlify.app/junta-fruta/';
 
 // ---------- o que fica guardado no aparelho
 const CHAVE = 'junta_fruta_v1';
-const NOVO = () => ({ moedas: 0, rec: 0, recCalma: 0, dia: { data: '', pts: 0, vezes: 0 }, seguidos: 0, ultimoDia: '', cenas: ['feira'], cena: 'feira', roupas: [], roupa: '', maior: -1, tut: {}, partidas: 0, salvo: {}, nivel: 1, escolheu: false, recN: {},
-  op: { sons: true, musica: true, vibra: true, numeros: false, grande: false, segura: true, calmo: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) } });
+const NOVO = () => ({ moedas: 0, rec: 0, recCalma: 0, dia: { data: '', pts: 0, vezes: 0 }, seguidos: 0, ultimoDia: '', cenas: ['feira'], cena: 'feira', roupas: [], roupa: '', maior: -1, tut: {}, partidas: 0, salvo: {}, premio: {}, agua: {}, nivel: 1, escolheu: false, recN: {},
+  op: { sons: true, musica: true, vibra: true, numeros: false, grande: false, voz: true, segura: true, calmo: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) } });
 let SV = NOVO();
 try { const o = JSON.parse(localStorage.getItem(CHAVE)); if (o) { const n = NOVO(); const m = NOVO(); for (const q in m) if (o[q] == null || typeof o[q] !== typeof m[q] || Array.isArray(o[q]) !== Array.isArray(m[q])) delete o[q]; if (o.fuga) for (const q of ['ouro', 'pct']) if (typeof o.fuga[q] !== 'object') delete o.fuga[q]; SV = Object.assign(n, o, { op: Object.assign(m.op, o.op) }); if (!Arte.CENAS.some(c => c.id === SV.cena)) SV.cena = 'feira'; if (![0, 1, 2].includes(SV.nivel)) SV.nivel = 1; if (SV.op.lento) { SV.nivel = 0; const f = SV.fuga; if (f && f.est && !f.nv) f.nv = { 0: { est: { ...f.est }, pct: { ...f.pct }, cor: { ...f.cor } } }; SV.recN[0] = SV.rec; if (SV.salvo.feira) { SV.salvo.feira0 = { ...SV.salvo.feira, nivel: 0 }; delete SV.salvo.feira; } } delete SV.op.lento; } } catch (e) {}
 function grava() { try { localStorage.setItem(CHAVE, JSON.stringify(SV)); } catch (e) {} }
@@ -115,7 +115,7 @@ function quadro(agora) {
   if (rodando) {
     sobra += dt; let k = 0; while (sobra >= 1 / 60 && k++ < 4) { P.passo(1 / 60); sobra -= 1 / 60; } if (k > 4) sobra = 0;
     if (P.ev.length) eventos(agora);
-    checaFila(agora); dicas(agora);
+    checaFila(agora); dicas(agora); if (!P.fim) Pausa.soma(dt); if (Pausa.hora() && !mirando && !tirando && !fimEm) { rodando = false; guardaPartida(); Pausa.tenta(() => { if (P && !$('jogo').hidden) rodando = true; }); }
     if (fimEm && agora > fimEm) { fimEm = 0; mostraFim(); }
   }
   for (const g of gotas) { g.vy += 620 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.v -= dt; } gotas = gotas.filter(g => g.v > 0);
@@ -140,7 +140,7 @@ function eventos(agora) {
       if (e.n > SV.maior) { const estreia = SV.maior >= 2; SV.maior = e.n; if (estreia && e.n >= 4) faixa(e.n === ULTIMA ? 'A jaca chegou!' : 'Nova fruta: ' + NOMES[e.n].toLowerCase() + '!', e.n === ULTIMA ? 'Agora tente juntar duas' : '', 1900, e.n !== ULTIMA); grava(); }
       if (e.n === ULTIMA) Som.toca('jaca');
     } else if (e.t === 'vendeu') {
-      Som.toca('vende', e.seguidas); vibra(14); SV.moedas += e.moedas; if (P.modo === 'calma') $('recorde').textContent = fmt(P.moedas); SV.tut.vende = 1; dicaSome();
+      Som.toca('vende', e.seguidas); vibra(14); Premios.conta('vende', 1); SV.moedas += e.moedas; if (P.modo === 'calma') $('recorde').textContent = fmt(P.moedas); SV.tut.vende = 1; dicaSome();
       escreve('+' + e.pts, e.x, e.y, 22, '#157a4a'); voa(e); respinga(e.x, e.y, e.n, 6);
       felizAte[e.i] = agora + 1250; cartaoFeliz(e);
     } else if (e.t === 'desistiu') { Som.toca('vaiembora'); }
@@ -243,7 +243,7 @@ function mostraFim() {
 function menu() {
   if (P && rodando) guardaPartida(); rodando = false; P = null; for (const t of document.querySelectorAll('.tela')) t.hidden = true; $('jogo').hidden = true; $('menu').hidden = false;
   if (window.Corre) { Corre.sai(); $('mFuga').textContent = Corre.rotulo(); } pintaFundo(); pintaNivel(); const g = SV.salvo[gaveta('feira')]; $('mFeiraS').textContent = g ? 'Continuar com ' + fmt(g.pontos) + ' pontos' : recFeira() ? 'Recorde: ' + fmt(recFeira()) : 'Junte as frutas iguais'; $('mFeiraS').hidden = !$('mFeiraS').textContent;
-  $('mDiaS').textContent = SV.dia.data === hoje() && SV.dia.pts ? 'Hoje: ' + fmt(SV.dia.pts) : 'igual para todos'; pintaMonte();
+  Premios.bola(); $('mDiaS').textContent = SV.dia.data === hoje() && SV.dia.pts ? 'Hoje: ' + fmt(SV.dia.pts) : 'igual para todos'; pintaMonte();
 }
 // ---------- nível: fácil, médio ou difícil
 const NIVEL = [['Fácil', 'Mais devagar e com menos perigos. Aguenta três batidas ou tombos.'], ['Médio', 'Velocidade normal. Aguenta uma batida.'], ['Difícil', 'Mais rápido, com percursos próprios e moedas da corrida em dobro. Começa sem proteção.']];
@@ -271,30 +271,33 @@ function manda() {
 function album() {
   const n = SV.maior; $('albumTexto').textContent = n >= ULTIMA ? 'Álbum completo! Agora junte duas jacas.' : 'Você já conhece ' + Math.max(3, n + 1) + ' de 11. Junte frutas para descobrir as outras.';
   $('albumLista').replaceChildren(...FRUTAS.map((f, i) => { const v = i <= n || i < 3, d = document.createElement('div'); d.className = 'carta' + (v ? '' : ' nao'); const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = v ? f[0] : 'Ainda não descoberta'; s.textContent = v ? f[1] : 'Junte duas de ' + (i - 1 <= n || i - 1 < 3 ? NOMES[i - 1].toLowerCase() : 'uma fruta menor') + '.'; t.append(b, s); d.append(Arte.icone(i, 60, v), t); return d; }));
+  const V = Pausa.vistas(); $('histTot').textContent = V.length + ' de ' + Pausa.HISTORIAS.length + '. Uma nova a cada 20 minutos de jogo, na pausa da água.';
+  $('histLista').replaceChildren(...Pausa.HISTORIAS.map(h => { const v = V.includes(h.id), b = document.createElement('button'), s = document.createElement('b'); b.className = 'carta' + (v ? '' : ' nao'); b.disabled = !v; s.textContent = v ? h.nome : 'História guardada'; b.append(Arte.icone(h.n, 60, true), s); b.onclick = () => Pausa.conta(h, null); return b; }));
 }
 const plural = (n, um, mais) => fmt(n) + (n === 1 ? um : mais);
 const ouros = () => Object.values((SV.fuga || {}).ouro || {}).reduce((a, v) => a + (v & 1) + (v >> 1 & 1) + (v >> 2 & 1), 0);
 function cenarios() {
   $('cenTexto').textContent = 'Você tem ' + fmt(SV.moedas) + ' moedas. Ganhe mais correndo ou vendendo frutas.';
   $('roupaLista').replaceChildren(...Arte.ROUPAS.map(C => {
-    const pode = C.ouro ? ouros() >= C.ouro : SV.moedas >= C.preco, tem = SV.roupas.includes(C.id), usa = SV.roupa === C.id, b = document.createElement('button'); b.className = 'cen roupa' + (usa ? ' usa' : ''); const v = document.createElement('canvas'); v.width = v.height = 240; const c = v.getContext('2d'); c.translate(C.tras ? 150 : 120, 160); Arte.veste(c, C.id, 60, 0, true); Arte.fruta(c, 3, 0, 0, 60, 0, 1, { x: .5, y: 0, humor: 'alegre' }); Arte.veste(c, C.id, 60, 0);
-    const n = document.createElement('b'), s = document.createElement('span'); n.textContent = C.nome; s.textContent = usa ? 'Tirar' : tem ? 'Vestir' : pode ? C.ouro ? 'Pegar o prêmio' : 'Comprar por ' + fmt(C.preco) : C.ouro ? 'Ache mais ' + plural(C.ouro - ouros(), ' moeda de ouro', ' moedas de ouro') : (C.preco - SV.moedas === 1 ? 'Falta ' : 'Faltam ') + plural(C.preco - SV.moedas, ' moeda', ' moedas'); b.append(v, n, s); b.disabled = !tem && !pode;
+    const pode = C.selo ? false : C.ouro ? ouros() >= C.ouro : SV.moedas >= C.preco, tem = SV.roupas.includes(C.id), usa = SV.roupa === C.id, b = document.createElement('button'); b.className = 'cen roupa' + (usa ? ' usa' : ''); const v = document.createElement('canvas'); v.width = v.height = 240; const c = v.getContext('2d'); c.translate(C.tras ? 150 : 120, 160); Arte.veste(c, C.id, 60, 0, true); Arte.fruta(c, 3, 0, 0, 60, 0, 1, { x: .5, y: 0, humor: 'alegre' }); Arte.veste(c, C.id, 60, 0);
+    const n = document.createElement('b'), s = document.createElement('span'); n.textContent = C.nome; s.textContent = usa ? 'Tirar' : tem ? 'Vestir' : C.selo ? 'Missões: ' + C.selo + ' selos' : pode ? C.ouro ? 'Pegar o prêmio' : 'Comprar por ' + fmt(C.preco) : C.ouro ? 'Ache mais ' + plural(C.ouro - ouros(), ' moeda de ouro', ' moedas de ouro') : (C.preco - SV.moedas === 1 ? 'Falta ' : 'Faltam ') + plural(C.preco - SV.moedas, ' moeda', ' moedas'); b.append(v, n, s); b.disabled = !tem && !pode;
     b.onclick = () => { if (!tem) { SV.moedas -= C.preco || 0; SV.roupas.push(C.id); Som.toca('dia'); } else Som.toca('toque'); SV.roupa = usa ? '' : C.id; grava(); cenarios(); if (!$('menu').hidden) pintaMonte(); }; return b;
   }));
+  Premios.lojaRastros();
   $('cenLista').replaceChildren(...Arte.CENAS.map(C => {
     const tem = SV.cenas.includes(C.id), usa = SV.cena === C.id, b = document.createElement('button'); b.className = 'cen' + (usa ? ' usa' : ''); const v = document.createElement('canvas'); v.width = 340; v.height = 224; const c = v.getContext('2d'); c.translate(0, -300); Arte.cena(c, 340, 600, C.id);
     const n = document.createElement('b'), s = document.createElement('span'); n.textContent = C.nome; s.textContent = usa ? 'Em uso' : tem ? 'Usar' : SV.moedas >= C.preco ? 'Comprar por ' + fmt(C.preco) : (C.preco - SV.moedas === 1 ? 'Falta ' : 'Faltam ') + plural(C.preco - SV.moedas, ' moeda', ' moedas'); b.append(v, n, s); b.disabled = !tem && SV.moedas < C.preco;
     b.onclick = () => { if (!tem) { SV.moedas -= C.preco; SV.cenas.push(C.id); Som.toca('dia'); } else Som.toca('toque'); SV.cena = C.id; grava(); pintaFundo(); cenarios(); }; return b;
   }));
 }
-const OPC = [['sons', 'Sons', ''], ['musica', 'Música', ''], ['vibra', 'Vibração', 'Só em celular Android'], ['numeros', 'Número nas frutas', 'Ajuda quem confunde as cores'], ['grande', 'Letras maiores', ''], ['segura', 'Pulo automático', 'Segure o dedo e a frutinha pula de novo assim que pousa. Vale da fase 2 em diante'], ['calmo', 'Menos movimento', 'Sem tremor e com menos respingos']];
+const OPC = [['sons', 'Sons', ''], ['musica', 'Música', ''], ['vibra', 'Vibração', 'Só em celular Android'], ['numeros', 'Número nas frutas', 'Ajuda quem confunde as cores'], ['grande', 'Letras maiores', ''], ['voz', 'Voz da Manguinha', 'Na pausa da água, a cada 20 minutos de jogo'], ['segura', 'Pulo automático', 'Segure o dedo e a frutinha pula de novo assim que pousa. Vale da fase 2 em diante'], ['calmo', 'Menos movimento', 'Sem tremor e com menos respingos']];
 function aplica() { Som.sons(SV.op.sons); Som.musica(SV.op.musica); document.documentElement.classList.toggle('letras', SV.op.grande); document.body.classList.toggle('parado', SV.op.calmo); }
 function ajustes() {
   $('ajLista').replaceChildren(...OPC.filter(o => o[0] !== 'vibra' || navigator.vibrate).map(([k, n, s]) => { const b = document.createElement('button'); b.className = 'lig'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', SV.op[k]); const t = document.createElement('span'), x = document.createElement('b'); x.textContent = n; t.append(x); if (s) { const m = document.createElement('small'); m.textContent = s; t.append(m); } b.append(t, document.createElement('i'));
     b.onclick = () => { SV.op[k] = !SV.op[k]; b.setAttribute('aria-checked', SV.op[k]); aplica(); grava(); Som.toca('toque'); if (k === 'grande') ajeita(); }; return b; }));
   $('bApaga').firstChild.textContent = 'Apagar meu progresso'; $('bApaga').dataset.c = '';
 }
-const ABRE = { album, cenarios, ajustes };
+const ABRE = { album, cenarios, ajustes, missoes: () => Premios.tela() };
 
 // ---------- toques
 const xDe = e => (e.clientX - tela.getBoundingClientRect().left - ox) / esc, yDe = e => (e.clientY - tela.getBoundingClientRect().top - oy) / esc;
@@ -307,7 +310,7 @@ tela.addEventListener('pointermove', e => { if (!rodando) return; if (mirando ? 
 tela.addEventListener('pointerup', e => { if (!mirando || e.pointerId !== segura) return; mirando = false; if (!rodando) return; mira = xDe(e); P.solta(mira); if (P.soltas % 5 === 0) guardaPartida(); });
 tela.addEventListener('pointercancel', () => { mirando = false; });
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { for (const id of ['nivel', 'album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; e.stopImmediatePropagation(); return; } if (rodando) pausa(); else if (!$('pausa').hidden) continua(); return; }
+  if (e.key === 'Escape') { if (Pausa.aberta) { Pausa.fecha(false); e.stopImmediatePropagation(); return; } for (const id of ['nivel', 'missoes', 'album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; e.stopImmediatePropagation(); return; } if (rodando) pausa(); else if (!$('pausa').hidden) continua(); return; }
   if (!rodando || e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
   if (e.key === 'ArrowLeft') mira = P.limita(mira - 12, P.atual); else if (e.key === 'ArrowRight') mira = P.limita(mira + 12, P.atual); else if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); P.solta(mira); } else if (e.key === '1' || e.key === '2') vende(+e.key - 1);
 });
@@ -321,13 +324,13 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; Som.inicia();
   if (b.dataset.jogar) { Som.toca('toque'); const m = b.dataset.jogar; if (m === 'feira' && !SV.escolheu) pedeNivel(() => abreJogo(m)); else abreJogo(m); } else if (b.dataset.abre) { ABRE[b.dataset.abre](); mostra(b.dataset.abre); } else if ('fecha' in b.dataset) b.closest('.tela').hidden = true; else if ('menu' in b.dataset) { menu(); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (rodando) { if (P.fim) return; pausa(); } Som.pausa(); } else Som.volta(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (Pausa.aberta) { Som.pausa(); return; } if (rodando) { if (P.fim) return; pausa(); } Som.pausa(); } else Som.volta(); });
 addEventListener('pagehide', () => { if (P && !P.fim) guardaPartida(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('gesturestart', e => e.preventDefault());
 
+window.JF = { pedeNivel, get P() { return P; }, get SV() { return SV; }, abreJogo, menu, grava, hoje, link: LINK, nomes: NOMES, get esc() { return { esc, ox, oy }; } };
 aplica(); menu(); addEventListener('load', () => { if (!$('menu').hidden) menu(); }); document.fonts && document.fonts.ready.then(() => { if (!$('menu').hidden) pintaMonte(); }); requestAnimationFrame(quadro);
 // Para o aplicativo Android (botão voltar) e para os testes.
-window.jfVoltar = () => { for (const id of ['nivel', 'album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; return true; } if (window.Corre && Corre.voltar()) return true; if (rodando) { pausa(); return true; } if ($('menu').hidden) { menu(); return true; } return false; };
-window.JF = { pedeNivel, get P() { return P; }, get SV() { return SV; }, abreJogo, menu, grava, hoje, link: LINK, nomes: NOMES, get esc() { return { esc, ox, oy }; } };
+window.jfVoltar = () => { if (Pausa.aberta) { Pausa.fecha(false); return true; } for (const id of ['nivel', 'missoes', 'album', 'cenarios', 'ajustes']) if (!$(id).hidden) { $(id).hidden = true; return true; } if (window.Corre && Corre.voltar()) return true; if (rodando) { pausa(); return true; } if ($('menu').hidden) { menu(); return true; } return false; };
 })();

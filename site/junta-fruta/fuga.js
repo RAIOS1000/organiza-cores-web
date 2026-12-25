@@ -115,6 +115,26 @@ Object.assign(T, {
   chefe2: giro('      c        q  q        p      c      qq        o', '      Q  Q      c         Q     ^^^      p        Q'),
   chefe3: giro('      c     q     o     q        p        vvv      c    q     c     q               o', '      Q     c     Q     c      Q  Q       o       Q     c     Q     c     Q       QQQQQQ        p'),   // acaba num jatão comprido e na última pimenta
 });
+// Pomar de Néon. O: anel de laranja (toque no ar, dentro dele, e pule de novo). U e u: começo e fim do zigue-zague (segura sobe, solta desce). S: lâmina que gira no lugar.
+const zigue = (a, b, c, d, e) => { const L = [a, b, c, d, e], n = Math.ceil(Math.max(...L.map(l => l.length)) / 4) * 4, f = '        '; return [...L.map((l, i) => (i === 4 ? '  U     ' : f) + l.padEnd(n) + (i === 4 ? '  u        ' : '           ')), '='.repeat(n + 19)]; };
+Object.assign(T, {
+  anel1: ['         c           ', '      O              ', '                o    ', '                     ', '=====     ==========='],
+  anel2: ['        c   c            ', '      O   O              ', '                    o    ', '                         ', '=====          =========='],
+  anel3: ['        c            ', '     O     c         ', '                     ', '                o    ', '   ^^^^^             ', '====================='],
+  anel4: ['        c   c    o      ', '          O             ', '      O      TTTTTTT    ', '             TTTTTTT    ', '             TTTTTTT    ', '=====        ==========='],
+  anel5: ['        c   c   c           ', '      O   O   O             ', '                        o   ', '                            ', '=====              ========='],
+  anel6: ['            c               ', '          O   O      o      ', '                            ', '                            ', '     TTTT   S     TTTTTT    ', '     TTTT         TTTTTT    ', '=======            ========='],
+  torre1: ['              c             ', '              o             ', '            TT              ', '            TT   c          ', '        TT  TT  TT          ', '        TT  TT  TT          ', '    TT^^TT^^TT^^TT^^TT      ', '============================'],
+  torre2: ['                  c           ', '             c    TT          ', '             TT   TT   o      ', '        TT^^^TT^^^TT^^^TT     ', '   TT^^^TT^^^TT^^^TT^^^TT     ', '=============================='],
+  salto3: [' c   c   o   c   c    ', '                      ', ' ^^  ^   ^^  ^   ^^   ', '======================'],
+  lamina1: ['      c       o     ', '                    ', '                    ', '      S       S     ', '===================='],
+  lamina2: ['      S       c        ', '                       ', '              S        ', '      o                ', '                    ^  ', '======================='],
+  tunN1: ['    TTTTTTTTTTTTTTTTTTTT  ', '                          ', '                          ', '       c   o   c          ', '     ^   ^   ^   ^        ', '=========================='],
+  zig1: zigue('             vvvv            ', '     c                  c    ', '   c   c    c  c       c     ', '          c      c   o       ', '   ^^^^             ^^^^     '),
+  zig2: zigue('     vvv          vvvv          v', '     v     o                     ', '   c   c     S     c    S    c   ', '          c        c             ', '          ^^^^^        ^^^^      '),
+  zig3: zigue('  vvvv     S    vvvv     S     ', '      c            c     c     ', '   c    c   o   c    c    o    ', '  c        c     c             ', '         ^^^^        ^^^^^     '),
+  zig4: zigue(' vvv      vvvvvv      vvvvvv    ', '      S                         ', '   c     c    S  c   c    S  c  ', '      c             S           ', '    ^^^^^^     ^^^^    ^^^^     '),
+});
 const MUNDOS = [
   { id: 'feira', nome: 'Feira', v: [1.2, 1.34], n: [9, 16], novos: [['igual1', 'caixa1', 'espinho1'], ['ladeira1', 'buraco1', 'lombo1'], ['esc1', 'escolha1', 'buraco2', 'degrau1'], ['portao1', 'caixa2'], ['tun1', 'mola1'], ['bicho1', 'escolha2'], ['canhao1', 'tabua1', 'espinho2'], ['salto2', 'mola2', 'muro1'], ['tirol1', 'ritmo1', 'bicho2'], []],
     fases: ['Fora do caixote', 'Olha o buraco', 'Igual ou diferente', 'O portão pergunta', 'Toldo que pula', 'Espremedor à solta', 'Corredor das bancas', 'Salto duplo', 'Hora do movimento', 'O Liquidificador'] },
@@ -138,6 +158,7 @@ function fase(k, nivel = 1) {
   const id = nivel === 1 || typeof k === 'string' ? k : k + 'n' + nivel, dif = nivel === 2;
   if (cache[id]) return cache[id];
   if (typeof k === 'string') return cache[k] = doDia(k);
+  if (k >= TOTAL + 10) return cache[id] = doNeon(k, nivel);
   if (k >= TOTAL) return cache[id] = doAvesso(k, nivel);
   const w = Math.floor(k / 10), p = k % 10, M = MUNDOS[w], u = dado(k * 7919 + 17 + ((dif ? REFAZ2 : REFAZ)[k] || 0) * 101 + (dif ? 500009 : 0));
   const ritmo = +(M.v[0] + (M.v[1] - M.v[0]) * p / 9).toFixed(3), n = Math.round(M.n[0] + (M.n[1] - M.n[0]) * p / 9) - (p === 9 ? 5 : 0) + (dif ? 2 : 0);
@@ -184,6 +205,20 @@ function doAvesso(k, nivel) {
   const ritmo = 1.22 + p * .042, m = monta(lista, w, u, 0, p, p === 9, PULA_AVESSO[nivel][p]); if (nivel === 0) facil(m);
   return Object.assign(m, { k, w, p, nivel, v: V, ritmo: +(ritmo * N.vel).toFixed(3), ritmo2: +(ritmo * N.vel * 1.06).toFixed(3), chefe: p === 9, avesso: true, nome: AVESSO.fases[p] });
 }
+/* Pomar de Néon: mais dez fases à parte (60 a 69), todas de formas e luz, com anéis de pulo, zigue-zague e trechos em disparada. */
+const NEON = { nome: 'Pomar de Néon', n: 10, fases: ['Acende a luz', 'Anel de laranja', 'Zigue-zague', 'Torre de som', 'Caroço turbo', 'Vaga-lumes', 'Suco cósmico', 'Lâminas no compasso', 'Supernova de pitanga', 'A grande colheita'] };
+const RENEON = [{}, {}, {}], PULA_NEON = [{}, {}, {}];
+const PECAS_NEON = [['espinho1', 'caixa1', 'passo1', 'degrau1', 'anel1'], ['anel1', 'anel3', 'esc1', 'mola1'], ['zig1', 'lamina1', 'salto3'], ['torre1', 'gira2', 'anel2'], ['tunN1', 'esc2', 'passo2'], ['zig2', 'lamina2', 'muro1'], ['anel4', 'gira4', 'passo3'], ['torre2', 'zig3', 'gira8'], ['anel5', 'esc3', 'tun4'], ['zig4', 'anel6', 'gira9']];
+function doNeon(k, nivel) {
+  const p = k - TOTAL - 10, dif = nivel === 2, N = NIVEIS[nivel], u = dado(k * 7919 + 53 + (RENEON[nivel][p] || 0) * 101 + (dif ? 500009 : 0));
+  const novos = PECAS_NEON[p], antigos = PECAS_NEON.slice(Math.max(0, p - 5), p).flat(), lista = [], tira = l => { let c, g = 0; do c = l[Math.floor(u() * l.length)]; while (lista.slice(-3).includes(c) && ++g < 30); return c; };
+  const base = antigos.length ? antigos : novos, n = 3 + Math.round(p / 3) + (dif ? 1 : 0);
+  // frases como as de uma canção: peça nova, resposta, peça nova de novo; e a disparada no refrão
+  if (p === 0) lista.push('espinho1', 'caixa1');
+  for (let i = 0; i < n; i++) { const A = novos[i % novos.length], F1 = [A, tira(base), i % 2 ? tira(novos) : A, tira(base)]; if (p > 1 && i % 2 === 1) { lista.push('RAPIDO', ...F1.slice(0, 3), 'CALMO', F1[3]); } else lista.push(...F1); }
+  const ritmo = 1.26 + p * .045, m = monta(lista, 0, u, 0, p, false, PULA_NEON[nivel][p], true); if (nivel === 0) facil(m);
+  return Object.assign(m, { k, w: 0, p, nivel, v: V, ritmo: +(ritmo * N.vel).toFixed(3), ritmo2: +(ritmo * N.vel * 1.06).toFixed(3), chefe: false, neon: true, nome: NEON.fases[p] });
+}
 // Corrida do Dia: o mesmo percurso para todo mundo, cada vez mais rápido e misturado, sem ponto salvo.
 function doDia(chave) {
   let s = 7; for (const c of chave) s = Math.imul(s ^ c.charCodeAt(0), 16777619) >>> 0;
@@ -207,11 +242,12 @@ const AMBIENTES = [
 ];
 // Altura do chão no ponto x. Vale também em cima dos buracos.
 function piso(alt, x) { const q = x / C, i = Math.max(0, Math.min(alt.length - 2, Math.floor(q))); return alt[i] + (alt[i + 1] - alt[i]) * Math.max(0, Math.min(1, q - i)); }
-function monta(lista, w, u, semMarco, p, chefe, pula) {
-  const n = lista.length, chao = [], alt = [0], E = [], partes = [], tuneis = [], giros = [], corr = []; let marco = 0, h = 0;
+function monta(lista, w, u, semMarco, p, chefe, pula, neon) {
+  const n = lista.length, chao = [], alt = [0], E = [], partes = [], tuneis = [], giros = [], corr = [], rapidos = []; let marco = 0, h = 0;
   const casa = (cheio, sobe) => { chao.push(cheio); h += (sobe || 0) * DEGRAU; alt.push(h); }, plano = q => { for (let i = 0; i < q; i++) casa(1); }, ate = m => plano((m - chao.length % m) % m);
   const quantas = semMarco ? 16 : 4, ambs = [];
   if (semMarco) { const l = AMBIENTES.flat(); while (ambs.length < quantas) { const a = l[Math.floor(u() * l.length)]; if (!ambs.length || ambs[ambs.length - 1] !== a) ambs.push(a); } }
+  else if (neon) for (let i = 0; i < 4; i++) ambs.push(['neon' + p + i, [0, 80, 0, 120][i]]);
   else { const l = AMBIENTES[w]; for (let i = 0; i < 4; i++) ambs.push(l[(p + i * (p % 2 ? 1 : 3)) % 4]); if (chefe) ambs[3] = ['cozinha', 0]; }
   plano(12);
   lista.forEach((nome, i) => {
@@ -220,6 +256,8 @@ function monta(lista, w, u, semMarco, p, chefe, pula) {
     if (meio) { plano(2); ate(16); marco = chao.length * C; plano(8); }
     else if (i && !muda && i % 4 === 0) plano(2);
     if (nome === 'VIRA') { plano(3); ate(4); const x = chao.length * C; giros.push(x); E.push({ t: 'W', x, y: h * DEGRAU, h: h * DEGRAU, alt }); plano(8); return; }
+    if (nome === 'RAPIDO') { plano(1); ate(4); rapidos.push({ x: chao.length * C, x2: 1e9 }); return; }
+    if (nome === 'CALMO') { ate(4); rapidos[rapidos.length - 1].x2 = chao.length * C; return; }
     plano(((Math.floor(2 - centro(nome) - chao.length) % 4) + 4) % 4);
     const L = T[nome], x0 = chao.length, lins = L.length - 2, h0 = h;
     for (const ch of L[L.length - 1]) casa(ch === ' ' ? 0 : 1, ch === '/' ? 1 : ch === '>' ? -1 : 0);
@@ -230,11 +268,12 @@ function monta(lista, w, u, semMarco, p, chefe, pula) {
       if (ch === 'V') e.f = u() < .5 ? 1 : -1;
       if (ch === 'x') e.d = 1 + Math.floor(u() * 3);
       if (ch === 'G') { const a = Math.floor(u() * 9), dif = w < 1 ? 3 : w < 3 ? 2 : 1; let b = a + (u() < .5 ? -1 : 1) * (dif + Math.floor(u() * 2)); if (b < 0) b = a + dif; if (b > TOPO) b = a - dif; e.cima = a; e.baixo = b; e.maior = u() < .5; e.certo = (a > b) === e.maior ? 1 : 0; }
-      if (/^(gira|chefe)/.test(nome)) e.corr = 1;
+      if (/^(gira|chefe|zig)/.test(nome)) e.corr = 1;
       E.push(e);
     }
-    if (/^tun\d/.test(nome)) { const l = L.find(l => l.includes('T')), a = l.indexOf('T'), b = l.lastIndexOf('T') + 1; tuneis.push({ x: (x0 + a) * C, x2: (x0 + b) * C, h: h0, teto: (lins - L.indexOf(l)) * C }); }
+    if (/^tunN?\d/.test(nome)) { const l = L.find(l => l.includes('T')), a = l.indexOf('T'), b = l.lastIndexOf('T') + 1; tuneis.push({ x: (x0 + a) * C, x2: (x0 + b) * C, h: h0, teto: (lins - L.indexOf(l)) * C }); }
     if (/^(gira|chefe)/.test(nome)) { const l = L[L.length - 2]; corr.push({ x: (x0 + l.indexOf('I')) * C, x2: (x0 + l.indexOf('J') + 1) * C, h: piso(alt, x0 * C), teto: ALTO * C, chefe: nome.startsWith('chefe') }); }
+    if (/^zig/.test(nome)) { const l = L[L.length - 2]; corr.push({ x: (x0 + l.indexOf('U')) * C, x2: (x0 + l.indexOf('u') + 1) * C, h: piso(alt, x0 * C), teto: ALTO * C, onda: true }); }
     plano(w < 1 ? 2 : 1);
   });
   plano(6); ate(16); const fim = chao.length * C; plano(20);
@@ -243,7 +282,7 @@ function monta(lista, w, u, semMarco, p, chefe, pula) {
     let m = null; for (const e of E) if (e.t === 'c' && e.x >= fim * q / 3 && e.x < fim * (q + 1) / 3 && !(pula || []).includes(e.i) && (!m || e.y - e.h > m.y - m.h)) m = e;
     if (m) { m.t = 'D'; m.q = q; } else { const o = E.find(e => e.t === 'o' && e.x >= fim * q / 3 && e.x < fim * (q + 1) / 3); if (o) E.push({ t: 'D', q, x: o.x + 60, y: o.h + 110, h: o.h, alt }); }
   }
-  arruma(); return { chao, alt, partes, tuneis, giros, corr, E, marco: marco || 1e9, fim, iguais: E.filter(e => e.t === 'o').length, ouros: E.filter(e => e.t === 'D').length, lista };
+  arruma(); return { chao, alt, partes, tuneis, giros, corr, rapidos, E, marco: marco || 1e9, fim, iguais: E.filter(e => e.t === 'o').length, ouros: E.filter(e => e.t === 'D').length, lista };
 }
 const PULA_OURO = {};                         // moedas que o jogador automático não conseguiu pegar
 const PULA_OURO2 = {}, REFAZ2 = {0:27,1:7,2:1,3:10,4:5,5:2,6:18,7:1,8:44,9:4,12:1,13:25,14:12,15:12,16:1,20:6,21:1,22:2,23:29,24:3,25:1,26:49,28:3,29:1,31:4,32:12,35:31,36:20,37:40,39:8,40:1,42:8,45:2,47:9,48:10};                     // o mesmo, para o percurso do Difícil
@@ -266,10 +305,10 @@ function lugar(e, px, v) {                    // onde está o que se mexe quando
 const corda = (e, x) => e.y + (e.t === 'z' ? 20 : 0) - (x - (e.x - C / 2)) * .5;   // altura da tirolesa em x
 
 // o andamento sobe no ponto salvo e de novo na reta final; no embalo a frutinha dispara
-const andamento = (f, x, emb) => (f.dia ? f.ritmo + (f.ritmo2 - f.ritmo) * Math.min(1, x / f.fim) : x < f.marco ? f.ritmo : x < f.fim * .85 ? f.ritmo2 : f.ritmo2 * 1.05) * (emb ? 1.1 : 1);
+const andamento = (f, x, emb) => (f.dia ? f.ritmo + (f.ritmo2 - f.ritmo) * Math.min(1, x / f.fim) : x < f.marco ? f.ritmo : x < f.fim * .85 ? f.ritmo2 : f.ritmo2 * 1.05) * (emb ? 1.1 : 1) * (f.neon && f.rapidos.some(q => x >= q.x && x < q.x2) ? 1.16 : 1);
 class Corrida {
   constructor(k, nivel = 1) { this.f = fase(k, nivel); this.n0 = this.f.dia ? 3 : NIVEIS[nivel].n; this.ev = []; this.tentativas = 1; this.guarda = null; this.auto = true; this.zera(); }
-  zera() { Object.assign(this, { x: 60, y: R, vy: 0, chao: true, ar: 0, pulos: 1, preso: false, buf: 0, n: this.n0, ns: 0, inv: 0, emb: 0, seq: 0, voo: false, pim: 0, v: this.f.v, fora: new Set(), pegos: 0, moedas: 0, batidas: 0, t: 0, passou: false, morto: false, ganhou: false, raspou: -1, quase: null, de: 0, tiro: -1, corda: false, ouro: 0, sozinho: false, podeAuto: false, desde: -1, gira: false, cima: false }); }
+  zera() { Object.assign(this, { x: 60, y: R, vy: 0, chao: true, ar: 0, pulos: 1, preso: false, buf: 0, n: this.n0, ns: 0, inv: 0, emb: 0, seq: 0, voo: false, pim: 0, v: this.f.v, fora: new Set(), pegos: 0, moedas: 0, batidas: 0, t: 0, passou: false, morto: false, ganhou: false, raspou: -1, quase: null, de: 0, tiro: -1, corda: false, ouro: 0, sozinho: false, podeAuto: false, desde: -1, onda: false, gira: false, cima: false }); }
   deNovo() {                                  // volta do marco, ou do começo
     this.tentativas++; const g = this.guarda; this.zera();
     if (g) { Object.assign(this, g, { fora: new Set(g.fora) }); this.batidas = g.batidas; this.inv = .8; }
@@ -289,22 +328,26 @@ class Corrida {
     if (this.morto || this.ganhou) return;
     const f = this.f; this.t += DT; this.x += this.v * DT;
     if (this.inv > 0) this.inv -= DT; if (this.emb > 0) this.emb -= DT;
-    if (this.gira) this._vira(); else if (this.voo) this.buf = 0; else if (this.auto && this.podeAuto && this.preso && this.chao && this.buf <= 0) this.buf = .03, this.sozinho = true, this.desde = this.t;   // segurar: pula de novo ao pousar
+    if (this.gira) this._vira(); else if (this.voo || this.onda) this.buf = 0; else if (this.auto && this.podeAuto && this.preso && this.chao && this.buf <= 0) this.buf = .03, this.sozinho = true, this.desde = this.t;   // segurar: pula de novo ao pousar
     if (this.buf > 0 && !this.gira) {
       this.buf -= DT;
-      if (this.chao || this.ar < .09) { this.vy = PULO; this.pulos = 1; this.chao = false; this.ar = 1; this.buf = 0; this.corta = true; this.ev.push({ t: 'pulou', auto: this.sozinho }); }
+      const anel = f.neon && !this.chao && this.ar >= .02 ? this._anel() : null;
+      if (anel && anel.perto) { this.fora.add(anel.e.i); this.vy = PULO; this.pulos = 1; this.ar = 1; this.buf = 0; this.corta = true; this.moedas++; this.ev.push({ t: 'anel', x: anel.e.x, y: anel.e.y }); }
+      else if (anel) { /* o anel está logo ali: o toque espera por ele */ }
+      else if (this.chao || this.ar < .09) { this.vy = PULO; this.pulos = 1; this.chao = false; this.ar = 1; this.buf = 0; this.corta = true; this.ev.push({ t: 'pulou', auto: this.sozinho }); }
       else if (this.pulos > 0) { this.vy = PULO2; this.pulos--; this.buf = 0; this.corta = true; this.ev.push({ t: 'pulou', dois: 1 }); }
       if (!this.buf && !this.preso) { this.vy *= .6; this.corta = false; }
     }
     const ya = this.y;
     let noChao = false;
     if (this.gira) { const b = piso(f.alt, this.x), teto = b + ALTO * C - R; this.vy = Math.max(-700, Math.min(700, this.vy + (this.cima ? PUXA : -PUXA) * DT)); this.y += this.vy * DT; const bate = Math.abs(this.vy) > 300; if (this.y <= b + R) { this.y = b + R; noChao = !this.cima; if (this.vy < 0) this.vy = 0; } if (this.y >= teto) { this.y = teto; noChao = this.cima; if (this.vy > 0) this.vy = 0; } if (noChao && !this.chao && bate) this.ev.push({ t: 'pousou' }); }
+    else if (this.onda) { const b = piso(f.alt, this.x) + R, t = b + ALTO * C - 2 * R; this.vy = this.preso ? 250 : -250; this.y = Math.max(b, Math.min(t, this.y + this.vy * DT)); }
     else if (this.voo) { this.vy = Math.max(-270, Math.min(290, this.vy + (this.preso ? 1500 : -1250) * DT)); this.y += this.vy * DT; const b = piso(f.alt, this.x); if (this.y < b + R) { this.y = b + R; this.vy = 0; } if (this.y > b + 235) { this.y = b + 235; this.vy = 0; } }
     else { this.vy = Math.max(-980, this.vy - GRAV * DT); this.y += this.vy * DT; }
     if (this.quase !== null && this.x > this.quaseX) { this.raspou = this.quase; this.quase = null; this.moedas++; this.ev.push({ t: 'triz', x: this.x, y: this.y }); }
     const x = this.x;
     const base = piso(f.alt, x), colado = this.chao && this.vy <= 0;   // colado: acompanha ladeira e corda descendo, sem quicar
-    if (!this.gira && this.temChao(x) && this.vy <= 0 && this.y < base + R + (colado ? 4 : 0) && this.y > base + R - 14) { this.y = base + R; noChao = true; } this.corda = false;
+    if (!this.gira && !this.onda && this.temChao(x) && this.vy <= 0 && this.y < base + R + (colado ? 4 : 0) && this.y > base + R - 14) { this.y = base + R; noChao = true; } this.corda = false;
     const E = f.E; let i = this.de || 0; while (i < E.length && E[i].x < x - 140) i++; this.de = i;
     for (; i < E.length && E[i].x < x + 330; i++) {
       const e = E[i]; if (this.fora.has(e.i)) continue;
@@ -347,13 +390,15 @@ class Corrida {
         case 'o': if (Math.hypot(dx, dy) < 38) {
           this.fora.add(e.i); this.pegos++; this.seq++; if (this.n < TOPO) this.n++;
           this.ev.push({ t: 'cresceu', x: ex, y: ey, seq: this.seq });
-          if (this.seq % 4 === 0) { this.emb = EMBALO; this.ev.push({ t: 'embalo' }); }
+          if (this.seq % 4 === 0 && !this.onda) { this.emb = EMBALO; this.ev.push({ t: 'embalo' }); }
         } break;
         case 'x': if (Math.hypot(dx, dy) < 24) { this.fora.add(e.i); this.ev.push({ t: 'errada', x: ex, y: ey }); this._bate('x'); } break;
         case 'c': if (Math.hypot(dx, dy) < 34) { this.fora.add(e.i); this.moedas++; this.ev.push({ t: 'moeda', x: ex, y: ey }); } break;
         case 'p': if (Math.hypot(dx, dy) < 40) { this.fora.add(e.i); this.pim++; if (this.n < TOPO) this.n++; this.ev.push({ t: 'pimenta', x: ex, y: ey }); } break;
         case 'A': case 'Z': if (x >= ex) { this.fora.add(e.i); this.voo = e.t === 'A'; if (this.voo) this.vy = Math.max(this.vy, 120); else { this.pulos = 1; this.ar = 1; this.corta = false; this.podeAuto = false; } this.ev.push({ t: this.voo ? 'voou' : 'desceu' }); } break;
         case 'I': case 'J': if (x >= ex) { this.fora.add(e.i); this.gira = e.t === 'I'; this.cima = false; this.pulos = 1; this.corta = false; this.podeAuto = false; this.buf = 0; if (!this.gira) this.ar = 1; this.ev.push({ t: this.gira ? 'corredor' : 'saiu' }); } break;
+        case 'S': { const q = Math.hypot(dx, dy); if (q < 17 + R - 7) this._some(e, ex, ey, 'S'); else if (q < 17 + R + 1) this._triz(e, ex, ey); break; }
+        case 'U': case 'u': if (x >= ex) { this.fora.add(e.i); this.onda = e.t === 'U'; this.buf = 0; this.corta = false; this.podeAuto = false; this.pulos = 1; if (this.onda) { this.chao = false; this.emb = 0; } else { this.ar = 1; this.vy = Math.min(this.vy, 0); } this.ev.push({ t: this.onda ? 'zigue' : 'saiu' }); } break;
         case 'W': if (x >= ex) { this.fora.add(e.i); this.ev.push({ t: 'virou' }); } break;
         case 'G': if (x >= ex) { this.fora.add(e.i); const certo = (this.y - e.h > 84 ? 1 : 0) === e.certo; this.ev.push({ t: 'portao', certo, x: ex }); if (certo) this.moedas += 3; else this._bate('G'); } break;
       }
@@ -361,6 +406,8 @@ class Corrida {
     }
     this._resto(noChao);
   }
+  // anel de laranja ao alcance do toque; perto = já dá para usar
+  _anel() { const E = this.f.E; for (let i = this.de || 0; i < E.length && E[i].x < this.x + 90; i++) { const e = E[i]; if (e.t !== 'O' || this.fora.has(e.i)) continue; const dx = e.x - this.x, dy = Math.abs(e.y - this.y); if (Math.abs(dx) < 54 && dy < 60) return { e, perto: true }; if (dx > 0 && dx < 54 + this.buf * V && dy < 95) return { e, perto: false }; } return null; }
   // no corredor, o toque puxa a frutinha para o outro lado; só vale com ela encostada (o toque adiantado espera um instante)
   _vira() { if (this.buf <= 0) return; this.buf -= DT; if (!this.chao) return; this.buf = 0; this.cima = !this.cima; this.vy = this.cima ? 130 : -130; this.chao = false; this.ev.push({ t: 'girou', cima: this.cima }); }
   deCabeca(x = this.x) { let n = 0; for (const g of this.f.giros) if (x >= g) n++; return n % 2 === 1; }   // a tela está virada neste ponto?
@@ -379,12 +426,12 @@ class Corrida {
     if (this.y < piso(f.alt, this.x) - 110) { this.morto = true; this.ev.push({ t: 'morreu', por: ' ' }); return; }
     if (!this.passou && this.x >= f.marco) { this.passou = true; this._salva(); }
     const s = f.salvos && f.salvos[this.ns];
-    if (s && this.x >= s) { if (this.x > s + 240) this.ns++; else if (this.chao && !this.voo && !this.gira && this.inv <= 0) { this.ns++; this._salva(); } }
+    if (s && this.x >= s) { if (this.x > s + 240) this.ns++; else if (this.chao && !this.voo && !this.gira && !this.onda && this.inv <= 0) { this.ns++; this._salva(); } }
     if (this.x >= f.fim) { this.ganhou = true; this.ev.push({ t: 'ganhou' }); }
   }
   _salva() { this.n = Math.max(Math.min(2, this.n0), this.n); const g = {}; for (const c of ['x', 'n', 'ns', 'pegos', 'moedas', 'batidas', 't', 'passou', 'pim', 'ouro', 'y']) g[c] = this[c]; g.fora = [...this.fora]; this.guarda = g; this.ev.push({ t: 'marco' }); }
   estrelas() { return 1 + ((this.f.chefe ? this.pim >= 4 : this.pegos >= Math.ceil(this.f.iguais * .7)) ? 1 : 0) + (this.batidas === 0 ? 1 : 0); }
 }
-const F = { JATO, AVESSO, REAVESSO, PULA_AVESSO, ALTO, V, NIVEIS, REFAZ2, PULA_OURO2, andamento, piso, corda, GRANDES, PULA_OURO, AMBIENTES, C, R, DT, TOPO, EMBALO, MUNDOS, TOTAL, REFAZ, T, fase, lugar, Corrida, cache };
+const F = { JATO, NEON, RENEON, PULA_NEON, AVESSO, REAVESSO, PULA_AVESSO, ALTO, V, NIVEIS, REFAZ2, PULA_OURO2, andamento, piso, corda, GRANDES, PULA_OURO, AMBIENTES, C, R, DT, TOPO, EMBALO, MUNDOS, TOTAL, REFAZ, T, fase, lugar, Corrida, cache };
 if (typeof module !== 'undefined') module.exports = F; else G.Fuga = F;
 })(this);

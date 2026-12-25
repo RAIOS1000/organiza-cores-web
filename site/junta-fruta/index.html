@@ -8,7 +8,7 @@ if(localStorage.getItem(M)!==v&&a!==v){if((a===null&&doAntigo)||confirm("Trazer 
 var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.replaceState(null,"",location.pathname+location.search+h)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#d6283b">
-<meta name="description" content="Corra no ritmo da música com as frutas do Brasil em 60 fases de um toque só, ou junte frutas iguais no caixote da feira. Para todas as idades.">
+<meta name="description" content="Corra no ritmo da música com as frutas do Brasil em 70 fases de um toque só, ou junte frutas iguais no caixote da feira. Para todas as idades.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Junta Fruta">
 <title>Junta Fruta</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -39,9 +39,11 @@ var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.
   <div class="acoes">
     <div id="mNivel" role="group" aria-label="Nível do jogo"><button data-nivel="0">Fácil</button><button data-nivel="1">Médio</button><button data-nivel="2">Difícil</button><small id="mNivelS" role="status"></small></div>
     <button class="grande" id="bFugir"><b>A Grande Fuga</b><small id="mFuga"></small></button>
-    <div class="dupla"><button class="grande avesso" id="bAvesso"><b>Mundo Avesso</b><small>O chão vira teto</small></button>
-    <button class="grande caixote" data-jogar="feira"><b id="mFeira">Caixote</b><small id="mFeiraS"></small></button></div>
-    <div class="par tres"><button class="medio" data-jogar="dia"><b>Do Dia</b><small id="mDiaS"></small></button>
+    <div class="dupla"><button class="grande neon" id="bNeon"><b>Pomar de Néon</b><small>Anéis e disparadas</small></button>
+    <button class="grande avesso" id="bAvesso"><b>Mundo Avesso</b><small>O chão vira teto</small></button></div>
+    <button class="medio missoesB" data-abre="missoes"><b>Missões e prêmios</b><i id="bolaM" hidden></i></button>
+    <div class="par quatro"><button class="medio caixote" data-jogar="feira"><b id="mFeira">Caixote</b><small id="mFeiraS"></small></button>
+    <button class="medio" data-jogar="dia"><b>Do Dia</b><small id="mDiaS"></small></button>
     <button class="medio" data-jogar="calma"><b>Sem Pressa</b><small>nunca perde</small></button>
     <button class="medio" data-jogar="dois"><b>De Dois</b><small>um por vez</small></button></div>
     <nav><button data-mapa>Mapa</button><button data-abre="album">Álbum</button><button data-abre="cenarios">Loja</button><button data-abre="ajustes">Ajustes</button></nav>
@@ -52,13 +54,13 @@ var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.
   <canvas id="pista" aria-label="Corrida das frutas. Toque para pular."></canvas>
   <header><div class="placaF"><b id="nomeF"></b><span><i class="mo"></i><em id="moF">0</em><i class="ig"></i><em id="iguF"></em><i class="pi"></i><em id="piF"></em><em id="ouF" aria-hidden="true"><i></i><i></i><i></i></em></span></div><button class="redondo" id="bPausaF" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div id="progF"><i></i><u hidden></u></div></header>
   <div id="pergunta" role="status" hidden></div><div id="avisoF" role="status" hidden></div>
-  <div id="ajudaF"><button class="medio" id="bAlivia" hidden><b></b></button><button class="medio" id="bPula" hidden><b>Pular esta fase</b></button></div>
+  <div id="ajudaF"><button class="medio" id="bTreino" hidden><b>Treinar</b></button><button class="medio" id="bAlivia" hidden><b></b></button><button class="medio" id="bPula" hidden><b>Pular esta fase</b></button></div>
 </main>
 <div class="tela" id="mapa" hidden><header><button class="medio" data-menu><b>Início</b></button><div><h2>A Grande Fuga</h2><p id="mapaTot"></p></div><button class="medio" id="bNivelM" aria-label="Trocar o nível"><b></b></button></header><div id="mapaLista"></div></div>
 <div class="tela veu" id="historia" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tHist"><h2 id="tHist">Fujam, frutas!</h2><canvas id="histC" aria-hidden="true"></canvas>
   <p>O <b>Liquidificador</b> acordou com sede e quer transformar todo mundo em vitamina.</p><p>Corra da feira até a festa de São João e tire o fio dele da tomada!</p><button class="grande" id="bHist"><b>Fugir!</b></button></div></div>
 <div class="tela veu" id="pausaF" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tPausaF"><h2 id="tPausaF">Pausa</h2>
-  <button class="grande" id="bVoltaF"><b>Continuar</b></button><button class="medio" id="bRecF"><b>Começar a fase de novo</b></button><button class="medio" id="bNivelF"><b></b></button><button class="medio" data-abre="ajustes"><b>Ajustes</b></button><button class="medio" data-mapa><b>Mapa das fases</b></button></div></div>
+  <button class="grande" id="bVoltaF"><b>Continuar</b></button><button class="medio" id="bRecF"><b>Começar a fase de novo</b></button><button class="medio" id="bTreinoP"><b></b></button><button class="medio" id="bNivelF"><b></b></button><button class="medio" data-abre="ajustes"><b>Ajustes</b></button><button class="medio" data-mapa><b>Mapa das fases</b></button></div></div>
 <div class="tela veu" id="nivel" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tNivel"><h2 id="tNivel">Escolha o nível</h2><p id="nivelAviso" hidden><b>Trocar de nível recomeça esta fase.</b></p><div id="nivelLista"></div><p>No Caixote, muda a paciência dos fregueses e quantas ferramentas você tem. Dá para trocar quando quiser.</p></div></div>
 <div class="tela veu" id="resF" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tRes"><h2 id="tRes"></h2><p id="resNivel"></p><div id="resEst" role="img"></div><div id="resLista"></div>
   <button class="grande" id="bMandaF" hidden><b>Desafiar alguém</b></button><button class="grande" id="bProx"><b>Próxima fase</b></button><div class="par"><button class="medio" id="bDeNovoF"><b>De novo</b></button><button class="medio" data-mapa><b>Mapa</b></button></div></div></div>
@@ -78,17 +80,27 @@ var h=location.hash.replace(/[#&]progresso=[^&]+/,"").replace(/^&/,"#");history.
 </div></div>
 
 <div class="tela veu" id="album" hidden><div class="papel alto" role="dialog" aria-modal="true" aria-labelledby="tAlbum">
-  <h2 id="tAlbum">Álbum das frutas</h2><p id="albumTexto"></p><div id="albumLista"></div><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
+  <h2 id="tAlbum">Álbum das frutas</h2><p id="albumTexto"></p><div id="albumLista"></div><h3>Histórias da Manguinha</h3><p id="histTot"></p><div id="histLista"></div><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
+
+<div class="tela veu" id="missoes" hidden><div class="papel alto" role="dialog" aria-modal="true" aria-labelledby="tMis">
+  <h2 id="tMis">Missões e prêmios</h2><button class="grande" id="cesta"></button><div id="missLista"></div><h3>Trilha de prêmios</h3><p id="selosTot"></p><div id="trilha"></div><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
+
+<div class="tela veu" id="pausaAgua" hidden><div class="papel" role="dialog" aria-modal="true" aria-labelledby="tManga">
+  <h2 id="tManga"></h2><div id="mangaQ"><canvas id="mangaC" aria-hidden="true"></canvas><video id="mangaV" playsinline webkit-playsinline preload="auto" hidden></video><button class="medio" id="bOuvir" hidden><b>Tocar com som</b></button></div>
+  <div id="mangaPontos" aria-hidden="true"></div><p id="mangaTexto" aria-live="polite"></p>
+  <button class="grande" id="bAgua"><b>Já bebi! Conte a história</b></button><button class="grande" id="bSegue" hidden><b>Continuar a história</b></button><button class="grande" id="bFimH" hidden><b>Voltar a jogar</b></button>
+  <div class="par"><button class="medio" id="bVoz"><b></b></button><button class="medio" id="bPulaH" hidden><b>Pular história</b></button></div></div></div>
+<div id="recado" role="status" hidden></div>
 
 <div class="tela veu" id="cenarios" hidden><div class="papel alto" role="dialog" aria-modal="true" aria-labelledby="tCen">
-  <h2 id="tCen">Loja</h2><p id="cenTexto"></p><h3>Roupas para a sua fruta</h3><div id="roupaLista" class="loja"></div><h3>Cenários do caixote</h3><div id="cenLista" class="loja"></div><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
+  <h2 id="tCen">Loja</h2><p id="cenTexto"></p><h3>Roupas para a sua fruta</h3><div id="roupaLista" class="loja"></div><h3>Rastros da corrida</h3><div id="rastroLista" class="loja"></div><h3>Cenários do caixote</h3><div id="cenLista" class="loja"></div><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
 
 <div class="tela veu" id="ajustes" hidden><div class="papel alto" role="dialog" aria-modal="true" aria-labelledby="tAj">
   <h2 id="tAj">Ajustes</h2><div id="ajLista"></div>
   <p class="miudo">O jogo não coleta nenhum dado. Tudo fica guardado só neste aparelho. <a href="privacidade.html">Privacidade</a></p>
   <button class="medio perigo" id="bApaga"><b>Apagar meu progresso</b></button><button class="medio fecha" data-fecha><b>Fechar</b></button></div></div>
 
-<script src="regras.js"></script><script src="arte.js"></script><script src="som.js"></script><script src="fuga.js"></script><script src="cenarios.js"></script><script src="jogo.js"></script><script src="corrida.js"></script>
+<script src="regras.js"></script><script src="arte.js"></script><script src="som.js"></script><script src="fuga.js"></script><script src="cenarios.js"></script><script src="premios.js"></script><script src="historias.js"></script><script src="jogo.js"></script><script src="corrida.js"></script>
 <script>if("serviceWorker" in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
