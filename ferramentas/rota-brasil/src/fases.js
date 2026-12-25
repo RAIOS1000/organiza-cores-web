@@ -24,6 +24,8 @@ import franca from './cidades/franca.js';
 import italia from './cidades/italia.js';
 import inglaterra from './cidades/inglaterra.js';
 import holanda from './cidades/holanda.js';
+import alemanha from './cidades/alemanha.js';
+import grecia from './cidades/grecia.js';
 
 const CORES = { ceu: 0xdcebf0, ceuAlto: 0x2f8fdc, chao: 0xcdb765, chao2: 0x9db154, mato: 0x86b545, terra: 0xb4532f, calcada: 0xe9d6b0, asfalto: 0x4b4c52, zebraA: 0xfff4dc, zebraB: 0xd2452e, sol: 0xfff0cf, sombra: 0xb8a58a };
 export const REGIOES = { // cores próprias de cada região; a cidade ainda pode trocar as dela
@@ -54,6 +56,8 @@ export const REGIOES = { // cores próprias de cada região; a cidade ainda pode
   italia: { cont: 'europa', nome: 'Itália', art: 'a', pais: 'ITA', bandeira: '<svg viewBox="0 0 30 20"><path fill="#1f8a48" d="M0 0h10v20H0z"/><path fill="#fff" d="M10 0h10v20H10z"/><path fill="#cf2b37" d="M20 0h10v20H20z"/></svg>', musica: 'tarantelaRoma', musicaMenu: 'barcarolaVeneza', ufs: ['ITA'], cidades: ['roma', 'veneza'], cores: { ...CORES, ceu: 0xeaf0f6, ceuAlto: 0x4a8ed0, chao: 0x90b458, chao2: 0x729c48, mato: 0x5f9a48, terra: 0xb0784c, calcada: 0xe0d6c4, sombra: 0xaaa49a, zebraA: 0xffffff, zebraB: 0x1f4fa8, agua: 0x3f8494, raso: 0x7ab0b0, areia: 0xe4d8b4 } },
   inglaterra: { cont: 'europa', nome: 'Inglaterra', art: 'a', pais: 'GBR', bandeira: '<svg viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#ce1f2d" d="M13 0h4v20h-4zM0 8h30v4H0z"/></svg>', musica: 'marchaGuardas', musicaMenu: 'auroraPedras', ufs: ['GBR'], cidades: ['londres', 'stonehenge'], cores: { ...CORES, ceu: 0xe8eef2, ceuAlto: 0x5a98cc, chao: 0x88b858, chao2: 0x6ca04a, mato: 0x5a9a48, terra: 0xa87a50, calcada: 0xd8d0c2, sombra: 0xa4a69e, zebraA: 0xffffff, zebraB: 0xd0202a, agua: 0x4a7a80, raso: 0x7aa09c, areia: 0xd8cca4 } },
   holanda: { cont: 'europa', nome: 'Holanda', art: 'a', pais: 'NLD', bandeira: '<svg viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#ae1c28" d="M0 0h30v6.7H0z"/><path fill="#21468b" d="M0 13.3h30V20H0z"/></svg>', musica: 'valsaCanais', musicaMenu: 'dancaTamancos', ufs: ['NLD'], cidades: ['amsterda', 'kinderdijk'], cores: { ...CORES, ceu: 0xe8eef2, ceuAlto: 0x5a98cc, chao: 0x88b858, chao2: 0x6ca04a, mato: 0x5a9a48, terra: 0xa87a50, calcada: 0xd8d0c2, sombra: 0xa4a69e, zebraA: 0xffffff, zebraB: 0xf07a1c, agua: 0x4a7a80, raso: 0x7aa09c, areia: 0xd8cca4 } },
+  alemanha: { cont: 'europa', nome: 'Alemanha', art: 'a', pais: 'DEU', bandeira: '<svg viewBox="0 0 30 20"><path fill="#1c1c1c" d="M0 0h30v6.7H0z"/><path fill="#dd1f26" d="M0 6.7h30v6.6H0z"/><path fill="#fc0" d="M0 13.3h30V20H0z"/></svg>', musica: 'marchaUrso', musicaMenu: 'dancaMontanhesa', ufs: ['DEU'], cidades: ['berlim', 'neuschwanstein'], cores: { ...CORES, ceu: 0xe8f0f6, ceuAlto: 0x5494d0, chao: 0x80b458, chao2: 0x669c48, mato: 0x4f8f44, terra: 0xa07850, calcada: 0xd0c8b8, sombra: 0xa4a69e, zebraA: 0xffffff, zebraB: 0xd8202a, agua: 0x3a88b0, raso: 0x6cb4c4, areia: 0xc0b48c } },
+  grecia: { cont: 'europa', nome: 'Grécia', art: 'a', pais: 'GRC', bandeira: '<svg viewBox="0 0 30 20"><path fill="#1a5cb0" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="2.22" d="M11 3.3h19M11 7.8h19M0 12.2h30M0 16.7h30M0 5.55h11M5.55 0v11.1"/></svg>', musica: 'dancaCordas', musicaMenu: 'brisaEgeu', ufs: ['GRC'], cidades: ['atenas', 'santorini'], cores: { ...CORES, ceu: 0xf0f6fc, ceuAlto: 0x3c8cdc, chao: 0xb8ac74, chao2: 0xa09860, mato: 0x7f9a58, terra: 0xb88a5c, calcada: 0xe8dec8, sombra: 0xa8a498, zebraA: 0xffffff, zebraB: 0x1a5cb0, agua: 0x1a70bc, raso: 0x48acd8, areia: 0xe0d0a4 } },
 };
 export const ORDEM = Object.values(REGIOES).filter((r) => !r.pais).flatMap((r) => r.cidades);
 export const NOMES = { goiania: 'Goiânia', 'campo-grande': 'Campo Grande', cuiaba: 'Cuiabá', palmas: 'Palmas', belem: 'Belém', macapa: 'Macapá', manaus: 'Manaus', 'boa-vista': 'Boa Vista', 'porto-velho': 'Porto Velho', 'rio-branco': 'Rio Branco', 'sao-luis': 'São Luís', teresina: 'Teresina', fortaleza: 'Fortaleza', natal: 'Natal', 'joao-pessoa': 'João Pessoa', recife: 'Recife', maceio: 'Maceió', aracaju: 'Aracaju', salvador: 'Salvador', vitoria: 'Vitória', 'belo-horizonte': 'Belo Horizonte', 'rio-de-janeiro': 'Rio de Janeiro', 'sao-paulo': 'São Paulo', curitiba: 'Curitiba', florianopolis: 'Florianópolis', 'porto-alegre': 'Porto Alegre', brasilia: 'Brasília' };
@@ -130,7 +134,7 @@ export const FASES = [
     ],
   },
   ...centroOeste, ...norte, ...nordeste, ...sudeste, ...sul, ...final,
-  ...argentina, ...uruguai, ...chile, ...paraguai, ...bolivia, ...peru, ...equador, ...colombia, ...venezuela, ...guianas, ...portugal, ...espanha, ...franca, ...italia, ...inglaterra, ...holanda,
+  ...argentina, ...uruguai, ...chile, ...paraguai, ...bolivia, ...peru, ...equador, ...colombia, ...venezuela, ...guianas, ...portugal, ...espanha, ...franca, ...italia, ...inglaterra, ...holanda, ...alemanha, ...grecia,
 ];
 for (const [k, r] of Object.entries(REGIOES)) if (r.pais) for (const f of FASES) if (f.regiao === k) { f.pais = k; f.parada = r.cidades.indexOf(f.id) + 1; } // numero das cidades de fora segue contando depois da 27
 export const BRASIL = FASES.filter((f) => !f.pais);

@@ -73,4 +73,9 @@ export const PEDE = {
   stonehenge: { larg: 12.4, L: 1320, raio: 15, fixos: vert(-146, 0), aguas: [], caixa: [-147, -170, 190, 155] },
   amsterda: { larg: 12.2, L: 1320, raio: 14.5, fixos: vert(144, 0, 1), aguas: [{ tipo: 'mar', ang: 90, dist: 164, onda: 2 }], caixa: [-190, -170, 145, 155] },
   kinderdijk: { larg: 12.4, L: 1320, raio: 15, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 162, onda: 2 }], caixa: [-190, -139, 165, 160] },
+  // Alemanha e Grécia
+  berlim: { larg: 12.8, L: 1340, raio: 15, fixos: vert(-146, 0), aguas: [], caixa: [-147, -170, 190, 155] },
+  neuschwanstein: { larg: 12.2, L: 1320, raio: 14.5, fixos: hor(-138, 0, -1), aguas: [{ tipo: 'mar', ang: 0, dist: 162, onda: 5 }], caixa: [-190, -139, 165, 160] },
+  atenas: { larg: 12.6, L: 1340, raio: 15, fixos: hor(140, 0, 1), aguas: [{ tipo: 'mar', ang: 180, dist: 164, onda: 3 }], caixa: [-190, -170, 168, 141] },
+  santorini: { larg: 12.2, L: 1320, raio: 14.5, fixos: vert(144, 0, 1), aguas: [{ tipo: 'mar', ang: 90, dist: 164, onda: 5 }], caixa: [-190, -170, 145, 155] },
 };

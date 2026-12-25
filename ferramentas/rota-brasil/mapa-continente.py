@@ -46,7 +46,7 @@ for f in d['features']:
         h=len(r)//2;z=simp(r[:h+1],1.2)[:-1]+simp(r[h:],1.2)
         if len(z)>3:s+='M'+'L'.join(f'{x:.0f} {y:.0f}' for x,y in z[:-1])+'z'
     if s:E2[a]=s
-CE={'lisboa':(-9.14,38.72),'porto':(-8.61,41.15),'barcelona':(2.17,41.39),'granada':(-3.6,37.18),'paris':(2.35,48.86),'mont-saint-michel':(-1.51,48.64),'roma':(12.5,41.9),'veneza':(12.33,45.44),'londres':(-.12,51.5),'stonehenge':(-1.83,51.18),'amsterda':(4.9,52.37),'kinderdijk':(4.3,51.35)}
+CE={'lisboa':(-9.14,38.72),'porto':(-8.61,41.15),'barcelona':(2.17,41.39),'granada':(-3.6,37.18),'paris':(2.35,48.86),'mont-saint-michel':(-1.51,48.64),'roma':(12.5,41.9),'veneza':(12.33,45.44),'londres':(-.12,51.5),'stonehenge':(-1.83,51.18),'amsterda':(4.9,52.37),'kinderdijk':(4.3,51.35),'berlim':(13.4,52.52),'neuschwanstein':(10.75,47.56),'atenas':(23.73,37.98),'santorini':(25.43,36.39)}
 c.update({k:[round(v,1) for v in pe(*q)] for k,q in CE.items()})
 open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
 print({k:len(v) for k,v in out.items()},c)

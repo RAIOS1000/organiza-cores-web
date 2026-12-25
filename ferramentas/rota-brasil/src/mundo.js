@@ -59,7 +59,7 @@ export const MARCOS = {
     for (const s of [-1, 1]) m.caixa(-1.6 + s * 1.2, 8, 1.8, .1, .8, 5.6, c);
   },
 };
-const RAIO = { parreira: 1.6, alamo: .45, mangueira: .7, ipe: .55, ipeRosa: .55, buriti: .5, cerrado: .5, arbusto: .4 };
+const RAIO = { parreira: 1.6, alamo: .45, cipreste: .45, oliveira: .6, mangueira: .7, ipe: .55, ipeRosa: .55, buriti: .5, cerrado: .5, arbusto: .4 };
 
 let ALT = () => 0;
 // Fita que acompanha um caminho, de um lado (a) a outro (b)
@@ -143,7 +143,7 @@ export function constroi(fase, pista, regiao, sombraMax, r3) {
     let x, z; if (k % 3) { const q = cidade[k % cidade.length], t = r() * 6.28, d = Math.sqrt(r()) * q.r; x = q.x + Math.cos(t) * d; z = q.z + Math.sin(t) * d; } else { const t = r() * 6.28; x = Math.cos(t) * (235 + r() * 40) - 20; z = Math.sin(t) * (225 + r() * 40) - 25; }
     x = Math.round(x / 4) * 4; z = Math.round(z / 4) * 4; const w = 7 + (r() * 4 | 0) * 1.6, d = 7 + (r() * 3 | 0) * 1.6, R = Math.hypot(w, d) / 2 * .86; if (!pista.livre(x, z, R + .6) || (k % 3 === 0 && fase.fundo)) continue;
     let dist = pista.perto(x, z).d - W - R; for (const at of pista.atalhos) dist = Math.min(dist, pista.perto(x, z, at).d - at.larg / 2 - R); const h = lim(3.6 + dist * .55 + r() * 3, 3.6, teto), c = fase.predios.cores[r() * fase.predios.cores.length | 0], t = [0xc98d5e, 0xb5523b, 0x8a9fb0, CREME][r() * 4 | 0];
-    chao(x, z, w + 4.2, d + 4.2, 1); M.em(x, z); (fase.predios.estilo === 'chale' ? chale : colonial && (h < 9 || r() < .7) ? sobrado : predio)(M, w, d, colonial ? Math.min(h, 6 + r() * 3.4) : h, c, t, r, fase.predios.azulejo); for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]]) pista.solido(x + u * w * .24, z + v * d * .24, Math.min(w, d) * .36); feitos++;
+    chao(x, z, w + 4.2, d + 4.2, 1); M.em(x, z); (fase.predios.estilo === 'chale' ? chale : fase.predios.estilo === 'cubo' ? cubo : colonial && (h < 9 || r() < .7) ? sobrado : predio)(M, w, d, colonial ? Math.min(h, 6 + r() * 3.4) : h, c, t, r, fase.predios.azulejo); for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]]) pista.solido(x + u * w * .24, z + v * d * .24, Math.min(w, d) * .36); feitos++;
   }
   // jardineiras com banco nas áreas calçadas
   for (let i = 0, k = 0; i < 46 && k < 900; k++) { const q = pista.ponto(r() * pista.L, (r() < .5 ? -1 : 1) * (W + 11 + r() * 14)); if (!fase.zonas.some((o) => o.tipo !== 'mato' && Math.hypot(q.x - o.x, q.z - o.z) < o.r - 6) || !pista.livre(q.x, q.z, 2.6)) continue; i++; const g = q.h * 57.2958; chao(q.x, q.z, 6, 4.4, 1, g); M.em(q.x, q.z, g).caixa(0, 0, 0, 4.4, .6, 2, 0xd9b98a).caixa(0, .6, 0, 4.7, .12, 2.3, 0xf3e6cc).caixa(0, .66, 0, 4, .1, 1.6, 0x5a3b2a); for (let u = 0; u < 9; u++) { const x = -1.7 + u * .43, z = (u % 3 - 1) * .4; M.poe('bola1', x, .85, z, .34, .32, .34, u % 2 ? 0x4f9438 : 0x62a945, { luz: .4 }); if (u % 2 === i % 2) M.poe('bola1', x, 1.13, z, .19, .15, .19, [0xf39cc0, 0xffffff, 0xffc629, 0xe04a3c][i % 4], { luz: .2 }); } for (const s of [-1, 1]) M.caixa(s * 1.3, 0, 2, .16, .5, .6, 0x3a4a47); M.caixa(0, .5, 1.85, 3.2, .1, .3, 0xa8754a).caixa(0, .5, 2.2, 3.2, .1, .3, 0xa8754a); pista.solido(q.x, q.z, 2.2); }
@@ -203,6 +203,12 @@ function chale(m, w, d, h, c, t, r) { // casa de lugar frio: pé de pedra, pared
   m.poe('prisma', 0, H, 0, P + 1.4, al, L + 1.4, tel, { ry: G, luz: .12 }); m.poe('prisma', 0, H - .02, 0, P - .05, al * .86, L + 1.44, c, { ry: G, luz: .05 });
   for (const s of [-1, 1]) { cx(0, H + al * .22, s * (L / 2 + .76), 1.1, 1.2, .08, mol); cx(0, H + al * .22 + .12, s * (L / 2 + .8), .8, .95, .08, 0x33485a); cx(-P * .27, 1.35, s * (L / 2 + .05), 1.5, 1.5, .1, mol); cx(-P * .27, 1.5, s * (L / 2 + .1), 1.2, 1.2, .1, 0x33485a); cx(P * .2, .7, s * (L / 2 + .06), 1.3, 2.2, .12, mol); cx(P * .2, .7, s * (L / 2 + .12), 1, 2, .1, tel); for (const k of [-.3, .3]) { cx(s * (P / 2 + .05), 1.35, k * L, .1, 1.5, 1.6, mol); cx(s * (P / 2 + .1), 1.5, k * L, .1, 1.2, 1.3, 0x33485a); if (H > 5) { cx(s * (P / 2 + .05), 3.5, k * L, .1, 1.3, 1.6, mol); cx(s * (P / 2 + .1), 3.65, k * L, .1, 1, 1.3, 0x33485a); } } }
   cx(P * .24, H + al * .3, L * .22, .9, al * .85, .9, 0x8f8a80); cx(P * .24, H + al * 1.15, L * .22, 1.1, .2, 1.1, 0x5a554d);
+}
+function cubo(m, w, d, h, c, t, r) { // casa das ilhas gregas: blocos caiados, porta e janela azuis, às vezes uma cúpula
+  const A = [0x2a78c8, 0x2a78c8, 0x3a9ab8, 0xc8603a][r() * 4 | 0], b = Math.min(h, 3.4 + r() * 2), L = { luz: 0 }; m.caixa(0, 0, 0, w, b, d, c, { luz: .1 }).caixa(0, b, 0, w + .12, .4, d + .12, 0xffffff, L);
+  const dois = r() < .55, x2 = (r() < .5 ? -1 : 1) * w * .2; if (dois) { m.caixa(x2, b + .3, 0, w * .56, 2.9, d * .7, c, { luz: .1 }).caixa(x2, b + 3.2, 0, w * .56 + .12, .35, d * .7 + .12, 0xffffff, L); } else if (r() < .35) m.poe('cil', 0, b + .3, 0, 1.9, .9, 1.9, 0xffffff).poe('meia', 0, b + 1.2, 0, 1.9, 1.75, 1.9, 0x1f6cc8, { luz: .25 });
+  for (const s of [-1, 1]) { m.caixa(-w * .2, 0, s * (d / 2 + .03), 1.2, 2.3, .1, A, L).caixa(w * .22, 1.1, s * (d / 2 + .03), 1.1, 1.2, .1, A, L).caixa(s * (w / 2 + .03), 1.1, 0, .1, 1.2, 1.1, A, L); if (dois) m.caixa(x2, b + 1.2, s * (d * .35 + .03), 1, 1.2, .1, A, L); }
+  if (r() < .5) for (let i = 0; i < 5; i++) m.poe('bola1', -w * .2 + 1 + (i % 2) * .4, .6 + i * .55, d / 2 + .15, .5, .42, .25, i % 3 ? 0xe0308a : 0x4a8a3a, L);
 }
 function sobrado(m, w, d, h, c, t, r, az) { // casario antigo: porta alta, janelas com moldura, telhado de barro
   const and = h > 6.2 ? 2 : 1, H = and === 2 ? 6.6 : 3.9, mol = 0xfffaf0, folha = [0x2f6f8f, 0x2e7d52, 0x8c3b2a, 0x3b5b92, 0x5b4636][r() * 5 | 0]; m.caixa(0, -2, 0, w + .2, 2.7, d + .2, 0xb8a68c).caixa(0, .7, 0, w, H - .7, d, az && r() < az ? 0xf4f8ff : c, az && r() < az ? { mat: 'azulejo', luz: .05 } : undefined).caixa(0, H, 0, w + .5, .3, d + .5, mol); m.poe('prisma', 0, H + .3, 0, w + 1.2, 1.7 + r() * .6, d + 1.2, 0xc9633d, { mat: 'telha', luz: .1 });
