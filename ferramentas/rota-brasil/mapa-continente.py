@@ -90,5 +90,23 @@ for f in d['features']:
     if s:A2[a]=s
 CA={'gize':(31.13,29.98),'luxor':(32.64,25.7),'marrakech':(-7.99,31.63),'chefchaouen':(-5.26,35.17),'masai-mara':(35.1,-1.5),'kilimanjaro':(37.35,-3.07),'zanzibar':(39.2,-6.16),'cidade-do-cabo':(18.42,-33.92),'cataratas-vitoria':(25.86,-17.92)}
 c.update({k:[round(v,1) for v in pa(*q)] for k,q in CA.items()})
-open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const NORTE = '+json.dumps(N2)+';\nexport const AFRICA = '+json.dumps(A2)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
+# Ásia. O Japão vai com traço mais fino, porque o mapa dele aparece ampliado
+def pj(lo,la):return ((lo-25)*14,(56-la)*14*1.15)
+AS='TUR GEO ARM AZE SYR LBN ISR PSX JOR IRQ IRN SAU YEM OMN ARE QAT KWT BHR AFG PAK IND NPL BTN BGD LKA MDV MMR THA LAO KHM VNM MYS SGP IDN BRN PHL TLS CHN HKG MAC TWN MNG PRK KOR JPN KAZ KGZ TJK TKM UZB RUS EGY SDN ERI ETH DJI SOM CYP PNG KAS'.split();A3={}
+for f in d['features']:
+    a=f['properties'].get('ADM0_A3') or f['properties']['adm0_a3']
+    if a not in AS:continue
+    g=f['geometry'];ps=g['coordinates'] if g['type']=='MultiPolygon' else [g['coordinates']];s='';fino=a in('JPN','KOR','SGP','HKG','MAC')
+    for q in ps:
+        if min(c[1] for c in q[0])>62 or max(c[1] for c in q[0])<-12 or max(c[0] for c in q[0])<25:continue
+        if a=='JPN' and max(c[1] for c in q[0])<30:continue # ilhas pequenas do sul
+        r=[pj(max(24,min(156,c[0])),max(-13,min(60,c[1]))) for c in q[0]];xs=[t for t,_ in r];ys=[t for _,t in r]
+        if (max(xs)-min(xs))*(max(ys)-min(ys))<(12 if fino else 40):continue
+        t=.22 if fino else 1;h=len(r)//2;z=simp(r[:h+1],t)[:-1]+simp(r[h:],t);k=1 if fino else 0
+        if len(z)>3:s+='M'+'L'.join(f'{x:.{k}f} {y:.{k}f}' for x,y in z[:-1])+'z'
+    if s:A3['CHN' if a in('HKG','MAC') else a]=A3.get('CHN' if a in('HKG','MAC') else a,'')+s
+# a muralha é comprida: o pino fica num trecho da dinastia Ming perto de Yulin, para não cair em cima de Pequim
+CJ={'toquio':(139.7,35.7),'monte-fuji':(138.73,35.36),'quioto':(135.77,35.0),'grande-muralha':(109.7,38.35),'pequim':(116.4,39.9)}
+c.update({k:[round(v,1) for v in pj(*q)] for k,q in CJ.items()})
+open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const NORTE = '+json.dumps(N2)+';\nexport const AFRICA = '+json.dumps(A2)+';\nexport const ASIA = '+json.dumps(A3)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
 print({k:len(v) for k,v in out.items()},c)
