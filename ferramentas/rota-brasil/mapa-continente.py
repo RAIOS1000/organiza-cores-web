@@ -64,5 +64,31 @@ for f in d['features']:
     if s:N2[a]=s
 CN={'cidade-do-mexico':(-99.13,19.43),'chichen-itza':(-88.57,20.68),'nova-york':(-74,40.71),'grand-canyon':(-112.1,36.06),'niagara':(-79.07,43.08),'quebec':(-71.21,46.81),'havana':(-82.36,23.14),'canal-do-panama':(-79.7,9.1)}
 c.update({k:[round(v,1) for v in pn(*q)] for k,q in CN.items()})
-open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const NORTE = '+json.dumps(N2)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
+# África
+def pa(lo,la):return ((lo+20)*14,(38-la)*14*1.03)
+AF='DZA AGO BEN BWA BFA BDI CMR CPV CAF TCD COM COG COD CIV DJI EGY GNQ ERI ETH GAB GMB GHA GIN GNB KEN LSO LBR LBY MDG MLI MWI MRT MAR MOZ NAM NER NGA RWA SAH SEN SLE SOM SOL ZAF SDS SDN SWZ TZA TGO TUN UGA ZMB ZWE ESP PRT ITA GRC TUR CYP SYR LBN ISR PSX JOR IRQ SAU YEM OMN ARE QAT KWT IRN'.split();A2={}
+for f in d['features']:
+    a=f['properties'].get('ADM0_A3') or f['properties']['adm0_a3']
+    if a not in AF:continue
+    g=f['geometry'];ps=g['coordinates'] if g['type']=='MultiPolygon' else [g['coordinates']];s=''
+    if a=='MAR': # o Saara Ocidental é território em disputa: o mapa mostra separado, como a ONU
+        def corta(q,sul):
+            o=[];L=27.667;dentro=lambda p:(p[1]<L)==sul
+            for i,p in enumerate(q):
+                r=q[i-1]
+                if dentro(p)!=dentro(r):t=(L-r[1])/(p[1]-r[1]);o.append([r[0]+t*(p[0]-r[0]),L])
+                if dentro(p):o.append(p)
+            return [o+o[:1]] if len(o)>2 else None
+        SUL=[z for z in (corta(q[0][:-1],1) for q in ps) if z];ps=[z for z in (corta(q[0][:-1],0) for q in ps) if z]
+        for z in SUL:A2['ESH']=A2.get('ESH','')+'M'+'L'.join('%.0f %.0f'%pa(*t) for t in z[0][:-1])+'z'
+    for q in ps:
+        if min(c[1] for c in q[0])>42 or max(c[1] for c in q[0])<-36:continue
+        r=[pa(max(-21,min(56,c[0])),max(-36,min(41,c[1]))) for c in q[0]];xs=[t for t,_ in r];ys=[t for _,t in r]
+        if (max(xs)-min(xs))*(max(ys)-min(ys))<40:continue
+        h=len(r)//2;z=simp(r[:h+1],1)[:-1]+simp(r[h:],1)
+        if len(z)>3:s+='M'+'L'.join(f'{x:.0f} {y:.0f}' for x,y in z[:-1])+'z'
+    if s:A2[a]=s
+CA={'gize':(31.13,29.98),'luxor':(32.64,25.7),'marrakech':(-7.99,31.63),'chefchaouen':(-5.26,35.17)}
+c.update({k:[round(v,1) for v in pa(*q)] for k,q in CA.items()})
+open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const NORTE = '+json.dumps(N2)+';\nexport const AFRICA = '+json.dumps(A2)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
 print({k:len(v) for k,v in out.items()},c)
