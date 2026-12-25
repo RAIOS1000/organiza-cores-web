@@ -2,14 +2,15 @@ import { REGIOES } from './fases.js';
 // A garagem: escolher carro, comprar peças, regular, trocar rodas e visual. Tocar mostra no carro; comprar é outro toque.
 import { CARROS, PINTURAS } from './carros.js';
 import { fabrica, PECAS, REGULA, RODAS, CORES_RODA, AROS, VISUAL, ACABA, temItem, ganhaItem, temCarro, nomeRegiao, nivel, monta, visual, efeitos, potencia, acha } from './oficina.js';
+import * as enf from './enfeites.js';
 import * as som from './som.js';
 import { SV, salva } from './salvo.js';
 
-const ABAS = [['carros', 'Carros'], ['pecas', 'Motor e nitro'], ['regula', 'Regulagem'], ['rodas', 'Rodas'], ['visual', 'Visual'], ['pintura', 'Pintura']];
+const ABAS = [['carros', 'Carros'], ['pecas', 'Motor e nitro'], ['regula', 'Regulagem'], ['rodas', 'Rodas'], ['visual', 'Visual'], ['pintura', 'Pintura'], ['festa', 'Festa e buzina']];
 const hexa = (c) => '#' + c.toString(16).padStart(6, '0'), n01 = (v, a, b) => Math.max(4, Math.min(100, (v - a) / (b - a) * 100));
-let aba = 'carros', ver = '', grupo = 'asa', prova = null, D; // prova = { g, id } ainda não comprado
+let aba = 'carros', ver = '', grupo = 'asa', prova = null, sala = 'rastro', provaE = null, D; // provaE = enfeite de prata ainda não comprado; prova = { g, id } ainda não comprado
 export const montada = (id) => 'carro:' + id + '|' + JSON.stringify([monta(id), SV.cor]); // a foto muda quando o carro muda
-export const abreGaragem = (aj) => { D = aj; aba = 'carros'; ver = SV.carro; prova = null; desenha(); };
+export const abreGaragem = (aj) => { D = aj; aba = 'carros'; ver = SV.carro; prova = provaE = null; desenha(); };
 
 function barras(e, f) { // f: como ficaria com a compra
   const L = [['Velocidade', 'v', .96, 1.18], ['Arrancada', 'ac', .75, 2.4], ['Curva', 'g', .93, 1.3], ['Turbo', 't', .9, 1.56], ['Terra', 'terra', .75, 2]];
@@ -40,9 +41,14 @@ const CONTEUDO = {
     const g = VISUAL.find((q) => q.id === grupo) || VISUAL[0], m = monta(SV.carro), num = m.num ?? visual(SV.carro).num;
     return `<div class="cidades">${[...VISUAL, { id: 'numero', nome: 'Número' }].map((q) => `<button data-grupo="${q.id}" aria-pressed="${q.id === grupo}">${q.nome}</button>`).join('')}</div>${grupo === 'numero' ? `<div class="numero"><button data-num="-10" aria-label="Menos dez">−10</button><button data-num="-1" aria-label="Menos um">−1</button><strong>${num}</strong><button data-num="1" aria-label="Mais um">+1</button><button data-num="10" aria-label="Mais dez">+10</button></div><p>O número aparece na porta, no capô e na placa.</p>` : grade(g.id, g.itens, g.cores ? amostra : undefined, g.cores ? 'cores fila' : '')}`;
   },
+  festa() { // tudo aqui é pago com prata
+    const g = enf.ENFEITES.find((q) => q.id === sala), uso = provaE || enf.usando(sala);
+    return `<div class="cidades">${enf.ENFEITES.map((q) => `<button data-sala="${q.id}" aria-pressed="${q.id === sala}">${q.nome}</button>`).join('')}</div><p>${g.d} Toque para experimentar.</p><div class="escolhe">${g.itens.map((q) => { const t = enf.temEnfeite(sala, q.id); return `<button data-enfeite="${q.id}" aria-pressed="${uso === q.id}" class="${t ? '' : 'loja'}"><span>${q.nome}</span>${t ? '' : D.moeda(q.preco)}</button>`; }).join('')}</div>`;
+  },
   pintura() { const so = !!fabrica(SV.carro).cor; return `<h3>${so ? 'Cores que só este carro tem' : 'Cor'}</h3>${grade('cor', PINTURAS.filter((q) => so ? q.so === SV.carro : !q.so), amostra, 'cores fila')}<h3>Acabamento</h3>${grade('acaba', ACABA, undefined, 'fila')}`; },
 };
 function pe() { // botão de compra sempre à vista
+  if (aba === 'festa') { if (!provaE) return ''; const q = enf.enfeite(sala, provaE), f = q.preco - SV.moedas; return f > 0 ? `<p class="ganhe">Faltam ${f} moedas para ${q.nome}. Corra para juntar mais!</p>` : `<button class="principal" data-enfeita="1">Comprar por ${D.moeda(q.preco)}</button>`; }
   let c = '', p = 0, n = '';
   if (aba === 'carros' && !temCarro(ver)) { const q = CARROS.find((k) => k.id === ver); if (q.super) { const f = D.cidadeDe(q.super); return f.aberta ? `<button class="principal" data-hist="${q.super}">Fazer a prova de ${f.nome}</button>` : `<p class="ganhe">Chegue a ${f.nome} no mapa para fazer a prova deste carro.</p>`; } if (q.premio) return `<p class="ganhe">Vença ${q.premio === 'final' ? 'a grande final' : todasDe(q.premio)} para ganhar.</p>`; c = `data-compra="${q.id}"`; p = q.preco; n = q.nome; }
   if (prova) { const q = acha(prova.g, prova.id); c = 'data-leva="1"'; p = q.preco; }
@@ -56,10 +62,13 @@ export function desenha(guarda) {
 }
 const paga = (p, com = 'ouro') => { if (SV[com] < p) return false; SV[com] -= p; som.fx.certo(); return true; };
 export function clica(d) { // devolve true se o toque era da garagem
-  if (d.aba) { aba = d.aba; prova = null; ver = SV.carro; desenha(); document.querySelector('#tela .folha').scrollTop = 0; }
+  if (d.aba) { aba = d.aba; prova = provaE = null; ver = SV.carro; desenha(); document.querySelector('#tela .folha').scrollTop = 0; }
   else if (d.carro) { ver = d.carro; if (temCarro(ver)) { SV.carro = ver; salva(); } desenha(true); }
   else if (d.compra) { const c = CARROS.find((k) => k.id === d.compra); if (!temCarro(c.id) && !c.premio && !c.super && paga(c.preco)) { SV.carros.push(c.id); SV.carro = c.id; salva(); desenha(true); } }
   else if (d.peca) { const q = PECAS.find((k) => k.id === d.peca), n = nivel(q.id); if (n < 3 && paga(q.preco[n], 'moedas')) { SV.pecas[q.id] = n + 1; salva(); desenha(true); } }
+  else if (d.sala) { sala = d.sala; provaE = null; desenha(true); }
+  else if (d.enfeite) { if (enf.temEnfeite(sala, d.enfeite)) { provaE = null; enf.usa(sala, d.enfeite); } else provaE = d.enfeite; desenha(true); mostraE(d.enfeite); }
+  else if (d.enfeita && provaE) { const id = provaE; if (enf.compra(sala, id)) { provaE = null; som.fx.certo(); desenha(true); mostraE(id); } }
   else if (d.regula) { const [g, id] = d.regula.split(':'); monta(SV.carro)[g] = id; salva(); desenha(true); }
   else if (d.grupo) { grupo = d.grupo; prova = null; desenha(true); }
   else if (d.num) { const m = monta(SV.carro), a = +(m.num ?? visual(SV.carro).num); m.num = String((a + +d.num + 100) % 100); salva(); desenha(true); }
@@ -67,5 +76,6 @@ export function clica(d) { // devolve true se o toque era da garagem
   else if (d.leva && prova) { const { g, id } = prova; if (paga(acha(g, id).preco)) { ganhaItem(g, id); prova = null; poe(g, id); desenha(true); } }
   else return false; return true;
 }
+function mostraE(id) { const j = D.jogo(); if (sala === 'buzina') som.fx.buzina(id); else if (sala === 'rastro') j.provaRastro = { id, t: 2.6 }; else j.comemora(id, j.eu, 3, 4.5); }
 function poe(g, id) { const m = monta(SV.carro); m[g] = id; salva(); }
 export const padrao = (g) => ({ roda: 'serra', corRoda: 'prata', aro: 'medio', neon: 'nenhum', chama: 'fogo' }[g] || 'original');

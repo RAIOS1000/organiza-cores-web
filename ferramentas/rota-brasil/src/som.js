@@ -64,6 +64,15 @@ function nota2(c, i, t, d) {
 }
 // ---- efeitos ----
 export const fx = {
+  buzina(id) { // desenhadas aqui, sem gravação
+    if (!ac || !id || id === 'nenhuma') return; const t = ac.currentTime + .02, h = (f, d, k, v, o = 'sawtooth', para = 0) => tom(f, t + d, k, v, o, para);
+    if (id === 'fonfom') for (const d of [0, .26]) { h(392, d, .17, .12); h(494, d, .17, .12); }
+    else if (id === 'carreta') { h(147, 0, .85, .2); h(185, 0, .85, .16); h(220, 0, .85, .12, 'square'); }
+    else if (id === 'navio') { h(82, 0, 1.5, .34); h(110, 0, 1.5, .2); h(165, 0, 1.5, .09, 'square'); }
+    else if (id === 'trem') for (const [d, k] of [[0, .3], [.4, .85]]) { h(622, d, k, .11, 'triangle'); h(740, d, k, .11, 'triangle'); h(932, d, k, .09, 'triangle'); chiado(t + d, k, .07, 2600, .8); }
+    else if (id === 'pato') for (const d of [0, .2, .4]) h(520, d, .13, .17, 'sawtooth', 300);
+    else if (id === 'melodia') [[67, 0], [72, .13], [76, .26], [74, .39], [79, .52], [84, .7]].forEach(([n, d]) => { h(hz(n), d, d > .6 ? .5 : .15, .13, 'square'); h(hz(n - 12), d, d > .6 ? .5 : .15, .09); });
+  },
   moeda(k = 0) { if (!ac) return; const t = ac.currentTime, b = 988 * 2 ** ((k % 8) / 12); tom(b, t, .09, .1, 'square'); tom(b * 1.5, t + .05, .16, .09, 'square'); },
   especial() { if (!ac) return; const t = ac.currentTime;[72, 76, 79, 84].forEach((n, i) => tom(hz(n), t + i * .06, .2, .14, 'square')); },
   turbo() { if (!ac) return; const t = ac.currentTime; chiado(t, .8, .5, 500, .8, 'bandpass', 3200); tom(90, t, .5, .3, 'sawtooth', 240); },
