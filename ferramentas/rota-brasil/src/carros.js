@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Massa } from './massa.js';
 import { lim, mist, sorteio } from './pista.js';
+import { corpoGeada } from './geada.js';
 export const CARROS = [
   { id: 'cerradinho', nome: 'Cerradinho GT', preco: 0, st: { v: 1, g: 1, t: 1, terra: 1 }, d: 'Compacto e equilibrado. Bom para começar.' },
   { id: 'poeira', nome: 'Poeira GT', preco: 40, st: { v: .985, g: 1.03, t: 1, terra: 1.3 }, d: 'GT de rali: quase não perde velocidade fora do asfalto.' },
@@ -45,7 +46,7 @@ export const CARROS = [
   { id: 'boiuna', nome: 'Boiúna', preco: 0, super: 'manaus', art: 'a', st: { v: 1.078, g: 1.13, t: 1.15, terra: 1, ac: 1.18 }, d: 'A cobra-grande dos rios em forma de supercarro. Desliza pelas curvas.' },
   { id: 'dende', nome: 'Dendê', preco: 0, super: 'salvador', st: { v: 1.084, g: 1.1, t: 1.26, terra: .98, ac: 1.22 }, d: 'Ferve no turbo como azeite na panela.' },
   { id: 'tesourao', nome: 'Tesourão', preco: 0, super: 'rio-de-janeiro', st: { v: 1.09, g: 1.14, t: 1.14, terra: .95, ac: 1.22 }, d: 'Tem o nome da ave que plana sobre o mar do Rio. Asa dupla e muita aderência.' },
-  { id: 'geada', nome: 'Geada', preco: 0, super: 'curitiba', art: 'a', maximo: 1, foguete: 1, st: { v: 1.125, g: 1.19, t: 1.27, terra: 1.04, ac: 1.62 }, d: 'O mais potente de todos. Já vem com todas as peças no máximo, empina na arrancada e o turbo é um foguete.' },
+  { id: 'geada', nome: 'Geada', preco: 0, super: 'curitiba', art: 'a', maximo: 1, foguete: 1, st: { v: 1.155, g: 1.24, t: 1.4, terra: 1.74, ac: 1.8 }, d: 'O mais potente de todos. Já vem com todas as peças no máximo, empina na arrancada e o turbo é um foguete.' },
 ];
 export const PINTURAS = [
   { id: 'terra', nome: 'Vermelho-terra', cor: 0xd8412f, preco: 0 }, { id: 'ipe', nome: 'Amarelo-ipê', cor: 0xffc21a, preco: 0 },
@@ -158,7 +159,7 @@ export const FORMA = {
   boiuna: { farol: 'fita', lan: 'barra', f: -2.7, t: 2.7, w: 1.17, teto: 1.1, capo: .68, bico: .4, cauda: .84, cab: [-1.25, -.4, .3, 1.9], ei: [-1.62, 1.5], rr: .46, para: .2, n: '92', asa: 0, faixa: 'corte', fio: '#6ff0b0', boca: 1, led: 2, canard: 1, tuneis: 1, escama: 1, fab: { neon: 'verde', cor: 'escama', roda: 'catavento', corRoda: 'ouro', acaba: 'metalica' } },
   dende: { farol: 'fita', lan: 'tripla', f: -2.55, t: 2.4, w: 1.2, teto: 1.13, capo: .78, bico: .46, cauda: 1, cab: [-1.15, -.25, .35, 1.5], ei: [-1.56, 1.46], rr: .47, para: .18, n: '71', asa: 5, faixa: 'corte', fio: '#ffc629', boca: 1, grelha: 1, led: 1, canard: 1, bocal: 1, fab: { cor: 'fitas', roda: 'helice', corRoda: 'ouro', acaba: 'metalica' } },
   tesourao: { farol: 'fita', lan: 'barra', f: -2.6, t: 2.55, w: 1.2, teto: 1.1, capo: .68, bico: .4, cauda: .92, cab: [-1.2, -.5, .2, 1.4], ei: [-1.6, 1.52], rr: .46, para: .22, n: '21', asa: 8, faixa: 'corte', fio: '#e8322a', boca: 1, barbatana: .9, grelha: 1, led: 2, canard: 1, fab: { cor: 'papo', roda: 'peneira', corRoda: 'vermelha', acaba: 'metalica' } },
-  geada: { farol: 'fita', lan: 'barra', f: -2.6, t: 2.55, w: 1.17, teto: 1.12, capo: .74, bico: .44, cauda: .9, cab: [-1.5, -.45, .45, 2], ei: [-1.6, 1.52], rr: .48, para: .14, n: '5', asa: 7, faixa: 'corte', fio: '#4fc8ff', lisa: 1, led: 2, tuneis: 1, fab: { neon: 'azul', cor: 'gelo', roda: 'sol', corRoda: 'branca', acaba: 'metalica', vidro: 'azul' } },
+  geada: { esculpido: 1, f: -2.6, t: 2.52, w: 1.17, teto: 1.1, capo: .72, bico: .44, cauda: .9, cab: [-1, -.3, .5, 1.9], ei: [-1.6, 1.5], rr: .425, para: .14, n: '5', asa: 9, faixa: 'nenhuma', fio: '#4fc8ff', lisa: 1, fab: { cor: 'inverno', roda: 'cristal', corRoda: 'prata', acaba: 'metalica' } },
 };
 function secoes(o) { // cada seção: z, w, yl, ym, yb, wb, wr, yre, yr
   const W = o.w, [c0, c1, c2, c3] = o.cab, [e0, e1] = o.ei, P = o.para, q = [], pl = 2 * o.rr + .085 - (o.alto || 0);
@@ -257,7 +258,7 @@ const rodas0 = {}; export function roda(rr, larg, tipo = 'serra', cor = 0xaeb2bb
   m.poe('cil', 0, -.01, 0, A * .97, .02, A * .97, 0x0e0e11, Z);
   for (const s of [-1, 1]) {
     const y = s * l * .74, raio = (a, r, c, w, h = .04, co = cor, q = {}) => m.poe('caixa', Math.cos(a) * r, y - h / 2 + (q.dy || 0), Math.sin(a) * r, c, h, w, co, { ry: -a + (q.g || 0), luz: 0, rx: q.rx }), volta = (n, f) => { for (let i = 0; i < n; i++) f(i / n * 6.283, i); };
-    m.poe('cil', 0, s * l * .2 - .012, 0, A * .74, .024, A * .74, 0x77787f, Z); raio(.6, A * .62, A * .22, A * .42, .07, 0xc8322a, { dy: -s * l * .4 });
+    m.poe('cil', 0, s * l * .2 - .012, 0, A * .74, .024, A * .74, 0x77787f, Z); raio(.6, A * .62, A * .22, A * .42, .07, tipo === 'cristal' ? 0x1b8cf0 : 0xc8322a, { dy: -s * l * .4 });
     if (tipo === 'serra') volta(10, (a) => raio(a, A * .55, A * .86, A * .1));
     if (tipo === 'estrela') volta(5, (a) => { raio(a, A * .52, A * .92, A * .26); raio(a, A * .52, A * .9, A * .07, .056, esc); });
     if (tipo === 'forquilha') volta(5, (a) => { raio(a + .13, A * .55, A * .88, A * .085, .04, cor, { g: .16 }); raio(a - .13, A * .55, A * .88, A * .085, .04, cor, { g: -.16 }); });
@@ -270,6 +271,7 @@ const rodas0 = {}; export function roda(rr, larg, tipo = 'serra', cor = 0xaeb2bb
     if (tipo === 'ipe') { volta(5, (a) => { m.poe('bola', Math.cos(a) * A * .6, y, Math.sin(a) * A * .6, A * .38, .035, A * .27, cor, { ry: -a, luz: 0 }); raio(a, A * .6, A * .5, A * .035, .078, esc); }); }
     if (tipo === 'catavento') volta(8, (a) => { raio(a, A * .56, A * .86, A * .2, .03, cor, { g: .5 }); raio(a, A * .56, A * .84, A * .04, .05, cl, { g: .5 }); });
     if (tipo === 'helice') volta(3, (a) => { raio(a, A * .5, A * .98, A * .46); raio(a, A * .58, A * .62, A * .16, .056, 0x0b0b0e); });
+    if (tipo === 'cristal') volta(5, (a) => { for (const g of [-1, 1]) { raio(a + g * .19, A * .56, A * .9, A * .1, .045, cor, { g: g * .2 }); raio(a + g * .19, A * .58, A * .84, A * .025, .06, cl, { g: g * .2 }); } raio(a, A * .3, A * .3, A * .3, .05, cor); raio(a, A * .9, A * .1, A * .5, .05, esc); });
     if (tipo === 'onda') volta(7, (a) => { const q = (u) => { const w = a + Math.sin(u * 5.2) * .2, r = A * (.18 + u * .78); return [Math.cos(w) * r, Math.sin(w) * r]; }; for (let k = 0; k < 7; k++) { const [x0, z0] = q(k / 7), [x1, z1] = q((k + 1) / 7), d = Math.hypot(x1 - x0, z1 - z0); m.poe('caixa', (x0 + x1) / 2, y - .02, (z0 + z1) / 2, d * 1.18, .04, A * .13, cor, { ry: -Math.atan2(z1 - z0, x1 - x0), luz: 0 }); } });
     m.poe('cil', 0, s * l * .78 - .03, 0, A * .2, .06, A * .2, 0x2a2a30, Z); m.poe('cil', 0, s * l * .8 - .035, 0, A * .1, .07, A * .1, cl, Z);
     const an = new THREE.TorusGeometry(A * .985, .017, 5, 30).toNonIndexed(); m.poe(an, 0, s * l * .96, 0, 1, 1, 1, cl, { rx: Math.PI / 2, luz: 0 }); }
@@ -281,9 +283,11 @@ export function fazCarro(id, cor, v = {}) {
   const op = FORMA[id], capo = !v.capo || v.capo === 'original' ? '' : v.capo, asa = { nenhuma: 0, pato: 6, rali: 2, pista: 3, dupla: 4, gigante: 5 }[v.asa] ?? op.asa, o = { ...op, asa, bocal: capo ? capo === 'entrada' : op.bocal, motor: capo ? capo === 'motor' : op.motor }; v = { num: op.n, ...v, capo };
   const corT = v.cor2 ?? cor, fioT = v.fio || o.fio, g = new THREE.Group(), corpo = new THREE.Group(), M = mats(), al = o.alto || 0, m = new Massa(), P = (w, h, d, r, x, y, z, c, q) => m.poe(RB(w, h, d, r), x, y + al, z, 1, 1, 1, c, { luz: 0, ...q }), W = o.w, CM = { mat: 'cromo' };
   // carbono: lâmina da frente, saias, difusor; aerofólio, retrovisores e escapamentos
+  const esc = o.esculpido ? corpoGeada(cor, { ...v, fio: fioT }, adesivo) : null; if (!esc) {
   if (!o.liso) P(W * 1.78, .045, .5, .02, 0, .15, o.f + .2, CARB); if (o.liso === 'cromo') { P(W * 1.24, .1, .16, .045, 0, .36, o.f + .06, CZ, CM); P(W * 1.44, .1, .16, .045, 0, .5, o.t - .02, CZ, CM); } for (const s of [-1, 1]) { if (!o.liso) P(.05, .13, .4, .02, s * W * .88, .2, o.f + .3, CARB); P(.1, .1, o.ei[1] - o.ei[0] - 1.15, .03, s * W * .95, .17, (o.ei[0] + o.ei[1]) / 2, CARB); P(.2, .12, .11, .045, s * (W * .93), o.capo + .17, o.cab[0] + .42, cor); P(.16, .03, .04, .012, s * W * .84, o.capo + .11, o.cab[0] + .44, CARB); }
+  }
   const cano = (x, y, z, r, q = { rx: Math.PI / 2 }, dx = 0, dz = .025) => m.poe('cil', x, y + al, z, r, .16, r, CZ, { ...CM, ...q, luz: 0 }).poe('cil', x + dx, y + al, z + dz, r * .73, .16, r * .73, 0x050507, { ...q, luz: 0 }); for (const s of [-1, 1]) { if (v.escape === 'quatro') { cano(s * .4, .27, o.t - .02, .07); cano(s * .58, .27, o.t - .02, .07); } else if (v.escape === 'central') cano(s * .1, .3, o.t, .1); else if (v.escape === 'lateral') { for (const k of [0, .2]) cano(s * (W * .97), .2, o.ei[1] - .75 - k, .06, { rz: Math.PI / 2 }, s * .025, 0); } else if (!o.lisa) cano(s * .44, .27, o.t - .02, .075); }
-  P(W * 1.5, .05, .42, .02, 0, .2, o.t - .12, CARB); for (let i = -2; i <= 2; i++) P(.03, .16, .42, .01, i * .2, .24, o.t - .08, CARB);
+  if (!esc) P(W * 1.5, .05, .42, .02, 0, .2, o.t - .12, CARB); if (!esc) for (let i = -2; i <= 2; i++) P(.03, .16, .42, .01, i * .2, .24, o.t - .08, CARB);
   P(W * 1.5, .16, o.t - o.f - .7, .05, 0, .25, 0, 0x0a0a0c);
   if (o.asa === 1) P(W * 1.5, .045, .28, .02, 0, o.cauda + .05, o.t - .14, corT, { rx: .16 });
   if (o.asa === 6) P(W * 1.52, .05, .34, .02, 0, o.cauda + .06, o.t - .1, corT, { rx: .42 }); // rabo de pato
@@ -307,12 +311,12 @@ export function fazCarro(id, cor, v = {}) {
   if (o.farolTeto) for (const s of [-1, 1]) P(.34, .36, .03, .01, s * W * .82, .24, o.ei[1] + .62, 0xc8322a);
   if (o.bocal) P(.56, .13, .7, .05, 0, o.capo + .06, o.ei[0] + .45, cor), P(.46, .07, .05, .02, 0, o.capo + .075, o.ei[0] + .1, 0x050507);
   if (o.boca) P(.34, .12, .5, .05, 0, o.teto + .03, o.cab[2] - .15, cor), P(.27, .07, .04, .015, 0, o.teto + .045, o.cab[2] - .4, 0x050507);
-  const la = lataria(id, cor, v), pecas = [...m.malhas(M).children]; la.receiveShadow = true; corpo.add(la); for (const q of pecas) { q.castShadow = false; q.matrixAutoUpdate = true; corpo.add(q); } g.add(corpo);
-  const lr = .34, gr = roda(o.rr, lr, v.roda, v.corRoda, v.aro), rodas = [], fo = guarda['f' + id] ||= new THREE.CylinderGeometry(o.rr + .06, o.rr + .06, .52, 22, 1, true).rotateZ(Math.PI / 2);
-  for (const [x, z] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { const p = new THREE.Group(), w = new THREE.Mesh(gr, M.roda), xx = x * (W * (z ? 1.0 : .985) - lr / 2 - .005); w.receiveShadow = true; p.position.set(xx, o.rr, o.ei[z]); p.add(w); g.add(p); rodas.push({ p, w, frente: !z }); const f = new THREE.Mesh(fo, M.forro); f.position.set(x * (W - .36), o.rr, o.ei[z]); corpo.add(f); }
+  const la = esc ? esc.l[0] : lataria(id, cor, v), pecas = [...m.malhas(M).children]; la.receiveShadow = true; corpo.add(...(esc ? esc.l : [la])); for (const q of pecas) { q.castShadow = false; q.matrixAutoUpdate = true; corpo.add(q); } g.add(corpo);
+  const lr = .34, gr = roda(o.rr, lr, v.roda, v.corRoda, v.aro), rodas = [], fo = guarda['f' + id] ||= new THREE.CylinderGeometry(o.rr + (esc ? .02 : .06), o.rr + (esc ? .02 : .06), esc ? .34 : .52, 22, 1, true).rotateZ(Math.PI / 2);
+  for (const [x, z] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { const p = new THREE.Group(), w = new THREE.Mesh(gr, esc ? esc.roda : M.roda), xx = x * (W * (z ? 1.0 : .985) - lr / 2 - .005); w.receiveShadow = true; p.position.set(xx, o.rr, o.ei[z]); p.add(w); g.add(p); rodas.push({ p, w, frente: !z }); const f = new THREE.Mesh(fo, M.forro); f.position.set(x * (W - (esc ? .24 : .36)), o.rr, o.ei[z]); corpo.add(f); }
   const so = new THREE.Mesh(guarda.chao ||= new THREE.PlaneGeometry(3, 5.9).rotateX(-Math.PI / 2), sombraMat()); so.position.y = .16; so.renderOrder = 2; if (v.neonCor) { const ne = new THREE.Mesh(guarda.neon ||= new THREE.PlaneGeometry(3.7, 6.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: brilhoMat(), color: v.neonCor, transparent: true, opacity: .8, depthWrite: false })); ne.position.y = .1; ne.renderOrder = 3; so.add(ne); }
-  const alt = v.altura === 'baixa' ? -.055 : v.altura === 'alta' ? .07 : 0; corpo.position.y = alt; const sg = (() => { const t = la.geometry.toNonIndexed(), q = m.tudo(), a = t.attributes.position.array, b = q.attributes.position.array, v = new Float32Array(a.length + b.length); v.set(a); v.set(b, a.length); return new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(v, 3)); })(); g.add(so, sombraDe(sg));
-  g.userData = { corpo, rodas, so, rr: o.rr, luz: la.material, alt, solta() { sg.dispose(); for (const q of pecas) q.geometry.dispose(); la.material.dispose(); } }; return g;
+  const alt = v.altura === 'baixa' ? -.055 : v.altura === 'alta' ? .07 : 0; corpo.position.y = alt; const sg = (() => { const t = la.geometry.toNonIndexed(), q = m.tudo(), a = esc ? esc.sombra.flatMap((k) => [...k.toNonIndexed().attributes.position.array]) : t.attributes.position.array, b = q.attributes.position.array, v = new Float32Array(a.length + b.length); v.set(a); v.set(b, a.length); return new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(v, 3)); })(); g.add(so, sombraDe(sg));
+  g.userData = { corpo, rodas, so, rr: o.rr, reflete: esc?.reflete, luz: esc ? esc.luz : la.material, alt, solta() { sg.dispose(); esc?.solta(); for (const q of pecas) q.geometry.dispose(); la.material.dispose(); } }; return g;
 }
 let sm; function sombraMat() { if (sm) return sm; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 8, 32, 32, 32); q.addColorStop(0, 'rgba(18,10,28,.62)'); q.addColorStop(.6, 'rgba(18,10,28,.34)'); q.addColorStop(1, 'rgba(18,10,28,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return sm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }); }
 let ve; function vela() { if (ve) return ve; const q = new THREE.Shape(); q.moveTo(-.5, 0); q.lineTo(.5, 0); q.lineTo(.47, .96); q.lineTo(.3, 1); q.quadraticCurveTo(.05, .5, -.5, 0); return ve = new THREE.ExtrudeGeometry(q, { depth: 1, bevelEnabled: false }).translate(0, 0, -.5); }

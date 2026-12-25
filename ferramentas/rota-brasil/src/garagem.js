@@ -12,7 +12,7 @@ export const montada = (id) => 'carro:' + id + '|' + JSON.stringify([monta(id), 
 export const abreGaragem = (aj) => { D = aj; aba = 'carros'; ver = SV.carro; prova = null; desenha(); };
 
 function barras(e, f) { // f: como ficaria com a compra
-  const L = [['Velocidade', 'v', .96, 1.14], ['Arrancada', 'ac', .75, 1.95], ['Curva', 'g', .93, 1.21], ['Turbo', 't', .9, 1.5], ['Terra', 'terra', .75, 1.95]];
+  const L = [['Velocidade', 'v', .96, 1.18], ['Arrancada', 'ac', .75, 2.4], ['Curva', 'g', .93, 1.3], ['Turbo', 't', .9, 1.56], ['Terra', 'terra', .75, 2]];
   return `<ul class="barras">${L.map(([n, k, a, b]) => `<li><span>${n}</span><i>${f && f[k] > e[k] + .001 ? `<b class="mais" style="width:${n01(f[k], a, b)}%"></b>` : ''}<b style="width:${n01(Math.min(e[k], f ? f[k] : 9), a, b)}%"></b></i></li>`).join('')}</ul>`;
 }
 const cartao = (g, q, dentro = '', extra = '') => { const m = monta(SV.carro), usado = (prova?.g === g ? prova.id : g === 'cor' ? m.cor || fabrica(SV.carro).cor || SV.cor : g === 'acaba' ? visual(SV.carro).acaba : m[g] || fabrica(SV.carro)[g] || D.padrao(g)) === q.id, tem = temItem(g, q.id); return `<button data-item="${g}:${q.id}" aria-pressed="${usado}" class="${tem ? '' : 'loja'} ${extra}">${dentro}<span>${q.nome}</span>${tem ? '' : D.ouro(q.preco)}</button>`; };

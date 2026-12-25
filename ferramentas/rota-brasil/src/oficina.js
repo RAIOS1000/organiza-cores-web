@@ -22,7 +22,7 @@ export const REGULA = [
   { id: 'gas', nome: 'Nitro', op: [['soco', 'Soco', 'Curto e muito forte'], ['media', 'Normal', 'Equilíbrio'], ['longo', 'Esticado', 'Mais fraco e comprido']] },
 ];
 const I = (id, nome, preco, x = {}) => ({ id, nome, preco, ...x });
-export const RODAS = [I('serra', 'Serra', 0), I('estrela', 'Estrela', 5), I('forquilha', 'Forquilha', 10), I('calota', 'Calota lisa', 10), I('trilha', 'Trilha', 10), I('arame', 'Raiada', 10), I('peneira', 'Peneira', 15), I('boleadeira', 'Boleadeira', 15), I('sol', 'Sol', 15), I('ipe', 'Flor de ipê', 15), I('catavento', 'Cata-vento', 20), I('helice', 'Hélice', 20), I('onda', 'Onda', 20)];
+export const RODAS = [I('serra', 'Serra', 0), I('estrela', 'Estrela', 5), I('forquilha', 'Forquilha', 10), I('calota', 'Calota lisa', 10), I('trilha', 'Trilha', 10), I('arame', 'Raiada', 10), I('peneira', 'Peneira', 15), I('boleadeira', 'Boleadeira', 15), I('sol', 'Sol', 15), I('ipe', 'Flor de ipê', 15), I('catavento', 'Cata-vento', 20), I('helice', 'Hélice', 20), I('onda', 'Onda', 20), I('cristal', 'Cristal', 25)];
 export const CORES_RODA = [I('prata', 'Prata', 0, { cor: 0xaeb2bb }), I('grafite', 'Grafite', 0, { cor: 0x3b3d45 }), I('preta', 'Preta', 5, { cor: 0x17181c }), I('branca', 'Branca', 5, { cor: 0xf2f0ea }), I('ouro', 'Ouro', 5, { cor: 0xd9a02c }), I('bronze', 'Bronze', 5, { cor: 0x8f5a34 }), I('vermelha', 'Vermelha', 5, { cor: 0xc9281f }), I('azul', 'Azul', 5, { cor: 0x1f6fd0 }), I('verde', 'Verde', 5, { cor: 0x3f9a3a }), I('rosa', 'Rosa', 5, { cor: 0xea5f9e }), I('laranja', 'Laranja', 5, { cor: 0xf07a1c })];
 export const AROS = [I('medio', 'Normal', 0), I('pequeno', 'Pneu alto', 5), I('grande', 'Aro grande', 5)];
 export const VISUAL = [

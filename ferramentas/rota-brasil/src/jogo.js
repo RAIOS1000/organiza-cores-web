@@ -44,10 +44,10 @@ export class Jogo {
     this.eu = this.carros[0]; this.pilEu = new Piloto({ sem: 21, lado: 0, limT: .6 }); this.mini();
   }
   solta3d() { // devolve a memória da cidade anterior
-    this.cena.traverse((o) => { if (!o.geometry) return; o.geometry.dispose(); const l = Array.isArray(o.material) ? o.material : [o.material]; for (const m of l) { if (!m) continue; for (const k of ['map', 'normalMap', 'emissiveMap']) if (m[k]) m[k].dispose(); m.dispose(); } o.customDepthMaterial?.dispose(); o.dispose && o.isInstancedMesh && o.dispose(); if (o.userData.troca) for (const m of o.userData.troca) m.dispose(); }); this.cena.environment?.solta(); this.mundo?.sol.shadow.map?.dispose();
+    this.cena.traverse((o) => { if (!o.geometry) return; o.geometry.dispose(); const l = Array.isArray(o.material) ? o.material : [o.material]; for (const m of l) { if (!m) continue; for (const k of ['map', 'normalMap', 'emissiveMap']) if (m[k]) m[k].dispose(); m.dispose(); } o.customDepthMaterial?.dispose(); o.dispose && o.isInstancedMesh && o.dispose(); if (o.userData.troca) for (const m of o.userData.troca) m.dispose(); }); this.cena.environment?.solta(); this.cidadeR?.dispose(); this.cidadeR = null; this.mundo?.sol.shadow.map?.dispose();
   }
   vistaDe(t) { return vistaDe(t); }
-  fotoCarro(id, prova) { const v = visual(id, prova), g = fazCarro(id, v.cor, v), lixo = g.userData; for (const q of [...g.children]) if (q.material?.type === 'ShaderMaterial') g.remove(q); const u = this.foto(g, 0xe9dcb8, -2.55, .24, .56); lixo.solta(); return u; }
+  fotoCarro(id, prova) { const v = visual(id, prova), g = fazCarro(id, v.cor, v), lixo = g.userData; this.espelha(g);  for (const q of [...g.children]) if (q.material?.type === 'ShaderMaterial') g.remove(q); const u = this.foto(g, 0xe9dcb8, -2.55, .24, .56); lixo.solta(); return u; }
   fotoRoda(id, cor = 0xaeb2bb, aro) { const g = new THREE.Group(); g.add(new THREE.Mesh(roda(.44, .34, id, cor, aro), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .25, side: THREE.DoubleSide }))); return this.foto(g, 0xe9dcb8, -1.2, .1, .8); }
   retrato(nome, fundo = 0xf3e3bd) { // fotografa um modelo para a figurinha
     const m = new Massa(); let gr, giro = -.5, alto = .32;
@@ -63,7 +63,11 @@ export class Jogo {
     const o = document.createElement('canvas'); o.width = W; o.height = H; o.getContext('2d').drawImage(r.domElement, 0, r.domElement.height - H, W, H, 0, 0, W, H); r.setScissorTest(false); r.setViewport(0, 0, innerWidth, innerHeight); sol.shadow.map?.dispose(); cn.traverse((q) => { q.geometry?.dispose(); }); r.render(this.cena, this.cam); return o.toDataURL('image/jpeg', .86);
   }
   novo(o, id, v, st) { const c = new Carro(o); c.st = st; c.m = fazCarro(id, v.cor, v); c.cor = v.cor; c.chamas = v.chamas; this.cena.add(c.m); return c; }
-  trocaCarro(id = SV.carro, prova) { const c = this.eu, v = visual(id, prova); this.cena.remove(c.m); c.m.userData.solta(); c.m = fazCarro(id, v.cor, v); c.cor = v.cor; c.chamas = v.chamas; c.st = efeitos(id); this.cena.add(c.m); }
+  trocaCarro(id = SV.carro, prova) { const c = this.eu, v = visual(id, prova); this.cena.remove(c.m); c.m.userData.solta(); c.m = fazCarro(id, v.cor, v); c.cor = v.cor; c.chamas = v.chamas; c.st = efeitos(id); this.cena.add(c.m); this.espelha(); }
+  // a pintura do Geada reflete a cidade de verdade: uma volta de 360 graus é desenhada uma vez por cidade
+  espelha(m = this.eu.m) {
+    const f = m.userData.reflete; if (!f) return; if (!this.cidadeR) { const s = this.cena, q = this.pista.ponto(-60, 0), vis = s.children.filter((o) => o.visible && (this.carros.some((c) => c.m === o) || o === this.mPt || o === this.tes)); for (const o of vis) o.visible = false; s.position.set(-q.x, -1.1 - this.pista.alt(q.x, q.z), -q.z); this.mundo.sol.shadow.needsUpdate = true; s.updateMatrixWorld(true); const g = new THREE.PMREMGenerator(this.r3), a = this.r3.toneMapping; this.r3.toneMapping = THREE.NoToneMapping; this.cidadeR = g.fromScene(s, 0, .3, 700); this.r3.toneMapping = a; g.dispose(); this.mundo.sol.shadow.needsUpdate = true; s.position.set(0, 0, 0); s.updateMatrixWorld(true); for (const o of vis) o.visible = true; } f(this.cidadeR.texture);
+  }
   // quanto o carro montado anda acima do carro de fábrica: os rivais acompanham só uma parte disso
   forca() { const e = this.eu.st; return Math.max(0, (e.v - 1) + (e.g - 1) * .16 + (e.t - 1) * .13 + (e.ac - 1) * .035 + (e.garrafas - 1) * .006); }
 
@@ -112,8 +116,8 @@ export class Jogo {
 
   // ---------- corrida ----------
   prepara(modo) {
-    this.modo = modo; this.t = 0; for (const c of this.carros) c.m.visible = true; this.tc = 0; this.pausado = false; this.fimT = 0; this.ordem = []; this.res = null; this.ult = 0; this.tDica = 0; this.combo = 0; this.comboT = 0; this.pegouTes = false; this.jaPamonha = 0; this.estat = { itens: 0, turbos: 0, nitros: 0, derrapa: 0, caixas: 0 }; const n = NIVEL[SV.op.nivel];
-    const g = this.carros.length; this.carros.forEach((c, i) => { const vaga = c.eu ? g - 1 : i - 1; Object.assign(c, { turbo: c.eu ? .25 : .1, nitro: c.eu ? c.st.garrafas : 0, tNitro: 0, fim: 0, moedas: 0, ult: null, contra: 0, voltas: [], s: 0 }); c.zera(this.pista, -8 - vaga * 5, vaga % 2 ? 3.1 : -3.1); c.fator = 1; if (c.pil) { c.pil.volta = -1; c.pil.cam = null; } });
+    this.espelha(); this.modo = modo; this.t = 0; for (const c of this.carros) c.m.visible = true; this.tc = 0; this.pausado = false; this.fimT = 0; this.ordem = []; this.res = null; this.ult = 0; this.tDica = 0; this.combo = 0; this.comboT = 0; this.pegouTes = false; this.jaPamonha = 0; this.estat = { itens: 0, turbos: 0, nitros: 0, derrapa: 0, caixas: 0 }; const n = NIVEL[SV.op.nivel];
+    const g = this.carros.length; this.carros.forEach((c, i) => { const vaga = c.eu ? g - 1 : i - 1; Object.assign(c, { turbo: c.eu ? .25 : .1, nitro: c.eu ? c.st.garrafas : 0, tNitro: 0, fim: 0, moedas: 0, pagas: 0, ult: null, contra: 0, voltas: [], s: 0 }); c.zera(this.pista, -8 - vaga * 5, vaga % 2 ? 3.1 : -3.1); c.fator = 1; if (c.pil) { c.pil.volta = -1; c.pil.cam = null; } });
     for (const q of [...this.itens, ...this.especiais, ...this.caixas]) { q.on = true; q.t = 0; } for (const q of this.caixas) { q.x = q.x0; q.z = q.z0; q.y = q.y0; }
     this.tes.visible = true; this.niv = n; this.puxa = 1 + this.forca() * (this.eu.st.foguete ? .4 : .65); this.camA = this.eu.h; this.pilEu.volta = -1; this.pilEu.cam = null; this.gm.attributes.position.array.fill(0); this.gm.attributes.position.needsUpdate = true; this.ac = 0; this.dicas = this.fase.tutorial && !SV.tutorial ? 0 : -1; this.camPos = null; this.contou = 4; this.ui.nitro(this.eu.nitro);
   }

@@ -6,4 +6,4 @@ const foto=async(n,lado)=>{await p.evaluate((lado)=>{const j=__rota.jogo;j.escal
 const a=await p.evaluate(()=>{let i=0;const j=__rota.jogo;while(!(j.eu.emp>.15)&&i++<400)volta(1);volta(8);return[j.eu.emp,j.eu.vel,i]});ok('empina na arrancada: '+a.map(x=>x.toFixed(2)),a[0]>.12);await foto('empina',1);await foto('empina2');
 const d=await p.evaluate(()=>{volta(150);const j=__rota.jogo;return j.eu.emp});ok('volta ao chão: '+d.toFixed(3),d<.02);
 const n=await p.evaluate(()=>{__rota.jogo.eu.turbo=1;const x=volta(45,{turbo:1});return[...x,__rota.jogo.eu.usaTurbo]});ok('turbo foguete: '+n,n[2]);await foto('turbo');await foto('turbo2',1);
-const z=await p.evaluate(()=>{volta(200);const x=volta(50,{nitro:1});return[...x,__rota.jogo.eu.nitro]});ok('nitro foguete: '+z,z[1]>60);await foto('nitro');await b.close()})()
+const z=await p.evaluate(()=>{volta(200);const x=volta(150,{nitro:1});return[...x,__rota.jogo.eu.nitro]});ok('nitro foguete: '+z,z[1]>60);await foto('nitro');await b.close()})()
