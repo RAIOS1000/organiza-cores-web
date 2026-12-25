@@ -6,4 +6,4 @@ D=ferramentas/rota-brasil; rm -rf $D/src; mkdir -p $D; cp -r /home/user/rota/src
 P=/mnt/project-files/rota-brasil/; cp site/atlas-gt/index.html ${P}rota-brasil.html; mkdir -p ${P}codigo; rm -rf ${P}codigo/src; cp -r $D/. ${P}codigo/
 git add -A site ferramentas; git commit -q -m "$2" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01WSKRN9DjTxXUJVP3cwGicV"; git push -q origin netlify
-rm -rf /tmp/pub/site; mkdir -p /tmp/pub; cp -r site /tmp/pub/site; cp netlify.toml /tmp/pub/; git log --oneline -1; git status --short | head
+rm -rf /tmp/pub; mkdir -p /tmp/pub; git archive HEAD netlify netlify.toml package.json package-lock.json site | tar -x -C /tmp/pub; (cd /tmp/pub && node netlify/confere.mjs); git log --oneline -1; git status --short | head

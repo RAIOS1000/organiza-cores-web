@@ -1,2 +1,3 @@
 cd /home/user/organiza-cores-web/site; U=https://vitrine-de-jogos.netlify.app; for d in "" $(find . -mindepth 1 -maxdepth 1 -type d -printf '%f/ '); do [ -z "$d" ] || [ -f $d/index.html ] || continue; printf "%s %s\n" $(curl -s -o /dev/null -w '%{http_code}' $U/$d) "/$d"; done | sort | awk '{c[$1]++; if($1!=200)print} END{for(k in c)print k, c[k]}'
-curl -s $U/atlas-gt/ | cmp - atlas-gt/index.html && echo identica; curl -s $U/atlas-gt/sw.js | grep -o 'atlas-gt-v[0-9]*'
+# com a senha da Vitrine ligada, 401 é o certo: aí vale só a versão do sw.js e o manifesto
+curl -s $U/atlas-gt/ | cmp - atlas-gt/index.html && echo identica; curl -s -o /dev/null -w 'manifesto %{http_code}\n' $U/atlas-gt/manifest.webmanifest; curl -s $U/atlas-gt/sw.js | grep -o 'atlas-gt-v[0-9]*'
