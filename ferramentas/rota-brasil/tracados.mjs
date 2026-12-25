@@ -88,4 +88,8 @@ export const PEDE = {
   'chichen-itza': { larg: 12.2, L: 1320, raio: 15, fixos: vert(150, 0, 1), aguas: [], caixa: [-190, -165, 151, 160] },
   'nova-york': { larg: 13, L: 1350, raio: 15, fixos: vert(-144, 0), aguas: [{ tipo: 'mar', ang: 270, dist: 164, onda: 3 }], caixa: [-145, -170, 190, 155] },
   'grand-canyon': { larg: 12.2, L: 1330, raio: 14.5, fixos: hor(140, 0, 1), aguas: [], caixa: [-190, -165, 190, 141] },
+  niagara: { larg: 12.8, L: 1350, raio: 15, fixos: vert(144, 0, 1), aguas: [{ tipo: 'mar', ang: 90, dist: 164, onda: 2 }], caixa: [-190, -170, 145, 155] },
+  quebec: { larg: 12.4, L: 1330, raio: 14.5, fixos: hor(140, 0, 1), aguas: [{ tipo: 'mar', ang: 180, dist: 164, onda: 2 }], caixa: [-190, -170, 175, 141] },
+  havana: { larg: 12.8, L: 1350, raio: 15, fixos: hor(-138, 0), aguas: [{ tipo: 'mar', ang: 0, dist: 164, onda: 4 }], caixa: [-190, -139, 175, 160] },
+  'canal-do-panama': { larg: 12.6, L: 1340, raio: 15, fixos: vert(-144, 0), aguas: [{ tipo: 'mar', ang: 270, dist: 164, onda: 1 }], caixa: [-145, -170, 190, 155] },
 };

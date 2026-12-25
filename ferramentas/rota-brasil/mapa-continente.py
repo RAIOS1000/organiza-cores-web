@@ -62,7 +62,7 @@ for f in d['features']:
         h=len(r)//2;z=simp(r[:h+1],1.4)[:-1]+simp(r[h:],1.4)
         if len(z)>3:s+='M'+'L'.join(f'{x:.0f} {y:.0f}' for x,y in z[:-1])+'z'
     if s:N2[a]=s
-CN={'cidade-do-mexico':(-99.13,19.43),'chichen-itza':(-88.57,20.68),'nova-york':(-74,40.71),'grand-canyon':(-112.1,36.06)}
+CN={'cidade-do-mexico':(-99.13,19.43),'chichen-itza':(-88.57,20.68),'nova-york':(-74,40.71),'grand-canyon':(-112.1,36.06),'niagara':(-79.07,43.08),'quebec':(-71.21,46.81),'havana':(-82.36,23.14),'canal-do-panama':(-79.7,9.1)}
 c.update({k:[round(v,1) for v in pn(*q)] for k,q in CN.items()})
 open('src/continente.js','w').write('// Feito por mapa-continente.py. Contornos simplificados dos países (Natural Earth) e posição das cidades, na projeção de brasil.js.\nexport const PAISES = '+json.dumps(out)+';\nexport const EUROPA = '+json.dumps(E2)+';\nexport const NORTE = '+json.dumps(N2)+';\nexport const LUGARES = '+json.dumps(c)+';\n')
 print({k:len(v) for k,v in out.items()},c)
