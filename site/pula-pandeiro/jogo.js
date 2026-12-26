@@ -26,15 +26,28 @@ $('veu').onclick = (e) => { if (e.target === $('veu') && fechaCom !== false) fec
 let tAv; function avisa(t, s) { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(tAv); tAv = setTimeout(() => ($('aviso').hidden = true), (s || 3.2) * 1000); }
 document.querySelectorAll('[data-ir]').forEach((b) => (b.onclick = () => vai(b.dataset.ir)));
 
-const dprDe = () => Math.min(2, window.devicePixelRatio || 1);
+let nit = 2, conta = 0, soma = 0; // nitidez: baixa sozinha, entre uma tentativa e outra, se o aparelho não acompanhar
+const dprDe = () => Math.min(nit, window.devicePixelRatio || 1);
+const folego = (dt) => { soma += dt; conta++; }, respira = () => { const m = soma / conta; if (conta > 150 && ((m > 0.0205 && m < 0.031) || m > 0.037) && nit > 1.3) nit = nit > 1.6 ? 1.5 : 1.25; soma = conta = 0; };
 function ajusta(c) { const r = c.getBoundingClientRect(), d = dprDe(), w = Math.round(r.width * d), h = Math.round(r.height * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return { g, W: r.width, H: r.height, dpr: d }; }
 const prontas = new Map(); // fase pronta para jogar
 const pronta = (f) => Arte.prepara(Fis.monta(f.objs));
-function capa(c, f, cx, u) { const F = f.id ? pronta(f) : prontas.get(f) || (prontas.set(f, pronta(f)), prontas.get(f)); const d = 2, W = 168, H = 150; c.width = W * d; c.height = H * d; const g = c.getContext('2d'); g.scale(d, d); const k = f.papel, v = { W, H, u: u || 21, dpr: d, ox: 52, chaoY: H - 20, camX: cx, camY: 0, k, bat: 0.4 }; Arte.mundo(g, F, v);
-  const s = { modo: 'pandeiro', g: 1, vy: 0, y: 1.9 }; for (const p of F.portais) if (p.x <= cx) { const t = TIPOS[p.t]; if (t.modo) s.modo = t.modo; if (t.grav) s.g = t.grav; } if (s.modo !== 'pandeiro') s.y = 4; Arte.jogador(g, s, v.ox, v.chaoY - (s.y + 0.5) * v.u, v.u * 1.25, PELES[S.pele], k, 1, -0.2); }
+function capa(c, f, cx, u) { const F = f.id ? pronta(f) : prontas.get(f) || (prontas.set(f, pronta(f)), prontas.get(f)); const d = 2, W = 168, H = 150; c.width = W * d; c.height = H * d; const g = c.getContext('2d'); g.scale(d, d); const k = f.papel, v = { W, H, u: u || 21, dpr: d, ox: 52, chaoY: H - 20, camX: cx, camY: 0, k, bat: 0.4, calmo: true }; Arte.mundo(g, F, v);
+  const s = { modo: 'pandeiro', g: 1, vy: 0, y: 1.9 }; for (const p of F.portais) if (p.x <= cx) { const t = TIPOS[p.t]; if (t.modo) s.modo = t.modo; if (t.grav) s.g = t.grav; } if (s.modo !== 'pandeiro') s.y = 4; Arte.jogador(g, s, v.ox, v.chaoY - (s.y + 0.5) * v.u, v.u * 1.25, PELES[S.pele], k, 1, -0.2, s.modo === 'pandeiro' ? { boca: 'canta' } : null); }
+// tela inicial viva: a feira com o pandeiro pulando em cima do nome do jogo
+let quadroCasa = 0, ultCasa = 0; const calma = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+function festa(t) {
+  if (cena !== 'casa') return; const parado = calma && calma.matches; if (!parado) quadroCasa = requestAnimationFrame(festa); if (t && t - ultCasa < 30) return; ultCasa = t;
+  const { g, W, H, dpr } = ajusta($('casaFundo')), seg = (performance.now() / 1000) % 3600, P = PAPEIS[0], deit = W > H && H < 561, cy = Math.round(H * (deit ? 0.88 : 0.8)), u = 36, camX = parado ? 3 : seg * 0.55;
+  Arte.fundo(g, 0, W, H, cy, camX, u, dpr, seg, false, deit ? 0 : Math.min(cy, W * 1.75)); const s = Cen.solo(0, Math.round(u * dpr)), LL = Cen.SOLO_L * u; let x = -((camX * u) % LL); for (; x < W; x += LL) g.drawImage(s, x, cy, LL + 0.7, Cen.SOLO_H * u);
+  const nome = document.querySelectorAll('#casa h1 span'), a = nome[0].getBoundingClientRect(), b = nome[1].getBoundingClientRect(), R = Math.min(a.height * 0.46, 46), emLinha = Math.abs(a.top - b.top) < 8; if (emLinha) return;
+  const bt = parado ? 0.5 : seg * 1.8, passo = Math.floor(bt), f = bt - passo, lado = [0, 1, 2, 1][passo % 4], prox = [0, 1, 2, 1][(passo + 1) % 4], xs = [b.left + b.width * 0.1, (b.left + b.right) / 2, b.right - b.width * 0.1], topoDe = (i) => (i === 1 ? a.top + a.height * 0.12 : b.top + b.height * 0.14), pos = (q) => { const i = Math.floor(q), fr = q - i, l = [0, 1, 2, 1][((i % 4) + 4) % 4], p = [0, 1, 2, 1][((i + 1) % 4 + 4) % 4], y0 = topoDe(l), y1 = topoDe(p); return [xs[l] + (xs[p] - xs[l]) * fr, y0 + (y1 - y0) * fr - R - 4 * fr * (1 - fr) * R * 1.35]; };
+  const [px, py] = pos(bt), dir = Math.sign(xs[prox] - xs[lado]) || 1, q = []; if (!parado) for (let i = 11; i >= 0; i--) q.push(...pos(bt - i * 0.045)); Arte.fitas(g, q, R / 0.62, P, seg);
+  const amassa = f < 0.12 ? 1 - f / 0.12 : f > 0.92 ? (f - 0.92) / 0.08 : 0, st = { modo: 'pandeiro', g: 1, vy: 0, chao: 1 }; Arte.jogador(g, st, px, py, R / 0.47, PELES[S.pele], 0, seg, dir * bt * 2, { sx: 1 + amassa * 0.14 - (1 - amassa) * 0.03, sy: 1 - amassa * 0.16 + (1 - amassa) * 0.03, boca: f > 0.12 && f < 0.8 ? 'canta' : 'riso', olho: passo % 9 === 5 && f < 0.3 ? 0 : 1 });
+}
 const CAPAS = [9.6, 49, 124, 40, 80, 142, 62, 175];
 function casa() {
-  const f = ajusta($('casaFundo')); Arte.fundo(f.g, 0, f.W, f.H, f.H * 0.86, 3, 40, f.dpr); f.g.fillStyle = PAPEIS[0].tinta; f.g.fillRect(0, f.H * 0.86, f.W, f.H);
+  cancelAnimationFrame(quadroCasa); festa(0);
   const v = $('varal'), pos = v.scrollLeft, novo = !v.childElementCount;
   v.innerHTML = FASES.map((fa, i) => { const p = S.prog[i] || {}, P = PAPEIS[fa.papel]; return `<button class="folheto${P.escuro ? ' escuro' : ''}" data-i="${i}" style="--p:${P.papel};--i:${i}"><span><b>${fa.nome}</b><canvas></canvas><i>${p.melhor >= 100 ? 'Completo' : p.melhor ? p.melhor + '%' : Mus.SONGS[fa.musica].ritmo}<em>${[0, 1, 2].map((k) => ST((p.est || 0) >> k & 1)).join('')}</em></i></span></button>`; }).join('');
   [...v.children].forEach((b, i) => { capa(b.querySelector('canvas'), FASES[i], CAPAS[i]); b.onclick = () => abreFolheto(i); });
@@ -93,12 +106,13 @@ $('bPeles').onclick = function peles() { const n = totalEstrelas(); painel(`<h2 
 let J = null, quadro = 0;
 function comeca(f, op) {
   const F = op.F || (f.id ? pronta(f) : prontas.get(f) || pronta(f)); if (!f.id && !op.F) prontas.set(f, F);
-  J = { f, F, op, tent: 1, pontos: [], parts: [], traco: [], est: 0, fim: 0, morte: 0, pausa: false, treme: 0 };
+  J = { f, F, op, tent: 1, pontos: [], parts: [], aneis: [], mola: 0, molaV: 0, seg: 0, traco: [], est: 0, fim: 0, morte: 0, pausa: false, treme: 0 };
   vai('jogo'); $('barraE').innerHTML = F.estrelas.slice(0, 3).map((i) => ST(0).replace('<svg', `<svg style="left:${F.objs[i].x / F.fim * 100}%"`)).join(''); $('bPausa').innerHTML = op.aoPausar ? '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>'; $('bPausa').setAttribute('aria-label', op.aoPausar ? 'Parar e voltar ao editor' : 'Pausar'); $('barra').style.visibility = $('pct').style.visibility = op.livre ? 'hidden' : '';
   poeNo(op.de || 0); if (op.treino) diz('Treino: se cair, volta de perto', 2.5); else if (op.dica) diz(op.dica, 4); else $('dica').hidden = true;
   cancelAnimationFrame(quadro); ult = 0; quadro = requestAnimationFrame(gira);
 }
 function poeNo(cx, ponto) {
+  if (conta > 150) respira();
   J.s = ponto ? { ...ponto.s } : Fis.nasce(J.F, cx); J.s.segura = ap; J.s.novo = 0; J.n0 = J.s.n; J.b0 = Fis.batidaDe(J.F, J.s.cx); J.b = J.b0 - 0.4; J.firme = 0; J.morte = 0; J.giro = 0; J.camY = 0; J.ultPonto = J.b0; J.cand = null; J.traco = []; if (!ponto) J.est = 0; J.s.est = J.est; pinga(); if (J.op.i === 0 && !J.op.treino && !((S.prog[0] || {}).melhor > 12)) diz('Toque para pular o cacto', 4);
   Mus.toca(J.f.musica, J.f.bpm, J.b0, 0.4 * 60 / J.f.bpm); pend = false;
 }
@@ -112,18 +126,21 @@ window.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT' || 
 window.addEventListener('keyup', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') { dedos.delete('k'); solta(); } });
 let tDica; function diz(t, s) { $('dica').textContent = t; $('dica').hidden = false; clearTimeout(tDica); tDica = setTimeout(() => ($('dica').hidden = true), s * 1000); }
 function pinga() { const k = Math.min(100, Math.floor(J.s.cx / J.F.fim * 100)); if (k !== J.pct) { J.pct = k; $('pct').textContent = k + '%'; $('barra').firstElementChild.style.width = k + '%'; } if (J.estV !== J.s.est) { J.estV = J.s.est; [...$('barraE').children].forEach((e, i) => e.classList.toggle('sim', !!(J.s.est >> i & 1))); } }
+const poeira = (n, x, y, cor, g) => { for (let i = 0; i < n; i++) J.parts.push({ f: 'p', x: x - Math.random() * 0.3, y, vx: (Math.random() - 0.75) * 3, vy: Math.random() * 1.4 * g, r: 0.1 + Math.random() * 0.14, c: cor, t: 0, d: 0.35 + Math.random() * 0.25, a: 0 }); };
+const anel = (x, y, r, c, chato) => J.aneis.push({ x, y, r, c, chato, t: 0 }); // onda que se abre
+const solfa = (n, x, y) => { const C = ['#f3b935', Arte.CREME, '#f0957a', '#8fd0c4']; for (let i = 0; i < n; i++) J.parts.push({ f: 'n', x, y, vx: (Math.random() - 0.5) * 4, vy: 3 + Math.random() * 3, r: 0.3 + Math.random() * 0.12, c: C[i % 4], t: 0, d: 0.9, a: (Math.random() - 0.5) * 0.6 }); };
 function lasca(n, x, y, cores, f) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (0.4 + Math.random()) * f; J.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + f * 0.5, r: 0.06 + Math.random() * 0.13, c: cores[i % cores.length], t: 0, d: 0.4 + Math.random() * 0.4, a }); } if (J.parts.length > 90) J.parts.splice(0, J.parts.length - 90); }
 function trata(ev) {
   const s = J.s, P = PAPEIS[J.f.papel], pe = s.g > 0 ? s.y : s.y + 1;
-  if (ev & 1) { Mus.efeito('pele', 0, 0.55); Mus.efeito('jingle', 0, 0.5); lasca(4, s.cx - 0.3, pe, [P.perto, Arte.CREME], 2); }
-  if (ev & 2 && s.modo === 'pandeiro') Mus.efeito('jingle', 0, 0.3);
-  if (ev & 4) { Mus.efeito('grave', 0, 0.9); Mus.efeito('jingle', 0, 0.5); lasca(9, s.cx, pe, [P.cor, Arte.CREME], 4); }
-  if (ev & 8) { Mus.efeito('viola', 76, 0.6, 0.4); Mus.efeito('pele', 0, 0.4); lasca(8, s.cx, s.y + 0.5, ['#f0b93e', Arte.CREME], 4); }
-  if (ev & 16) { Mus.efeito('triAberto', 0, 0.3); lasca(8, s.cx, s.y + 0.5, ['#f0b93e', Arte.CREME], 5); const c = s.modo + s.g; if ((S.visto[c] || 0) < 2) { const t = s.modo === 'pipa' ? 'Segure para subir' : s.modo === 'piao' ? 'Toque para trocar de chão' : s.modo === 'peteca' ? 'Toque, toque, toque' : s.g < 0 ? 'De cabeça para baixo' : ''; if (t && c !== J.dito) { diz(t, 2.2); S.visto[c] = (S.visto[c] || 0) + 1; } J.dito = c; } }
-  if (ev & 32) { Mus.efeito('viola', 79, 0.6, 0.5); Mus.efeito('viola', 86, 0.6, 0.6, 0.08); lasca(12, s.cx, s.y + 0.5, ['#f0b93e', Arte.CREME], 5); }
+  if (ev & 1) { Mus.efeito('pele', 0, 0.55); Mus.efeito('jingle', 0, 0.5); poeira(5, s.cx, pe, Arte.CREME, s.g); J.molaV = 7; }
+  if (ev & 2 && s.modo === 'pandeiro') { Mus.efeito('jingle', 0, 0.3); poeira(4, s.cx, pe, Arte.CREME, s.g); anel(s.cx, pe, 0.8, Arte.CREME, 1); J.molaV = -7; }
+  if (ev & 4) { Mus.efeito('grave', 0, 0.9); Mus.efeito('jingle', 0, 0.5); solfa(3, s.cx, pe); anel(s.cx, pe, 1.6, '#f3b935', 1); lasca(6, s.cx, pe, ['#d8452c', Arte.CREME], 4); J.molaV = 11; }
+  if (ev & 8) { Mus.efeito('viola', 76, 0.6, 0.4); Mus.efeito('pele', 0, 0.4); solfa(4, s.cx, s.y + 0.5); anel(s.cx, s.y + 0.5, 1.7, '#ffd866'); J.molaV = 9; }
+  if (ev & 16) { Mus.efeito('triAberto', 0, 0.3); lasca(12, s.cx, s.y + 0.5, ['#d8452c', '#f3b935', '#2f9a92', Arte.CREME], 5); anel(s.cx, s.y + 0.5, 2.4, Arte.CREME); const c = s.modo + s.g; if ((S.visto[c] || 0) < 2) { const t = s.modo === 'pipa' ? 'Segure para subir' : s.modo === 'piao' ? 'Toque para trocar de chão' : s.modo === 'peteca' ? 'Toque, toque, toque' : s.g < 0 ? 'De cabeça para baixo' : ''; if (t && c !== J.dito) { diz(t, 2.2); S.visto[c] = (S.visto[c] || 0) + 1; } J.dito = c; } }
+  if (ev & 32) { Mus.efeito('viola', 79, 0.6, 0.5); Mus.efeito('viola', 86, 0.6, 0.6, 0.08); lasca(14, s.cx, s.y + 0.5, ['#f3b935', '#ffe08a', Arte.CREME], 5); anel(s.cx, s.y + 0.5, 2.2, '#ffe08a'); }
 }
 function morre() {
-  const s = J.s, P = PAPEIS[J.f.papel]; Mus.para(); Mus.efeito('grave', 0, 1); Mus.efeito('caixa', 0, 0.7); lasca(30, s.cx, s.y + 0.5, [P.tinta, Arte.CREME, PELES[S.pele].aro, PELES[S.pele].pele], 8); J.morte = 0.75; J.treme = 1; $('dica').hidden = true; anota();
+  const s = J.s, P = PAPEIS[J.f.papel]; Mus.para(); Mus.efeito('grave', 0, 1); Mus.efeito('caixa', 0, 0.7); lasca(30, s.cx, s.y + 0.5, [P.tinta, Arte.CREME, PELES[S.pele].aro, PELES[S.pele].pele], 8); solfa(3, s.cx, s.y + 0.5); anel(s.cx, s.y + 0.5, 2, Arte.CREME); J.morte = 0.75; J.treme = 1; $('dica').hidden = true; anota();
   if (J.op.aoCair) J.op.aoCair(J);
 }
 function anota() { // guarda o melhor resultado
@@ -131,7 +148,7 @@ function anota() { // guarda o melhor resultado
   J.recorde = k > (alvo.melhor || 0) && k > 5; if (k > (alvo.melhor || 0)) alvo.melhor = k; if (J.s.fim) { alvo.passou = true; alvo.est = (alvo.est || 0) | J.s.est; } guarda();
 }
 function chega() {
-  Mus.efeito('triAberto', 0, 0.4); [67, 72, 76, 79].forEach((m, i) => Mus.efeito('viola', m, 0.6, 0.7, i * 0.1)); setTimeout(() => Mus.para(), 500); J.fim = 1; anota(); const op = J.op, j = J; lasca(40, J.s.cx, J.s.y + 0.5, ['#f0b93e', Arte.CREME, PAPEIS[J.f.papel].cor], 9);
+  Mus.efeito('triAberto', 0, 0.4); [67, 72, 76, 79].forEach((m, i) => Mus.efeito('viola', m, 0.6, 0.7, i * 0.1)); setTimeout(() => Mus.para(), 500); J.fim = 1; anota(); const op = J.op, j = J; lasca(60, J.s.cx, J.s.y + 0.5, ['#f3b935', '#d8452c', '#2f9a92', '#c65f86', Arte.CREME], 10); solfa(6, J.s.cx, J.s.y + 0.5);
   setTimeout(() => { if (J !== j || cena !== 'jogo') return; if (op.aoChegar) return op.aoChegar(j); const est = (op.minha || S.prog[op.i] || {}).est || 0, n = Math.min(3, J.F.estrelas.length), prox = op.i != null && op.i < FASES.length - 1;
     painel(`<h2 id="pT">${op.treino ? 'Treino completo!' : 'Chegou ao fim!'}</h2>${n ? `<p class="estr grande">${Array.from({ length: n }, (_, k) => ST(J.s.est >> k & 1)).join('')}</p>` : ''}<p>${op.treino ? 'Agora tente de uma vez só, sem voltar de perto.' : J.tent === 1 ? 'De primeira! Isso é tocador de respeito.' : 'Foram ' + J.tent + ' tentativas.'}${!op.treino && n && bits(J.s.est) < n ? ' Ainda falta estrela.' : ''}</p>
     <div class="acoes">${op.treino ? '<button class="principal" data-a="vale"><b>Jogar valendo</b></button>' : prox ? '<button class="principal" data-a="prox"><b>Próximo folheto</b></button>' : op.minha ? '<button class="principal" data-a="manda"><b>Mandar esta fase</b></button>' : ''}<button data-a="denovo">Jogar de novo</button><button data-a="sai">Sair</button></div>`, { vale: () => { fecha(); comeca(j.f, { ...op, treino: false }); }, prox: () => { fecha(); vai('casa'); abreFolheto(op.i + 1); }, manda: () => { fecha(); vai('minhas'); manda(op.minha); }, denovo: () => { fecha(); comeca(j.f, op); }, sai: () => { fecha(); vai(op.minha ? 'minhas' : 'casa'); } }, false); }, 900);
@@ -145,8 +162,9 @@ $('bPausa').onclick = () => pausa();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { dedos.clear(); ap = false; if (cena === 'jogo') { if (J && J.op.livre) J.op.aoPausar(J); else pausa(); } else Mus.para(); } });
 
 function gira(t) {
-  if (cena !== 'jogo' || !J) return; quadro = requestAnimationFrame(gira); const dt = Math.min(0.05, ult ? (t - ult) / 1000 : 0.016); ult = t; const s = J.s, bps = J.f.bpm / 60;
+  if (cena !== 'jogo' || !J) return; quadro = requestAnimationFrame(gira); const dt = Math.min(0.05, ult ? (t - ult) / 1000 : 0.016); ult = t; if (!J.pausa && !J.morte) folego(dt); const s = J.s, bps = J.f.bpm / 60;
   if (!J.pausa) {
+    J.seg += dt; J.molaV += (-J.mola * 420 - J.molaV * 17) * dt; J.mola = Math.max(-0.28, Math.min(0.28, J.mola + J.molaV * dt)); for (const a of J.aneis) a.t += dt * 2.6; J.aneis = J.aneis.filter((a) => a.t < 1);
     if (J.morte) { J.morte -= dt; if (J.morte <= 0) { if (J.op.treino && J.pontos.length) { let p = J.pontos[J.pontos.length - 1]; p.q = (p.q || 0) + 1; if (p.q > 4) { J.pontos.pop(); p = J.pontos[J.pontos.length - 1]; } J.tent++; p ? (J.est = p.s.est, poeNo(0, p)) : poeNo(J.op.de || 0); } else { J.tent++; poeNo(J.op.de || 0); } } }
     else if (!J.fim) {
       J.b += dt * bps; const a = Mus.batida(); if (a != null) { const at = a - S.atraso / 1000 * bps, e = at - J.b; if (J.firme < 6) { if (Math.abs(e) < 1.6 && J.b < J.b0) J.b = at; J.firme++; } else if (Math.abs(e) > 0.4) { Mus.toca(J.f.musica, J.f.bpm, Math.max(0, J.b), 0.05); } else J.b += Math.max(-0.012, Math.min(0.012, e * 0.08)); }
@@ -155,7 +173,7 @@ function gira(t) {
       J.giro += dt * bps * s.vel * 1.05 * s.g; pinga();
       if (J.op.treino && !s.morto) { const b = J.b; if (J.cand && b - J.cand.b > 2.5) { J.pontos.push(J.cand); J.cand = null; } if (!J.cand && b - J.ultPonto > 6 && (s.chao || s.modo === 'pipa' || s.modo === 'peteca')) { J.cand = { s: { ...s }, b }; J.ultPonto = b; } }
     } else { J.fimT = (J.fimT || 0) + dt; }
-    J.treme = Math.max(0, J.treme - dt * 4); for (const p of J.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 16 * dt; } J.parts = J.parts.filter((p) => p.t < p.d);
+    J.treme = Math.max(0, J.treme - dt * 4); for (const p of J.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= (p.f === 'p' ? 0 : p.f === 'n' ? 3 : 16) * dt; if (p.f) p.vx *= 1 - 3 * dt; } J.parts = J.parts.filter((p) => p.t < p.d);
   }
   desenha(dt);
 }
@@ -163,16 +181,24 @@ function medida(W, H) { const deit = W > H, u = deit ? Math.min(H * 0.86 / 9.7, 
 function desenha(dt) {
   const { g, W, H, dpr } = ajusta($('tela')), m = medida(W, H), s = J.s, k = J.f.papel, bat = Math.max(0, J.b), fr = J.morte || J.fim || J.pausa || J.b < J.b0 ? 0 : Math.max(0, Math.min(1.5, J.n0 + (J.b - J.b0) * Fis.PASSOS - s.n)), cx = s.cx + fr * s.vel / Fis.PASSOS + (J.fim ? (J.fimT || 0) * 7 : 0), y = s.y + (s.chao ? 0 : fr * s.vy / Fis.PASSOS), lim = (m.chaoY - 70) / m.u - 2;
   const alvo = s.modo === 'pandeiro' && s.g > 0 ? Math.max(0, y - lim) : 0; J.camY += (alvo - J.camY) * Math.min(1, dt * 7); const tr = J.treme * J.treme * 4, camX = J.fim ? s.cx : cx;
-  const v = { W, H, u: m.u, dpr, ox: m.ox + (Math.random() - 0.5) * tr, chaoY: m.chaoY + (Math.random() - 0.5) * tr, camX, camY: J.camY, k, bat: J.b, pego: (i) => s.est >> J.F.estrelas.indexOf(i) & 1, semFim: !!J.op.livre };
-  v.antes = (X, Y) => { if (!J.op.de && !J.op.livre) { const x = X(4.5), P = Arte.PAPEIS[k]; if (x > -200) { g.font = `900 ${Math.round(m.u * 1.05)}px Londrina`; g.textAlign = 'center'; g.fillStyle = P.escuro ? Arte.CREME : P.tinta; g.fillText('Tentativa ' + J.tent, x, Y(4.6)); } } };
+  const v = { W, H, u: m.u, dpr, ox: m.ox + (Math.random() - 0.5) * tr, chaoY: m.chaoY + (Math.random() - 0.5) * tr, camX, camY: J.camY, k, bat: J.b, t: J.seg, pego: (i) => s.est >> J.F.estrelas.indexOf(i) & 1, semFim: !!J.op.livre };
+  v.antes = (X, Y) => { if (!J.op.de && !J.op.livre) { const x = X(4.5), P = Arte.PAPEIS[k]; if (x > -200) { g.font = `900 ${Math.round(m.u * 1.05)}px Londrina`; g.textAlign = 'center'; g.lineJoin = 'round'; g.strokeStyle = P.tinta; g.lineWidth = m.u * 0.26; g.strokeText('Tentativa ' + J.tent, x, Y(5)); g.fillStyle = Arte.CREME; g.fillText('Tentativa ' + J.tent, x, Y(5)); } } };
   const { X, Y } = Arte.mundo(g, J.F, v);
   if (J.op.antes) J.op.antes(g, X, Y, v);
   if (J.op.treino) { const p = J.pontos[J.pontos.length - 1]; if (p) { const x = X(p.s.cx), yy = Y(p.s.y); g.fillStyle = '#2f7a78'; g.strokeStyle = Arte.CREME; g.lineWidth = 3; g.beginPath(); g.moveTo(x, yy); g.lineTo(x, yy - m.u * 1.3); g.lineTo(x + m.u * 0.7, yy - m.u); g.lineTo(x, yy - m.u * 0.7); g.stroke(); g.fill(); } }
-  if (!J.morte) { // rastro
-    if (s.modo !== 'pandeiro' || !s.chao) { const q = J.traco, P = Arte.PAPEIS[k]; for (let i = 1; i < 9; i++) { const a = q.length - i * 4; if (a < 0) break; g.globalAlpha = 0.55 * (1 - i / 9); g.fillStyle = Arte.CREME; const r = m.u * (0.2 - i * 0.015); g.beginPath(); g.arc(X(q[a]) - m.u * 0.2, Y(q[a + 1] + 0.5), r, 0, 7); g.fill(); } g.globalAlpha = 1; }
-    Arte.jogador(g, s, X(cx), Y(y + 0.5), m.u, PELES[S.pele], k, J.b, J.giro);
+  const P = PAPEIS[k], parado = calma && calma.matches;
+  for (const a of J.aneis) { const r = a.r * m.u * (0.25 + 0.75 * (1 - (1 - a.t) ** 2)); g.globalAlpha = 0.75 * (1 - a.t); g.strokeStyle = a.c; g.lineWidth = m.u * 0.13 * (1 - a.t) + 0.5; g.beginPath(); g.ellipse(X(a.x), Y(a.y), r, a.chato ? r * 0.26 : r, 0, 0, 7); g.stroke(); } g.globalAlpha = 1;
+  if (!J.morte) {
+    const px = X(cx), py = Y(y + 0.5), q = J.traco, pts = []; for (let i = Math.max(0, q.length - 24); i < q.length; i += 2) if (cx - q[i] < 6 && cx - q[i] > 0.12) pts.push(X(q[i]), Y(q[i + 1] + 0.5)); pts.push(px, py); Arte.fitas(g, pts, m.u, P, J.seg);
+    if (s.modo === 'pandeiro' && !s.chao) { const alt = s.g > 0 ? y : 8 - y, f = Math.max(0.25, 1 - alt * 0.16); g.fillStyle = P.tinta; g.globalAlpha = 0.3 * f; g.beginPath(); g.ellipse(px, s.g > 0 ? Y(0) + 3 : Y(9) - 3, m.u * 0.46 * f, m.u * 0.1, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+    const mo = parado ? 0 : J.mola, pisca = (J.seg % 3.1) < 0.13, cara = { sx: 1 - mo * 0.8, sy: 1 + mo, olho: pisca ? 0 : 1, boca: J.fim || !s.chao && s.vy * s.g > 0 || J.molaV > 4 ? 'canta' : 'riso' };
+    Arte.jogador(g, s, px, py, m.u, PELES[S.pele], k, J.b, J.giro, cara);
   }
-  for (const p of J.parts) { g.globalAlpha = Math.max(0, 1 - p.t / p.d); g.fillStyle = p.c; const r = p.r * m.u; g.save(); g.translate(X(p.x), Y(p.y)); g.rotate(p.a + p.t * 6); g.fillRect(-r, -r * 0.6, r * 2, r * 1.2); g.restore(); } g.globalAlpha = 1;
+  for (const p of J.parts) { const vida = 1 - p.t / p.d, r = p.r * m.u; g.globalAlpha = Math.max(0, p.f === 'p' ? vida * 0.6 : Math.min(1, vida * 2)); g.save(); g.translate(X(p.x), Y(p.y));
+    if (p.f === 'p') { g.fillStyle = p.c; g.beginPath(); g.arc(0, 0, r * (1.5 - vida * 0.7), 0, 7); g.fill(); }
+    else if (p.f === 'n') { g.rotate(p.a + Math.sin(p.t * 6) * 0.2); for (const [c, w] of [[P.tinta, r * 0.34], [p.c, 0]]) { g.fillStyle = g.strokeStyle = c; g.lineJoin = g.lineCap = 'round'; g.beginPath(); g.ellipse(-r * 0.2, r * 0.5, r * 0.32 + w / 2, r * 0.24 + w / 2, -0.4, 0, 7); g.fill(); g.lineWidth = r * 0.16 + w; g.beginPath(); g.moveTo(r * 0.06, r * 0.45); g.lineTo(r * 0.06, -r * 0.7); g.lineTo(r * 0.5, -r * 0.45); g.stroke(); } }
+    else { g.rotate(p.a + p.t * 6); g.fillStyle = p.c; g.fillRect(-r, -r * 0.6, r * 2, r * 1.2); }
+    g.restore(); } g.globalAlpha = 1;
 }
 window.addEventListener('resize', () => { if (cena === 'casa') casa(); });
 
