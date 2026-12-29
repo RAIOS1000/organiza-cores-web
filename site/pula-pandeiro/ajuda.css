@@ -1,0 +1,19 @@
+.ajRola{display:grid;gap:14px;align-content:start}
+.ajBloco{border:3px solid var(--tinta);background:var(--creme);padding:14px 14px 16px;box-shadow:4px 4px 0 rgba(38,22,19,.28);min-width:0}
+.ajBloco h3{font:900 1.65rem/1 Londrina,sans-serif}.ajBloco>p{margin:6px 0 12px;text-wrap:pretty}.ajBloco>p:first-child{margin-top:0}.ajBloco>p:last-child{margin-bottom:0}.ajBloco>button:not(#ajTambor){width:100%}
+.ajFormas{display:grid;gap:10px;margin-top:10px}.ajFormas div{display:flex;align-items:center;gap:12px}.ajFormas canvas{width:72px;height:72px;flex:none;border-radius:50%;background:#f1b9aa;border:3px solid var(--tinta)}
+.ajFormas p{line-height:1.3}.ajFormas p b{display:block;font:900 1.3rem/1.1 Londrina}
+.ajBotoes{display:grid;gap:10px}
+#ajTambor{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:min(100%,280px);min-height:220px;margin:4px auto 12px;border-radius:26px;background:var(--papel);touch-action:none;box-shadow:0 6px 0 var(--tinta)}
+#ajTambor canvas{width:132px;height:132px;pointer-events:none}#ajTambor b{font:900 1.4rem/1.1 Londrina;pointer-events:none}
+#ajTambor.bate canvas{animation:ajBate .16s ease-out}@keyframes ajBate{from{transform:scale(.88)}to{transform:none}}
+#ajConta{display:flex;justify-content:center;gap:7px;height:16px}#ajConta i{width:14px;height:14px;border-radius:50%;border:2px solid var(--tinta);background:none}#ajConta .sim{background:var(--barro)}
+#ajDiz:not(:empty){margin-top:12px}#ajDiz p{text-wrap:pretty}
+.ajMais{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.ajMais b{font:900 1.5rem/1 Londrina;min-width:0;flex:0 1 9.2rem;text-align:center}
+#ajPalco{display:block;width:100%;height:130px;margin-top:12px;border:3px solid var(--tinta);background:var(--papel)}
+#ajErro{font-weight:700;color:#8f2f16}
+#ajTopo{position:absolute;top:calc(var(--topo) + 8px);left:calc(var(--esq) + 74px);right:calc(var(--dir) + 14px);min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+#ajTopo span{display:flex;gap:7px;background:var(--creme);border:3px solid var(--tinta);border-radius:20px;padding:7px 11px}#ajTopo i{width:14px;height:14px;border-radius:50%;border:2px solid var(--tinta)}#ajTopo .foi{background:var(--barro)}#ajTopo .aqui{background:var(--ouro)}
+#ajTopo button{pointer-events:auto}
+@media (min-width:700px),(orientation:landscape) and (max-height:560px){.ajRola{grid-template-columns:1fr 1fr}.ajLarga{grid-column:1/-1}.ajFormas{grid-template-columns:1fr 1fr}.ajBotoes{grid-template-columns:repeat(3,1fr)}#ajTambor{min-height:180px}}
+@media (orientation:landscape) and (max-height:560px){#ajTambor{min-height:128px;gap:2px;margin-bottom:14px}#ajTambor canvas{width:84px;height:84px}#ajPalco{height:100px}}

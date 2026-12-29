@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pula Pandeiro"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preload" href="fonts/londrina-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="desafios.css"><link rel="stylesheet" href="premios.css"><link rel="stylesheet" href="ajuda.css">
 </head>
 <body>
 <main class="cena" id="casa">
@@ -17,10 +17,12 @@
   <a class="vitrine" href="../" aria-label="Voltar para a Vitrine de jogos"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Vitrine</a>
   <button class="redondo" id="bAjustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
   <h1><span>Pula</span> <span>Pandeiro</span></h1>
+  <div id="volumes" role="tablist" aria-label="Volumes"></div>
   <div id="varal" tabindex="-1"></div>
   <div class="acoes">
-    <button class="principal" id="bCriar"><b>Criar minha fase</b><small>Monte, teste e mande para os amigos</small></button>
-    <div class="dupla"><button id="bMinhas">Minhas fases</button><button id="bPeles">Meu pandeiro</button></div>
+    <button class="principal" id="bJogar"><b>Jogar</b></button>
+    <button id="bCriar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Criar minha fase</button>
+    <div id="atalhos"></div>
   </div>
 </main>
 
@@ -31,7 +33,8 @@
 
 <main class="cena" id="jogo" hidden>
   <canvas id="tela" aria-label="Fase. Toque em qualquer lugar para pular."></canvas>
-  <div id="alto"><button class="redondo" id="bPausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button><div id="barra"><i></i><span id="barraE"></span></div><b id="pct">0%</b></div>
+  <div id="alto"><button class="redondo" id="bPausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button><div id="barra"><i></i><span id="barraM"></span><span id="barraE"></span></div><b id="pct">0%</b></div>
+  <div id="pontos" hidden><button class="redondo" id="bTira" aria-label="Tirar a última bandeira"><svg viewBox="0 0 24 24"><path d="M7 21V4l11 4-11 4M4 4l16 16"/></svg></button><button class="redondo" id="bPonto" aria-label="Pôr uma bandeira aqui"><svg viewBox="0 0 24 24"><path d="M7 21V4l11 4-11 4"/></svg></button></div>
   <div id="dica" role="status" hidden></div>
 </main>
 
@@ -53,6 +56,6 @@
 <div id="veu" hidden><div id="painel" role="dialog" aria-modal="true" aria-labelledby="pT"></div></div>
 <div id="aviso" role="status" hidden></div>
 <noscript>Ligue o JavaScript para jogar.</noscript>
-<script src="fisica.js"></script><script src="fases.js"></script><script src="musica.js"></script><script src="cenarios.js"></script><script src="arte.js"></script><script src="jogo.js"></script><script src="editor.js"></script>
+<script src="fisica.js"></script><script src="fases.js"></script><script src="fases2.js"></script><script src="fases3.js"></script><script src="musica.js"></script><script src="musicas2.js"></script><script src="cenarios.js"></script><script src="cenarios2.js"></script><script src="visual.js"></script><script src="arte.js"></script><script src="jogo.js"></script><script src="editor.js"></script><script src="gera.js"></script><script src="desafios.js"></script><script src="premios.js"></script><script src="ajuda.js"></script>
 </body>
 </html>

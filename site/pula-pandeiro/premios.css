@@ -1,0 +1,56 @@
+/* Barraca, Missões, Álbum e Meus números */
+.prTela header h2{flex:1}
+.moeda{width:1.35em;height:1.35em;stroke-width:0;vertical-align:-.3em;flex:none}
+.prSaldo{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:3px 14px 3px 7px;border:3px solid var(--tinta);border-radius:99px;background:var(--creme);font:900 1.35rem/1 Londrina}.prSaldo .moeda{width:30px;height:30px}
+.prVoa{position:fixed;z-index:40;pointer-events:none;width:26px;height:26px}.prVoa .moeda{width:26px;height:26px;display:block}
+.prBarra{display:block;flex:1;height:16px;border:3px solid var(--tinta);background:#fff;border-radius:3px;overflow:hidden}.prBarra i{display:block;height:100%;background:var(--barro)}
+.prAnda{display:flex;align-items:center;gap:10px;font:400 1.15rem/1 Londrina}
+.prVale{display:flex;align-items:center;gap:6px;font:400 1.2rem/1 Londrina}
+.prIntro{text-wrap:pretty;margin:2px 0 12px}
+.prAtalhos{display:flex;gap:10px;margin-top:18px}.prAtalhos>*{flex:1}
+
+#barraca .rola{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.prVit{height:clamp(170px,30vh,270px);flex:none;border-block:3px solid var(--tinta);background:var(--papel)}#prVit{display:block;width:100%;height:100%;touch-action:manipulation}
+.prAbas{display:flex;flex:none;background:var(--tinta);padding:0 6px}.prAbas button{flex:1;border:0;border-bottom:5px solid transparent;border-radius:0;background:none;color:var(--creme);padding:6px 2px 3px;font-size:1.2rem;min-height:48px}.prAbas button[aria-selected=true]{border-color:var(--ouro);font-weight:900}
+.prLista{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));align-content:start;grid-auto-rows:max-content;gap:10px;padding:12px max(12px,calc(50% - 330px)) 14px}
+.prLista button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 8px;min-height:152px;font-size:1.08rem;position:relative}.prLista canvas{width:66px;height:66px}
+.prLista b{font-weight:900;line-height:1;min-height:2em;display:flex;align-items:center;text-wrap:balance}.prLista span{display:flex;align-items:center;gap:4px;margin-top:auto}.prLista span svg:not(.moeda):not(.st){width:18px;height:18px}
+.prLista button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--barro)}.prLista .usa{background:var(--ouro)}.prLista .falta{background:#f7e2b4}
+.prPe{flex:none;display:flex;align-items:center;gap:12px;background:var(--creme);border-top:4px solid var(--tinta);padding:10px max(14px,calc(50% - 320px)) calc(var(--pe) + 12px);min-height:78px}.prPe p{flex:1;line-height:1.2}.prPe p b{display:block;font:900 1.35rem/1.05 Londrina}.prPe button{flex:none;display:inline-flex;align-items:center;gap:6px}
+.prGrande{display:block;margin:6px auto;width:132px;height:132px}.prGrande.apagada{filter:grayscale(1);opacity:.45}
+.prConta{font-size:1.15rem}.prConta b{font:900 1.35rem/1 Londrina}.prConta .moeda{margin-right:5px}
+
+.prMissoes{display:grid;gap:14px}
+.prMiss{position:relative;border:3px solid var(--tinta);background:var(--creme);padding:14px 16px;display:grid;gap:10px;box-shadow:inset 0 0 0 4px var(--creme),inset 0 0 0 6px rgba(38,22,19,.22)}
+.prMiss h3{font:900 1.4rem/1.05 Londrina;text-wrap:balance}.prMiss button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:1.4rem}
+.prMiss.pronta{background:#ffe7a6;box-shadow:inset 0 0 0 4px #ffe7a6,inset 0 0 0 6px var(--barro)}.prMiss.paga{background:#ecd9ac;box-shadow:none}.prMiss.paga h3{padding-right:96px;min-height:1.9em;display:flex;align-items:center}.prMiss.paga .prBarra i{background:#2e7350}
+.prCarimbo{position:absolute;right:14px;top:14px;font:900 1.5rem/1 Londrina;color:#8d2347;border:4px solid;border-radius:6px;padding:5px 10px 6px;transform:rotate(-11deg);text-transform:uppercase;letter-spacing:.04em}
+.bate .prCarimbo{animation:prBate .34s cubic-bezier(.3,.1,.3,1) both}@keyframes prBate{from{transform:rotate(-24deg) scale(2.3);opacity:0}70%{transform:rotate(-9deg) scale(.94);opacity:1}to{transform:rotate(-11deg)}}
+.prTres{display:flex;gap:8px;flex:1}.prTres i{width:34px;height:34px;border:3px solid var(--tinta);border-radius:50%;background:#fff;display:grid;place-items:center}.prTres i.sim{background:#2e7350;color:var(--creme)}.prTres svg{width:20px;height:20px}
+.prAchado{display:flex;gap:10px;align-items:center;border:3px dashed var(--tinta);padding:9px 12px;margin-bottom:14px;line-height:1.25}.prAchado .moeda{width:30px;height:30px}
+
+.prCapa{display:grid;gap:10px;margin-bottom:6px}.prCapa p b{font:900 1.6rem/1 Londrina}.prCapa button{justify-self:start}
+.prPag{margin-top:18px}.prPag h3{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--g);color:var(--creme);border:3px solid var(--tinta);font:900 1.35rem/1 Londrina;padding:9px 12px}.prPag h3 span{font-weight:400;font-size:1.15rem;white-space:nowrap}
+.prFigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:12px 10px;border:3px solid var(--tinta);border-top:0;background:#f9e6bb;padding:14px 10px}
+.prFig{border:2px dashed rgba(38,22,19,.5);background:none;padding:7px 4px;min-height:142px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:1.06rem;line-height:1}.prFig canvas{width:64px;height:64px;filter:grayscale(1);opacity:.38}
+.prFig b{font-weight:400;text-wrap:balance;margin-block:auto}.prFig small{font:500 1rem/1 Zilla}
+.prFig.tem{border:3px solid var(--tinta);border-radius:2px;background:var(--creme);box-shadow:inset 0 0 0 4px var(--creme),inset 0 0 0 7px var(--g),3px 3px 0 rgba(38,22,19,.3);padding:12px 8px 10px}.prFig.tem:nth-child(3n+1){transform:rotate(-1.6deg)}.prFig.tem:nth-child(3n+2){transform:rotate(1.1deg)}.prFig.tem:nth-child(5n){transform:rotate(2deg)}
+.prFig.tem canvas{filter:none;opacity:1}.prFig.tem b{font-weight:900}.prFig.nova::after{content:"Nova";position:absolute;top:-9px;right:-5px;background:var(--barro);color:var(--creme);border:2px solid var(--tinta);border-radius:4px;padding:3px 7px;font:900 1rem/1 Londrina}.prFig{position:relative}
+.prSeg,.prSegG{font:900 2.8rem/64px Londrina;opacity:.45}.prSegG{font-size:5.5rem;line-height:1.1;text-align:center}
+
+.prNum{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}@media (max-width:560px){.prNum section:last-child:nth-child(odd){grid-column:1/-1}}.prNum section{border:3px solid var(--tinta);background:var(--creme);padding:12px 16px}.prNum h3{font:400 1.2rem/1 Londrina}.prNum b{font:900 2.7rem/1.05 Londrina;color:var(--barro)}
+.prTab{margin:16px 0;border:3px solid var(--tinta);background:var(--creme)}.prTab div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px}.prTab div+div{border-top:2px solid rgba(38,22,19,.2)}.prTab dd{margin:0;font:900 1.25rem/1.1 Londrina}
+
+.prResumo{border-block:3px solid var(--tinta);padding:9px 0;margin:10px 0;display:grid;gap:8px}#painel .prResumo p{margin:0;line-height:1.25}
+.prGanho{display:flex;align-items:center;gap:8px}.prGanho .moeda{width:32px;height:32px}.prGanho b{font:900 1.8rem/1 Londrina}
+.prLin{display:grid;gap:4px;line-height:1.2}.prLin button{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:4px 14px}.prLin:has(button,.prFeito){grid-template-columns:1fr auto;align-items:center;gap:10px}.prFeito{display:inline-flex;align-items:center;gap:4px;font:900 1.15rem Londrina;color:#2e7350}
+#prAviso{position:fixed;z-index:19;left:50%;top:calc(var(--topo) + 76px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(92%,430px);background:var(--creme);border:4px solid var(--tinta);box-shadow:4px 5px 0 rgba(38,22,19,.4);padding:8px 16px 8px 10px;pointer-events:none;line-height:1.2}#prAviso canvas{width:56px;height:56px;flex:none}#prAviso b{display:block;font:900 1.3rem/1.05 Londrina}
+@media (prefers-reduced-motion:no-preference){body:not(.calmo) #prAviso{animation:prSobe .3s cubic-bezier(.2,.8,.3,1)}@keyframes prSobe{from{transform:translate(-50%,-30px);opacity:0}}}
+.calmo .bate .prCarimbo{animation:none}
+@media (orientation:landscape) and (max-height:560px){
+  .prTela header{padding-top:calc(var(--topo) + 5px);padding-bottom:5px}
+  #barraca .rola{display:grid;grid-template-columns:minmax(260px,40%) 1fr;grid-template-rows:auto 1fr auto;padding-left:var(--esq);padding-right:var(--dir)}
+  .prVit{grid-column:1;grid-row:1/3;height:auto;min-height:0;border-right:3px solid var(--tinta)}.prPe{grid-column:1;grid-row:3;padding:8px 12px calc(var(--pe) + 8px);min-height:66px}.prAbas{grid-column:2;grid-row:1}.prLista{grid-column:2;grid-row:2/4;padding:10px 12px calc(var(--pe) + 12px)}
+  #prAviso{top:calc(var(--topo) + 3px);padding-block:2px}#prAviso canvas{width:44px;height:44px}#painel .prGrande{width:92px;height:92px;margin:0 auto}
+  .prMissoes{grid-template-columns:1fr 1fr}.rola .prMiss{align-content:space-between}
+}

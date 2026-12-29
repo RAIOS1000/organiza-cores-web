@@ -1,0 +1,56 @@
+/* Mesa de montagem */
+#edAlto .redondo{width:46px;height:46px}
+#edTempo{position:absolute;left:0;right:0;top:calc(var(--topo) + 100px);display:flex;gap:7px;align-items:center;padding:6px calc(var(--dir) + 10px) 0 calc(var(--esq) + 10px);pointer-events:none}
+#edTempo button{pointer-events:auto;min-height:44px;padding:4px 13px 4px 9px;font-size:1.2rem;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#edTempo button{flex:none}#edTudo{width:46px;padding:0!important;justify-content:center}
+#edRitmo{padding-left:13px!important}#edRitmo[aria-pressed=true]{background:var(--ouro)}
+#edOuve svg{stroke-width:1.5}
+#edSalvo{margin-left:auto;background:var(--tinta);color:var(--creme);border-radius:99px;padding:3px 12px 4px;font:400 1.05rem/1.2 Londrina,sans-serif;white-space:nowrap}
+#edSalvo.mal{background:#a3281a}
+#edDica{top:calc(var(--topo) + 158px);z-index:3}
+.batendo #mesa{box-shadow:inset 0 0 0 5px var(--ouro)}
+#edBaixo button{min-height:44px}
+#edFerr button{flex:1 1 auto;padding:4px 5px}
+#edAbas{overflow-x:auto;scrollbar-width:none;touch-action:pan-x;gap:2px}#edAbas::-webkit-scrollbar,#edPecas::-webkit-scrollbar{display:none}
+#edAbas button{flex:1 0 auto;min-width:44px;padding:4px 3px;font-size:1rem}
+#edPecas button{font-size:1rem;width:80px;min-height:80px;padding:4px 1px 5px;white-space:nowrap}
+#edPecas button canvas{flex:none}
+#edPecas.frase button,.edVit button{width:146px;padding:4px 4px 5px;gap:3px;display:flex;flex-direction:column;align-items:center;font-size:1rem;line-height:1}
+#edPecas.frase button b,.edVit button b{font:900 1.08rem/1 Londrina,sans-serif}
+#edPecas.frase button small,.edVit button small{font:500 1rem/1 Zilla,serif;white-space:nowrap}
+#edPecas.frase canvas,.edVit canvas{width:132px;height:44px;border:2px solid var(--tinta);border-radius:3px}
+#edPecas.frase .todas{width:92px;justify-content:center;gap:7px;font-size:1.1rem;background:var(--ouro);white-space:normal}
+#edSel{position:static;display:grid;grid-template-columns:repeat(6,1fr);gap:6px 5px;padding:0;pointer-events:auto}
+#edSel button{min-width:0;min-height:62px;padding:2px 0;font-size:1rem;letter-spacing:0;border:0;display:flex;align-items:center;justify-content:center;box-shadow:none;line-height:1}
+#edSel.sem{grid-template-columns:2fr 1.5fr;grid-template-rows:62px 62px}#edSel.sem:has([data-a=col]){grid-template-columns:2fr 1.4fr .8fr}#edSel p{grid-column:1/-1;align-self:center;text-align:center;color:var(--creme);font:400 1.25rem/1.15 Londrina,sans-serif;margin:0;padding:0 10px;text-wrap:balance}
+#painel .edMais{margin-top:14px}.edMais summary{display:flex;align-items:center;justify-content:center;min-height:48px;font:400 1.2rem/1 Londrina,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;list-style:none}.edMais summary::-webkit-details-marker{display:none}
+#edVazio,#edGuia{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--topo) + 162px);width:min(92%,420px);background:var(--creme);border:3px solid var(--tinta);border-radius:6px;padding:12px 14px;text-align:center;z-index:4}
+#edVazio b{font:900 1.5rem/1 Londrina,sans-serif}#edVazio p{margin:5px 0 10px}
+#edGuia{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 10px 9px 14px;pointer-events:none}#edGuia p{flex:1;font:400 1.3rem/1.12 Londrina,sans-serif}#edGuia b{color:var(--barro);font-weight:900}#edGuia button{pointer-events:auto;font-size:1.05rem;padding:4px 10px;min-height:44px;flex:none;max-width:86px;line-height:1}
+.edAlvo{outline:5px solid var(--ouro)!important;outline-offset:-2px;position:relative;z-index:2}
+#eTesta.edAlvo,#edOuve.edAlvo{outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.edAlvo{animation:edAlvo 1.2s ease-in-out infinite alternate}@keyframes edAlvo{to{outline-color:var(--creme)}}}
+#painel h3{font:900 1.3rem/1 Londrina,sans-serif;margin:16px 0 8px}
+.edVit{display:grid;grid-template-columns:1fr 1fr;gap:8px}.edVit button{width:100%}.edVit canvas{width:100%;height:auto}
+.edTres{grid-template-columns:repeat(3,1fr)}.edTres button{min-height:48px}
+.edBarra{height:18px;border:3px solid var(--tinta);border-radius:3px;margin:14px 0;overflow:hidden}.edBarra i{display:block;height:100%;width:0;background:var(--barro);transition:width .2s}
+#painel .edSim{font:900 1.6rem/1.05 Londrina,sans-serif;padding:8px 12px;border:3px solid var(--tinta);color:var(--creme);background:#a3281a}#painel .edSim.sim{background:#2e7350}
+.edDif{display:flex;gap:4px;margin:12px 0 4px}.edDif i{flex:1;height:18px;border:2px solid var(--tinta);border-radius:2px}.edDif .on{background:var(--ouro)}.edDif .on:nth-child(n+5){background:#e0803a}.edDif .on:nth-child(n+8){background:#c8402b}
+.edIr{display:block;width:100%;text-align:left;margin-top:7px;padding:7px 12px 8px;border-left:10px solid #c8402b}.edIr b{font:900 1.15rem/1 Londrina,sans-serif}.edIr small{display:block;font:500 1rem/1.2 Zilla,serif;margin-top:2px}
+#painel .edNota{margin-top:14px}
+#painel .edFixo{position:sticky;bottom:-18px;background:var(--creme);padding:10px 0 14px}
+#painel .musicas small{font-size:1rem}
+@media (max-width:374px),(orientation:landscape) and (max-width:720px){#edSalvo:not(.mal){display:none}}
+@media (max-width:374px){#edAlto{gap:5px}#eTesta{padding:4px 11px 4px 6px}#edPecas.frase button{width:140px}}
+@media (orientation:landscape) and (max-height:560px){
+  #edAlto .redondo{width:44px;height:44px}#edAlto{padding-top:calc(var(--topo) + 4px);padding-bottom:4px}
+  #mesa,#mapa{right:calc(var(--dir) + 264px);width:auto;width:calc(100% - var(--dir) - 264px)}
+  #mapa{top:calc(var(--topo) + 54px);height:28px}
+  #edTempo{top:calc(var(--topo) + 4px);left:calc(var(--esq) + 222px);right:calc(var(--dir) + 136px);padding:0}
+  #edBaixo{left:auto;top:calc(var(--topo) + 54px);width:calc(var(--dir) + 264px);display:flex;flex-direction:column;gap:5px;padding:6px calc(var(--dir) + 8px) calc(var(--pe) + 6px) 8px}
+  #edFerr{gap:4px}#edFerr button{font-size:1rem;min-height:44px;padding:4px;letter-spacing:0}#edFerr button svg{display:none}#edAbas{flex:none}#edAbas button{min-height:44px;font-size:1.05rem;padding:4px 7px}
+  #edPecas{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);align-content:start;overflow:hidden auto;touch-action:pan-y;gap:6px}#edPecas button{width:auto;min-width:0}
+  #edPecas.frase{grid-template-columns:1fr 1fr}#edPecas.frase button{width:auto;height:92px;overflow:hidden}#edPecas.frase button:not(.todas){grid-column:1/3;height:auto;min-height:98px}#edPecas.frase canvas{width:100%;height:42px}
+  #edSel{grid-template-columns:repeat(3,1fr);overflow-y:auto;align-content:start;flex:1;min-height:0;touch-action:pan-y}#edSel button{min-height:50px}#edSel.sem,#edSel.sem:has([data-a=col]){grid-template-columns:1fr;grid-template-rows:auto}#edSel p{padding:8px 4px}
+  #edDica{top:calc(var(--topo) + 90px)}#edDica,#edVazio,#edGuia{left:calc((100% - var(--dir) - 264px)/2);max-width:calc(100% - var(--dir) - 300px)}#edVazio,#edGuia{top:calc(var(--topo) + 90px)}
+}

@@ -1,0 +1,20 @@
+.dfRola{display:grid;gap:14px;align-content:start}
+.dfBloco{border:3px solid var(--tinta);background:var(--creme);padding:14px 14px 16px;box-shadow:4px 4px 0 rgba(38,22,19,.28)}
+.dfBloco h3{font:900 1.65rem/1 Londrina,sans-serif}.dfBloco>p{margin:5px 0 12px;text-wrap:pretty}
+.dfTres{display:grid;gap:10px}.dfDois{display:grid;gap:14px}
+.dfCarta{display:flex;align-items:stretch;gap:12px;width:100%;padding:0;text-align:left;min-height:104px;overflow:hidden;background:#fffaf0}
+.dfCarta canvas{width:104px;height:104px;flex:none;border-right:3px solid var(--tinta);background:var(--papel);align-self:center}
+.dfCarta span{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 10px 8px 0}
+.dfCarta b{font:900 1.45rem/1 Londrina}.dfCarta i{font:500 1rem/1.15 Zilla,serif}.dfCarta .dfNome{font-size:1.0625rem}
+.dfCarta .estr,.dfLinha .estr{padding:0;display:inline-flex;flex-direction:row;gap:2px;flex:none}.dfCarta .st,.dfLinha .st{width:22px;height:22px}
+.dfInf{background:var(--ouro)}.dfConta{font:400 1.25rem/1 Londrina}.dfConta b{font:900 2.9rem/1 Londrina;vertical-align:-3px}
+.dfInf .principal{width:100%;min-height:54px;font-size:1.5rem;box-shadow:0 4px 0 var(--tinta)}
+#painel .dfManda,#painel .comIco,.dfManda{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}.dfManda{margin-top:10px}
+.dfLinha{display:flex;align-items:center;justify-content:space-between}.dfLinha b{font-weight:900}.dfLinha small{font:500 1.0625rem Zilla}
+.dfNav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.dfNav b{font:900 1.4rem/1 Londrina}
+#dfMes{padding-inline:7px}#dfMes>:not(.dfDias){margin-inline:7px}.dfDias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 2px}.dfDias i{font:700 1rem/1.6 Zilla;text-align:center}
+.dfDias button{min-height:44px;min-width:0;padding:0;border-width:2px;font-size:1.2rem;background:#fffaf0;border-color:#b9a384}
+.dfDias button:disabled{opacity:.38;border-color:transparent;background:none}
+.dfDias .tocou{background:#f6dcb0}.dfDias .v1{background:#f3c763}.dfDias .v2{background:#e08a4a}.dfDias .v3{background:var(--barro);color:var(--creme)}.dfDias .tocou,.dfDias .v1,.dfDias .v2,.dfDias .v3{border-color:var(--tinta)}
+.dfDias .hoje{border-color:var(--tinta);box-shadow:inset 0 0 0 2px var(--tinta);font-weight:900}
+@media (min-width:700px),(orientation:landscape) and (max-height:560px){.dfTres{grid-template-columns:repeat(3,1fr)}.dfTres .dfCarta{flex-direction:column;gap:0}.dfTres .dfCarta canvas{width:100%;border-right:0;border-bottom:3px solid var(--tinta)}.dfTres .dfCarta span{padding:8px 10px 10px;justify-content:flex-start}.dfDois{grid-template-columns:1fr 1fr;align-items:stretch}}

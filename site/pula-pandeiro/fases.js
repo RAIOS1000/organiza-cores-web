@@ -3,7 +3,9 @@
 (function (raiz) {
 'use strict';
 const { T, ALTO, monta } = raiz.Fis;
-const LETRA = { '#': 'bloco', '=': 'tijolo', '-': 'tabua', '^': 'cacto', v: 'cacto!', ',': 'cactinho', ';': 'cactinho!', w: 'fogueira', o: 'roda', z: 'zabumba', n: 'nota', '*': 'estrela', P: 'mPipa', D: 'mPandeiro', I: 'mPiao', T: 'mPeteca', V: 'gVira', N: 'gNormal', 1: 'vLento', 2: 'vNormal', 3: 'vRapido' };
+const LETRA = { '#': 'bloco', '=': 'tijolo', '-': 'tabua', '^': 'cacto', v: 'cacto!', ',': 'cactinho', ';': 'cactinho!', w: 'fogueira', o: 'roda', z: 'zabumba', n: 'nota', '*': 'estrela', P: 'mPipa', D: 'mPandeiro', I: 'mPiao', T: 'mPeteca', V: 'gVira', N: 'gNormal', 1: 'vLento', 2: 'vNormal', 3: 'vRapido',
+  c: 'cerca', p: 'pilao', b: 'pilao!', O: 'rodaAnda', Q: 'rodaAnda!', '~': 'balsa', '%': 'balsa!', m: 'notaAlta', u: 'notaVira', t: 'tamborim', A: 'mPerna', B: 'mBoi', S: 'mSapo', G: 'mBoto', '+': 'zPerto', '/': 'zLonge', 0: 'zNormal' };
+// Linha de toques: x = toque curto no começo da casa; X = dedo segurando durante a casa inteira (XXXX segura uma batida).
 const q = (s) => { const l = s.split('\n').map((x) => x.trim()).filter(Boolean), toque = l.pop(); return { l: l.map((x) => x.padEnd(32, '.')).reverse(), toque: toque.padEnd(32, '.') }; };
 const Q = {
 um: q(`..^.......^.......^.......^.....
@@ -80,9 +82,10 @@ Q.piao2 = { ...juntaL('...^.......^.......^.......^....', '.......v.......v.....
 Q.piao3 = { ...juntaL('...^^^^^^^.........^^^^^^^......', '.............vvv...........vv...'), toque: 'x.......' + '..x.....x.......' + '..x.....' }; Q.piao3.toque = 'x.........x.....x.........x.....';
 
 function fase(meta, partes) {
-  const objs = [], toques = []; let x = 0;
-  for (const p of partes) { const n = p.n || 32; p.l.forEach((s, y) => { for (let c = 0; c < n; c++) { const k = LETRA[s[c]]; if (k) { const f = k.endsWith('!'); objs.push({ t: T[f ? k.slice(0, -1) : k], x: x + c, y, f: f ? 1 : 0 }); } } }); [...p.toque].forEach((c, i) => { if (c === 'x') toques.push(x + i); }); x += n; }
-  enfeita(objs, x, meta.papel + 1); return { ...meta, objs, toques };
+  const objs = [], toques = [], segura = []; let x = 0;
+  for (const p of partes) { const n = p.n || 32; p.l.forEach((s, y) => { for (let c = 0; c < n; c++) { const k = LETRA[s[c]]; if (k) { const f = k.endsWith('!'); objs.push({ t: T[f ? k.slice(0, -1) : k], x: x + c, y, f: f ? 1 : 0 }); } } }); [...p.toque].forEach((c, i) => { if (c === 'x') toques.push(x + i); if (c === 'X') { const u = segura[segura.length - 1]; if (u && u[1] === x + i) u[1]++; else segura.push([x + i, x + i + 1]); } }); x += n; }
+  for (const [px, id] of meta.efeitos || []) objs.push({ t: T[id], x: px, y: 8, f: 0 }); // [casa, 'cen9' ou 'cChuva' ou 'zLonge']
+  enfeita(objs, x, meta.papel + 1); return { vol: 1, ...meta, objs, toques, segura };
 }
 function enfeita(objs, fim, sem) { // enfeites no chão livre
   let r = sem * 7919; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; const oc = new Set(objs.map((o) => o.x)); const lista = [T.coqueiro, T.flor, T.casa, T.flor, T.passaro];
@@ -109,5 +112,5 @@ const FASES = [
   fase({ nome: 'O Último Folheto', musica: 3, bpm: 132, papel: 7, verso: ['Aqui se encerra o cordel', 'que o poeta pendurou;', 'quem chegar no fim da linha', 'conta que o tempo parou.'] },
     [ini, Q.muro, Q.tuneis, I8, Q.piao2, est(Q.piao3, 13, 4), D8, est(Q.notas, 19, 3), P8, corredor(32, [[0, 4.5], [6, 6.5], [13, 2.5], [20, 6.5], [26, 3], [31, 4.5]], 4.4, []), D8, V8, avesso(Q.sinco), avesso(Q.dois), N8, T8, colunas(8, [4.5, 6, 3, 5.5], 3.8, []), D8, Q.zab2, est(Q.tabuas, 12, 3), Q.fogo]),
 ];
-raiz.Fases = { FASES, Q, fase, vazio, enfeita };
+raiz.Fases = { FASES, Q, fase, vazio, enfeita, q, est, avesso, porta, corredor, colunas, juntaL };
 })(typeof self !== 'undefined' ? self : this);

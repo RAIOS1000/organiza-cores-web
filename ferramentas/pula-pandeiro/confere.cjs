@@ -1,15 +1,17 @@
-// Confere as fases do jogo: existe caminho, dá para pegar as 3 estrelas, os toques marcados funcionam e quanta folga cada um tem.
-const { Fis: F, Fases } = require('./carrega.cjs')('fisica.js', 'fases.js'); const so = process.argv[2];
-const corre = (f, toques) => { const s = F.nasce(f, 0); let i = 0; while (!s.morto && !s.fim) { while (i < toques.length && s.cx > toques[i] + 0.6) i++; F.passo(f, s, i < toques.length && s.cx >= toques[i] && s.cx <= toques[i] + 0.4); } return s; };
+// Confere as fases: node confere.cjs [n] [arquivos extras, ex.: fases2.js]. Existe caminho? Dá para pegar as 3 estrelas? O plano de toques chega ao fim? E com mão trêmula?
+const extra = process.argv.slice(2).filter((a) => a.endsWith('.js')), so = process.argv.slice(2).find((a) => /^\d+$/.test(a)), fs = require('fs'), path = require('path');
+const lista = extra.length ? extra : ['fases2.js', 'fases3.js'].filter((n) => fs.existsSync(path.join(__dirname, '../../site/pula-pandeiro', n)));
+const { Fis: F, Fases } = require('./carrega.cjs')('fisica.js', 'fases.js', ...lista);
 const acha = (f) => { const g = F.resolve(f, 0, 500); let r; while (!(r = g.next()).done); return r.value; };
-const caminhar = (f, pts, atraso, tremor) => { const s = F.nasce(f, 0); let ap = false; const mud = []; for (let i = 1; i < pts.length; i++) if (pts[i][2] !== pts[i - 1][2]) mud.push([i * 4 - 4 + atraso + (Math.random() * 2 - 1) * tremor, pts[i][2]]); let k = 0; while (!s.morto && !s.fim) { while (k < mud.length && s.n >= mud[k][0]) ap = !!mud[k++][1]; F.passo(f, s, ap); } return s; };
-Fases.FASES.forEach((fa, n) => { if (so && +so !== n + 1) return; const f = F.monta(fa.objs), ms = 60000 / fa.bpm / 64;
-  const a = acha(f), e = { ...f, exige: 1 }, b = acha(e);
-  console.log(`\n${n + 1} ${fa.nome}: ${fa.objs.length} peças, ${(F.batidaDe(f, f.fim) * 60 / fa.bpm).toFixed(0)} s, estrelas ${f.estrelas.length}, passa ${a.ok}${a.ok ? '' : ' TRAVA EM ' + a.longe.toFixed(1)}, com todas as estrelas ${b.ok}${b.ok ? '' : ' TRAVA EM ' + b.longe.toFixed(1)}, código ${F.escreve(fa).length}`);
-  // folga de cada toque marcado: quanto pode adiantar e atrasar sem morrer nas 2,5 batidas seguintes (só nos trechos de pandeiro e pião)
-  const t = fa.toques; const vive = (i, d) => { const ini = t[i] - 4 > 0 ? t[i] - 4 : 0; const s = F.nasce(f, 0); if (!base[i]) return false; Object.assign(s, base[i]); let j = i; while (!s.morto && !s.fim && s.cx < t[i] + 9) { while (j < t.length && s.cx > t[j] + (j === i ? d : 0) + 0.45) j++; const w = j < t.length ? t[j] + (j === i ? d : 0) : 1e9; F.passo(f, s, s.cx >= w && s.cx <= w + 0.35); } return !s.morto; };
-  const base = []; { let s = F.nasce(f, 0), i = 0, j = 0; const p = []; while (s.cx < f.fim - 0.2) { while (i < t.length && s.cx >= t[i] - 1.6) base[i++] = { ...s }; while (j < t.length && s.cx > t[j] + 0.45) j++;
-    F.passo(f, s, j < t.length && s.cx >= t[j] && s.cx <= t[j] + 0.35); if (s.modo === 'pipa' || s.modo === 'peteca') { s = F.nasce(f, s.cx); s.cx += 0.05; s.morto = false; } if (s.morto) { p.push(s.cx.toFixed(1)); s = F.nasce(f, s.cx + 1.5); } } if (p.length) console.log('  morre seguindo os toques em', p.join(' ')); }
-  const r = t.map((_, i) => { if (!vive(i, 0)) return `${t[i]}:MORRE`; let m = 0, M = 0; while (m > -1.5 && vive(i, m - 0.05)) m -= 0.05; while (M < 1.5 && vive(i, M + 0.05)) M += 0.05; const k = 64 / 4 * ms; return [t[i], Math.round((M - m) * k), Math.round(-m * k), Math.round(M * k)]; });
-  console.log('  problema:', r.filter((x) => typeof x === 'string').join(' ') || 'nenhum', '| mais apertados (casa, janela ms, antes, depois):', r.filter(Array.isArray).sort((a, b) => a[1] - b[1]).slice(0, 5).map((x) => x.join('/')).join('  '));
+const plano = (fa) => [...fa.toques.map((x) => [x, x + 0.35]), ...(fa.segura || []).map(([a, b]) => [a, b - 0.1])].sort((a, b) => a[0] - b[0]);
+// joga seguindo o plano; desloca cada aperto e cada soltada em casas
+function joga(f, pl, d) { const s = F.nasce(f, 0), p = pl.map(([a, b], i) => { const [e, g] = d(i); return [a + e, Math.max(a + e + 0.12, b + g)]; }); let i = 0; while (!s.morto && !s.fim) { while (i < p.length && s.cx > p[i][1]) i++; F.passo(f, s, i < p.length && s.cx >= p[i][0]); } return s; }
+Fases.FASES.forEach((fa, n) => { if (so && +so !== n + 1) return; const f = F.monta(fa.objs), t0 = Date.now(), vel = 4, casa = (ms) => ms / 60000 * fa.bpm * vel;
+  const a = acha(f), b = acha({ ...f, exige: 1 }), pl = plano(fa), s = joga(f, pl, () => [0, 0]), formas = new Set(['pandeiro', ...f.portais.map((p) => F.TIPOS[p.t].modo).filter(Boolean)]);
+  console.log(`\n${n + 1} ${fa.nome}: ${fa.objs.length} peças, ${(F.batidaDe(f, f.fim) * 60 / fa.bpm).toFixed(0)} s, ${pl.length} toques, ${f.estrelas.length} estrelas, formas ${[...formas].join(' ')}`);
+  console.log(`  passa ${a.ok}${a.ok ? '' : ' TRAVA EM ' + a.longe.toFixed(1)}, com 3 estrelas ${b.ok}${b.ok ? '' : ' TRAVA EM ' + b.longe.toFixed(1)}, plano de toques ${s.fim ? 'chega ao fim com ' + [0, 1, 2].filter((k) => s.est >> k & 1).length + ' estrelas' : 'MORRE EM ' + s.cx.toFixed(1) + ' (forma ' + s.modo + ', altura ' + s.y.toFixed(1) + ', peça ' + (s.culpa == null ? '?' : F.TIPOS[f.objs[s.culpa].t].id + ' em ' + f.objs[s.culpa].x) + ')'}`);
+  if (s.fim) { // adianta e atrasa um toque por vez: a folga de cada um
+    const r = pl.map((_, i) => { const ok = (d) => joga(f, pl, (k) => (k === i ? [d, d] : [0, 0])).fim; let m = 0, M = 0; while (m < 200 && ok(-casa(m + 10))) m += 10; while (M < 200 && ok(casa(M + 10))) M += 10; return [pl[i][0], m + M, m, M]; }).sort((x, y) => x[1] - y[1]);
+    let sem = 7; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647 * 2 - 1; const taxa = (ms) => { let k = 0; for (let i = 0; i < 40; i++) if (joga(f, pl, () => [casa(rnd() * ms), casa(rnd() * ms)]).fim) k++; return Math.round(k / 0.4) + '%'; };
+    console.log(`  mais apertados (casa/janela ms/antes/depois): ${r.slice(0, 6).map((x) => x.map((v) => Math.round(v)).join('/')).join('  ')}\n  chega ao fim com mão trêmula de 25 ms: ${taxa(25)}, 45 ms: ${taxa(45)}, 70 ms: ${taxa(70)}; ${((Date.now() - t0) / 1000).toFixed(0)} s de conta`); }
 });
