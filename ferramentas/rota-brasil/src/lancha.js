@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fazCarro } from './carros.js';
 import { visual } from './oficina.js';
+import { materialLenda } from './tinta.js';
 import { SV } from './salvo.js';
 const DS = THREE.DoubleSide, C = new THREE.Color();
 // liga seções (cada uma com z e uma volta de pontos x,y) num corpo só; vinco: ângulo a partir do qual a quina fica viva
@@ -17,9 +18,11 @@ const fisico = (cor, o) => new THREE.MeshPhysicalMaterial({ color: cor, roughnes
 const malha = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 function letras(txt, cor, w = 512, h = 96) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = cor; x.font = `${h * .66}px Shrikhand,Georgia,serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h * .55, w - 20); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .4, side: DS, polygonOffset: true, polygonOffsetFactor: -2 }); }
 
+// visuais da lancha: corpo diz se o casco do meio também recebe o desenho
+const LOOK = { onca: {}, palhaco: { claro: 0xf2701a }, tubarao: { corpo: 1 }, estelar: { claro: 0x1a2148, tom: 0x5a64a8 }, ouro: { claro: 0xf8f4ea, o: { metalness: .62, roughness: .2 } } };
 export class Lancha {
-  constructor(noite) {
-    const g = this.g = new THREE.Group(), v = visual(SV.carro), cor = C.set(v.cor).getHex(), claro = fisico(0xf6f2e6), tinta = fisico(cor), ouro = fisico(0xffc02a, { metalness: .7, roughness: .22 }), escuro = new THREE.MeshStandardMaterial({ color: 0x14263c, roughness: .55, side: DS }), metal = new THREE.MeshStandardMaterial({ color: 0xb9c2cc, metalness: .9, roughness: .24, side: DS });
+  constructor(noite, look = SV.lancha) {
+    const g = this.g = new THREE.Group(), v = visual(SV.carro), cor = C.set(v.corPura ?? v.cor).getHex(), L0 = LOOK[look], pele = (c, o) => (L0 ? materialLenda(fisico(L0.tom ?? 0xf0f0f0, o), look, .55) : fisico(c)), claro = L0?.corpo ? pele(0, L0.o) : fisico(L0?.claro ?? 0xf6f2e6), tinta = pele(cor, L0?.o), ouro = fisico(0xffc02a, { metalness: .7, roughness: .22 }), escuro = new THREE.MeshStandardMaterial({ color: 0x14263c, roughness: .55, side: DS }), metal = new THREE.MeshStandardMaterial({ color: 0xb9c2cc, metalness: .9, roughness: .24, side: DS });
     const S = (z, w, b, d, k = .74) => ({ z, p: [[-w, (b + d) / 2 + .06], [-w * k, d], [w * k, d], [w, (b + d) / 2 + .06], [w * .55, b], [-w * .55, b]] });
     g.add(malha(corpo([S(-9.4, .08, 1.02, 1.1), S(-8.4, .42, .82, 1.26), S(-6.6, .86, .66, 1.5), S(-4.4, 1.2, .56, 1.66), S(-1.8, 1.4, .54, 1.56), S(-.6, 1.46, .54, 1.2), S(2.5, 1.5, .54, 1.12), S(6.9, 1.44, .62, 1.12)], .6), claro)); // corpo do meio
     const K = (z, w, b, d) => ({ z, p: [[-w, (b + d) / 2 + .16], [-w * .62, d], [w * .62, d], [w, (b + d) / 2 + .16], [w * .3, b], [-w * .3, b]] });

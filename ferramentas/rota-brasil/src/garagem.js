@@ -1,12 +1,12 @@
 import { REGIOES } from './fases.js';
 // A garagem: escolher carro, comprar peças, regular, trocar rodas e visual. Tocar mostra no carro; comprar é outro toque.
 import { CARROS, PINTURAS } from './carros.js';
-import { fabrica, PECAS, REGULA, RODAS, CORES_RODA, AROS, VISUAL, LUZES, ACABA, temItem, ganhaItem, temCarro, nomeRegiao, nivel, monta, visual, efeitos, potencia, acha } from './oficina.js';
+import { fabrica, PECAS, REGULA, RODAS, CORES_RODA, AROS, VISUAL, LUZES, ACABA, LENDAS, LANCHAS, temItem, ganhaItem, temCarro, nomeRegiao, nivel, monta, visual, efeitos, potencia, acha } from './oficina.js';
 import * as enf from './enfeites.js';
 import * as som from './som.js';
 import { SV, salva } from './salvo.js';
 
-const ABAS = [['carros', 'Carros'], ['pecas', 'Motor e nitro'], ['regula', 'Regulagem'], ['rodas', 'Rodas'], ['luzes', 'Luzes de LED'], ['visual', 'Visual'], ['pintura', 'Pintura'], ['festa', 'Festa e buzina']];
+const ABAS = [['carros', 'Carros'], ['pecas', 'Motor e nitro'], ['regula', 'Regulagem'], ['rodas', 'Rodas'], ['luzes', 'Luzes de LED'], ['visual', 'Visual'], ['pintura', 'Pintura'], ['lancha', 'Lancha'], ['festa', 'Festa e buzina']];
 const hexa = (c) => '#' + c.toString(16).padStart(6, '0'), n01 = (v, a, b) => Math.max(4, Math.min(100, (v - a) / (b - a) * 100));
 let aba = 'carros', ver = '', grupo = 'asa', luz = 'friso', prova = null, sala = 'rastro', provaE = null, D; // provaE = enfeite de prata ainda não comprado; prova = { g, id } ainda não comprado
 export const montada = (id) => 'carro:' + id + '|' + JSON.stringify([monta(id), SV.cor]); // a foto muda quando o carro muda
@@ -16,7 +16,7 @@ function barras(e, f) { // f: como ficaria com a compra
   const L = [['Velocidade', 'v', .96, 1.18], ['Arrancada', 'ac', .75, 2.4], ['Curva', 'g', .93, 1.3], ['Turbo', 't', .9, 1.56], ['Terra', 'terra', .75, 2]];
   return `<ul class="barras">${L.map(([n, k, a, b]) => `<li><span>${n}</span><i>${f && f[k] > e[k] + .001 ? `<b class="mais" style="width:${n01(f[k], a, b)}%"></b>` : ''}<b style="width:${n01(Math.min(e[k], f ? f[k] : 9), a, b)}%"></b></i></li>`).join('')}</ul>`;
 }
-const cartao = (g, q, dentro = '', extra = '') => { const m = monta(SV.carro), usado = (prova?.g === g ? prova.id : g === 'cor' ? m.cor || fabrica(SV.carro).cor || SV.cor : g === 'acaba' ? visual(SV.carro).acaba : m[g] || fabrica(SV.carro)[g] || D.padrao(g)) === q.id, tem = temItem(g, q.id); return `<button data-item="${g}:${q.id}" aria-pressed="${usado}" class="${tem ? '' : 'loja'} ${extra}">${dentro}<span>${q.nome}</span>${tem ? '' : D.ouro(q.preco)}</button>`; };
+const cartao = (g, q, dentro = '', extra = '') => { const m = monta(SV.carro), usado = (prova?.g === g ? prova.id : g === 'cor' ? m.cor || fabrica(SV.carro).cor || SV.cor : g === 'lancha' ? SV.lancha : g === 'acaba' ? visual(SV.carro).acaba : m[g] || fabrica(SV.carro)[g] || D.padrao(g)) === q.id, tem = temItem(g, q.id); return `<button data-item="${g}:${q.id}" aria-pressed="${usado}" class="${tem ? '' : 'loja'} ${extra}">${dentro}<span>${q.nome}</span>${tem ? '' : D.ouro(q.preco)}</button>`; };
 const grade = (g, l, f = () => '', cl = '') => `<div class="escolhe ${cl}">${l.map((q) => cartao(g, q, f(q))).join('')}</div>`;
 const amostra = (q) => q.cor === undefined ? '<i class="cor vazia"></i>' : `<i class="cor" style="background:${q.cor2 === undefined ? hexa(q.cor) : `linear-gradient(120deg,${hexa(q.cor)} 25%,${hexa(q.cor2)} 78%)`}"></i>`;
 
@@ -48,7 +48,8 @@ const CONTEUDO = {
     const g = enf.ENFEITES.find((q) => q.id === sala), uso = provaE || enf.usando(sala);
     return `<div class="cidades">${enf.ENFEITES.map((q) => `<button data-sala="${q.id}" aria-pressed="${q.id === sala}">${q.nome}</button>`).join('')}</div><p>${g.d} Toque para experimentar.</p><div class="escolhe">${g.itens.map((q) => { const t = enf.temEnfeite(sala, q.id); return `<button data-enfeite="${q.id}" aria-pressed="${uso === q.id}" class="${t ? '' : 'loja'}"><span>${q.nome}</span>${t ? '' : D.moeda(q.preco)}</button>`; }).join('')}</div>`;
   },
-  pintura() { const so = !!fabrica(SV.carro).cor; return `<h3>${so ? 'Cores que só este carro tem' : 'Cor'}</h3>${grade('cor', PINTURAS.filter((q) => so ? q.so === SV.carro : !q.so), amostra, 'cores fila')}<h3>Acabamento</h3>${grade('acaba', ACABA, undefined, 'fila')}`; },
+  pintura() { const so = !!fabrica(SV.carro).cor; return `<h3>${so ? 'Cores que só este carro tem' : 'Cor'}</h3>${grade('cor', PINTURAS.filter((q) => so ? q.so === SV.carro : !q.so), amostra, 'cores fila')}<h3>Acabamento</h3>${grade('acaba', ACABA.filter((q) => !LENDAS.includes(q)), undefined, 'fila')}<h3>Pinturas lendárias</h3><p>Elas se mexem bem devagar. Prêmio para quem já leu bastante.</p>${grade('acaba', LENDAS, (q) => `<img data-m="lenda:${q.id}|${montada(SV.carro)}" alt="">`, 'carros fila lendas')}`; },
+  lancha() { return `<p>A Relâmpago do Mar leva o seu carro de um continente a outro. Escolha a roupa dela.</p>${grade('lancha', LANCHAS, (q) => `<img data-m="lancha:${q.id}|${montada(SV.carro)}" alt="">`, 'barcos')}`; },
 };
 function pe() { // botão de compra sempre à vista
   if (aba === 'festa') { if (!provaE) return ''; const q = enf.enfeite(sala, provaE), f = q.preco - SV.moedas; return f > 0 ? `<p class="ganhe">Faltam ${f} moedas para ${q.nome}. Corra para juntar mais!</p>` : `<button class="principal" data-enfeita="1">Comprar por ${D.moeda(q.preco)}</button>`; }
@@ -82,5 +83,5 @@ export function clica(d) { // devolve true se o toque era da garagem
   else return false; return true;
 }
 function mostraE(id) { const j = D.jogo(); if (sala === 'buzina') som.fx.buzina(id); else if (sala === 'rastro') j.provaRastro = { id, t: 2.6 }; else j.comemora(id, j.eu, 3, 4.5); }
-function poe(g, id) { const m = monta(SV.carro); m[g] = id; salva(); }
+function poe(g, id) { if (g === 'lancha') { SV.lancha = id; return salva(); } const m = monta(SV.carro); m[g] = id; salva(); }
 export const padrao = (g) => ({ roda: 'serra', corRoda: 'prata', aro: 'medio', neon: 'nenhum', chama: 'fogo', teto: 'nenhum', friso: 'nenhum', corLed: 'azul', efeito: 'fixo', aroLed: 'nenhum', painel: 'nenhum' }[g] || 'original');

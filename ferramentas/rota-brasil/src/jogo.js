@@ -12,6 +12,7 @@ import { TEMPO, NOITE, reflexos } from './luz.js';
 import { Hora } from './hora.js';
 import { rostoDe, nome as nomePiloto, daTurma } from './piloto.js';
 import { BATIDA } from './led.js';
+import { TEMPO as VIVA } from './tinta.js';
 import { musicaDe } from './radio.js';
 import { Massa } from './massa.js';
 import { MODELOS, CARRINHOS, VOAM, caixote } from './objetos.js';
@@ -245,6 +246,7 @@ export class Jogo {
     this.trem = Math.max(0, this.trem - dt * 1.4); const s = SV.op.tremor ? this.trem * this.trem * 1.2 : 0; const yc = this.modo === 'menu' ? this.pista.alt(lx, lz) : (this.yCam = mist(this.yCam ?? (c.ya || 0), c.ya || 0, 1 - Math.exp(-dt * 7))); cy += Math.max(yc, this.pista.alt(cx, cz) - cy + 2); ly += this.modo === 'menu' ? yc : mist(yc, this.pista.alt(lx, lz), .6); cam.position.set(cx + (Math.random() - .5) * s, cy + (Math.random() - .5) * s, cz + (Math.random() - .5) * s); cam.lookAt(lx, ly, lz); this.mundo.ceu.position.copy(cam.position); if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
   }
   quadro(dt) {
+    if (!this.pausado) VIVA.value = (VIVA.value + Math.min(dt, .1)) % 3600;
     if (this.palco) { som.quadro(); this.palco.quadro(dt, this.r3); if (this.palco?.mar) this.adapta(dt); return; }
     if (this.modo === 'nada') return; const real = dt; dt = Math.min(dt, .1);
     if (!this.pausado) { this.ac += dt; let n = 0; while (this.ac >= 1 / 60 && n++ < 7) { this.passo(1 / 60); this.ac -= 1 / 60; } if (n >= 7) this.ac = 0; this.camera(dt); som.quadro();

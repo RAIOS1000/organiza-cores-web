@@ -7,6 +7,7 @@ import { CARROS } from './carros.js';
 import { montada } from './garagem.js';
 import * as voz from './voz.js';
 import * as som from './som.js';
+import { conta } from './missoes.js';
 import { SV, salva } from './salvo.js';
 
 export const POR_CERTA = 10, BONUS = 10, POR_REVISAO = 4, TOTAL = 4 * POR_CERTA + BONUS;
@@ -75,7 +76,7 @@ function respondeLacuna(b) {
   const f = document.querySelector('#tela footer'); f.innerHTML = `<button class="principal" data-cap="${ok ? (i < 2 ? i + 1 : 'final') : i}">${ok ? (i < 2 ? 'Próximo capítulo' : 'Prova final') : 'Reler o capítulo'}</button>`; f.hidden = false; f.firstElementChild.focus({ preventScroll: true });
 }
 function provaFinal() {
-  prova.fase = 'final'; prova.tentou++; const primeira = !(bits(cid) & TENTOU); marca(cid, TENTOU | LEU); salva();
+  prova.fase = 'final'; prova.tentou++; const primeira = !(bits(cid) & TENTOU); marca(cid, TENTOU | LEU); if (prova.tentou === 1) conta({ historias: 1 }); salva();
   quiz = { dia: false, prova: true, primeira, l: mistura([0, 1, 2, 3]).map((i) => ({ id: cid, i, q: HISTORIAS[cid].q[i] })), n: 0, ganho: 0, errou: [] }; pergunta();
 }
 function ganhaCarro() {
@@ -90,13 +91,13 @@ function capitulo(i, soEste) { // a página só vira depois de um tempinho na pr
   clearTimeout(relogio); if (espera) relogio = setTimeout(() => { const b = document.querySelector('#tela .enche'); if (b) { b.disabled = false; b.classList.remove('enche'); } }, seg * 1000);
 }
 function comecaQuiz() {
-  const h = HISTORIAS[cid], faltam = [0, 1, 2, 3].filter((i) => !(bits(cid) >> i & 1)); marca(cid, LEU); if (!faltam.length) { salva(); return fimTreino(); }
+  const h = HISTORIAS[cid], faltam = [0, 1, 2, 3].filter((i) => !(bits(cid) >> i & 1)); marca(cid, LEU); conta({ historias: 1 }); if (!faltam.length) { salva(); return fimTreino(); }
   quiz = { dia: false, primeira: !(bits(cid) & TENTOU), l: mistura(faltam).map((i) => ({ id: cid, i, q: h.q[i] })), n: 0, ganho: 0, errou: [] }; marca(cid, TENTOU); salva(); pergunta();
 }
 function fimTreino() { D.abre('conto fim', `<section class="folha pequena festaH"><div class="filoG">${filo({ feliz: 1 })}</div><h2>Que bom rever!</h2><p>O baú de ${cidade(cid).nome} já é seu. Escolha outra história para ganhar mais ouro.</p><button class="principal" data-ir="historias" data-foco>Ver histórias</button></section>`); }
 export function revisao() {
   const l = D.fases.filter((f) => sabida(f.id)).flatMap((f) => HISTORIAS[f.id].q.map((q, i) => ({ id: f.id, i, q }))); if (!l.length || SV.revisao === hoje()) return historias();
-  SV.revisao = hoje(); salva(); quiz = { dia: true, l: mistura(l).slice(0, 5), n: 0, ganho: 0, errou: [] }; pergunta();
+  SV.revisao = hoje(); conta({ revisoes: 1 }); quiz = { dia: true, l: mistura(l).slice(0, 5), n: 0, ganho: 0, errou: [] }; pergunta();
 }
 function pergunta() {
   const { q, id } = quiz.l[quiz.n], n = quiz.l.length, ord = mistura([1, 2, 3]); quiz.feita = false;
