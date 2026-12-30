@@ -271,7 +271,7 @@ function liga() {
 // ligação, alarme ou outro aplicativo podem calar o som: tenta de novo quando muda de estado, quando a tela volta e a cada toque
 function acorda() { if (ac && ac.state !== 'running' && !document.hidden) try { const p = ac.resume(); if (p) p.catch(() => {}); } catch (e) { /* fica para o próximo toque */ } }
 function volumes() { if (!ac) return; for (const [g, v] of [[vMus, cfg.musica], [vEfe, cfg.efeitos * 1.35]]) g.gain.setTargetAtTime(v, ac.currentTime, 0.015); }
-const FICAM = new Set(['pele0', 'jingle0', 'triAberto0', 'grave0', 'tamborim0', 'caixa0', 'vara0']);
+const FICAM = new Set(['bumbo0', 'palma0', 'chimbal0', 'prato0', 'pele0', 'jingle0', 'triAberto0', 'grave0', 'tamborim0', 'caixa0', 'vara0']);
 const chave = (i, m) => i + (m ? molde(i, m) : 0);
 function buf(i, m, c) {
   const k = chave(i, m); let b = cache.get(k); if (b) { cache.delete(k); cache.set(k, b); return b; } // o mais usado vai para o fim da fila
@@ -289,19 +289,19 @@ function mesa(c, canal, sopro, volume) {
   return LADO.map((l, j) => { const g = c.createGain(); let f = g; if (l && c.createStereoPanner) { f = c.createStereoPanner(); f.pan.value = l; g.connect(f); } f.connect(canal); if (SALA[j]) { const e = c.createGain(); e.gain.value = SALA[j]; g.connect(e); e.connect(sopro); } return g; });
 }
 // começa a música k na batida b; devolve quem conta o tempo
-function toca(k, bpm, b, espera) {
+function toca(k, bpm, b, espera, festa) {
   para(); if (!liga()) return null; const S = SONGS[k] || SONGS[0];
-  const canal = ac.createGain(), sopro = ac.createGain(); canal.gain.value = S.ganho || 1; canal.connect(vMus); let canais = null; if (S.s) { sopro.connect(eco); canais = mesa(ac, canal, sopro, S.ganho || 1); }
+  const canal = ac.createGain(), sopro = ac.createGain(); canal.gain.value = S.ganho || 1; const fole = ac.createGain(), bate = ac.createGain(); canal.connect(fole); fole.connect(vMus); bate.connect(vMus); fole.gain.value = festa ? 0.88 : 1; let canais = null; if (S.s) { sopro.connect(eco); canais = mesa(ac, canal, sopro, S.ganho || 1); }
   const seg = 60 / bpm, t0 = ac.currentTime + (espera || 0.06) - b * seg;
-  const m = tocando = { k, bpm, canal, sopro, canais, t0, seg, prox: Math.ceil(b * 4 - 1e-6), br: alvo };
+  const m = tocando = { k, bpm, canal, sopro, canais, t0, seg, prox: Math.ceil(b * 4 - 1e-6), br: alvo, festa, fole, bate };
   agenda(); relogio = setInterval(agenda, 60); return m;
 }
 function agenda() {
   const m = tocando; if (!m || ac.state !== 'running') return;
   const ate = ac.currentTime + 0.28;
-  for (;;) { const t = m.t0 + m.prox * m.seg / 4; if (t > ate) break; if (m.prox % 8 === 0) m.br += Math.max(-0.25, Math.min(0.25, alvo - m.br)); if (t > ac.currentTime - 0.02) for (const [i, n, v, d, c, a] of eventos(m.k, m.prox, m.br)) solta(m.canais ? m.canais[c || 0] : m.canal, i, n, v, Math.max(t + (a || 0) * m.seg / 4, ac.currentTime), d * m.seg / 4); m.prox++; }
+  for (;;) { const t = m.t0 + m.prox * m.seg / 4; if (t > ate) break; if (m.prox % 8 === 0) m.br += Math.max(-0.25, Math.min(0.25, alvo - m.br)); if (t > ac.currentTime - 0.02) for (const [i, n, v, d, c, a] of eventos(m.k, m.prox, m.br)) solta(m.canais ? m.canais[c || 0] : m.canal, i, n, v, Math.max(t + (a || 0) * m.seg / 4, ac.currentTime), d * m.seg / 4); if (m.festa && t > ac.currentTime - 0.02) batidao(m, m.prox, Math.max(t, ac.currentTime)); m.prox++; }
 }
-function para() { vez++; clearInterval(relogio); if (tocando) { const { canal, sopro } = tocando; try { for (const { gain: g } of [canal, sopro]) { const t = ac.currentTime, v = g.value; if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t); else { g.cancelScheduledValues(t); g.setValueAtTime(v, t); } g.setTargetAtTime(0, t, 0.02); } setTimeout(() => { canal.disconnect(); sopro.disconnect(); }, 300); } catch (e) { /* já parou */ } } tocando = null; }
+function para() { vez++; clearInterval(relogio); if (tocando) { const { canal, sopro, bate, fole } = tocando; try { for (const { gain: g } of [canal, sopro, bate]) { const t = ac.currentTime, v = g.value; if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t); else { g.cancelScheduledValues(t); g.setValueAtTime(v, t); } g.setTargetAtTime(0, t, 0.02); } setTimeout(() => { canal.disconnect(); sopro.disconnect(); bate.disconnect(); fole.disconnect(); }, 300); } catch (e) { /* já parou */ } } tocando = null; }
 // quanto o som demora para sair do aparelho, em segundos
 const latencia = () => (ac ? Math.min(0.12, ac.outputLatency || ac.baseLatency || 0) : 0);
 // batida que está saindo no alto-falante agora: nunca anda para trás; null se o som parou ou travou
@@ -311,13 +311,28 @@ function batida() {
   const l = latencia(); m.lat = m.lat == null ? l : m.lat + (l - m.lat) * 0.04; return (m.ult = Math.max(m.ult == null ? -1e9 : m.ult, (t - m.lat - m.t0) / m.seg));
 }
 function efeito(i, m, v, dur, dep) { if (!ac || ac.state !== 'running' || !cfg.efeitos) return; solta(vEfe, i, m || 0, v, ac.currentTime + (dep || 0), dur || 0); }
+// Batidão da corrida: bumbo, palma e chimbal por cima da música. Guarda a força para a batida 16, some por duas batidas a cada 64 e volta com tudo.
+const energia = (b) => (b < 14 ? 0.35 : b < 16 ? 0.15 : b % 64 >= 62 ? 0.2 : 1);
+function batidao(m, n, t) {
+  const b = n / 4, e = energia(b), s = (i, v) => solta(m.bate, i, 0, v, t);
+  const pisa = (v) => { s('bumbo', v); const g = m.fole.gain; g.setTargetAtTime(0.5, t, 0.004); g.setTargetAtTime(0.88, t + 0.07, 0.07); };
+  if (e < 0.3) { const k = n % 8; s('chimbal', 0.05 + k * 0.022); if (k >= 4) s('palma', 0.05 + (k - 4) * 0.045); return; }
+  if (e < 1) { if (n % 8 === 0) pisa(0.45); return; }
+  if (n % 4 === 0) pisa(0.85); if (n % 8 === 4) s('palma', 0.2); if (n % 4 === 2) s('chimbal', 0.13); if (n === 64 || n % 256 === 0) s('prato', 0.22);
+}
+// a nota do solista que está soando agora: o pulo toca junto e nunca desafina
+function solo(v) {
+  const m = tocando; if (!m || ac.state !== 'running') return; const n0 = Math.round((ac.currentTime - m.t0) / m.seg * 4); let bom = null;
+  for (let n = n0 + 1; n > n0 - 14 && n >= 0 && !bom; n--) for (const e of eventos(m.k, n, m.br)) if (e[1] >= 64 && (!bom || e[2] > bom[2])) bom = e;
+  if (bom) efeito(bom[0], bom[1], Math.min(0.9, bom[2] * v), 0.26);
+}
 // 0 = arranjo normal; perto de 1 entram batuque extra, contracanto e segunda voz, sempre na virada do compasso
 function brilho(x) { alvo = Math.max(0, Math.min(1, +x || 0)); }
 const inteira = (k) => { const S = SONGS[k] || SONGS[0]; return S.s ? comprimento(S) * 64 : 512; };
 // faz os sons de uma música antes de jogar, aos poucos, na ordem em que aparecem
 function aquece(k, de, ate) {
   if (!liga()) return; const falta = [], ja = new Set(), quer = (i, m) => { const c = chave(i, m); if (ja.has(c)) return; ja.add(c); if (cache.has(c)) buf(i, m); else falta.push([i, m]); };
-  ['pele', 'jingle', 'triAberto', 'grave'].forEach((i) => quer(i, 0)); const fim = ate || inteira(k); for (const b of [0, 1]) for (let n = de || 0; n < fim; n++) for (const [i, m] of eventos(k, n, b)) quer(i, m);
+  ['pele', 'jingle', 'triAberto', 'grave', 'bumbo', 'palma', 'chimbal', 'prato'].forEach((i) => quer(i, 0)); const fim = ate || inteira(k); for (const b of [0, 1]) for (let n = de || 0; n < fim; n++) for (const [i, m] of eventos(k, n, b)) quer(i, m);
   let p = 0; return new Promise((ok) => { (function f() { const t = performance.now(); while (p < falta.length && performance.now() - t < 12) buf(...falta[p++]); p < falta.length ? setTimeout(f, 0) : ok(); })(); });
 }
 // amostra no menu: oito compassos a partir da primeira parte cantada, com fim suave
@@ -326,7 +341,7 @@ function previa(k) {
     if (vez !== minha) return; const m = toca(k, S.bpm, ini / 4, 0.08); if (!m) return; m.previa = true; const fim = m.t0 + (ini + 64) / 4 * m.seg; for (const c of [m.canal, m.sopro]) { c.gain.setValueAtTime(S.ganho || 1, fim - 1.2); c.gain.linearRampToValueAtTime(0, fim); }
     setTimeout(() => { if (tocando === m) para(); }, (fim - ac.currentTime) * 1000); });
 }
-Object.assign(M, { cfg, liga, volumes, toca, para, batida, latencia, efeito, aquece, brilho, previa, saida, mesa, solta });
+Object.assign(M, { energia, solo, cfg, liga, volumes, toca, para, batida, latencia, efeito, aquece, brilho, previa, saida, mesa, solta });
 Object.defineProperties(M, { ac: { get: () => ac }, tocando: { get: () => tocando }, memoria: { get: () => pesa } });
 document.addEventListener('visibilitychange', acorda); addEventListener('pageshow', acorda); addEventListener('focus', acorda);
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, acorda, { capture: true, passive: true }); // no iPhone só o fim do toque vale como gesto

@@ -62,7 +62,7 @@ const fim = q(`..............----------........
                ................................
                .......^..^..^..^..^............
                XXXX....XXXX....................`);
-nova(0, { nome: 'O Sapo que Queria Voar', musica: 7, bpm: 104, papel: 8, dif: 3, verso: ['O sapo estufou o papo', 'pra pular o jacaré,', 'soltou o ar, deu um salto', 'e caiu no meu café.'],
+nova(0, { nome: 'O Sapo que Queria Voar', musica: 7, bpm: 122, papel: 8, dif: 3, verso: ['O sapo estufou o papo', 'pra pular o jacaré,', 'soltou o ar, deu um salto', 'e caiu no meu café.'],
   efeitos: [[S(1), 'cVagalume'], [S(3) + 32, 'cLimpo'], [S(5), 'cChuva'], [S(6), 'cLimpo'], [S(7), 'zLonge'], [S(8), 'zNormal'], [S(8) + 1, 'cConfete']] },
   [a1, a2, poe(b1, 'S', 1, 4), b2, b3, poe(b4, '*', 17, 7), b5, poe(a3, 'D', 1, 4), a4, poe(a2, '*', 22, 3), poe(b1b, 'S', 1, 4), b6, b3, b5, poe(c1, '*', 6, 4), c2, b2, fim]);
 }
@@ -119,7 +119,7 @@ const c2 = q(`.......#......#.......#.........
 const fim = q(`..##......##....................
                .^==^....^==^...................
                XXXXX...XXXXX...................`);
-nova(1, { nome: 'Perna de Pau nas Dunas', musica: 8, bpm: 112, papel: 9, dif: 4, verso: ['Quem tem a perna comprida', 'não molha o pé na lagoa,', 'só que na porta baixinha', 'a testa canta e ressoa.'],
+nova(1, { nome: 'Perna de Pau nas Dunas', musica: 8, bpm: 128, papel: 9, dif: 4, verso: ['Quem tem a perna comprida', 'não molha o pé na lagoa,', 'só que na porta baixinha', 'a testa canta e ressoa.'],
   efeitos: [[S(1), 'zLonge'], [S(2), 'zNormal'], [S(3) + 32, 'cVagalume'], [S(5), 'cLimpo'], [S(7), 'zPerto'], [S(8), 'zNormal'], [S(8) + 1, 'cConfete']] },
   [p1, p2, poe(r1, 'A', 1, 4), r2, r2b, poe(r3, '*', 27, 4), r4, poe(p1, 'D', 1, 4, '*', 22, 3), p3, p2, poe(r1, 'A', 1, 4), r4, r5, r6, c1, poe(c2, '*', 27, 4), r2, fim]);
 }
@@ -176,7 +176,7 @@ const fim = q(`..............t.####............
                .........t.####.====............
                ....t.####.====.====............
                ................................`);
-nova(2, { nome: 'Tamborim no Mercado', musica: 9, bpm: 126, papel: 11, dif: 4, verso: ['No mercado o tamborim', 'pula mais do que pipoca;', 'peixe que escuta o pandeiro', 'dança carimbó na toca.'],
+nova(2, { nome: 'Tamborim no Mercado', musica: 9, bpm: 138, papel: 11, dif: 4, verso: ['No mercado o tamborim', 'pula mais do que pipoca;', 'peixe que escuta o pandeiro', 'dança carimbó na toca.'],
   efeitos: [[S(2), 'zPerto'], [S(3), 'zNormal'], [S(4), 'zLonge'], [S(5), 'zNormal'], [S(6), 'cChuva'], [S(7), 'cLimpo'], [S(8), 'zLonge'], [S(10), 'zNormal'], [S(10) + 1, 'cConfete']] },
   [h1, h2, t1, t2, t3, t4, poe(h3, '*', 24, 4), n1, n2, poe(n3, '*', 10, 5), h1, n4, pi, n2, poe(t3, '*', 19, 5), h3, n4, pn, n2, t4, fim]);
 }
@@ -245,7 +245,7 @@ const c3 = q(`......c...........c.............
               ......c..c........c..c...c...c..
               ....z.c..c......z.c..c...c...c..
               .....x..x........x..x...x...x...`);
-nova(3, { nome: 'O Boi que Não Sabe Pular', musica: 10, bpm: 110, papel: 13, dif: 5, verso: ['Esse boi nunca deu pulo,', 'mas cabeça tem de sobra:', 'cerca velha no caminho', 'já virou lenha da obra.'],
+nova(3, { nome: 'O Boi que Não Sabe Pular', musica: 10, bpm: 130, papel: 13, dif: 5, verso: ['Esse boi nunca deu pulo,', 'mas cabeça tem de sobra:', 'cerca velha no caminho', 'já virou lenha da obra.'],
   efeitos: [[S(1), 'zPerto'], [S(2), 'zNormal'], [S(4), 'cVagalume'], [S(5), 'cLimpo'], [S(7), 'zLonge'], [S(8), 'zNormal'], [S(8) + 1, 'cConfete']] },
   [o1, o2, poe(b1, 'B', 1, 4), b1b, b2, b3, poe(b4, '*', 7, 2), poe(o1, 'D', 1, 4), o3, poe(o2, '*', 14, 3), poe(b1c, 'B', 1, 4), b5, b6, b3, c1, poe(c2, '*', 9, 5), c3, fim]);
 }
@@ -289,7 +289,7 @@ const n1 = q(`.....#...............#..........
               x.x........x....x.x.........x...`);
 const fim = q(`....p...b...p...b...............
               ................................`);
-nova(4, { nome: 'Arrasta-Pé do Pilão', musica: 11, bpm: 144, papel: 0, dif: 5, verso: ['O pilão bate no milho', 'no compasso do baião;', 'quem passar na hora errada', 'vira fubá pro pirão.'],
+nova(4, { nome: 'Arrasta-Pé do Pilão', musica: 11, bpm: 150, papel: 0, dif: 5, verso: ['O pilão bate no milho', 'no compasso do baião;', 'quem passar na hora errada', 'vira fubá pro pirão.'],
   efeitos: [[S(1), 'zPerto'], [S(2), 'zNormal'], [S(5), 'cen3'], [S(5) + 1, 'cVagalume'], [S(6), 'zLonge'], [S(7), 'zNormal'], [S(8), 'cConfete'], [S(9), 'cLimpo'], [S(10), 'cConfete']] },
   [d0, d1, e1, e2, poe(e3, '*', 10, 2), n1, e4, e5, d0, poe(d1, '*', 15, 5), e2, e2b, e6, poe(e7, '*', 6, 5), e8, e2b, c1, c2, n1, c1, e3, d1, fim]);
 }
@@ -380,7 +380,7 @@ const g6 = q(`.....==.........==..........==..
               XXXXXX......XXXXXX......XXXXXX..`);
 const fim = q(`.........^^......^..............
               ........x.......x...............`);
-nova(5, { nome: 'O Boto Chorão', musica: 12, bpm: 118, papel: 12, dif: 6, verso: ['O boto de chapéu branco', 'mergulhou fazendo prosa;', 'subiu com água no ouvido', 'e o chapéu cheio de rosa.'],
+nova(5, { nome: 'O Boto Chorão', musica: 12, bpm: 134, papel: 12, dif: 6, verso: ['O boto de chapéu branco', 'mergulhou fazendo prosa;', 'subiu com água no ouvido', 'e o chapéu cheio de rosa.'],
   efeitos: [[S(1), 'zPerto'], [S(2), 'zNormal'], [S(4), 'cVagalume'], [S(5), 'zNormal'], [S(6), 'cLimpo'], [S(6) + 1, 'zNormal'], [S(8), 'cChuva'], [S(9), 'cLimpo'], [S(9) + 1, 'cConfete']] },
   [a1, a2, poe(bi, 'G', 20, 5), g1, g1, g2, poe(a1, 'D', 2, 4), a3, poe(bi, 'G', 20, 5), poe(g3, '*', 17, 7), g4, g2, poe(a1, 'D', 2, 4, '*', 6, 3), a4, poe(bi2, 'G', 20, 5), g4, poe(g5, '*', 12, 7), g6, poe(fim, 'D', 2, 4)]);
 }
@@ -456,7 +456,7 @@ const c1 = q(`.................v..............
 const fim = q(`..~~~~~~~~~~~~~~................
               ...,.,.,.,.,.,..................
               x...............................`);
-nova(6, { nome: 'Capoeira de Ponta-Cabeça', musica: 13, bpm: 112, papel: 9, dif: 6, verso: ['Na roda de capoeira', 'o mundo dá cambalhota:', 'quem anda lá pelo teto', 'perde a moeda e nem nota.'],
+nova(6, { nome: 'Capoeira de Ponta-Cabeça', musica: 13, bpm: 130, papel: 9, dif: 6, verso: ['Na roda de capoeira', 'o mundo dá cambalhota:', 'quem anda lá pelo teto', 'perde a moeda e nem nota.'],
   efeitos: [[S(1), 'zLonge'], [S(2), 'zNormal'], [S(4), 'cen4'], [S(4) + 1, 'cVagalume'], [S(5), 'zLonge'], [S(6), 'zNormal'], [S(6) + 1, 'cLimpo'], [S(7), 'zLonge'], [S(8), 'zNormal'], [S(8) + 1, 'cConfete']] },
   [a1, a2, poe(u1, '*', 17, 5), u2, b1, b2, a3, u3, a1, poe(b1, '*', 9, 6), u4, b2, a2, b2, c1, u3, poe(u1, '*', 17, 5), fim]);
 }
@@ -561,7 +561,7 @@ const fim = q(`.............t.####.............
               ........t.####.====.............
               ...t.####.====.====.............
               ................................`);
-nova(7, { nome: 'O Desfile dos Bichos', musica: 14, bpm: 138, papel: 10, dif: 7, verso: ['Sapo, boi, perna de pau', 'e boto na bateria:', 'o desfile saiu torto,', 'mas sobrou foi alegria.'],
+nova(7, { nome: 'O Desfile dos Bichos', musica: 14, bpm: 146, papel: 10, dif: 7, verso: ['Sapo, boi, perna de pau', 'e boto na bateria:', 'o desfile saiu torto,', 'mas sobrou foi alegria.'],
   efeitos: [[1, 'cConfete'], [S(1), 'cLimpo'], [S(2), 'zLonge'], [S(3), 'zNormal'], [S(4), 'zPerto'], [S(5), 'zNormal'], [S(5) + 1, 'cVagalume'], [S(7), 'cLimpo'], [S(7) + 1, 'zLonge'], [S(8), 'zNormal'], [S(9), 'cConfete']] },
   [a1, a2, poe(s1, 'S', 0, 5), poe(s2, '*', 19, 5), poe(p1, 'A', 0, 5), p2, poe(a1, 'D', 1, 4), a3, poe(b1, 'B', 0, 5), b2, poe(bi, 'D', 1, 4, 'G', 20, 5), g1, g2, poe(a1, 'D', 1, 4), v1, poe(v2, '*', 9, 6), k1, k2, poe(m1, 'S', 0, 4, 'A', 14, 4), poe(m2, 'B', 0, 4, 'D', 15, 4), poe(m3, 'S', 0, 4, 'A', 14, 4), poe(m2, 'B', 0, 4, 'D', 15, 4, '*', 17, 3), fim]);
 }

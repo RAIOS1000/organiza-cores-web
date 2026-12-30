@@ -306,6 +306,21 @@ function agua(g, xa, xb, y, cy, u, t, anda, k, calmo) { const w = xb - xa; if (w
   g.lineCap = 'round'; for (const [c, l, dy] of [[PAPEIS[k].tinta, 0.2, 0], ['#eafaf5', 0.11, 0], ['rgba(234,250,245,.45)', 0.05, 0.3]]) { g.strokeStyle = c; g.lineWidth = u * l; g.beginPath(); for (let x = xa - u; x <= xb + u; x += u * 0.4) g.lineTo(x, y + dy * u + (calmo ? 0 : on(x))); g.stroke(); }
   g.fillStyle = 'rgba(234,250,245,.5)'; g.beginPath(); for (let i = 0; i < 14; i++) { const x = xa + volta(H1[i] * w * 2 - anda * 0.9, w), yy = cy - volta(H2[i] * (cy - y) + (calmo ? 0 : t * u * 0.7), cy - y - u * 0.4), q = u * (0.04 + H2[(i * 3) % 48] * 0.06); g.moveTo(x + q, yy); g.arc(x, yy, q, 0, 7); } g.fill(); g.restore(); }
 
+// Luz de palco da corrida: a paisagem ganha a cor da parte da música (troca a cada 16 batidas) e o fundo dança com a batida. As peças vêm por cima, sem cor nenhuma, e saltam aos olhos.
+const LUZES = [['#3b1466', '#e8487c', '#ffc93d'], ['#0c2a6e', '#1fb5b6', '#7ff0d8'], ['#6a1230', '#f58a2c', '#ffe07a'], ['#0d3b52', '#54c06c', '#d9ff8a'], ['#2a1270', '#9a5cf0', '#ffb3e6'], ['#54104e', '#f0563c', '#ffd24a']];
+const luzDe = (b) => { const i = Math.max(0, Math.floor(b / 16)), f = i ? Math.min(1, b - i * 16) : 1, a = LUZES[i % 6], z = LUZES[(i + 5) % 6]; return f >= 1 ? a : a.map((c, j) => mix(z[j], c, f)); };
+function palco(g, xa, xb, cy, u, bat, camX, calmo, en, W) {
+  const [alto, baixo, vivo] = luzDe(bat), L = g.createLinearGradient(0, Math.max(0, cy - u * 13), 0, cy), w = xb - xa, f = bat - Math.floor(bat), p = calmo ? 0 : Math.pow(1 - f, 2.2);
+  L.addColorStop(0, alto); L.addColorStop(1, baixo); g.globalAlpha = 0.34 + 0.24 * en; g.fillStyle = L; g.fillRect(xa, 0, w, cy);
+  if (!calmo) { g.save(); g.beginPath(); g.rect(xa, 0, w, cy); g.clip();
+    const q = u * 1.25, d = camX * u * 0.35, i0 = Math.floor(d / q), passo = Math.floor(bat); g.globalAlpha = 0.1 + 0.2 * en; g.fillStyle = vivo; g.beginPath(); // bandeirinhas que sobem com a batida
+    for (let i = i0; i <= i0 + W / q + 1; i++) { const h = u * (0.5 + en * (0.5 + 3.4 * H1[((i * 7 + passo * 5) % 48 + 48) % 48] * p + 1.2 * H2[((i * 3) % 48 + 48) % 48])), x = i * q - d, l = q * 0.72; g.moveTo(x, cy); g.lineTo(x, cy - h - l * 0.4); g.lineTo(x + l / 2, cy - h); g.lineTo(x + l, cy - h - l * 0.4); g.lineTo(x + l, cy); }
+    g.fill(); g.globalAlpha = 0.16 * p * en; g.fillRect(xa, cy - u * 1.6, w, u * 1.6); g.fillRect(xa, cy - u * 0.7, w, u * 0.7);
+    if (en > 0.9) { g.globalAlpha = 0.3; g.fillStyle = CREME; const V = W + u * 8; for (let i = 0; i < 9; i++) { const l = u * (1.6 + H1[i] * 2.6), x = volta(H2[i] * V - camX * u * (1.25 + H1[i + 9] * 0.7), V) - u * 4; g.fillRect(x, cy - u * (0.8 + H2[i + 12] * 11), l, Math.max(1.5, u * 0.045)); } } // riscos de velocidade
+    g.restore(); }
+  g.globalAlpha = 1;
+}
+
 // v: {W,H,u,dpr,ox,chaoY,camX,camY,k,bat,pego,quebrou,semFim,antes,t (segundos), calmo, contraste, zoom}
 // zoom: quanto da medida u vem da câmera (1 se não houver). Os desenhos guardados ficam no tamanho sem zoom, para a câmera andar sem refazer nada.
 const bases = new Map(); let atual = null, chaoRef = 0, chaoW = 0;
@@ -319,7 +334,9 @@ function mundo(g, F, v) {
   const lado = (k, xa, xb) => { const N = MUNDOS[k], P = PAPEIS[k], corta = xa > 0 || xb < W; if (corta) { g.save(); g.beginPath(); g.rect(xa, 0, xb - xa, H); g.clip(); }
     if (dy) { if (dy > 0) { g.fillStyle = N.ceu[0]; g.fillRect(xa, 0, xb - xa, dy + 1); } g.save(); g.translate(0, dy); } Cen.fundo(g, k, W, H, cr, camX, ub, dpr, t, calmo); if (dy) g.restore();
     if (v.contraste) { g.globalAlpha = 0.55; g.fillStyle = N.claro ? mix(N.ceu[2], CREME, 0.4) : mix(N.ceu[0], N.tinta, 0.3); g.fillRect(xa, 0, xb - xa, cy); g.globalAlpha = 1; }
+    if (v.show) palco(g, xa, xb, cy, u, bat, camX, calmo, v.show, W);
     if (cy < H) { const s = Cen.solo(k, px), L = Cen.SOLO_L, y = Math.floor(cy), h = Cen.SOLO_H * u; for (let x = Math.floor(x0 / L) * L; x < x1; x += L) if (X(x) < xb && X(x + L) > xa) g.drawImage(s, X(x), y, L * u + 0.7, h); if (y + h < H) { g.fillStyle = mix(N.solo, P.tinta, 0.6); g.fillRect(xa, y + h - 1, xb - xa, H - y - h + 1); } if (v.contraste) { g.globalAlpha = 0.35; g.fillStyle = P.tinta; g.fillRect(xa, y + u * 0.9, xb - xa, H - y); g.globalAlpha = 1; } }
+    if (v.show && cy < H) { g.globalAlpha = 0.5; g.fillStyle = '#150818'; g.fillRect(xa, cy + u * 0.62, xb - xa, H - cy); g.globalAlpha = calmo ? 0.5 : 0.35 + 0.6 * pulso * v.show; g.fillStyle = luzDe(bat)[2]; g.fillRect(xa, cy - 1, xb - xa, Math.max(3, u * 0.11)); g.globalAlpha = 1; }
     for (const [a, b] of F.tetos) { if (b < x0 || a > x1) continue; const ta = Math.max(-4, X(a)), tb = Math.min(W + 4, X(b)), y = Y(ALTO); if (y > -4 && tb > xa && ta < xb) { const s = teto(k, px); g.save(); g.beginPath(); g.rect(ta, y - u * 1.6, tb - ta, u * 1.6); g.clip(); for (let x = Math.floor(x0 / 4) * 4; x < x1; x += 4) g.drawImage(s, X(x), y - u * 1.6, u * 4 + 0.7, u * 1.6); g.restore(); g.fillStyle = P.tinta; g.fillRect(ta, y - u * 1.6, 3, u * 1.6); g.fillRect(tb - 3, y - u * 1.6, 3, u * 1.6); } }
     if (corta) g.restore(); };
   if (um) lado(k0, 0, W); else { let k = kEm(camX - ox / u), a = 0; for (const [cx, ck] of cenas) { const x = X(cx); if (x <= 0) continue; if (x >= W) break; if (ck === k) continue; lado(k, a, x); a = x; k = ck; } lado(k, a, W); let kk = kEm(camX - ox / u); for (const [cx, ck] of cenas) { const x = X(cx); if (ck === kk && x > 0) continue; if (x > -u && x < W + u) { const s = rendado(ck, px), h = u * 2; for (let y = cy - Math.ceil(cy / h) * h; y < H; y += h) g.drawImage(s, x - u * 0.55, y, u * 1.1, h + 0.7); } if (x > 0) kk = ck; } }

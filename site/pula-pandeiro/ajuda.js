@@ -38,7 +38,6 @@ new MutationObserver(() => { if ($('jogo').hidden) some(); }).observe($('jogo'),
 Jogo.on((tipo, d) => { if (tipo === 'comecou' && selo && !(d.op && d.op.aoPausar === para)) some(); });
 // quem nunca jogou e toca em Jogar passa primeiro pelas lições
 const novato = () => !dados().passos && !S.minhas.length && !Object.keys(S.prog).some((i) => S.prog[i] && (S.prog[i].melhor || S.prog[i].brincou));
-$('casa').addEventListener('click', (e) => { if (!e.target.closest('#bJogar') || !novato()) return; e.stopPropagation(); e.preventDefault(); passos(() => { if (Jogo.entra) { Jogo.vai('casa'); Jogo.entra(0); } }); }, true);
 
 // ---------- acertar o som: bater junto com a batida ----------
 const BPM = 92, SEG = 60 / BPM, QUER = 12; let A = null;

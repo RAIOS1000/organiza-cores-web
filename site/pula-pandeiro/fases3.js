@@ -245,7 +245,7 @@ bo4 = q(`.........c.......c.......c......
 bo5 = boi([0, 3, 6, 10, 13, 16, 19, 22, 26, 29]),
 bo6 = boi([8, 11, 14, 18, 21, 24]),
 bo7 = boi([8, 14, 17, 20, 24, 28], { 0: '....p.......p...................' });
-folheto(0, { nome: 'O Boi que Puxou o Trio', musica: 15, bpm: 128, papel: 10, dif: 6, verso: ['O boi bumbou na avenida,', 'de pandeiro e de colar;', 'deu cabeçada na cerca', 'e pediu para dançar.'] }, [
+folheto(0, { nome: 'O Boi que Puxou o Trio', musica: 15, bpm: 140, papel: 10, dif: 6, verso: ['O boi bumbou na avenida,', 'de pandeiro e de colar;', 'deu cabeçada na cerca', 'e pediu para dançar.'] }, [
   [{}, ax6, ax3], [{}, ax2, luz(ax4, 10, 3)],
   [{ cen: 13, clima: 'Vagalume', zoom: 'Perto' }, com(bo1, 'B'), bo2], [{ zoom: 'Normal' }, bo3, bo4],
   [{ cen: 10, clima: 'Confete' }, com(ax5, 'D'), ax2], [{ zoom: 'Longe' }, com(vira(ax6), 'V'), vira(ax1)],
@@ -321,7 +321,7 @@ pe4 = q(`................=............=..
          ..============........====......
          XXX..XXXX.XXX.......XXXXXXX.....`),
 pi1 = piao(32, [8, 11, 14, 20, 23, 26], 0, 99, 30), pi2 = piao(32, [0, 3, 6, 10, 13, 16, 22, 28], 0, 0, 31), pi3 = piao(32, [0, 6, 9, 12, 16, 22, 25, 28], 0, 0, 31, { 4: '....................o...........' });
-folheto(2, { nome: 'A Perna de Pau e a Lua', musica: 17, bpm: 124, papel: 6, dif: 7, verso: ['Botei a perna de pau', 'para ver a lua cheia;', 'bati a testa na lua', 'e voltei com ela e meia.'] }, [
+folheto(2, { nome: 'A Perna de Pau e a Lua', musica: 17, bpm: 138, papel: 6, dif: 7, verso: ['Botei a perna de pau', 'para ver a lua cheia;', 'bati a testa na lua', 'e voltei com ela e meia.'] }, [
   [{}, ma2, ma1], [{ zoom: 'Longe' }, com(pe1, 'A'), pe2], [{}, pe4, pe3], [{ zoom: 'Normal' }, com(ma2, 'D'), luz(ma4, 10, 3)],
   [{ cen: 13, clima: 'Vagalume' }, com(pi1, 'I'), pi2], [{ zoom: 'Longe' }, pi3, pi2], [{}, com(pe1, 'A'), pe4],
   [{ cen: 6, clima: 'Limpo', zoom: 'Normal' }, com(vira(ma2), 'DV'), vira(ma4)], [{}, com(gu5, 'N'), luz(ma4, 10, 3)],
@@ -360,7 +360,7 @@ fr8 = q(`.............n..................
          ................................
          ..#####^^^^^^^^^^^^^^^........^.
          x...x..x..x..x..............x...`);
-folheto(3, { nome: 'As Notas da Sombrinha', musica: 18, bpm: 134, papel: 6, dif: 8, verso: ['A sombrinha deu um pulo,', 'subiu na nota mais fina;', 'desceu tão cheia de si', 'que virou foi bailarina.'] }, [
+folheto(3, { nome: 'As Notas da Sombrinha', musica: 18, bpm: 142, papel: 6, dif: 8, verso: ['A sombrinha deu um pulo,', 'subiu na nota mais fina;', 'desceu tão cheia de si', 'que virou foi bailarina.'] }, [
   [{}, fr7, fr1], [{}, luz(fr4, 13, 5), fr5], [{ cen: 10, clima: 'Confete', zoom: 'Longe' }, fr3, fr3], [{ zoom: 'Normal' }, fr5, fr2],
   [{ cen: 3, clima: 'Vagalume' }, com(R.pt1, 'T'), R.pt2], [{}, com(fr6, 'D'), fr1], [{ zoom: 'Longe' }, com(vira(fr6), 'V'), vira(fr5)],
   [{ cen: 6, clima: 'Limpo', zoom: 'Normal' }, com(luz(fr7, 22, 3), 'N'), luz(fr4, 13, 5)], [{ cen: 10, clima: 'Confete' }, fr5, fr8],
@@ -392,7 +392,7 @@ sa6 = q(`.......O.......O.......O...^^...
          ...........XXX.........XXX......`),
 sa7 = q(`.....^^....,.....^^.....,.......
          .XXX.....X...XXX......X.........`);
-folheto(4, { nome: 'O Sapo no Salão', musica: 19, bpm: 130, papel: 14, dif: 8, verso: ['O sapo entrou no salão', 'de gravata e sem sapato;', 'pisou no pé da rainha', 'e pôs a culpa no gato.'] }, [
+folheto(4, { nome: 'O Sapo no Salão', musica: 19, bpm: 142, papel: 14, dif: 8, verso: ['O sapo entrou no salão', 'de gravata e sem sapato;', 'pisou no pé da rainha', 'e pôs a culpa no gato.'] }, [
   [{ clima: 'Chuva' }, mc2, te2], [{ zoom: 'Perto' }, com(sa1, 'S'), sa7], [{ zoom: 'Normal' }, sa2, luz(sa3, 16, 7)], [{}, com(mc2, 'D'), mc1],
   [{ cen: 10, clima: 'Confete' }, com(sa5, 'S'), sa6], [{}, sa2, sa4], [{ zoom: 'Longe' }, com(vira(sa1), 'V'), vira(sa7)],
   [{ cen: 14, clima: 'Chuva', zoom: 'Normal' }, com(luz(mc2, 18, 3), 'DN'), te2], [{}, com(sa1, 'S'), luz(sa3, 16, 7)],
@@ -410,7 +410,7 @@ gu3 = q(`..........n.....................
          ................................
          ..#####^^^^^^^^^^^^^^....^^......
          x...x..x..x.......x.....x.......`);
-folheto(5, { nome: 'O Boto e a Pipa', musica: 20, bpm: 132, papel: 5, dif: 8, verso: ['O boto quis namorar', 'uma pipa lá de cima;', 'ela desceu para o rio', 'só para fazer a rima.'] }, [
+folheto(5, { nome: 'O Boto e a Pipa', musica: 20, bpm: 142, papel: 5, dif: 8, verso: ['O boto quis namorar', 'uma pipa lá de cima;', 'ela desceu para o rio', 'só para fazer a rima.'] }, [
   [{}, luz(gu2, 6, 3), gu1], [{ zoom: 'Longe' }, com(R.bt1, 'G'), R.bt2], [{}, R.bt3, com(gu2, 'D')], [{ zoom: 'Normal' }, com(R.pp1, 'P'), R.pp2],
   [{ cen: 12 }, R.pp3, com(gu5, 'D')], [{}, gu3, luz(ax4, 10, 3)], [{ zoom: 'Longe', clima: 'Chuva' }, com(R.bt1, 'G'), R.bt2], [{}, R.bt3, com(gu6, 'D')],
   [{ clima: 'Limpo', zoom: 'Normal' }, luz(ax4, 10, 3), gu4], [{ zoom: 'Longe' }, com(R.bt1, 'G'), R.bt4], [{ clima: 'Confete' }, com(R.pp1, 'P'), R.pp2], [{ zoom: 'Normal' }, com(gu2, 'D'), mc3]]);
@@ -443,13 +443,13 @@ ij6 = q(`..........#####.................
          ......####=====.................
          ..####=========......z^^......^.
          x...x...x...................x...`);
-folheto(6, { nome: 'A Balsa das Nuvens', musica: 21, bpm: 120, papel: 15, dif: 9, verso: ['Comprei passagem de balsa', 'para o céu, de manhãzinha;', 'a nuvem cobrou pedágio:', 'um bocado de farinha.'] }, [
+folheto(6, { nome: 'A Balsa das Nuvens', musica: 21, bpm: 138, papel: 15, dif: 9, verso: ['Comprei passagem de balsa', 'para o céu, de manhãzinha;', 'a nuvem cobrou pedágio:', 'um bocado de farinha.'] }, [
   [{}, ij5, ij1], [{ zoom: 'Longe' }, ij2, ij4], [{}, com(R.pc1, 'P'), R.pc2], [{ zoom: 'Normal' }, com(luz(ij5, 6, 3), 'D'), ij7],
   [{ cen: 9 }, com(vira(ij5), 'V'), vira(ij8)], [{}, com(gu5, 'N'), luz(ax4, 10, 3)], [{ cen: 15, clima: 'Vagalume', zoom: 'Longe' }, ij1, ij2],
   [{}, com(R.pc1, 'P'), R.pc2], [{ clima: 'Limpo', zoom: 'Normal' }, com(ij5, 'D'), ij7], [{ zoom: 'Longe' }, ij8, ij2], [{ zoom: 'Normal', clima: 'Confete' }, ij4, luz(ij6, 14, 5)]]);
 
 // ---------- 24. a grande final ----------
-folheto(7, { nome: 'Apoteose', musica: 22, bpm: 146, papel: 0, dif: 10, verso: ['Juntou boi, sapo e pião,', 'boto, pipa e pandeirada;', 'quem chegar no fim da festa', 'ganha o resto da cocada.'] }, [
+folheto(7, { nome: 'Apoteose', musica: 22, bpm: 152, papel: 0, dif: 10, verso: ['Juntou boi, sapo e pião,', 'boto, pipa e pandeirada;', 'quem chegar no fim da festa', 'ganha o resto da cocada.'] }, [
   [{}, gu2, luz(fr4, 13, 5)], [{ cen: 1 }, ma1, fr3], [{ cen: 3 }, com(pi1, 'I'), pi3], [{ cen: 13, clima: 'Vagalume' }, com(bo1, 'B'), bo5],
   [{ cen: 8, clima: 'Limpo', zoom: 'Longe' }, com(pe1, 'A'), pe2], [{ cen: 5 }, com(R.xb1, 'G'), R.xb2], [{ cen: 4 }, com(R.xt1, 'T'), R.xt2],
   [{ cen: 12, zoom: 'Normal' }, com(ij5, 'D'), ij8], [{ cen: 14, clima: 'Chuva' }, com(luz(sa1, 6, 4), 'S'), sa7], [{ cen: 2, clima: 'Limpo', zoom: 'Longe' }, com(R.xp1, 'P'), R.xp2],

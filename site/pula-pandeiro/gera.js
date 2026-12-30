@@ -171,7 +171,7 @@ function estrela(L, R, d, x0) {
 }
 
 // ---------- capa do folheto: nome, verso, música e paisagem ----------
-const BPM = [108, 112, 114, 120, 118, 136, 124, 104, 112, 126, 110, 144, 118, 112, 138, 128, 150, 124, 134, 130, 132, 120, 146];
+const BPM = [122, 126, 128, 134, 132, 148, 138, 118, 126, 138, 124, 150, 132, 126, 146, 138, 152, 136, 142, 142, 142, 134, 152];
 const LUGAR = [[0, 11, 1], [1, 0, 9], [2, 9, 15], [3, 13, 0], [4, 12, 8], [6, 10, 14], [5, 8, 4], [6, 2, 10], [2, 0, 11], [5, 4, 11], [13, 8, 1], [3, 0, 7], [14, 11, 7], [6, 2, 11], [10, 14, 6], [2, 10, 6], [11, 14, 5], [6, 10, 7], [6, 10, 0], [10, 0, 14], [5, 11, 12], [12, 4, 2], [15, 7, 10]];
 const QUEM = ['O Bode', 'A Onça', 'O Tatu', 'A Cotia', 'O Jegue', 'A Arara', 'O Sabiá', 'A Preguiça', 'O Jacaré', 'A Capivara', 'O Teiú', 'A Garça', 'O Vaga-Lume', 'A Saúva', 'O Tamanduá', 'A Jiboia', 'O Quati', 'A Coruja', 'O Galo', 'A Tartaruga', 'O Caranguejo', 'A Rendeira', 'O Sanfoneiro', 'A Rezadeira', 'O Vaqueiro', 'A Lavadeira', 'O Pescador', 'A Benzedeira'];
 const FEZ = ['que Engoliu a Lua', 'que Dançou com o Vento', 'que Comprou o Sertão', 'que Vendeu o Mar', 'que Enganou a Chuva', 'que Perdeu o Compasso', 'que Casou com a Noite', 'que Laçou um Trovão', 'que Acordou o Rio', 'que Costurou o Céu', 'que Correu do Eco', 'que Pintou a Madrugada', 'que Adoçou a Maré', 'que Penteou a Serra', 'que Guardou o Domingo', 'que Emprestou a Sombra', 'que Apostou com o Sol', 'que Ninou o Mandacaru', 'que Assobiou para o Tempo', 'que Achou a Festa', 'que Desafiou a Zabumba', 'que Pescou uma Estrela', 'que Subiu no Arco-Íris', 'que Contou até Mil'];

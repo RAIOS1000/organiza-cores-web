@@ -135,3 +135,6 @@ textarea{height:96px;resize:none;font-size:1rem}
 @media (orientation:landscape) and (max-height:350px){.folheto>span{height:190px}.folheto canvas{height:60px}}
 @media (min-width:700px) and (min-height:561px){#casa h1 span{display:inline}#casa h1{font-size:5.6rem}}
 @media (prefers-reduced-motion:no-preference){body:not(.calmo) .folheto>span{animation:balanca 4s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.7s)}@keyframes balanca{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}}
+
+#ritmo{position:absolute;transform-origin:100% 50%;right:14px;top:calc(68px + env(safe-area-inset-top));font:900 21px Londrina,sans-serif;color:#ffe08a;-webkit-text-stroke:5px #241018;paint-order:stroke fill;pointer-events:none}
+#ritmo.pula{animation:ritmo .22s ease-out}@keyframes ritmo{0%{transform:scale(1.35)}100%{transform:none}}
