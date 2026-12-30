@@ -59,6 +59,8 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 - A ordem de `TIPOS`, `SONGS`, `MUNDOS`, `PELES` e das fases entra nos códigos e no que as pessoas têm salvo: só acrescente no fim.
 - Mudou desenho de camada em cenário: gere de novo `TIRA` com `Cen.tiras()`. Mudou o gerador: `gera-confere.cjs`. Mudou prêmios ou preços: `premios.cjs`.
 - Mudou regra ou fase: `node ferramentas/pula-pandeiro/confere.cjs [número]` confere se dá para passar, se as 3 estrelas são alcançáveis e a folga de cada toque. Mudou música: `mixa.cjs`. Ícones e imagens da vitrine: `icones.cjs` e `vitrine.cjs`.
+
+Pula Pandeiro 5: mapas de até cerca de 15 minutos (`LARGO` e `MAX` em fisica.js), "Mapa gigante" (`gigante` em jogo.js) e "Crescer o mapa" (`crescer` em editor.js) usam `Gera.fase`; mapas do jogador com mais de 250 batidas têm paradas (`J.longo`, guardadas em `minhas[].parada`) e trocam de música a cada 192 batidas (`Mus.roda`); mapa grande é mandado como arquivo .txt. Reflexo, raios e brilho ficam em luz.js, com níveis Leve, Bonito e Máximo (automático desce sozinho). Testes: `paradas.cjs` e `cresce.cjs`.
 - Regra dos desenhos: peça da jogada tem borda clara e tinta forte; paisagem é desbotada (`BRUMA` em `cenarios.js`) para nunca parecer perigo.
 - Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
 

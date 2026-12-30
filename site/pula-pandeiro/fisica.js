@@ -241,10 +241,10 @@ function le(txt) {
     const [nome, musica, bpm, papel, autor] = JSON.parse(d64(m[1])), objs = []; let x = 0, est = 0;
     for (let i = 0; i < m[2].length;) { if (m[2][i] === '_') { x += 62; i++; continue; } const a = A.indexOf(m[2][i + 1]), c = A.indexOf(m[2][i + 2]), k = a < 0 || c < 0 ? -1 : dois ? a * 2 + (c >> 4 & 1) : a, y = dois ? c & 15 : c; x += A.indexOf(m[2][i]); i += 3;
       if (k < 0 || !TIPOS[k >> 1] || y < 0 || y >= ALTO || x > LARGO || objs.length >= MAX) return null; if (k >> 1 === T.estrela && ++est > 3) continue; objs.push({ t: k >> 1, x, y, f: k & 1 }); }
-    return { nome: String(nome || 'Fase sem nome').slice(0, 30), musica: Math.max(0, Math.min(22, musica | 0)), bpm: Math.max(80, Math.min(170, bpm | 0 || 120)), papel: Math.max(0, Math.min(15, papel | 0)), autor: String(autor || '').slice(0, 20), objs };
+    return { nome: String(nome || 'Fase sem nome').slice(0, 40), musica: Math.max(0, Math.min(22, musica | 0)), bpm: Math.max(80, Math.min(170, bpm | 0 || 120)), papel: Math.max(0, Math.min(15, papel | 0)), autor: String(autor || '').slice(0, 20), objs };
   } catch (e) { return null; }
 }
-const LARGO = 1600, MAX = 4000;
+const LARGO = 12000, MAX = 20000; // cerca de 15 minutos de mapa
 const API = { PASSOS, ALTO, TIPOS, T, G, V_PULO, T_PULO, LARGO, MAX, PERNA, CARGA, INV, NIVEL_AGUA, altura, fechado, solto, efeito, deco, portal, monta, velEm, batidaDe, xDaBatida, nasce, passo, resolve, caminho, escreve, le };
 if (typeof module !== 'undefined') module.exports = API; else raiz.Fis = API;
 })(typeof self !== 'undefined' ? self : this);

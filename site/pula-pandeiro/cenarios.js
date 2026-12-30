@@ -251,5 +251,7 @@ function pintaSolo(g, k) { const M = MUNDOS[k], r = sorte(k * 53 + 21), A = M.so
   g.fillStyle = M.capa; g.strokeStyle = M.tinta; g.lineWidth = 0.05; for (let i = 0; i < SOLO_L; i++) { g.beginPath(); g.moveTo(i, 0.44); if (ponta) { g.lineTo(i + 0.5, 0.82); g.lineTo(i + 1, 0.44); } else g.quadraticCurveTo(i + 0.5, 1 + (i * 7 % 3) * 0.1, i + 1, 0.44); g.fill(); g.stroke(); }
 }
 
-window.Cen = { MUNDOS, fundo, solo, mix, SOLO_L, SOLO_H, CREME, oficina, P, mais, miniatura, aquece, segura, morros, bandeirolas, CASAS, tiras, limpa: () => { for (const c of [...faixas.keys()]) joga(c); obra = null; }, memoria: () => +([...faixas.values()].reduce((a, v) => a + v.width * v.height, 0) / 1e6).toFixed(1) };
+// onde está o sol (ou a lua) na tela, na mesma conta do fundo; null se o cenário não tem
+function solDe(k, W, chaoY) { const A = FORA[k] && FORA[k].astro || {}, h = alturaDe(W, chaoY), R = raioDe(k, W, h), topo = chaoY - h; return R ? [W * (A.x || 0.74), A.y ? topo + h * A.y : Math.max(R * 1.5 + 8, topo + h * 0.23)] : null; }
+window.Cen = { MUNDOS, fundo, solDe, solo, mix, SOLO_L, SOLO_H, CREME, oficina, P, mais, miniatura, aquece, segura, morros, bandeirolas, CASAS, tiras, limpa: () => { for (const c of [...faixas.keys()]) joga(c); obra = null; }, memoria: () => +([...faixas.values()].reduce((a, v) => a + v.width * v.height, 0) / 1e6).toFixed(1) };
 })();
