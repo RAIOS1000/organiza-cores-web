@@ -1,17 +1,17 @@
+// Robôs do Rei da Pipa (controle: a pipa vai ao dedo, soltar puxa). Rode com site/ em http://localhost:8123.
 const { chromium } = require('playwright');
 (async()=>{const b=await chromium.launch();
-const jogos=[['esperto .3/40',.3,40,4],['esperto lento .5/60',.5,60,4],['iniciante',.45,60,3],['vaivem cego .35',.35,0,2],['vaivem largo .6',.6,0,5],['parado',9,0,1]];
-await Promise.all(jogos.map(async([n,at,er,modo])=>{const p=await b.newPage({viewport:{width:390,height:760}});p.on('pageerror',x=>console.log(x.message));await p.addInitScript(()=>{const q=CanvasRenderingContext2D.prototype;q.drawImage=q.fill=q.stroke=q.fillRect=()=>{}});await p.goto('http://localhost:8123/novos/pipa.html');await p.waitForTimeout(300);
-const r=await p.evaluate(([at,er,modo])=>{const r=[];for(let k=0;k<24;k++){J.comeca();const d=J.def;let seg=0,fila=[],px=195,py=500,alvo=[195,300],ch=0,f=0,at2=0;d.desce(px,py);
-J.simula(400,()=>{seg+=1/60;const s=J.t(),v=s.riv[0],c=s.caidas[0];fila.push({v:v&&[v.x,v.y,v.ax],c:c&&[c.x,c.y],l:s.eu.linha,fo:s.eu.forca});if(fila.length>at*60)fila.shift();const q=fila[0],R=()=>(Math.random()*2-1)*er;
- if(modo===1)return;
- if((ch-=1/60)<0){f=!f;
-  if(modo===2||modo===5){ch=modo===2?.35:.6;alvo=[f?60:330,330]}
-  else if(modo===3){ch=.7;if(q.c&&Math.random()<.8)alvo=[q.c[0]+R()*.4,q.c[1]+R()*.4];else if(q.l<.3)alvo=[60,560];else if(q.v)alvo=[q.v[0]+(f?90:-100)+R(),q.v[1]+70+R()]}
-  else{ch=.15;if(q.c&&q.c[1]<560)alvo=[q.c[0]+R()*.4,q.c[1]+R()*.4];else if(q.l<.3&&q.v){alvo=[q.v[2]>195?50:340,560];ch=.8}
-   else if(q.fo>.75&&q.v){const lx=(q.v[0]+q.v[2])/2,y=(q.v[1]+600)/2;alvo=[s.eu.x<lx?lx+110+R()*.5:lx-110+R()*.5,Math.max(130,y-90+R())];ch=.45}
-   else{alvo=null;ch=.25}}}
- if(!alvo){d.sobe();d.desce(px,py);return}
- const dx=(alvo[0]-s.eu.x)/1.55,dy=(alvo[1]-s.eu.y)/1.55,m=Math.hypot(dx,dy)||1,st=Math.min(m,(modo===3?250:500)/60);px+=dx/m*st;py+=dy/m*st;const a=s.eu.alvo;if(Math.hypot(a[0]-alvo[0],a[1]-alvo[1])>12)d.move(px,py);else{d.sobe();d.desce(px,py)}
-});const s=J.t();r.push([Math.round(seg),s.cortes,s.pontos,s.eu.linha<=0?1:0]);}return r},[at,er,modo]);
-const m=i=>r.map(x=>x[i]).sort((a,b)=>a-b),q=a=>[a[2],a[12],a[21]].join('/');console.log(n.padEnd(20),'seg',q(m(0)),'cortes',q(m(1)),'pontos',q(m(2)),'cortado',m(3).filter(x=>x).length+'/24')}));await b.close()})();
+// nome, atraso (s), erro do dedo (px), pressa entre gestos (s), modo
+const jogos=[['bom',.25,15,.15,'joga'],['mediano',.4,35,.45,'joga'],['iniciante',.6,60,.9,'joga'],['bate sem olhar',0,0,.18,'acaso'],['bate no mesmo lugar',0,0,.18,'fixo'],['bate lento no lugar',0,0,1,'fixo'],['lento sempre igual',0,0,1,'igual'],['balança sem soltar',0,0,.4,'balanca'],['parado',0,0,9,'nada']];
+await Promise.all(jogos.map(async([n,at,er,pr,modo])=>{const p=await b.newPage({viewport:{width:390,height:760}});p.on('pageerror',x=>console.log(n,x.message));await p.addInitScript(()=>{const q=CanvasRenderingContext2D.prototype;q.drawImage=q.fill=q.stroke=q.fillRect=()=>{}});await p.goto('http://localhost:8123/novos/pipa.html');await p.waitForTimeout(300);
+const r=await p.evaluate(([at,er,pr,modo])=>{const out=[];for(let k=0;k<24;k++){J.comeca();const d=J.def;let seg=0,fila=[],ch=.5,baixo=0,pos=[195,400],cz=0,lado=1,pri=0;const R=()=>(Math.random()*2-1)*er,toca=(x,y)=>{pos=[x,y];d[baixo?'move':'desce'](x,y);baixo=1},solta=()=>{if(baixo)d.sobe();baixo=0};
+J.simula(400,()=>{seg+=1/60;const s=J.t();if(!pri&&s.cortes)pri=seg;const v=s.riv.find(q=>q.entrou),c=s.caidas[0];fila.push({v:v&&[v.x,v.y,v.ax,!!v.cruz],c:c&&[c.x,c.y],l:s.eu.linha,f:s.eu.forca});if(fila.length>Math.max(1,at*60))fila.shift();const q=fila[0];ch-=1/60;
+ if(modo==='nada')return;
+ if(modo==='acaso'){if(ch<0){ch=pr;solta();toca(40+Math.random()*310,150+Math.random()*450)}return}
+ if(modo==='fixo'){if(ch<0){ch=pr;solta();toca(s.riv[0]&&s.riv[0].ax>195?345:200,420)}return}
+ if(modo==='igual'){if(ch<0){ch=pr;solta();toca(345,420)}return}
+ if(modo==='balanca'){if(ch<0){ch=pr;lado=!lado;toca(lado?60:340,380)}return}
+ if(baixo&&q.v&&q.v[3]&&!q.c){if(q.f>.85||er>50){solta();ch=pr}return}
+ if(ch<0){ch=pr+.35;if(q.c&&q.c[1]<590&&q.c[1]>90)toca(q.c[0]+R(),q.c[1]+R());else if(q.l<.35&&er<50)toca(q.v&&q.v[2]>195?50:200,600);else if(q.v)toca(Math.max(20,Math.min(370,(q.v[0]+q.v[2])/2+(q.v[2]>s.eu.ax?80:-80)+R())),(q.v[1]+620)/2+R())}
+});const s=J.t();out.push([Math.round(seg),s.cortes,s.pontos,s.eu.linha<=0?1:0,Math.round(pri)])}return out},[at,er,pr,modo]);
+const m=i=>r.map(x=>x[i]).sort((a,b)=>a-b),q=a=>[a[2],a[12],a[21]].join('/');console.log(n.padEnd(21),'seg',q(m(0)),'cortes',q(m(1)),'pontos',q(m(2)),'1º corte',q(m(4)),'cortado',m(3).filter(x=>x).length+'/24')}));await b.close()})();

@@ -15,15 +15,15 @@ const GENTE = [
   { nome: 'Dona Zefa', cor: ['#7b3fd0', '#e9dcff'], m: 5, forma: 2, pele: '#8d5a3a', cab: 'coque', vel: .95, fome: .85, res: 1.15, ginga: 0, oi: 'Cuidado comigo, viu?', ai: 'Ô, minha pipa!' },
   { nome: 'Ravi', cor: ['#20bfa9', '#262a44'], m: 4, forma: 3, pele: '#4d2c1b', cab: 'fone', vel: 1.12, fome: .85, res: 1.05, ginga: 6, oi: 'Vim pra ganhar!', ai: 'Quero revanche!' }];
 const EU = { nome: 'Você', cor: ['#ffd23e', '#1b57c4'], m: 0, forma: 0, pele: '#8d5a3a', cab: 'bone' };
-let eu, riv, caidas, tempo, cortes, pontos, combo, nivel, vento, t, dedo, espera, fagulha, lento, sai, cordas, papeis, ondas, voando, trofeus, pegou, avisou, cansado, TOPO = 118, LETRA = 15;
+let eu, riv, caidas, tempo, cortes, pontos, combo, nivel, vento, t, dedo, espera, fagulha, lento, sai, cordas, papeis, ondas, voando, trofeus, pegou, avisou, TOPO = 118, LETRA = 15;
 const nova = (x, y, ax, q) => ({ q, x, y, vx: 0, vy: 0, ax, lado: ax > W / 2 ? -1 : 1, giro: 0, humor: '', festa: 0, ang: 0, linha: 1, forca: 1, cor: q.cor, rab: Array.from({ length: q.forma === 2 ? 6 : 9 }, (_, i) => [x, y + 12 + i * 9]), alvo: [x, y] });
-function novo() { eu = nova(W * .3, K.H * .5, W * .28, EU); eu.entrou = 1; riv = []; caidas = []; sai = []; cordas = []; papeis = []; ondas = []; voando = []; trofeus = []; tempo = 60; cortes = pontos = combo = nivel = vento = t = fagulha = lento = pegou = avisou = cansado = 0; dedo = null; espera = 1.2; }
+function novo() { eu = nova(W * .3, K.H * .5, W * .28, EU); eu.entrou = 1; riv = []; caidas = []; sai = []; cordas = []; papeis = []; ondas = []; voando = []; trofeus = []; tempo = 60; cortes = pontos = combo = nivel = vento = t = fagulha = lento = pegou = avisou = 0; dedo = null; espera = 1.2; }
 // aviso perto da pipa sem cobrir o desenho dela: em cima ou, no alto da tela, ao lado
 const aviso = (q, s, cor, tam) => q.y > TOPO + 58 ? fx.texto(q.x, q.y - 72, s, cor, tam) : fx.texto(q.x + (q.x > W / 2 ? -165 : 165), q.y - 6, s, cor, tam);
 const fala = (p, s, d = 2) => { p.fala = s; p.falaT = d; };
 function chamaRival() {
   const d = Math.min(1, nivel / 12); let lado = riv.length ? (riv[0].ax > W / 2 ? .1 : .86) : (nivel % 3 === 2 ? .1 : .8); const q = GENTE[nivel % GENTE.length], livre = x => ![...sai, ...riv].some(s => Math.abs(s.ax - W * x) < 60); lado = [lado, .86, .6, .1].find(livre) || lado; const r = nova(W * lado, -40, lado > .5 ? W + 40 : -40, q);
-  Object.assign(r, { casa: W * lado, nome: q.nome, vel: lerp(190, 390, d) * q.vel, fome: lerp(2.6, .9, d) * q.fome, plano: 'chega', rel: 1.2, resist: lerp(.75, 1.25, d) * q.res, vant: 0, sinal: 0, mostra: 0 }); r.alvo = [W * rnd(.55, .8), K.H * rnd(.25, .4)]; for (const s of sai) s.falaT = Math.min(s.falaT, .2); fala(r, q.oi, 2.3); riv.push(r); nivel++;
+  Object.assign(r, { casa: W * lado, nome: q.nome, vel: lerp(190, 390, d) * q.vel, fome: lerp(2.6, .9, d) * q.fome, plano: 'chega', rel: 1.2, dor: lerp(.4, .85, d), resist: lerp(.75, 1.5, d) * q.res, vant: 0, sinal: 0, mostra: 0 }); r.alvo = [W * rnd(.55, .8), K.H * rnd(.25, .4)]; for (const s of sai) s.falaT = Math.min(s.falaT, .2); fala(r, q.oi, 2.3); riv.push(r); nivel++;
 }
 // linha com barriga, em pontos; começa sempre no carretel
 const pe = () => K.H - 64, chao = () => K.H - 106;
@@ -31,13 +31,22 @@ const puxao = p => p.linha > 0 ? clamp(rap(p) / 500, 0, 1) : 0, pulo = p => p.fe
 const mao = p => [p.ax + p.lado * 19, chao() - puxao(p) * 5 - pulo(p)];
 function pontosLinha(p) { const o = [], [x0, y0] = mao(p), mx = (x0 + p.x) / 2 - p.vx * .05, my = (y0 + p.y) / 2 + 34; for (let i = 0; i <= 14; i++) { const u = i / 14, v = 1 - u; o.push([v * v * x0 + 2 * v * u * mx + u * u * p.x, v * v * y0 + 2 * v * u * my + u * u * p.y]); } return o; }
 function cruza(A, B) { for (let i = 0; i < A.length - 1; i++) for (let j = 0; j < B.length - 1; j++) { const [ax, ay] = A[i], [bx, by] = A[i + 1], [cx, cy] = B[j], [dx, dy] = B[j + 1], d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx); if (Math.abs(d) < 1e-6) continue; const u = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d, v = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d; if (u >= 0 && u <= 1 && v >= 0 && v <= 1) return [ax + (bx - ax) * u, ay + (by - ay) * u, i, j]; } return null; }
-// braço descansado corta muito; balançar sem parar cansa e quase não corta
-const FOLEGO = f => lerp(.2, 1.28, clamp(f * 1.15, 0, 1));
+// controle de um dedo só: a pipa voa para onde o dedo está (um pouco acima, para não ficar escondida) e soltar o dedo dá o puxão.
+// O puxão recarrega em 1 s e vale o quadrado da carga: bater o dedo sem parar corta menos do que esperar encher.
+const ACIMA = 58, IMA = 95, CARGA = 1, GOLPE = f => .46 * f * f;
+function guia(x, y) { const c = caidas.find(q => Math.hypot(q.x - x, q.y - y) < IMA); eu.ima = c && !c.pega ? c : null; eu.alvo = [clamp(x, BORDA, W - BORDA), clamp(y - ACIMA, TOPO, chao() - 76)]; }
+// ficar no mesmo lugar muito tempo gasta a linha: puxa menos e apanha mais
+const preso = () => eu.fixo > 4.5;
+function puxa(alvos) {
+  const f = eu.forca, [hx, hy] = mao(eu), d = Math.hypot(eu.x - hx, eu.y - hy) || 1; eu.quer = 0; eu.forca = 0; if (f > .6) eu.guarda = .45; eu.vx += (hx - eu.x) / d * 420 * f; eu.vy += (hy - eu.y) / d * 420 * f;
+  for (const r of alvos) { r.linha -= GOLPE(f) * (preso() ? .4 : 1) / r.resist; r.mostra = .5; fx.solta(r.cruz[0], r.cruz[1], 5 + f * 14 | 0, ['#fff', '#ffd23e'], 120 + 180 * f, { r: .7 }); if (f > .8) ondas.push({ x: r.cruz[0], y: r.cruz[1], t: 0, cor: '#ffd23e' }); }
+  som.chia(2600 + 2200 * f, .12, .12 + .16 * f); treme(f > .8 ? 25 : 10);
+}
 const rap = p => Math.hypot(p.vx, p.vy);
 const BORDA = 37, FOLGA = 84; // o rival descansa longe da parede: sempre sobra espaço para cruzar a linha dele
 function voa(p, dt, max) {
-  const s = rap(p); p.forca = clamp(p.forca + (s > 170 ? -s / 780 : .6) * dt, 0, 1);
-  const lim = max * (p.forca > .05 ? 1 : .42), dx = p.alvo[0] - p.x, dy = p.alvo[1] - p.y, d = Math.hypot(dx, dy) || 1, q = Math.min(lim, d * 7);
+  const s = rap(p); p.forca = clamp(p.forca + dt / CARGA, 0, 1);
+  const lim = max, dx = p.alvo[0] - p.x, dy = p.alvo[1] - p.y, d = Math.hypot(dx, dy) || 1, q = Math.min(lim, d * 7);
   p.vx += (dx / d * q - p.vx) * Math.min(1, dt * 9); p.vy += (dy / d * q - p.vy) * Math.min(1, dt * 9);
   if (p.y >= TOPO) p.entrou = 1; p.x += (p.vx + vento * 26) * dt; p.y += p.vy * dt; p.x = clamp(p.x, BORDA, W - BORDA); p.y = clamp(p.y, p.entrou ? TOPO : -99, chao() - 76);
   p.ang += (clamp(p.vx / 520, -.55, .55) + (p.prep > 0 ? Math.sin(t * 38) * .22 : 0) - p.ang) * Math.min(1, dt * 10); p.lado += ((p.x < p.ax ? -1 : 1) - p.lado) * Math.min(1, dt * 7); p.giro += (2 + s * .05) * dt; rabiola(p, dt); anima(p, dt);
@@ -57,21 +66,22 @@ function pensa(r, dt) {
 function passo(dt) {
   t += dt; const antes = tempo; tempo -= dt; if (lento > 0 && (lento -= dt) <= 0) J.vagar(1); vento = Math.sin(t * .35) * Math.min(1, .3 + nivel * .06) + Math.sin(t * .13) * .3;
   if (tempo < 10 && Math.ceil(antes) !== Math.ceil(tempo) && tempo > 0) { som.nota(880, .06, .08, 'sine'); if (antes >= 10) fx.texto(W / 2, K.H * .3, 'O sol está se pondo!', '#fff', 22); }
-  voa(eu, dt, 620); if (eu.forca < .12) cansado = 1; else if (eu.forca > .4) cansado = 0; espera -= dt; const max = nivel > 5 ? 2 : 1; if (riv.length < max && espera <= 0) { chamaRival(); espera = riv.length ? 4 : 1; }
+  if (eu.ima) { if (eu.ima.pega || !caidas.includes(eu.ima)) eu.ima = null; else eu.alvo = [eu.ima.x, clamp(eu.ima.y, TOPO, chao() - 76)]; } voa(eu, dt, 700); eu.quer = (eu.quer || 0) - dt; eu.guarda = (eu.guarda || 0) - dt; if (!eu.onde || Math.hypot(eu.alvo[0] - eu.onde[0], eu.alvo[1] - eu.onde[1]) > 55) { eu.onde = [...eu.alvo]; eu.fixo = 0; } else if (riv.some(r => r.cruz)) eu.fixo += dt; espera -= dt; const max = nivel > 5 ? 2 : 1; if (riv.length < max && espera <= 0) { chamaRival(); espera = riv.length ? 4 : 1; }
   const L = pontosLinha(eu); let pegando = false;
   for (const r of riv) {
     r.ax += (r.casa - r.ax) * Math.min(1, dt * 5); pensa(r, dt); voa(r, dt, r.vel); const p = r.entrou ? cruza(L, pontosLinha(r)) : null; r.cruz = p;
-    if (p) { pegando = true; const me = rap(eu), e = rap(r), k = FOLEGO(eu.forca), dr = clamp((me - 60) / 420, 0, 1.15) * 1.9 * k / r.resist, de = clamp((e - 50) / 420, 0, 1) * (me > e ? lerp(.5, .18, clamp(eu.forca * 2.5, 0, 1)) : .8); r.linha -= dr * dt; eu.linha -= de * dt;
+    if (p) { pegando = true; const me = rap(eu), e = rap(r), dr = .04 / r.resist, de = eu.guarda > 0 ? 0 : clamp((e - 50) / 420, 0, 1) * r.dor * (preso() ? 1.7 : 1); r.linha -= dr * dt; eu.linha -= de * dt;
       // quem está levando a melhor, sem ficar piscando
-      r.vant += (clamp((dr - de) / .55, -1, 1) - r.vant) * Math.min(1, dt * 9); r.mostra = .4; r.onde = p; const s = Math.abs(r.vant) > .22 ? Math.sign(r.vant) : 0; r.neutro = s ? 0 : (r.neutro || 0) + dt;
+      r.vant += (clamp((eu.linha - r.linha) * 1.6, -1, 1) - r.vant) * Math.min(1, dt * 9); r.mostra = .4; r.onde = p; const s = Math.abs(r.vant) > .22 ? Math.sign(r.vant) : 0; r.neutro = s ? 0 : (r.neutro || 0) + dt;
       if ((r.trava = (r.trava || 0) - dt) <= 0) { if (s && s !== r.sinal) { r.sinal = s; r.trava = .5; } else if (r.neutro > .5 && r.sinal !== 2) { r.sinal = 2; r.trava = .5; } }
       if ((fagulha -= dt) <= 0 && me + e > 160) { fagulha = .045; fx.solta(p[0], p[1], 3, dr > de ? ['#fff', '#ffd23e'] : ['#fff', '#ff5a5a'], 150, { r: .6, d: .5 }); som.chia(dr > de ? 4200 : 2200, .05, .16); } }
     else { r.linha = Math.min(1, r.linha + .05 * dt); if ((r.mostra -= dt) <= 0) r.vant = r.sinal = r.trava = r.neutro = 0; }
-    if (r.linha <= 0) corta(r, L);
   }
+  if (eu.quer > 0) { const a = riv.filter(r => r.cruz); if (a.length) puxa(a); }
+  for (const r of [...riv]) if (r.linha <= 0) corta(r, L);
   riv = riv.filter(r => r.linha > 0); if (!pegando) eu.linha = Math.min(1, eu.linha + .085 * dt);
   if (eu.linha < .35 && !avisou) { avisou = 1; fx.texto(clamp(eu.x, 150, W - 150), Math.max(TOPO + 40, eu.y - 60), 'Linha fraca! Recue!', '#ff9a8f', 20); som.nota(300, .16, .16, 'square', 200); treme(40); } else if (eu.linha > .6) avisou = 0;
-  for (const q of caidas) { q.vy = Math.min(105, q.vy + 60 * dt); q.vx = lerp(q.vx, vento * 60 + Math.sin(t * 3 + q.f) * 55, dt * 2); q.x = clamp(q.x + q.vx * dt, BORDA, W - BORDA); q.y += q.vy * dt; q.ang = Math.sin(t * 3 + q.f) * 1.1; rabiola(q, dt); if (Math.hypot(q.x - eu.x, q.y - eu.y) < 48) apara(q); }
+  for (const q of caidas) { q.vy = Math.min(105, q.vy + 60 * dt); q.vx = lerp(q.vx, vento * 60 + Math.sin(t * 3 + q.f) * 55, dt * 2); q.x = clamp(q.x + q.vx * dt, BORDA, W - BORDA); q.y += q.vy * dt; q.ang = Math.sin(t * 3 + q.f) * 1.1; rabiola(q, dt); if (Math.hypot(q.x - eu.x, q.y - eu.y) < 58) apara(q); }
   caidas = caidas.filter(q => !q.pega && q.y < K.H + 60); efeitos(dt);
   if (eu.linha <= 0) { fx.limpa(); eu.festa = 0; const p = riv.find(r => r.cruz); J.vagar(1); if (p) { arrebenta(eu, L, p.cruz[2], p.cruz); fala(p, 'Cortei!', 3); p.festa = 2; } eu.humor = 'triste'; eu.vy = -40; fx.texto(W / 2, eu.y < K.H * .42 ? K.H * .56 : TOPO + 60, 'Cortaram você!', '#ff9a8f', 26); som.erro(); treme([60, 40, 90]); fx.treme(9); J.fim(pontos, frase('Sua linha foi cortada.')); }
   else if (tempo <= 0) { tempo = 0; fx.limpa(); J.vagar(1); J.fim(pontos, frase('O sol se pôs.')); }
@@ -197,10 +207,12 @@ function balao(c, p) {
 // cabo de guerra no cruzamento: dourado é você, a outra cor é o rival
 let ouro, brasa;
 function faisca(c, r) { const [x, y] = r.cruz; ouro = ouro || luz(46, '255,226,120', .95); brasa = brasa || luz(46, '255,84,84', .95); poe(c, r.sinal < 0 ? brasa : ouro, x - 46, y - 46); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
+// em cima da pipa, onde o dedo não tapa
+const rotulo = () => eu.y > TOPO + 40 ? [clamp(eu.x, 84, W - 84), eu.y - 70] : [eu.x > W / 2 ? eu.x - 130 : eu.x + 130, eu.y];
 function duelo(c, r) {
   const [x, y] = r.onde; c.globalAlpha = clamp(r.mostra * 6, 0, 1);
   const w = 92, X = clamp(x, 72, W - 72), Y = y > chao() - 130 ? y - 62 : y + 30, u = clamp(.5 + r.vant * .42, .06, .94); c.fillStyle = 'rgba(10,14,34,.92)'; c.beginPath(); c.roundRect(X - w / 2 - 4, Y - 4, w + 8, 18, 9); c.fill(); c.save(); c.beginPath(); c.roundRect(X - w / 2, Y, w, 10, 5); c.clip(); c.fillStyle = '#ffd23e'; c.fillRect(X - w / 2, Y, w * u, 10); c.fillStyle = '#ff5d5d'; c.fillRect(X - w / 2 + w * u, Y, w, 10); c.restore(); c.fillStyle = '#fff'; c.strokeStyle = '#0a0e22'; c.lineWidth = 2; c.beginPath(); c.roundRect(X - w / 2 + w * u - 3, Y - 5, 6, 20, 3); c.fill(); c.stroke();
-  if (r.sinal) escreve(c, r.sinal === 2 ? 'Puxe rápido!' : r.sinal > 0 ? 'Cortando!' : 'Perigo!', X, Y + 28, LETRA + 2, r.sinal === 2 ? '#fff' : r.sinal > 0 ? '#ffd23e' : '#ff9a8f'); c.globalAlpha = 1;
+  if (r.cruz) { const ok = eu.forca > .85; escreve(c, preso() ? 'Mude de lugar!' : ok ? (dedo ? 'Solte!' : 'Toque e solte!') : 'Espere…', ...rotulo(), ok ? LETRA + 9 : LETRA + 2, ok ? '#ffd23e' : '#fff'); }; c.globalAlpha = 1;
 }
 function dica(c, s, cor = '#fff') { c.font = `${LETRA + 2}px Bungee,Gabarito,sans-serif`; const w = Math.min(W - 16, c.measureText(s).width + 28), y = K.H - 36; c.fillStyle = 'rgba(10,14,34,.86)'; c.beginPath(); c.roundRect(W / 2 - w / 2, y - 15, w, 30, 12); c.fill(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = cor; c.fillText(s, W / 2, y + 1, W - 40); }
 const vaga = i => [28 + i * 33.4, K.H - 34];
@@ -211,6 +223,7 @@ function desenha(c) {
   const jogo = J && J.estado() === 'jogo'; for (const r of riv) linha(c, r); if (eu.linha > 0) linha(c, eu); if (jogo) for (const r of riv) if (r.cruz) faisca(c, r);
   for (const k of cordas) { c.globalAlpha = clamp((k.vida - k.t) * 1.6, 0, 1); c.beginPath(); c.moveTo(k.o[0][0], k.o[0][1]); for (let i = 1; i < k.o.length - 1; i++) { const a = k.o[i], b = k.o[i + 1]; c.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } c.strokeStyle = k.cor; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = '#fffdf0'; c.lineWidth = 1.3; c.stroke(); c.globalAlpha = 1; }
   for (const r of riv) { pipa(c, r, r.q.peq ? .92 : r.q.forte ? 1.12 : 1); if (r.y > TOPO - 20) { c.font = `700 ${LETRA}px Gabarito,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; const w = c.measureText(r.nome).width / 2 + 6, x = clamp(r.x, w, W - w), y = r.y - 45; c.lineWidth = 4; c.strokeStyle = 'rgba(10,14,34,.9)'; c.strokeText(r.nome, x, y); c.fillStyle = '#fff'; c.fillText(r.nome, x, y); barra(c, clamp(r.x, 27, W - 27), r.y - 39, 46, r.linha, '#ff7a6a'); if (r.prep > 0) escreve(c, '!', r.x + (r.x > W - 60 ? -40 : 40), r.y - 14, 26, '#ff9a8f'); } }
+  if (jogo && dedo && !eu.ima && Math.hypot(eu.alvo[0] - eu.x, eu.alvo[1] - eu.y) > 46) { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.4; c.beginPath(); c.arc(eu.alvo[0], eu.alvo[1], 15, 0, 7); c.stroke(); }
   pipa(c, eu, 1.16); if (eu.linha > 0) { barra(c, eu.x, eu.y - 48, 56, eu.linha, eu.linha < .35 ? '#ff5d5d' : '#7ef0c0', 6); if (eu.forca < .96) barra(c, eu.x, eu.y - 38, 44, eu.forca, '#ffd23e', 3.5); }
   if (jogo) for (const r of riv) if (r.mostra > 0) duelo(c, r);
   vinheta(c, .24);
@@ -218,7 +231,7 @@ function desenha(c) {
   for (const o of ondas) { const u = o.t / .5, r = 12 + 60 * (1 - (1 - u) * (1 - u)); c.globalAlpha = 1 - u; c.strokeStyle = o.cor; c.lineWidth = 6 * (1 - u) + 1; c.beginPath(); c.arc(o.x, o.y, r, 0, 7); c.stroke(); } c.globalAlpha = 1;
   for (const v of voando) { const u = v.t * v.t * (3 - 2 * v.t), [X, Y] = vaga(Math.min(10, trofeus.length)), k = lerp(1, .46, u); c.save(); c.translate(lerp(v.x, X, u), lerp(v.y, Y, u) - Math.sin(u * Math.PI) * 60); c.rotate(calmo ? 0 : u * 6.283); poe(c, arte(v.q), -36 * k, -32 * k, k); c.restore(); }
   for (const s of sai) balao(c, s); for (const r of riv) balao(c, r); fx.parts(c); fx.textos(c);
-  if (jogo) { if (cansado) dica(c, 'Braço cansado! Pare um instante', '#ffd23e'); else if (cortes === 0 && t < 14) dica(c, riv.some(r => r.mostra > 0) ? 'Puxe rápido e descanse!' : riv.some(r => r.entrou) ? 'Cruze a linha do rival' : 'Arraste para guiar a pipa'); else if (!pegou && caidas.length) dica(c, 'Encoste na pipa que cai!', '#8dffd0'); }
+  if (jogo) { if (cortes === 0 && t < 20) dica(c, riv.some(r => r.cruz) ? 'Solte o dedo para puxar!' : riv.some(r => r.entrou) ? 'Leve a pipa até cruzar as linhas' : 'A pipa vai para onde está seu dedo'); else if (!pegou && caidas.length) dica(c, 'Toque na pipa que cai!', '#8dffd0'); }
 }
 function ocioso(dt) {
   t += dt; for (const r of riv) { r.ax += (r.casa - r.ax) * Math.min(1, dt * 5); voa(r, dt, 160); r.cruz = null; r.prep = r.mostra = 0; } for (const q of caidas) { q.y += 90 * dt; rabiola(q, dt); } efeitos(dt);
@@ -228,12 +241,12 @@ function ocioso(dt) {
 // a pipa nunca sobe para trás do placar, nem com o recorte do iPhone
 function mede() { LETRA = Math.max(15, 12.2 * W / Math.min(innerWidth, innerHeight * .64)); const h = document.getElementById('hud'); if (h) { const r = h.querySelector('.ic').getBoundingClientRect(); TOPO = Math.max(112, r.bottom * K.H / innerHeight + 62); } }
 var J = null;
-J = K.Jogo({ id: 'pipa', nome: 'Rei da Pipa', espera: 1250, unidade: 'Pontos', como: 'Arraste para guiar sua pipa. Cruze a linha do rival e puxe rápido: braço descansado corta mais. Depois pegue a pipa que cai.', novo, passo, desenha, ocioso, mede,
+J = K.Jogo({ id: 'pipa', nome: 'Rei da Pipa', espera: 1250, unidade: 'Pontos', ultimoDedo: 1, como: 'A pipa vai para onde está seu dedo. Cruze a linha do rival e solte o dedo para puxar. Depois toque na pipa que cai.', novo, passo, desenha, ocioso, mede,
   titulos: ['Aprendiz de laje', 'Boa de linha', 'Terror do bairro', 'Rei da Pipa'], metas: [
     { t: 'Corte 1 pipa', n: 1, v: () => cortes }, { t: 'Pegue 1 pipa que cai', n: 1, v: () => pegou }, { t: 'Corte 4 pipas numa partida', n: 4, v: () => cortes },
     { t: 'Pegue 4 pipas numa partida', n: 4, v: () => pegou }, { t: 'Faça 2.500 pontos', n: 2500, v: () => pontos }, { t: 'Corte 8 pipas numa partida', n: 8, v: () => cortes },
     { t: 'Pegue 8 pipas numa partida', n: 8, v: () => pegou }, { t: 'Faça 5.000 pontos', n: 5000, v: () => pontos }, { t: 'Corte 14 pipas numa partida', n: 14, v: () => cortes }, { t: 'Faça 10.000 pontos', n: 10000, v: () => pontos }],
   hud: () => [['tempo', Math.ceil(tempo)], ['pontos', pontos]],
-  desce: (x, y) => { dedo = [x, y]; eu.alvo = [eu.x, eu.y]; }, move: (x, y) => { if (!dedo) return; eu.alvo[0] = clamp(eu.alvo[0] + (x - dedo[0]) * 1.55, BORDA, W - BORDA); eu.alvo[1] = clamp(eu.alvo[1] + (y - dedo[1]) * 1.55, TOPO, chao() - 76); dedo = [x, y]; }, sobe: () => { dedo = null; } });
+desce: (x, y) => { dedo = [x, y]; guia(x, y); }, move: (x, y) => { if (!dedo) return; dedo = [x, y]; guia(x, y); }, sobe: () => { if (dedo && J.estado() === 'jogo') eu.quer = .4; dedo = null; } });
 J.t = () => ({ eu, riv, caidas, tempo, cortes, pontos, nivel });
 })();

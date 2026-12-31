@@ -65,7 +65,7 @@ function Jogo(def) {
   function pausa() { if (estado !== 'jogo') return; estado = 'pausa'; abre('<h1>Pausa</h1><p>' + def.como + '</p>' + quadroMetas() + '<button id="vai">Continuar</button><div class="fila"><button class="sec" id="re">Recomeçar</button><a class="bt sec" href="../">Vitrine</a></div>', true); $('#vai').onclick = () => { acorda(); estado = 'jogo'; tela.hidden = true; $('#bp').style.visibility = ''; }; $('#re').onclick = comeca; }
   $('#bp').onclick = pausa; $('#bs').onclick = () => { mudo = !mudo; grava('mudo', mudo); acorda(); $('#bs').innerHTML = icone(mudo ? 'mudo' : 'som'); if (!mudo) som.toque(); };
   let dedo = null; const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / esc, (e.clientY - r.top) / esc]; };
-  cv.addEventListener('pointerdown', e => { e.preventDefault(); if (dedo !== null || estado !== 'jogo') return; dedo = e.pointerId; try { cv.setPointerCapture(dedo); } catch (x) {} acorda(); def.desce && def.desce(...pos(e)); });
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); if (dedo !== null && !def.ultimoDedo || estado !== 'jogo') return; dedo = e.pointerId; try { cv.setPointerCapture(dedo); } catch (x) {} acorda(); def.desce && def.desce(...pos(e)); });
   cv.addEventListener('pointermove', e => { if (e.pointerId === dedo && estado === 'jogo') def.move && def.move(...pos(e)); });
   const solta = e => { if (e.pointerId !== dedo) return; dedo = null; def.sobe && def.sobe(...pos(e)); };
   cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
