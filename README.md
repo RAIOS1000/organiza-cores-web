@@ -30,6 +30,7 @@ Site publicado em https://vitrine-de-jogos.netlify.app (projeto `vitrine-de-jogo
 
 - `site/novos/`: Rei da Pipa, Capivara Lógica, Falta de Craque, Entrega no Grau e Pinta o Bairro, com uma página para dar notas. Aparecem na vitrine desde 22/12/2026, marcados como versão de teste.
 - `base.js` tem o que os jogos de ação dividem (toque, som, recorde, telas). O Capivara usa `capilogica.js` (regras e dicas) e `capifases.js`, gerado por `node ferramentas/gera-capivaras.cjs`.
+- Metas (Pipa, Falta, Grau e Bairro): `metas` e `titulos` na definição de cada jogo; `base.js` mostra três por vez e guarda em `novos.metas.<id>` a posição na lista, então só acrescente no fim.
 - Ao mudar qualquer arquivo, aumente o número em `CACHE` no `sw.js`.
 
 ## Mais cinco jogos (segundo lote)

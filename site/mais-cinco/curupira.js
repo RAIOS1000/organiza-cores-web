@@ -168,7 +168,7 @@ function passoInv(i, dt) {
     i.cone = sin(t * 1.3 + i.oi) * .4;
   } else if (i.st === 'trab') {
     if (vigia(i, dt, 3.4, 1.3)) return;
-    fareja(i); if (i.st !== 'trab') return; i.d = i.x < a.x ? 1 : -1; i.up = 0; i.ang = giraPara(i.ang, i.d > 0 ? 0 : PI, dt * 4); const D = T0.trab * (sem ? max(.3, 1 - S.onda * .034) : S.ap[3] * (1 + (n === 11 ? .95 : n > 8 ? .65 : .3) * folga())) * (1 + nv('mapinguari') * .28) * (n === 1 && !sem ? 1.5 : 1); i.trab += dt / D; a.trab = max(a.trab, i.trab); a.medo = .3; i.f = (i.f + dt * 1.6) % 1;
+    fareja(i); if (i.st !== 'trab') return; i.d = i.x < a.x ? 1 : -1; i.up = 0; i.ang = giraPara(i.ang, i.d > 0 ? 0 : PI, dt * 4); const D = T0.trab * (sem ? max(.3, 1 - S.onda * .034) : S.ap[3] * (1 + (n === 11 ? .95 : n > 8 ? .65 : n < 6 ? .7 : .3) * folga())) * (1 + nv('mapinguari') * .28) * (n === 1 && !sem ? 1.5 : 1); i.trab += dt / D; a.trab = max(a.trab, i.trab); a.medo = .3; i.f = (i.f + dt * 1.6) % 1;
     if (floor(i.t * 2.2) !== floor((i.t - dt) * 2.2)) { som.chia(i.k === 'lenha' || i.k === 'barao' ? 900 : 2200, .1, .06); a.bal = 1; if (a.k === 'arv') for (let k = 0; k < 2; k++) po(a.x + rnd(-30, 30), a.y - rnd(60, 100), rnd(-14, 14), 20, 40, 1, 3, '#7fe08a'); }
     if (i.trab >= 1) { i.trab = 0; perdeFolha(a, i); }
   } else if (i.st === 'segue') {

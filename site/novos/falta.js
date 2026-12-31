@@ -4,14 +4,14 @@
 'use strict';
 const { W, clamp, lerp, rnd, som, treme, fx, escreve, sprite, poe, sorteio, degrade, luz, calmo } = K;
 const TAU = Math.PI * 2, CASA = '#6d3be0', CASA2 = '#ffd23e';
-let fase, gols, erros, pontos, seguida, t, traco, voo, gol, bola, barreira, alvo, goleiro, craque, espera, msg, torc, vento, prazo, resta, manha, J = null; // manha: para que lado o goleiro já espera o seu chute (de -1 a 1)
+let noAlvo = 0, serie = 0, fase, gols, erros, pontos, seguida, t, traco, voo, gol, bola, barreira, alvo, goleiro, craque, espera, msg, torc, vento, prazo, resta, manha, J = null; // manha: para que lado o goleiro já espera o seu chute (de -1 a 1)
 const hor = () => K.H * .26, bolaY = () => K.H - 118, CAM = () => bolaY() - hor();
 const esc = y => (y - hor()) / CAM();
 const chaoDe = s => hor() + CAM() * s;          // chão na profundidade s
 const telaY = (h, s) => hor() + (CAM() - h) * s; // altura h na profundidade s
 
 // ---------- regras ----------
-function novo() { fase = 0; gols = erros = pontos = seguida = 0; t = 0; torc = 0; manha = 0; monta(); }
+function novo() { noAlvo = serie = 0; fase = 0; gols = erros = pontos = seguida = 0; t = 0; torc = 0; manha = 0; monta(); }
 function monta() {
   const d = fase ? Math.min(1, (fase + 2) / 11) : 0, y = K.H * lerp(.44, .41, d), s = esc(y); gol = { y, s, x: W / 2 + (fase > 1 ? rnd(-22, 22) : 0), w: 930 * s, h: 365 * s, sf: s * .86 };
   bola = { x: fase < 1 ? W / 2 : rnd(.24, .76) * W, y: bolaY() }; traco = []; voo = null; espera = 0; msg = null;
@@ -99,7 +99,7 @@ function acaba(s, g, b, tipo) {
   // depois do lance a bola segue solta em 3D
   const a = em(.9), z = em(1), dirX = clamp((z[0] - a[0]) / gol.s * 5, -420, 420);
   voo.fim = true; voo.tipo = tipo || 0; voo.cai = { x: b.x, y: b.y, s: b.s, chao: b.chao, X: (b.x - W / 2) / b.s, h: CAM() - (b.y - hor()) / b.s, vX: 0, vh: 0, sa: b.s, vel: 6 }; J.vagar(1); const q = voo.cai;
-  if (g) { q.sa = gol.sf; q.vel = 11; q.vX = dirX * .25; voo.gol = g; seguida++; gols++; const p = g * 100 * Math.min(5, seguida); pontos += p; torc = 2.2; espera = 1.9; msg = [s, '#ffe14a', '+' + p + (seguida > 1 ? ' (x' + Math.min(5, seguida) + ')' : '')]; fx.solta(b.x, b.y, 22, ['#ffe14a', '#fff', '#b79bff'], 220);
+  if (g) { q.sa = gol.sf; q.vel = 11; q.vX = dirX * .25; voo.gol = g; seguida++; gols++; serie = Math.max(serie, seguida); if (g > 1) noAlvo++; const p = g * 100 * Math.min(5, seguida); pontos += p; torc = 2.2; espera = 1.9; msg = [s, '#ffe14a', '+' + p + (seguida > 1 ? ' (x' + Math.min(5, seguida) + ')' : '')]; fx.solta(b.x, b.y, 22, ['#ffe14a', '#fff', '#b79bff'], 220);
     if (g === 3) voo.mosca = 1; for (let i = 0; i < 6; i++) fx.solta(30 + i * 66, hor() - 50 - (i % 2) * 26, 12, [CASA2, '#fff', '#a27bff', '#ff8fb8'], 120, { g: 70, d: 2.6, r: .8 }); som.festa(); for (let i = 0; i < 5; i++) som.chia(900 + i * 130, .48, .16, i * .16); treme([30, 30, 70]); fx.treme(5); fase++; }
   else { seguida = 0; erros++; espera = 1.45; msg = [s, '#ffb3a3'];
     if (tipo === 1) { q.sa = b.s * 1.16; q.vX = -craque.lado * rnd(50, 170); q.vh = 120; } if (tipo === 2) { q.sa = gol.s * 1.4; q.vX = rnd(-260, 260); q.vh = 60; } if (tipo === 3) { q.sa = .185; q.vel = 3; q.vX = dirX; q.vh = 160; } if (tipo === 4) { q.sa = gol.s * 1.3; q.vX = Math.sign(goleiro.ang) * 240; q.vh = 150; }
@@ -310,7 +310,11 @@ function desenha(c) {
   else if (msg) escreve(c, msg[0], W / 2, K.H - 52, 20, msg[1]); else if (!voo && jogo) { const d = dica(); if (d) escreve(c, d, W / 2, K.H - 52, 16.5); }
 }
 let fontes = 0;
-J = K.Jogo({ id: 'falta2', nome: 'Falta de Craque', unidade: 'Pontos', como: 'Risque com o dedo o caminho da bola até o gol. Ela faz a curva que você desenhar. Drible a barreira, vença o vento e engane o goleiro, que decora o seu canto.', novo, passo, desenha, ocioso: dt => { t += dt; torc = Math.max(0, torc - dt); }, mede: () => { const mudou = arruma(); if (gol && mudou) { if (J) J.vagar(1); monta(); } },
+J = K.Jogo({ titulos: ['Peladeiro', 'Titular', 'Camisa 10', 'Craque da cidade'], metas: [
+  { t: 'Faça 1 gol', n: 1, v: () => gols }, { t: 'Acerte o alvo 1 vez', n: 1, v: () => noAlvo }, { t: 'Faça 2 gols seguidos', n: 2, v: () => serie },
+  { t: 'Faça 4 gols numa partida', n: 4, v: () => gols }, { t: 'Acerte o alvo 3 vezes', n: 3, v: () => noAlvo }, { t: 'Faça 4 gols seguidos', n: 4, v: () => serie },
+  { t: 'Faça 2.500 pontos', n: 2500, v: () => pontos }, { t: 'Faça 7 gols numa partida', n: 7, v: () => gols }, { t: 'Faça 6 gols seguidos', n: 6, v: () => serie }, { t: 'Faça 6.000 pontos', n: 6000, v: () => pontos }],
+  id: 'falta2', nome: 'Falta de Craque', unidade: 'Pontos', como: 'Risque com o dedo o caminho da bola até o gol. Ela faz a curva que você desenhar. Drible a barreira, vença o vento e engane o goleiro, que decora o seu canto.', novo, passo, desenha, ocioso: dt => { t += dt; torc = Math.max(0, torc - dt); }, mede: () => { const mudou = arruma(); if (gol && mudou) { if (J) J.vagar(1); monta(); } },
   hud: () => [[gols === 1 ? 'gol' : 'gols', gols], ['pontos', pontos], ['erros', erros + ' de 3']],
   desce: (x, y) => { if (voo || y < K.H * .5) return; traco = [[x, y]]; traco.t = performance.now(); traco.off = [x - bola.x, y - bola.y]; if (Math.hypot(...traco.off) > 95) { traco = []; msg = ['Comece pela bola', '#fff']; espera = 0; } else { traco[0] = [bola.x, bola.y]; msg = null; } },
   move: (x, y) => { if (voo || !traco.length) return; const k = clamp((bola.y - y) / 160, 0, 1); traco.push([x - traco.off[0] * (1 - k), y - traco.off[1] * (1 - k)]); if (y < gol.y - gol.h * 1.4) { chuta((performance.now() - traco.t) / 1000); } },

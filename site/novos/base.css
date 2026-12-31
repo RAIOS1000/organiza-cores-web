@@ -23,7 +23,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #tela p{font-size:19px;margin-bottom:10px;text-wrap:pretty}
 #tela .rec{font-weight:700}
 #tela .fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}#tela .fila>*{flex:1;min-width:0}
-@media (max-height:560px){#tela h1{font-size:34px}#tela p{font-size:16px;margin-bottom:6px}}
+.metas{background:rgba(255,255,255,.12);border-radius:14px;padding:10px 14px;margin:2px 0 14px;font-size:17px;line-height:1.3}.metas b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;color:var(--acento,#ffd23e)}.metas i{font-style:normal;font-weight:500;color:#fff}
+.metas span{display:flex;gap:9px;align-items:baseline;margin-top:5px}.metas span::before{content:'';flex:none;width:13px;height:13px;border:2px solid #fff;border-radius:50%;align-self:center}.metas .ok{font-weight:700}.metas .ok::before{background:var(--acento,#ffd23e);border-color:var(--acento,#ffd23e)}.metas em{margin-left:auto;font-style:normal;white-space:nowrap}
+@media (max-height:620px){#tela h1{font-size:32px;margin-bottom:6px}#tela p{font-size:16px;line-height:1.3;margin-bottom:6px}#tela .placar{font-size:44px}.metas{font-size:15px;padding:8px 12px;margin-bottom:10px}.metas span{margin-top:3px}}
 #palco{container-type:inline-size}
 @container (max-width:370px){#hud{gap:4px;padding-left:6px;padding-right:6px}#hud .val{gap:4px}#hud .val span{font-size:16px;padding:6px 6px}#hud .val small{font-size:12px}#hud .ic{width:40px;height:44px}}
 @container (max-width:270px){#hud{gap:2px}#hud .ic{width:32px;height:36px;min-height:36px}#hud .val{gap:2px}#hud .val span{font-size:12px;padding:4px}#hud .val small{display:none}}

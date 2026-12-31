@@ -41,11 +41,13 @@
   }
 
   const base = (f, m) => Math.min(NIVEL, 1 + (f > 3 ? 1 : 0) + (f > 7 ? 1 : 0) + (m.tiro || 0));
+  // quem perde a mesma fase duas vezes ou mais ganha até 2 corações de ajuda; vencer zera
+  const vidas = (m) => Math.min(6, 3 + (m.coracao || 0) + (m.ajuda || 0));
   function nova(f, H, m, avisa, semFim) {
     m = m || {};
     const g = {
       f, H, W, m, semFim: !!semFim, avisa: avisa || (() => {}), t: 0, tf: 0, fila: roteiro(f, semFim), i: 0, d: dado(f * 31 + 5), fim: null, espera: 0,
-      p: { x: 180, y: H - 110, vx: 0, nivel: base(f, m), base: base(f, m), vida: 3 + (m.coracao || 0), max: 3 + (m.coracao || 0), escudo: false, chinelos: 0, laser: 0, inv: 1.2, tiro: 0, lanca: 0.5 },
+      p: { x: 180, y: H - 110, vx: 0, nivel: base(f, m), base: base(f, m), vida: vidas(m), max: vidas(m), escudo: false, chinelos: 0, laser: 0, inv: 1.2, tiro: 0, lanca: 0.5 },
       rush: 0, rushT: 0, ini: [], tiros: [], balas: [], itens: [], areas: [], mortos: 0, total: 0, ouro: 0, pontos: 0, combo: 0, comboT: 0, apanhou: 0, conta: 0, chefe: null, sorte: 0
     };
     g.escala = 1 + V.vida * (f - 1); return g;

@@ -31,6 +31,8 @@ const puxao = p => p.linha > 0 ? clamp(rap(p) / 500, 0, 1) : 0, pulo = p => p.fe
 const mao = p => [p.ax + p.lado * 19, chao() - puxao(p) * 5 - pulo(p)];
 function pontosLinha(p) { const o = [], [x0, y0] = mao(p), mx = (x0 + p.x) / 2 - p.vx * .05, my = (y0 + p.y) / 2 + 34; for (let i = 0; i <= 14; i++) { const u = i / 14, v = 1 - u; o.push([v * v * x0 + 2 * v * u * mx + u * u * p.x, v * v * y0 + 2 * v * u * my + u * u * p.y]); } return o; }
 function cruza(A, B) { for (let i = 0; i < A.length - 1; i++) for (let j = 0; j < B.length - 1; j++) { const [ax, ay] = A[i], [bx, by] = A[i + 1], [cx, cy] = B[j], [dx, dy] = B[j + 1], d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx); if (Math.abs(d) < 1e-6) continue; const u = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d, v = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d; if (u >= 0 && u <= 1 && v >= 0 && v <= 1) return [ax + (bx - ax) * u, ay + (by - ay) * u, i, j]; } return null; }
+// braço descansado corta muito; balançar sem parar cansa e quase não corta
+const FOLEGO = f => lerp(.2, 1.28, clamp(f * 1.15, 0, 1));
 const rap = p => Math.hypot(p.vx, p.vy);
 const BORDA = 37, FOLGA = 84; // o rival descansa longe da parede: sempre sobra espaço para cruzar a linha dele
 function voa(p, dt, max) {
@@ -59,7 +61,7 @@ function passo(dt) {
   const L = pontosLinha(eu); let pegando = false;
   for (const r of riv) {
     r.ax += (r.casa - r.ax) * Math.min(1, dt * 5); pensa(r, dt); voa(r, dt, r.vel); const p = r.entrou ? cruza(L, pontosLinha(r)) : null; r.cruz = p;
-    if (p) { pegando = true; const me = rap(eu), e = rap(r), k = eu.forca > .05 ? 1 : .35, dr = clamp((me - 60) / 420, 0, 1.15) * 1.9 * k / r.resist, de = clamp((e - 50) / 420, 0, 1) * (me > e ? .18 : .8); r.linha -= dr * dt; eu.linha -= de * dt;
+    if (p) { pegando = true; const me = rap(eu), e = rap(r), k = FOLEGO(eu.forca), dr = clamp((me - 60) / 420, 0, 1.15) * 1.9 * k / r.resist, de = clamp((e - 50) / 420, 0, 1) * (me > e ? lerp(.5, .18, clamp(eu.forca * 2.5, 0, 1)) : .8); r.linha -= dr * dt; eu.linha -= de * dt;
       // quem está levando a melhor, sem ficar piscando
       r.vant += (clamp((dr - de) / .55, -1, 1) - r.vant) * Math.min(1, dt * 9); r.mostra = .4; r.onde = p; const s = Math.abs(r.vant) > .22 ? Math.sign(r.vant) : 0; r.neutro = s ? 0 : (r.neutro || 0) + dt;
       if ((r.trava = (r.trava || 0) - dt) <= 0) { if (s && s !== r.sinal) { r.sinal = s; r.trava = .5; } else if (r.neutro > .5 && r.sinal !== 2) { r.sinal = 2; r.trava = .5; } }
@@ -216,7 +218,7 @@ function desenha(c) {
   for (const o of ondas) { const u = o.t / .5, r = 12 + 60 * (1 - (1 - u) * (1 - u)); c.globalAlpha = 1 - u; c.strokeStyle = o.cor; c.lineWidth = 6 * (1 - u) + 1; c.beginPath(); c.arc(o.x, o.y, r, 0, 7); c.stroke(); } c.globalAlpha = 1;
   for (const v of voando) { const u = v.t * v.t * (3 - 2 * v.t), [X, Y] = vaga(Math.min(10, trofeus.length)), k = lerp(1, .46, u); c.save(); c.translate(lerp(v.x, X, u), lerp(v.y, Y, u) - Math.sin(u * Math.PI) * 60); c.rotate(calmo ? 0 : u * 6.283); poe(c, arte(v.q), -36 * k, -32 * k, k); c.restore(); }
   for (const s of sai) balao(c, s); for (const r of riv) balao(c, r); fx.parts(c); fx.textos(c);
-  if (jogo) { if (cansado) dica(c, 'Sem força! Voe devagar', '#ffd23e'); else if (cortes === 0 && t < 14) dica(c, riv.some(r => r.mostra > 0) ? 'Puxe rápido para cortar!' : riv.some(r => r.entrou) ? 'Cruze a linha do rival' : 'Arraste para guiar a pipa'); else if (!pegou && caidas.length) dica(c, 'Encoste na pipa que cai!', '#8dffd0'); }
+  if (jogo) { if (cansado) dica(c, 'Braço cansado! Pare um instante', '#ffd23e'); else if (cortes === 0 && t < 14) dica(c, riv.some(r => r.mostra > 0) ? 'Puxe rápido e descanse!' : riv.some(r => r.entrou) ? 'Cruze a linha do rival' : 'Arraste para guiar a pipa'); else if (!pegou && caidas.length) dica(c, 'Encoste na pipa que cai!', '#8dffd0'); }
 }
 function ocioso(dt) {
   t += dt; for (const r of riv) { r.ax += (r.casa - r.ax) * Math.min(1, dt * 5); voa(r, dt, 160); r.cruz = null; r.prep = r.mostra = 0; } for (const q of caidas) { q.y += 90 * dt; rabiola(q, dt); } efeitos(dt);
@@ -226,7 +228,11 @@ function ocioso(dt) {
 // a pipa nunca sobe para trás do placar, nem com o recorte do iPhone
 function mede() { LETRA = Math.max(15, 12.2 * W / Math.min(innerWidth, innerHeight * .64)); const h = document.getElementById('hud'); if (h) { const r = h.querySelector('.ic').getBoundingClientRect(); TOPO = Math.max(112, r.bottom * K.H / innerHeight + 62); } }
 var J = null;
-J = K.Jogo({ id: 'pipa', nome: 'Rei da Pipa', espera: 1250, unidade: 'Pontos', como: 'Arraste para guiar sua pipa. Cruze a linha do rival e puxe rápido: quem passa mais depressa corta. Depois pegue a pipa que cai.', novo, passo, desenha, ocioso, mede,
+J = K.Jogo({ id: 'pipa', nome: 'Rei da Pipa', espera: 1250, unidade: 'Pontos', como: 'Arraste para guiar sua pipa. Cruze a linha do rival e puxe rápido: braço descansado corta mais. Depois pegue a pipa que cai.', novo, passo, desenha, ocioso, mede,
+  titulos: ['Aprendiz de laje', 'Boa de linha', 'Terror do bairro', 'Rei da Pipa'], metas: [
+    { t: 'Corte 1 pipa', n: 1, v: () => cortes }, { t: 'Pegue 1 pipa que cai', n: 1, v: () => pegou }, { t: 'Corte 4 pipas numa partida', n: 4, v: () => cortes },
+    { t: 'Pegue 4 pipas numa partida', n: 4, v: () => pegou }, { t: 'Faça 2.500 pontos', n: 2500, v: () => pontos }, { t: 'Corte 8 pipas numa partida', n: 8, v: () => cortes },
+    { t: 'Pegue 8 pipas numa partida', n: 8, v: () => pegou }, { t: 'Faça 5.000 pontos', n: 5000, v: () => pontos }, { t: 'Corte 14 pipas numa partida', n: 14, v: () => cortes }, { t: 'Faça 10.000 pontos', n: 10000, v: () => pontos }],
   hud: () => [['tempo', Math.ceil(tempo)], ['pontos', pontos]],
   desce: (x, y) => { dedo = [x, y]; eu.alvo = [eu.x, eu.y]; }, move: (x, y) => { if (!dedo) return; eu.alvo[0] = clamp(eu.alvo[0] + (x - dedo[0]) * 1.55, BORDA, W - BORDA); eu.alvo[1] = clamp(eu.alvo[1] + (y - dedo[1]) * 1.55, TOPO, chao() - 76); dedo = [x, y]; }, sobe: () => { dedo = null; } });
 J.t = () => ({ eu, riv, caidas, tempo, cortes, pontos, nivel });

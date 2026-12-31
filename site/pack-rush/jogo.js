@@ -36,8 +36,9 @@
     capa.querySelectorAll('[data-k]').forEach((b) => { if (!b.disabled) aperta(b, () => { const k = b.dataset.k, v = R.MELHORAS[k][S.m[k] || 0]; if (!v || v > S.ouro) return; S.ouro -= v; S.m[k] = (S.m[k] || 0) + 1; salva(); Som.toca('compra'); melhorias(depois); }); });
     liga('b-volta', depois);
   }
+  const ajuda = (f) => (S.perdas && S.perdas[0] === f ? Math.min(2, Math.max(0, S.perdas[1] - 1)) : 0);
   function comeca(f, semFim) {
-    capa.hidden = true; $('#b-pausa').hidden = false; Arte.limpa(); mede(); seguro = null; lento = 0; g = R.nova(f, H, S.m, ouve, semFim); modo = 'joga'; Som.luta(true); ultimo = 0;
+    capa.hidden = true; $('#b-pausa').hidden = false; Arte.limpa(); mede(); seguro = null; lento = 0; g = R.nova(f, H, Object.assign({}, S.m, { ajuda: semFim ? 0 : ajuda(f) }), ouve, semFim); modo = 'joga'; Som.luta(true); ultimo = 0;
     const n = !semFim && R.NOVO[f]; faixa.hidden = true;
     if (f === 1 && !semFim && !S.est[1]) avisoFaixa(T.arrasta, T.sozinho, 4.5);
     else if (n && !S.est[f]) avisoFaixa(T.novo[n][0], T.novo[n][1], 3.4);
@@ -51,15 +52,15 @@
   }
   function guardaOuro() { if (g && !g.pago) { g.pago = true; S.ouro += g.ouro; if (g.semFim && g.pontos > S.rec) { S.rec = g.pontos; g.recorde = true; } salva(); } }
   function venceu() {
-    modo = 'fim'; const e = R.estrelas(g), f = g.f, prim = !S.est[f]; g.ouro += prim ? 20 : 5; guardaOuro(); S.est[f] = Math.max(S.est[f] || 0, e); S.fase = Math.max(S.fase, Math.min(R.FASES, f + 1)); salva();
+    modo = 'fim'; const e = R.estrelas(g), f = g.f, prim = !S.est[f]; g.ouro += prim ? 20 : 5; guardaOuro(); S.perdas = null; S.est[f] = Math.max(S.est[f] || 0, e); S.fase = Math.max(S.fase, Math.min(R.FASES, f + 1)); salva();
     const ok = [true, g.apanhou === 0, g.mortos >= g.total * 0.85], fim = f === R.FASES;
     mostra(`<div class="quadro"><h2>${fim ? T.zerou : T.venceu[f % 3]}</h2>${fim && prim ? `<p>${T.zerouTxt}</p>` : ''}<div class="estrelas">${ok.map((o, i) => `<div style="--i:${i}">${svgE(o)}<span>${T.estrelas[i]}</span></div>`).join('')}</div><p class="saldo">${MOEDA}+${g.ouro}</p>${fim ? `<button id="b-semfim" class="grande">${T.semfim}</button>` : `<button id="b-prox" class="grande">${T.proxima}</button>`}<div class="dupla"><button id="b-melhora" class="outro">${T.melhorias}${podeMelhorar() ? '<i class="ponto"></i>' : ''}</button><button id="b-ini" class="outro">${T.inicio}</button></div></div>`);
     liga('b-prox', () => comeca(f + 1)); liga('b-semfim', () => comeca(1, true)); liga('b-melhora', () => melhorias(inicio)); liga('b-ini', inicio);
   }
   function perdeu() {
-    modo = 'fim'; const sf = g.semFim, f = g.f, p = Math.floor(R.andou(g) * 100), v = g.chefe ? Math.max(1, Math.ceil(g.chefe.vida / g.chefe.max * 100)) : 0; guardaOuro();
+    modo = 'fim'; const sf = g.semFim, f = g.f, p = Math.floor(R.andou(g) * 100), v = g.chefe ? Math.max(1, Math.ceil(g.chefe.vida / g.chefe.max * 100)) : 0; if (!sf) S.perdas = [f, S.perdas && S.perdas[0] === f ? S.perdas[1] + 1 : 1]; guardaOuro(); salva();
     const txt = sf ? `${T.setor(f)}<br><b class="num">${g.pontos}</b> ${T.pontos}${g.recorde ? `<br><b>${T.novoRec}</b>` : `<br>${T.recorde}: ${S.rec}`}` : v ? T.chefeFalta(v) : p > 75 ? T.quase(100 - p) : T.faltou(p);
-    mostra(`<div class="quadro"><h2>${T.perdeu}</h2><p>${txt}</p><p class="saldo">${MOEDA}+${g.ouro}</p><button id="b-re" class="grande">${T.de_novo}</button><div class="dupla"><button id="b-melhora" class="outro">${T.melhorias}${podeMelhorar() ? '<i class="ponto"></i>' : ''}</button><button id="b-ini" class="outro">${T.inicio}</button></div></div>`);
+    mostra(`<div class="quadro"><h2>${T.perdeu}</h2><p>${txt}${!sf && ajuda(f) ? `<br><b>${T.ajuda(ajuda(f))}</b>` : ''}</p><p class="saldo">${MOEDA}+${g.ouro}</p><button id="b-re" class="grande">${T.de_novo}</button><div class="dupla"><button id="b-melhora" class="outro">${T.melhorias}${podeMelhorar() ? '<i class="ponto"></i>' : ''}</button><button id="b-ini" class="outro">${T.inicio}</button></div></div>`);
     liga('b-re', () => comeca(sf ? 1 : f, sf)); liga('b-melhora', () => melhorias(inicio)); liga('b-ini', inicio);
   }
 

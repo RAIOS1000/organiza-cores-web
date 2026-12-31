@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+await Promise.all([['pipa',360,640],['falta2',390,760],['grau',320,568],['bairro',390,760]].map(async([id,w,h])=>{const f=id.replace('2','');const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1.5,hasTouch:true,isMobile:true,serviceWorkers:'block'}),p=await c.newPage();p.on('pageerror',e=>console.log(f,'ERRO',e.message));p.on('console',m=>m.type()==='error'&&console.log(f,m.text()));
+const u='http://localhost:8123/novos/'+f+'.html',s=n=>p.screenshot({path:`/tmp/meta-${f}-${n}.png`});await p.goto(u);await p.waitForTimeout(500);const pri=await p.innerText('#tela');await p.tap('#vai');await p.waitForTimeout(700);await p.tap('#bp');await p.waitForTimeout(200);await s('a');await p.tap('#vai');
+// cumpre a 1ª meta de verdade forçando o estado visto pelas metas
+await p.evaluate(()=>{const m=J.def.metas;m[0].v=()=>m[0].n;});await p.waitForTimeout(700);await s('b');await p.evaluate(()=>{J.fim(10,'Fim de teste.')});await p.waitForTimeout(1900);await s('c');
+const salvo=await p.evaluate(i=>localStorage.getItem('novos.metas.'+i),id);await p.tap('#vai');await p.waitForTimeout(400);const est=await p.evaluate(()=>J.estado());await p.goto(u);await p.waitForTimeout(500);await s('d');
+await p.evaluate(i=>localStorage.setItem('novos.metas.'+i,'[0,1,2,3,4,5,6,7,8,9]'),id);await p.goto(u);await p.waitForTimeout(400);console.log(f,'|primeira vez tem metas?',/metas/.test(pri),'|salvo',salvo,'|recomeçou',est,'|tudo feito:',(await p.innerText('.metas')));
+const vz=await p.evaluate(()=>{const t=document.querySelector('#tela');return t.scrollHeight>t.clientHeight+1});if(vz)console.log(f,'CORTA');}));await b.close()})()

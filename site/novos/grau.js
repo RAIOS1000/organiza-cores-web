@@ -320,7 +320,11 @@ function desenha(c) {
 }
 var J = null, tique = 0; let preso = false; const solta = () => { seg = preso = false; }, aperta = () => { if (caiu > 0) { preso = true; return; } if (!seg) { seg = true; if (ang <= .05) om = Math.max(om, 1.15); } };
 if (document.fonts) document.fonts.load('20px Bungee', 'AÇÍ').then(zera, () => {});
-J = K.Jogo({ id: 'grau', nome: 'Entrega no Grau', unidade: 'Gorjetas', mostra: r => 'R$ ' + r, como: 'Segure para empinar e solte para baixar. Levante a roda nos buracos, abaixe tudo nos varais e entregue o lanche inteiro: ele se recupera.', novo, passo, desenha, mede: () => { const n = nitidez(); if (Math.abs(n - nit) > .04) { nit = n; zera(); } },
+J = K.Jogo({ titulos: ['Novato da bike', 'Entregador', 'Mestre do equilíbrio', 'Lenda do grau'], metas: [
+  { t: 'Faça 1 entrega', n: 1, v: () => entregas }, { t: 'Fique 3 segundos no grau', n: 3, v: () => melhor }, { t: 'Faça 3 entregas numa partida', n: 3, v: () => entregas },
+  { t: 'Ganhe R$ 250', n: 250, v: () => gorj }, { t: 'Fique 6 segundos no grau', n: 6, v: () => melhor }, { t: 'Faça 5 entregas numa partida', n: 5, v: () => entregas },
+  { t: 'Ganhe R$ 500', n: 500, v: () => gorj }, { t: 'Fique 10 segundos no grau', n: 10, v: () => melhor }, { t: 'Faça 7 entregas numa partida', n: 7, v: () => entregas }, { t: 'Ganhe R$ 900', n: 900, v: () => gorj }],
+  id: 'grau', nome: 'Entrega no Grau', unidade: 'Gorjetas', mostra: r => 'R$ ' + r, como: 'Segure para empinar e solte para baixar. Levante a roda nos buracos, abaixe tudo nos varais e entregue o lanche inteiro: ele se recupera.', novo, passo, desenha, mede: () => { const n = nitidez(); if (Math.abs(n - nit) > .04) { nit = n; zera(); } },
   ocioso: dt => { t += dt; poeira(dt); if (J.estado() !== 'inicio') { v = lerp(v, 0, Math.min(1, dt * 4)); x += v * dt; rodou += v * dt / RODA; ang = Math.max(0, ang - dt * 2); return; } v = 120; rodou += dt * 6; x += dt * 120; obs = []; casa = x + 9999; ang = .86 + Math.sin(t * 1.6) * .16; },
   hud: () => [['gorjeta', 'R$ ' + Math.floor(gorj)], ['grau', 'x' + mult]], desce: aperta, sobe: solta, tecla: (k, b) => { if (k === ' ' || k === 'ArrowUp') { b ? aperta() : solta(); return true; } } });
 J.t = () => ({ x, ang, om: om * ritmo(), lanche, gorj, ent, entregas, obs, cao, melhor, t }); J.seg = b => b ? aperta() : solta();
