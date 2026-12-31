@@ -76,7 +76,7 @@ function palco(c) { // o pandeiro pousa na linha exatamente quando a batida deve
 
 // ---------- cópia do progresso ----------
 const lido = (txt) => { const m = /PPS1\.([\w+/=]+)/.exec(String(txt || '').replace(/\s+/g, '')); if (!m) return null; try { const o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); return o && typeof o === 'object' && !Array.isArray(o) && o.prog && typeof o.prog === 'object' && !Array.isArray(o.prog) ? o : null; } catch (e) { return null; } };
-function resumoDe(o) { const bits = (n) => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1); let est = 0, ok = 0; for (const i in o.prog) if (/^\d+$/.test(i) && +i < 24) { const p = o.prog[i] || {}; est += bits(p.est | 0); if (p.melhor >= 100) ok++; } const n = (Array.isArray(o.minhas) ? o.minhas : []).filter((f) => f && Fis.le(f.codigo)).length; return `${ok} ${ok === 1 ? 'folheto completo' : 'folhetos completos'}, ${est} ${est === 1 ? 'estrela' : 'estrelas'} e ${n} ${n === 1 ? 'fase criada ou guardada' : 'fases criadas ou guardadas'}`; }
+function resumoDe(o) { const bits = (n) => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1); let est = 0, ok = 0; for (const i in o.prog) if (/^\d+$/.test(i) && +i < 32) { const p = o.prog[i] || {}; est += bits(p.est | 0); if (p.melhor >= 100) ok++; } const n = (Array.isArray(o.minhas) ? o.minhas : []).filter((f) => f && Fis.le(f.codigo)).length; return `${ok} ${ok === 1 ? 'folheto completo' : 'folhetos completos'}, ${est} ${est === 1 ? 'estrela' : 'estrelas'} e ${n} ${n === 1 ? 'fase criada ou guardada' : 'fases criadas ou guardadas'}`; }
 const nomeArq = () => { const d = new Date(); return `pula-pandeiro-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.txt`; };
 function guardou() { dados().copia = Date.now(); Jogo.guarda(); }
 async function arquivo() {
@@ -98,13 +98,14 @@ function ve(txt) {
 const FORMAS = [
   ['pandeiro', 'Pandeiro', 'Toque para pular. Segure para pular em toda batida.'], ['pipa', 'Pipa', 'Segure para subir, solte para descer.'], ['piao', 'Pião', 'Cada toque troca o chão pelo teto.'], ['peteca', 'Peteca', 'Cada toque é uma palmada para cima.'],
   ['sapo', 'Sapo', 'Segure para encher e solte para saltar. Mais tempo, mais alto.'], ['perna', 'Perna de pau', 'Segure para ficar alto. O que é baixo passa por baixo.'], ['boi', 'Boi', 'Toque pertinho da cerca: a cabeçada quebra a madeira.'], ['boto', 'Boto', 'Segure para mergulhar. Solte e ele salta da água.'],
+  ['prisma', 'Prisma', 'Cada toque pula e troca a cor. Só passa na luz igual à sua.'], ['gemeos', 'Gêmeos', 'Segure e os dois se afastam. Solte e se juntam no meio.'], ['satelite', 'Satélite', 'Ele gira sozinho. Cada toque inverte o giro.'], ['dobra', 'Dobra', 'Cada toque salta para o próximo dos três andares.'],
 ];
 function telaAjuda(el) {
   const c = dados().copia; el.innerHTML = `<section class="ajBloco"><h3>Aprender</h3><p>Cinco lições curtinhas, sem pressa.</p><button class="principal" id="ajP"><b>Primeiros passos</b></button></section>
   <section class="ajBloco"><h3>Som no tempo</h3><p>${S.atraso ? 'Ajustado em ' + S.atraso + ' milésimos.' : 'Usa fone sem fio? Acerte aqui.'}</p><button id="ajS">Acertar o som</button></section>
-  <section class="ajBloco ajLarga"><h3>As oito formas</h3><div class="ajFormas">${FORMAS.map(([, n, t]) => `<div><canvas></canvas><p><b>${n}</b>${t}</p></div>`).join('')}</div></section>
+  <section class="ajBloco ajLarga"><h3>As doze formas</h3><div class="ajFormas">${FORMAS.map(([, n, t]) => `<div><canvas></canvas><p><b>${n}</b>${t}</p></div>`).join('')}</div></section>
   <section class="ajBloco ajLarga"><h3>Guardar meu progresso</h3><p>Tudo fica só neste aparelho. Faça uma cópia para não perder se trocar de celular.${c ? ' Última cópia: ' + new Date(c).toLocaleDateString('pt-BR') + '.' : ''}</p><div class="ajBotoes"><button id="ajG" class="principal"><b>Guardar cópia</b></button><button id="ajC">Copiar em texto</button><button id="ajT">Trazer uma cópia</button></div></section>
-  <section class="ajBloco ajLarga"><h3>Sobre o jogo</h3><p>Pula Pandeiro é um cordel que se joga no compasso: baião, frevo, samba e muito mais. Tudo anda na batida, então ouvir ajuda tanto quanto olhar.</p><p>Está difícil? No folheto, escolha <b>Treinar</b> para voltar de perto ou <b>Brincar</b> para seguir sem cair.</p></section>`;
+  <section class="ajBloco ajLarga"><h3>Sobre o jogo</h3><p>Pula Pandeiro é um pandeiro que saiu do cordel e foi parar em outro mundo: maracatu, frevo, coco e baião, em planetas que não existem. Tudo anda na batida, então ouvir ajuda tanto quanto olhar.</p><p>Está difícil? No folheto, escolha <b>Treinar</b> para voltar de perto ou <b>Brincar</b> para seguir sem cair.</p></section>`;
   $('ajP').onclick = () => passos(); $('ajS').onclick = () => Jogo.vai('afina'); $('ajG').onclick = arquivo; $('ajC').onclick = copia; $('ajT').onclick = traz;
   [...el.querySelectorAll('.ajFormas canvas')].forEach((cv, i) => Arte.mostra(cv, { pele: S.pele, chapeu: S.chapeu, modo: FORMAS[i][0] }, 72));
 }

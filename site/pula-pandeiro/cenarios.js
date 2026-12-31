@@ -175,8 +175,9 @@ const sombPronta = (k, dpr) => guarda('u' + k + '_' + dpr, () => { const v = tel
 // t: segundos; alt: altura da paisagem, se quiser mandar
 function fundo(g, k, W, H, chaoY, camX, u, dpr, t, calmo, alt) {
   const M = MUNDOS[k], X = FORA[k], A = X && X.astro || {}, h = alturaDe(W, chaoY, alt), e = h / 100, topo = chaoY - h, R = raioDe(k, W, h); t = t || 0;
-  g.drawImage(ceu(k, Math.round(W), Math.round(chaoY), dpr), 0, 0, Math.round(W), Math.round(chaoY));
-  if (R) { const ax = W * (A.x || 0.74), ay = A.y ? topo + h * A.y : Math.max(R * 1.5 + 8, topo + h * 0.23); g.drawImage(astro(k, R, dpr), ax - R * 2, ay - R * 2, R * 4, R * 4); }
+  const naPlaca = k > 15 && Futuro.ceu(g, k, W, chaoY, camX * u, R, solDe(k, W, chaoY), t, calmo); // mundos do futuro: o céu inteiro sai da placa de vídeo
+  if (!naPlaca) g.drawImage(ceu(k, Math.round(W), Math.round(chaoY), dpr), 0, 0, Math.round(W), Math.round(chaoY));
+  if (R && !naPlaca) { const ax = W * (A.x || 0.74), ay = A.y ? topo + h * A.y : Math.max(R * 1.5 + 8, topo + h * 0.23); g.drawImage(astro(k, R, dpr), ax - R * 2, ay - R * 2, R * 4, R * 4); }
   if (!calmo && k !== 5 && !(X && X.semNuvem)) { const nv = nuvemPronta(k, dpr); for (let i = 0; i < 3; i++) { const s = [1, 0.7, 1.25][i] * Math.min(1, W / 320), x = ((i * 0.41 + 0.1) * (W + 200) - t * (3 + i * 1.6) - camX * u * 0.05) % (W + 200); g.globalAlpha = M.claro ? 0.8 : 0.35; g.drawImage(nv, (x < -160 ? x + W + 200 : x) - 40, Math.max(40, topo) + h * [0.06, 0.24, 0.16][i], 150 * s, 70 * s); } g.globalAlpha = 1; }
   const faixa = (n) => { if (!CAM[k][n]) return; const c = camada(k, n, h, dpr); let x = -((camX * u * VELO[n]) % c.L); if (x > 0) x -= c.L; for (; x < W; x += c.L) g.drawImage(c, Math.round(x * dpr) / dpr, topo + c.y0, c.L, c.alt); };
   const c = X && (X.meio || X.frente) ? vivo(g, k, W, chaoY, h, e, camX, u, dpr, calmo ? 0 : t, calmo) : null;
@@ -198,10 +199,10 @@ let vazio = null;
 // Prepara um cenário antes de ele aparecer, um pedaço por chamada (chame em todo quadro enquanto ele não chega). Devolve true quando está tudo pronto. n: traços por chamada.
 function aquece(k, W, chaoY, u, dpr, n) {
   W = Math.round(W); chaoY = Math.round(chaoY); const h = alturaDe(W, chaoY), px = Math.round(u * dpr); n = n || 40;
-  if (!faixas.has(nomeCeu(k, W, chaoY))) { ceu(k, W, chaoY, dpr); return false; }
+  const placa = k > 15 && Futuro.liga(); if (!placa && !faixas.has(nomeCeu(k, W, chaoY))) { ceu(k, W, chaoY, dpr); return false; }
   if (!aosPoucos('t' + k + '_' + px, () => fazSolo(k, px), n)) return false;
   for (let i = 0; i < 3; i++) if (CAM[k][i] && !aosPoucos(nomeCamada(k, i, h, dpr), () => fazCamada(k, i, h, dpr), n)) return false;
-  const R = raioDe(k, W, h); if (R && !faixas.has('a' + k + '_' + R)) { astro(k, R, dpr); return false; } if (k !== 5 && !(FORA[k] && FORA[k].semNuvem) && !faixas.has('n' + k + '_' + dpr)) { nuvemPronta(k, dpr); return false; }
+  const R = raioDe(k, W, h); if (R && !placa && !faixas.has('a' + k + '_' + R)) { astro(k, R, dpr); return false; } if (k !== 5 && !(FORA[k] && FORA[k].semNuvem) && !faixas.has('n' + k + '_' + dpr)) { nuvemPronta(k, dpr); return false; }
   // por fim, os bichos em cada pose, um carimbo novo por vez
   const X = FORA[k]; vazio = vazio || tela(1, 1).getContext('2d'); if (X) for (let m = 0; m < 12; m++) { const c = vivo(vazio, k, W, chaoY, h, h / 100, 0, u, dpr, m * 0.21, false); c.so1 = 1; if (X.meio) X.meio(c); if (X.frente) X.frente(c); if (!c.so1) return false; }
   return true;
@@ -228,7 +229,7 @@ function cobra(g, x, y, e, t, M) { const c = mix('#d9a03c', M.bruma, 0.15), n = 
 const SOLO_H = 7.4, SOLO_L = 24;
 const solo = (k, px) => pronto('t' + k + '_' + px, () => fazSolo(k, px));
 function fazSolo(k, px) { const v = tela(SOLO_L * px, SOLO_H * px), g0 = v.getContext('2d', { alpha: false }); g0.scale(v.width / SOLO_L, v.height / SOLO_H); return { v, g: g0, pinta: (g) => pintaSolo(g, k) }; }
-function pintaSolo(g, k) { const M = MUNDOS[k], r = sorte(k * 53 + 21), A = M.solo, B = M.soloB, esc = mix(A, M.tinta, 0.55), cla = mix(B, CREME, 0.22);
+function pintaSolo(g, k) { if (k > 15) return Futuro.solo(g, k); const M = MUNDOS[k], r = sorte(k * 53 + 21), A = M.solo, B = M.soloB, esc = mix(A, M.tinta, 0.55), cla = mix(B, CREME, 0.22);
   const gr = g.createLinearGradient(0, 0, 0, SOLO_H); gr.addColorStop(0, B); gr.addColorStop(0.35, A); gr.addColorStop(1, mix(A, M.tinta, 0.6)); g.fillStyle = gr; g.fillRect(0, 0, SOLO_L, SOLO_H);
   const o = oficina(g, k, 0, 9); o.c = (x) => mix(x, A, 0.42); const corte = (c, x, y, x2, y2, w) => { for (const d of [0, -SOLO_L, SOLO_L]) o.corte(c, x + d, y, x2 + d, y2, w); }, em = (x, y, s, f) => { for (const d of x < 3 ? [0, SOLO_L] : x > SOLO_L - 3 ? [0, -SOLO_L] : [0]) { g.save(); g.translate(x + d, y); g.scale(s, s); f(); g.restore(); } };
   // camadas de terra ou água

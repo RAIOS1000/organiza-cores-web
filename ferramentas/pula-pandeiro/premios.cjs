@@ -2,7 +2,7 @@
 // node premios.cjs [semente]
 const fs = require('fs'), path = require('path'), assert = require('assert'), carrega = require('./carrega.cjs');
 const tem = (n) => fs.existsSync(path.join(__dirname, '../../site/pula-pandeiro', n));
-const c = carrega(...['fisica.js', 'fases.js', 'fases2.js', 'fases3.js', 'premios.js'].filter(tem)), { motor, junta, CONQ, PAGA } = c.PremiosMotor;
+const c = carrega(...['fisica.js', 'fases.js', 'fases2.js', 'fases3.js', 'fases4.js', 'premios.js'].filter(tem)), { motor, junta, CONQ, PAGA } = c.PremiosMotor;
 const lista = (arq, re) => { const m = tem(arq) && re.exec(fs.readFileSync(path.join(__dirname, '../../site/pula-pandeiro', arq), 'utf8')); return m ? eval(m[1]) : null; };
 const loja = (re, alt) => (lista('visual.js', re) || alt).map(([, nome, preco]) => ({ nome, preco }));
 const arte = fs.readFileSync(path.join(__dirname, '../../site/pula-pandeiro/arte.js'), 'utf8'), precos = [...arte.matchAll(/tostoes: (\d+)/g)].map((m) => +m[1]);

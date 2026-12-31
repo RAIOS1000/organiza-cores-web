@@ -1,0 +1,45 @@
+/* Tema do Outro Mundo: vidro escuro, luz verde-água e lilás. Vale quando o corpo da página tem a classe futuro. */
+.futuro #casa,.futuro #veu,.futuro #jogo{--tinta:#eef6ff;--creme:#1c1650;--papel:#1a1150;--barro:#6ff3d6;--ouro:#ffd98a}
+.futuro #casa{background:#120c38}
+.futuro #casa button,.futuro #veu button{border-width:2px;border-color:rgba(190,215,255,.6);border-radius:16px;background:rgba(26,20,78,.86);color:#f4f8ff}
+.futuro #casa .redondo,.futuro #veu .fecha,.futuro #jogo .redondo{border-radius:50%}
+.futuro #veu .fecha{background:none;border:0}
+.futuro #casa .vitrine{background:rgba(26,20,78,.86);color:#f4f8ff;border:2px solid rgba(190,215,255,.6)}
+.futuro #casa .principal,.futuro #veu .principal{background:linear-gradient(100deg,#6ff3d6,#a9c4ff 55%,#d9b0ff);color:#120c38;border-color:#fff;box-shadow:0 0 0 3px rgba(18,12,56,.7),0 6px 22px rgba(111,243,214,.35)}
+.futuro #casa #bCriar{background:rgba(26,20,78,.86);color:#ffd98a;border-color:#ffd98a}
+.futuro #casa h1{letter-spacing:.01em}
+.futuro #casa h1 span{color:#fff;background:linear-gradient(180deg,#fff 20%,#a6f7e6 52%,#c3a4ff 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 1.5px #120c38) drop-shadow(0 3px 0 #2c1f7a) drop-shadow(0 0 14px rgba(140,247,224,.45))}
+.futuro #volumes button{padding-inline:2px;border-radius:14px}
+#volumes button{font-size:1.06rem;letter-spacing:-.01em}#volumes button:first-child{flex:1.25}
+.futuro #volumes button[aria-selected=true]{background:linear-gradient(100deg,#6ff3d6,#c9b3ff);color:#120c38;border-color:#fff}
+.futuro .folheto::before{background:linear-gradient(90deg,rgba(111,243,214,.2),#6ff3d6,rgba(181,140,255,.3))}
+.futuro .folheto::after{background:#6ff3d6;border:2px solid #120c38;border-radius:50%;height:14px;width:14px;top:6px;left:calc(50% - 7px);box-shadow:0 0 12px #6ff3d6}
+.futuro .folheto>span,.futuro .folheto.escuro>span{border:2px solid rgba(214,230,255,.85);border-radius:22px;background:linear-gradient(170deg,rgba(74,52,160,.94),rgba(22,15,70,.96) 70%);color:#f4f8ff;box-shadow:inset 0 0 0 4px rgba(20,14,62,.9),inset 0 0 22px rgba(150,120,255,.35),0 8px 22px rgba(8,4,34,.45)}
+.futuro #casa button.folheto{background:none;border:0;border-radius:0}
+.futuro .folheto canvas{border:2px solid rgba(214,230,255,.7);border-radius:14px}
+.futuro .mp .c{fill:#6ff3d6}.futuro .st{stroke:#eef6ff}.futuro .st.sim{fill:#ffd98a;stroke:#120c38}
+.futuro #atalhos em{background:#ff7fae;color:#120c38;border-color:#120c38}
+.futuro #veu{background:rgba(8,4,34,.7)}
+.futuro #painel{background:linear-gradient(170deg,#33247f,#150f45 75%);color:#f4f8ff;border:2px solid rgba(214,230,255,.85);border-radius:26px;box-shadow:0 0 0 5px rgba(20,14,62,.7),0 18px 50px rgba(4,0,24,.6)}
+.futuro #painel input[type=text],.futuro #painel textarea,.futuro #painel select{background:#0f0a34;color:#f4f8ff}
+.futuro #jogo .redondo{background:rgba(26,20,78,.8);color:#fff;border:2px solid rgba(214,230,255,.8)}
+.futuro #barra{border:2px solid rgba(238,246,255,.9);background:rgba(20,14,62,.75);border-radius:99px}
+.futuro #barra i{background:linear-gradient(90deg,#6ff3d6,#d9b0ff);border-radius:99px}
+.futuro #barraM b,.futuro #barraM i{background:#fff}.futuro #barraE .st{fill:#1c1650;stroke:#fff}.futuro #barraE .st.sim{fill:#ffd98a;stroke:#120c38}
+.futuro #pct,.futuro #dica{background:rgba(20,14,62,.86);color:#fff;border:2px solid rgba(238,246,255,.9);border-radius:14px}
+.futuro #dica{border-radius:20px}
+/* Telas de dentro do Outro Mundo (Minhas fases, Barraca, Desafios, editor...): papel claro de madrepérola, tinta de noite. As cores antigas trocam pelas variáveis, então o contraste continua o mesmo. */
+.iris{--tinta:#17104a;--creme:#f2f3ff;--papel:#cfc6ff;--barro:#6238d6;--ouro:#7cf0d6}
+.iris #minhas,.iris .tela{background:linear-gradient(165deg,#c3b8ff,#a9d6ff 52%,#9beedb)}
+.iris button{border-width:2px;border-radius:14px}
+.iris .redondo{border-radius:50%}
+.iris .principal{background:linear-gradient(100deg,#5a35cf,#7a3fd0);color:#fff}
+.iris #painel{border-width:2px;border-radius:24px;box-shadow:0 0 0 5px rgba(23,16,74,.35),0 18px 50px rgba(4,0,24,.5)}
+.iris #veu{background:rgba(12,7,46,.66)}
+.iris .ajBloco,.iris .dfBloco,.iris .prMiss,.iris .prTab,.iris .minha,.iris .prNum section{border-width:2px;border-radius:20px;box-shadow:0 6px 18px rgba(23,16,74,.2)}
+.iris .prMiss.pronta{background:#c9fbee;box-shadow:inset 0 0 0 3px #6238d6}.iris .prMiss.paga{background:#dcd8f6}
+.iris .dfCarta,.iris .dfDias button{background:#fff}.iris .dfDias button{border-color:#a7a0d6;padding:0}.iris .dfDias .tocou{background:#e0daff}.iris .dfDias .v1{background:#b7f4e6}.iris .dfDias .v2{background:#8fc8ff}.iris .dfDias .v3{background:var(--barro)}
+.iris .minha{border-left-width:12px}
+.iris .ajFormas canvas{background:#cfc6ff}
+.iris .prLista .falta{background:#dedaf8}.iris .prFigs{background:#e6e3fb;border-radius:0 0 18px 18px}.iris .prPag h3{border-radius:18px 18px 0 0}
+.iris .prAbas button{border-radius:0;border-width:0 0 5px}

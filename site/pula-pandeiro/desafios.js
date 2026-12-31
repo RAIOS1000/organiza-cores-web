@@ -4,7 +4,7 @@
 const { S, esc } = Jogo, $ = (i) => document.getElementById(i);
 const NIVEIS = [{ nome: 'Moleza', dif: 2, bat: 88 }, { nome: 'No ponto', dif: 5, bat: 104 }, { nome: 'Valente', dif: 8, bat: 120 }], SEMANA = { nome: 'Desafio da semana', dif: 6, bat: 200 };
 const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'], INICIO = '2026-12-01';
-const FORMAS = { pandeiro: 'pandeiro', pipa: 'pipa', perna: 'perna de pau', boi: 'boi', sapo: 'sapo', piao: 'pião', boto: 'boto', peteca: 'peteca' };
+const FORMAS = { pandeiro: 'pandeiro', pipa: 'pipa', perna: 'perna de pau', boi: 'boi', sapo: 'sapo', piao: 'pião', boto: 'boto', peteca: 'peteca', prisma: 'prisma', gemeos: 'gêmeos', satelite: 'satélite', dobra: 'dobra' };
 const ST = (sim) => `<svg class="st${sim ? ' sim' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.5 9.5l6.6-.8z"/></svg>`;
 const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, MANDA = ico('<path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v8h14v-8"/>');
 const estrelas = (e) => `<span class="estr" role="img" aria-label="${conta(e)} de 3 estrelas">${[0, 1, 2].map((k) => ST(e >> k & 1)).join('')}</span>`;
@@ -17,8 +17,8 @@ const hoje = () => chave(new Date()), segunda = (k) => { const d = data(k); d.se
 
 // ---------- as fases, feitas na hora e guardadas enquanto o jogo está aberto ----------
 const feitas = new Map(), arma = (f) => { const F = Arte.prepara(Fis.monta(f.objs), f.papel); F.papel = f.papel; return { f, F }; };
-function faz(id, sem, n) { if (!feitas.has(id)) { const f = Gera.fase(sem, n.dif, n.bat); if (!f) return null; if (feitas.size > 14) feitas.delete(feitas.keys().next().value); feitas.set(id, arma(f)); } return feitas.get(id); }
-const doDia = (k, n) => faz(k + '.' + n, 'dia' + k + '.' + n, NIVEIS[n]), daSemana = (k) => faz('s' + k, 'semana' + k, SEMANA);
+function faz(id, sem, n) { if (!feitas.has(id)) { const f = Gera.fase(sem, n.dif, n.bat, { futuro: n.futuro }); if (!f) return null; if (feitas.size > 14) feitas.delete(feitas.keys().next().value); feitas.set(id, arma(f)); } return feitas.get(id); }
+const doDia = (k, n) => faz(k + '.' + n, 'dia' + k + '.' + n, { ...NIVEIS[n], futuro: k >= '2027' && (data(k).getDate() + n) % 2 === 0 }), daSemana = (k) => faz('s' + k, 'semana' + k, SEMANA);
 const alvo = (r) => (r.s ? ((dados().s[r.k] = obj(dados().s[r.k])), dados().s[r.k]) : ((dados().d[r.k] = obj(dados().d[r.k])), (dados().d[r.k][r.n] = obj(dados().d[r.k][r.n])))); // {m: melhor %, e: estrelas, t: tentativas até passar}
 const le = (r) => obj(r.s ? dados().s[r.k] : obj(dados().d[r.k])[r.n]), pega = (r) => (r.s ? daSemana(r.k) : doDia(r.k, r.n)), codigo = (r) => (r.s ? 'semana' + r.k : 'dia' + r.k + '.' + r.n);
 const doCodigo = (c) => { const m = /^(dia|semana)(\d{4}-\d\d-\d\d)(?:\.(\d))?$/.exec(c || ''); return m && (m[1] === 'semana' ? { s: 1, k: m[2] } : { k: m[2], n: +m[3] }); };
@@ -50,7 +50,7 @@ function abre(r) {
 }
 
 // ---------- Cordel sem fim ----------
-let pronto = null, sorte = 0, pediu = 0; const novoInf = () => { const f = Gera.fase('inf' + Date.now().toString(36) + (sorte++), 2, 640, { sobe: 10 }); return f && arma(f); };
+let pronto = null, sorte = 0, pediu = 0; const novoInf = () => { const f = Gera.fase('inf' + Date.now().toString(36) + (sorte++), 2, 640, { sobe: 10, futuro: sorte % 2 === 1 }); return f && arma(f); };
 function semFim() {
   const eu = ++pediu, J0 = Jogo.J, onde = Jogo.cena; Mus.liga(); Jogo.fecha(); Jogo.avisa('Desenrolando o cordel…', 1); setTimeout(() => { if (eu !== pediu || Jogo.cena !== onde) return; const p = pronto || novoInf(); pronto = null; if (!p) return Jogo.avisa('O cordel embolou. Tente de novo.'); let foi = false; const vamos = () => { if (foi || eu !== pediu || Jogo.cena !== onde || Jogo.J !== J0) return; foi = true; corre(p); }; Promise.resolve(Mus.aquece(p.f.musica)).then(vamos, vamos); setTimeout(vamos, 1200); }, 60);
 }

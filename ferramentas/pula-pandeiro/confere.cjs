@@ -1,6 +1,6 @@
 // Confere as fases: node confere.cjs [n] [arquivos extras, ex.: fases2.js]. Existe caminho? Dá para pegar as 3 estrelas? O plano de toques chega ao fim? E com mão trêmula?
 const extra = process.argv.slice(2).filter((a) => a.endsWith('.js')), so = process.argv.slice(2).find((a) => /^\d+$/.test(a)), fs = require('fs'), path = require('path');
-const lista = extra.length ? extra : ['fases2.js', 'fases3.js'].filter((n) => fs.existsSync(path.join(__dirname, '../../site/pula-pandeiro', n)));
+const lista = extra.length ? extra : ['fases2.js', 'fases3.js', 'fases4.js'].filter((n) => fs.existsSync(path.join(__dirname, '../../site/pula-pandeiro', n)));
 const { Fis: F, Fases } = require('./carrega.cjs')('fisica.js', 'fases.js', ...lista);
 const acha = (f) => { const g = F.resolve(f, 0, 500); let r; while (!(r = g.next()).done); return r.value; };
 const plano = (fa) => [...fa.toques.map((x) => [x, x + 0.35]), ...(fa.segura || []).map(([a, b]) => [a, b - 0.1])].sort((a, b) => a[0] - b[0]);

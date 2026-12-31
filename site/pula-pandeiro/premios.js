@@ -259,6 +259,7 @@ function poeAba() {
   l.innerHTML = cat[t].map((x, i) => `<button data-i="${i}"><canvas></canvas><b>${esc(x.nome)}</b><span></span></button>`).join(''); l.scrollTop = 0;
   [...l.children].forEach((b, i) => { b.onclick = () => escolhe(i); mini(b.firstElementChild, t, i, 66); }); marca(); const s = l.children[prova[t]], y = s ? s.offsetTop - l.children[0].offsetTop : 0; if (y > l.clientHeight - 150) l.scrollTop = y - 60;
 }
+const pk = () => ((S.vol | 0) === 3 ? 16 : 0); // a vitrine acompanha o mundo escolhido na tela inicial
 function mini(cv, t, i, L) { const P = Arte.PAPEIS[0]; pinta(cv, L, (g) => {
   if (t === 'pele') return heroi(g, L / 2, L / 2, L * 0.92, { pele: i }); if (t === 'chapeu') return heroi(g, L / 2, L * 0.66, L * 0.64, { pele: S.pele, chapeu: i });
   if (t === 'rastro') { const q = []; for (let k = 0; k <= 11; k++) q.push(L * (0.04 + 0.066 * k), L * (0.62 - Math.sin(k / 11 * 3.1) * 0.2)); poeRastro(g, i, q, L * 0.42, P, 0.4); return heroi(g, L * 0.79, L * 0.62, L * 0.4, { pele: S.pele }); }
@@ -281,11 +282,11 @@ function comprar() {
 let ult = 0;
 function vitrine(agora) {
   if (Jg.cena !== 'barraca' || !pv) return; quadro = requestAnimationFrame(vitrine); if (!$('veu').hidden || document.hidden || agora - ult < 15) return; const dt = Math.min(0.05, ult ? (agora - ult) / 1000 : 0.016); ult = agora;
-  const { g, W, H, dpr } = Jg.ajusta($('prVit')); if (W < 10) return; const s = pv, P = Arte.PAPEIS[0], u = Math.min(46, H / 5), cy = H - Math.max(24, H * 0.14), ox = W * 0.46, par = calmo(), quedas = aba === 3; s.t += dt; const vel = par ? 1.6 : 5;
+  const { g, W, H, dpr } = Jg.ajusta($('prVit')); if (W < 10) return; const s = pv, P = Arte.PAPEIS[pk()], u = Math.min(46, H / 5), cy = H - Math.max(24, H * 0.14), ox = W * 0.46, par = calmo(), quedas = aba === 3; s.t += dt; const vel = par ? 1.6 : 5;
   if (!s.fora) { s.cx += vel * dt; s.giro += vel * dt * 0.95; const f = (s.t - s.pulo) / 0.62; if (f >= 1 && s.y > 0) { s.y = 0; } if (f < 1 && f >= 0) s.y = 4 * 2.05 * f * (1 - f); else if (s.t - s.pulo > (par ? 3 : 1.5)) s.pulo = s.t; s.tr.push(s.cx, s.y); if (s.tr.length > 90) s.tr.splice(0, 2); if (quedas && s.t > s.prox && s.y > 0.9) { s.l = cacos(prova.queda, s.cx, s.y + 0.5, Arte.PELES[prova.pele], P); s.fora = 1.15; s.tr = []; } }
   else { s.fora -= dt; if (s.fora <= 0) { s.fora = 0; s.y = 0; s.pulo = s.t - 0.9; s.prox = s.t + 1.4; } }
   s.l = andaCacos(s.l, dt); if (s.festa) s.festa = andaCacos(s.festa, dt);
-  Arte.fundo(g, 0, W, H, cy, s.cx * 0.6 + 6, u * 0.8, dpr, s.t % 3600, false, 0); const chao = Cen.solo(0, Math.round(u * dpr)), LL = Cen.SOLO_L * u; for (let x = -((s.cx * u) % LL); x < W; x += LL) g.drawImage(chao, x, cy, LL + 0.7, Cen.SOLO_H * u);
+  Arte.fundo(g, pk(), W, H, cy, s.cx * 0.6 + 6, u * 0.8, dpr, s.t % 3600, false, 0); const chao = Cen.solo(0, Math.round(u * dpr)), LL = Cen.SOLO_L * u; for (let x = -((s.cx * u) % LL); x < W; x += LL) g.drawImage(chao, x, cy, LL + 0.7, Cen.SOLO_H * u);
   const X = (x) => ox + (x - s.cx) * u, Y = (y) => cy - y * u;
   if (!s.fora) { const q = []; for (let i = 0; i < s.tr.length; i += 4) if (s.cx - s.tr[i] < 3.6 && s.cx - s.tr[i] > 0.12) q.push(X(s.tr[i]), Y(s.tr[i + 1] + 0.5)); q.push(ox, Y(s.y + 0.5)); poeRastro(g, prova.rastro, q, u, P, s.t); g.fillStyle = P.tinta; g.globalAlpha = 0.28; g.beginPath(); g.ellipse(ox, cy + 3, u * 0.46 * Math.max(0.3, 1 - s.y * 0.2), u * 0.09, 0, 0, 7); g.fill(); g.globalAlpha = 1; heroi(g, ox, Y(s.y + 0.5), u * 1.16, prova, { chao: s.y ? 0 : 1, y: s.y, vy: 0 }, s.t, s.giro, { boca: s.y > 0.2 ? 'canta' : 'riso', olho: s.t % 3.1 < 0.13 ? 0 : 1 }); }
   pintaCacos(g, s.l, X, Y, u, P); if (s.festa) pintaCacos(g, s.festa, X, Y, u, P);
