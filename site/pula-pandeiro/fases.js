@@ -59,6 +59,23 @@ tuneis: q(`........####............####....
            .^^......,....^..^^......,....^.
            x.......x...x...x.......x...x...`),
 };
+// as mesmas frases com mais folga, para o primeiro volume perdoar quem está começando
+const L = {
+dois: q(`..^.......^.......^......^^.....
+         x.......x.......x.......x.......`),
+fogo: q(`..w...w.......^...w...w.......^.
+         x...x.......x...x...x.......x...`),
+mesa: q(`..#######...#######.............
+         ..=======.^.=======.......^.....
+         x.......x...............x.......`),
+notas: q(`...........n...............n....
+          ..^........^^^....^........^^^..
+          x.......x..x....x.......x..x....`),
+sinco: q(`..^..^....^.......^..^....^.....
+          x...x...x.......x...x...x.......`),
+rodas: q(`..^.......o.......^.......o.....
+          x.......x.......x.......x.......`),
+};
 // vira a frase de cabeça para baixo
 const TROCA = { '^': 'v', ',': ';' };
 const avesso = (f) => { const l = []; for (let y = 0; y < ALTO; y++) l.push('.'.repeat(32)); f.l.forEach((s, y) => { l[ALTO - 1 - y] = s.replace(/[\^,]/g, (c) => TROCA[c]).replace(/w/g, 'v'); }); return { l, toque: f.toque }; };
@@ -95,22 +112,22 @@ const V8 = porta('V', 8), N8 = porta('N', 8), P8 = porta('P', 8), D8 = porta('D'
 const est = (f, x, y) => { const l = f.l.slice(); while (l.length <= y) l.push('.'.repeat(32)); if (l[y][x] !== '.') throw new Error('estrela em cima de algo'); l[y] = l[y].slice(0, x) + '*' + l[y].slice(x + 1); return { ...f, l }; };
 
 const FASES = [
-  fase({ nome: 'A Chegada do Pandeiro', musica: 0, bpm: 132, papel: 0, efeitos: [[104, 'cVagalume'], [168, 'cen6'], [296, 'cConfete'], [328, 'zPerto'], [360, 'zNormal']], verso: ['Lá na feira de Caruaru', 'um pandeiro se soltou,', 'rolou ladeira, pulou cacto', 'e no compasso ficou.'] },
-    [ini, Q.um, est(Q.dois, 10, 3), Q.tres, P8, corredor(32, [[0, 4.5], [10, 4.5], [20, 6], [31, 4.5]], 7, [[20, 6]]), D8, Q.mesa, Q.notas, Q.escada, I8, Q.piao1, D8, Q.zab, Q.tres]),
-  fase({ nome: 'O Mandacaru Invocado', musica: 1, bpm: 132, papel: 1, efeitos: [[168, 'cen0'], [232, 'cConfete']], verso: ['Mandacaru quando invoca', 'fecha a estrada e não dá fé:', 'só passa quem bate zabumba', 'na pontinha do seu pé.'] },
-    [ini, Q.dois, est(Q.zab, 7, 5), Q.tres, est(Q.tabuas, 12, 3), Q.zab, Q.fogo, Q.sinco, Q.tabuas, est(Q.zab2, 22, 3)]),
-  fase({ nome: 'A Pipa que Enganou o Vento', musica: 2, bpm: 134, papel: 2, efeitos: [[146, 'cen9'], [250, 'cConfete']], verso: ['O vento quis dar um nó', 'na linha da pipa esperta;', 'ela subiu de mansinho', 'e achou a janela aberta.'] },
-    [ini, Q.dois, Q.tabuas, P8, corredor(32, [[0, 4.5], [8, 4.5], [18, 6], [31, 3.5]], 6, [[18, 6]]), corredor(32, [[0, 3.5], [10, 5.5], [20, 3], [31, 4.5]], 5.4, [[20, 2]]), D8, Q.escada, Q.sinco, P8, corredor(32, [[0, 4.5], [8, 6.5], [16, 3], [24, 6], [31, 4.5]], 5, []), D8, Q.dois]),
-  fase({ nome: 'Forró na Casa do Avesso', musica: 3, bpm: 138, papel: 3, efeitos: [[200, 'cen13'], [330, 'cConfete']], verso: ['Na casa que fica ao avesso', 'o telhado vira chão,', 'a sanfona toca de ponta', 'e quem dança é o pião.'] },
-    [ini, Q.tres, V8, avesso(Q.um), avesso(est(Q.tres, 18, 3)), N8, Q.escada, I8, Q.piao1, est(Q.piao1, 9, 4), D8, Q.zab, V8, avesso(Q.mesa), N8, Q.sinco]),
-  fase({ nome: 'A Peteca e o Gavião', musica: 4, bpm: 136, papel: 4, efeitos: [[150, 'cen12'], [230, 'cConfete']], verso: ['O gavião viu a peteca', 'e pensou: é passarinho!', 'Levou foi uma palmada', 'e voltou para o ninho.'] },
-    [ini, est(Q.notas, 11, 3), Q.rodas, T8, colunas(8, [4.5, 4.5, 5.5, 4.5], 5, [[22, 5]]), colunas(8, [3.5, 5.5, 4.5, 3], 5, []), D8, Q.zab2, Q.notas, T8, colunas(8, [4, 6, 4, 5.5], 4.4, [[14, 5]]), D8, Q.fogo]),
-  fase({ nome: 'Samba da Cobra-Grande', musica: 6, bpm: 142, papel: 5, efeitos: [[180, 'cen4'], [300, 'cVagalume']], verso: ['Dorme debaixo da cidade', 'a cobra-grande encantada;', 'quem pisar fora do samba', 'acorda a bicha danada.'] },
-    [ini, Q.sinco, est(Q.muro, 10, 4), Q.notas, I8, Q.piao2, Q.piao1, D8, est(Q.tuneis, 10, 2), P8, corredor(32, [[0, 4.5], [8, 3], [16, 6], [24, 3], [31, 4.5]], 4.6, [[16, 6]]), D8, Q.zab2, Q.tabuas]),
-  fase({ nome: 'Frevo no Fio da Navalha', musica: 5, bpm: 152, papel: 6, efeitos: [[200, 'cen10'], [360, 'cConfete']], verso: ['No Recife a sombrinha', 'ferve o passo e não descansa;', 'o frevo não pede licença:', 'quem piscar perde a dança.'] },
-    [ini, Q.tres, est(Q.fogo, 6, 3), Q.notas, Q.muro, V8, avesso(Q.sinco), avesso(Q.fogo), N8, T8, colunas(8, [4.5, 3, 5, 3.5], 4, [[14, 3]]), colunas(8, [5, 4, 6, 4.5], 4, []), D8, est(Q.zab2, 7, 3), Q.tuneis, Q.sinco]),
-  fase({ nome: 'O Último Folheto', musica: 3, bpm: 152, papel: 7, efeitos: [[180, 'cen13'], [340, 'cen10'], [440, 'cConfete']], verso: ['Aqui se encerra o cordel', 'que o poeta pendurou;', 'quem chegar no fim da linha', 'conta que o tempo parou.'] },
-    [ini, Q.muro, Q.tuneis, I8, Q.piao2, est(Q.piao3, 13, 4), D8, est(Q.notas, 19, 3), P8, corredor(32, [[0, 4.5], [6, 6.5], [13, 2.5], [20, 6.5], [26, 3], [31, 4.5]], 4.4, []), D8, V8, avesso(Q.sinco), avesso(Q.dois), N8, T8, colunas(8, [4.5, 6, 3, 5.5], 3.8, []), D8, Q.zab2, est(Q.tabuas, 12, 3), Q.fogo]),
+  fase({ nome: 'A Chegada do Pandeiro', musica: 0, bpm: 108, papel: 0, efeitos: [[104, 'cVagalume'], [168, 'cen6'], [296, 'cConfete'], [328, 'zPerto'], [360, 'zNormal']], verso: ['Lá na feira de Caruaru', 'um pandeiro se soltou,', 'rolou ladeira, pulou cacto', 'e no compasso ficou.'] },
+    [ini, Q.um, est(L.dois, 10, 3), Q.tres, P8, corredor(32, [[0, 4.5], [10, 4.5], [20, 6], [31, 4.5]], 7, [[20, 6]]), D8, L.mesa, L.notas, Q.escada, I8, Q.piao1, D8, Q.zab, Q.tres]),
+  fase({ nome: 'O Mandacaru Invocado', musica: 1, bpm: 110, papel: 1, efeitos: [[168, 'cen0'], [232, 'cConfete']], verso: ['Mandacaru quando invoca', 'fecha a estrada e não dá fé:', 'só passa quem bate zabumba', 'na pontinha do seu pé.'] },
+    [ini, L.dois, est(Q.zab, 7, 5), Q.tres, est(Q.tabuas, 12, 3), Q.zab, L.fogo, L.sinco, Q.tabuas, est(Q.zab2, 22, 3)]),
+  fase({ nome: 'A Pipa que Enganou o Vento', musica: 2, bpm: 112, papel: 2, efeitos: [[146, 'cen9'], [250, 'cConfete']], verso: ['O vento quis dar um nó', 'na linha da pipa esperta;', 'ela subiu de mansinho', 'e achou a janela aberta.'] },
+    [ini, L.dois, Q.tabuas, P8, corredor(32, [[0, 4.5], [8, 4.5], [18, 6], [31, 3.5]], 6, [[18, 6]]), corredor(32, [[0, 3.5], [10, 5.5], [20, 3], [31, 4.5]], 6, [[20, 2]]), D8, Q.escada, L.sinco, P8, corredor(32, [[0, 4.5], [8, 6.5], [16, 3], [24, 6], [31, 4.5]], 5.8, []), D8, Q.dois]),
+  fase({ nome: 'Forró na Casa do Avesso', musica: 3, bpm: 116, papel: 3, efeitos: [[200, 'cen13'], [330, 'cConfete']], verso: ['Na casa que fica ao avesso', 'o telhado vira chão,', 'a sanfona toca de ponta', 'e quem dança é o pião.'] },
+    [ini, Q.tres, V8, avesso(Q.um), avesso(est(Q.tres, 18, 3)), N8, Q.escada, I8, Q.piao1, est(Q.piao1, 9, 4), D8, Q.zab, V8, avesso(L.mesa), N8, L.sinco]),
+  fase({ nome: 'A Peteca e o Gavião', musica: 4, bpm: 118, papel: 4, efeitos: [[150, 'cen12'], [230, 'cConfete']], verso: ['O gavião viu a peteca', 'e pensou: é passarinho!', 'Levou foi uma palmada', 'e voltou para o ninho.'] },
+    [ini, est(L.dois, 10, 3), L.rodas, T8, colunas(8, [4.5, 4.5, 5.5, 4.5], 5, [[22, 5]]), colunas(8, [3.5, 5.5, 4.5, 3], 5, []), D8, Q.zab2, L.notas, T8, colunas(8, [4, 6, 4, 5.5], 4.4, [[14, 5]]), D8, L.fogo]),
+  fase({ nome: 'Samba da Cobra-Grande', musica: 6, bpm: 124, papel: 5, efeitos: [[180, 'cen4'], [300, 'cVagalume']], verso: ['Dorme debaixo da cidade', 'a cobra-grande encantada;', 'quem pisar fora do samba', 'acorda a bicha danada.'] },
+    [ini, Q.sinco, est(Q.muro, 10, 4), L.notas, I8, Q.piao2, Q.piao1, D8, est(Q.tuneis, 10, 2), P8, corredor(32, [[0, 4.5], [8, 3], [16, 6], [24, 3], [31, 4.5]], 4.6, [[16, 6]]), D8, Q.zab2, Q.tabuas]),
+  fase({ nome: 'Frevo no Fio da Navalha', musica: 5, bpm: 136, papel: 6, efeitos: [[200, 'cen10'], [360, 'cConfete']], verso: ['No Recife a sombrinha', 'ferve o passo e não descansa;', 'o frevo não pede licença:', 'quem piscar perde a dança.'] },
+    [ini, Q.tres, est(Q.fogo, 6, 3), L.notas, Q.muro, V8, avesso(Q.sinco), avesso(Q.fogo), N8, T8, colunas(8, [4.5, 3, 5, 3.5], 4, [[14, 3]]), colunas(8, [5, 4, 6, 4.5], 4, []), D8, est(Q.zab2, 7, 3), Q.tuneis, Q.sinco]),
+  fase({ nome: 'O Último Folheto', musica: 3, bpm: 138, papel: 7, efeitos: [[180, 'cen13'], [340, 'cen10'], [440, 'cConfete']], verso: ['Aqui se encerra o cordel', 'que o poeta pendurou;', 'quem chegar no fim da linha', 'conta que o tempo parou.'] },
+    [ini, Q.muro, Q.tuneis, I8, Q.piao2, est(Q.piao3, 13, 4), D8, est(L.notas, 19, 3), P8, corredor(32, [[0, 4.5], [6, 6.5], [13, 2.5], [20, 6.5], [26, 3], [31, 4.5]], 4.4, []), D8, V8, avesso(Q.sinco), avesso(Q.dois), N8, T8, colunas(8, [4.5, 6, 3, 5.5], 3.8, []), D8, Q.zab2, est(Q.tabuas, 12, 3), Q.fogo]),
 ];
 raiz.Fases = { FASES, Q, fase, vazio, enfeita, q, est, avesso, porta, corredor, colunas, juntaL };
 })(typeof self !== 'undefined' ? self : this);
